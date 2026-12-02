@@ -5913,12 +5913,16 @@ button.check-cell {
    A hyphen is a break opportunity whatever hyphens says, so a 235px cell
    read "--radius-" / "sm 4px" and "text-underline-" / "position". Nowrap at
    EVERY width (round-3 judges): the >=34rem gate let phone cells break
-   tokens at their own hyphens ("border-inline-" / "start"), and a token
-   shorter than its cell never needs the break. */
+   tokens at their own hyphens ("border-inline-" / "start"), and a CSS name
+   shorter than its cell never needs the break. A path is one code per
+   segment (check-grid.tsx, withCode): it breaks only after an inner "/" or
+   "#", even where the whole path would fit on the next line, and each
+   segment is still one unit. */
 :is(.check-cell-title, .check-cell-meta) code {
   font-family: var(--mono);
-  /* The label step: a token sets as one unit, and at the 16px title
-     size "prefers-reduced-motion" overran its cell at 1088px. */
+  /* The label step: a token, or one segment of a path, sets as one unit,
+     and at the 16px title size "prefers-reduced-motion" overran its cell
+     at 1088px. */
   font-size: var(--text-label);
   font-weight: 500;
   letter-spacing: 0;
