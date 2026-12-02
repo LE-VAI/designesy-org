@@ -6,6 +6,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**The score bars have room at phone widths** (the site; no version
+moves). Each row of a score result names a category, draws its score
+as a bar, and prints the number. On a phone the bar got what the name
+and the number left: none at all below viewport width 313 on the score
+form (/ and /score/lovable), 8px at 320, and none at any phone width
+up to 390 with the text set to 20px.
+
+### Fixed (results list)
+
+- **On a narrow list the bar takes its own line under the name**
+  (`.rs-row` and `.rs-bar` in `app/globals.css`, under a list width of
+  19.5rem, read from the list itself, `.rs-listwrap`): the name and the
+  number share the first line, the bar runs the row's width under them,
+  and the count line stays last. The name column takes its full 11rem
+  before the bar gets any room, which is what emptied it.
+
+### Not changed (results list)
+
+- From a list width of 19.5rem the row is unchanged, and its bar is
+  64px or more. Every desktop layout keeps its place, the narrowest
+  being the home page's list at 1130 (317.6px wide).
+- The legend, the count lines and the numbers are where they were.
+
+Caveats: measured in headless Chromium 153 on Windows 11 as a phone
+(device pixel ratio 2, touch), dark theme, with the results gate's own
+mocked result; Safari, Firefox and real devices were not measured.
+
 **The engine's name and state never collide at phone widths** (the
 site; no version moves). Each engine page's instrument has a title bar
 with the engine's name on the left and its state on the right ("73

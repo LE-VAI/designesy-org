@@ -12910,6 +12910,7 @@ select {
   display: grid;
   gap: var(--space-12);
   min-width: 0;
+  container: rslist / inline-size;
 }
 /* Four keys on one line in the 311px a 390 phone gives the score form. At
    the 12.8px text floor the 8px gap and 6px swatch margin wrapped it, and
@@ -13028,6 +13029,21 @@ button.rs-row:focus-visible {
   grid-column: 1 / -1;
   font: 400 var(--text-label)/1.35 var(--sans);
   color: var(--muted);
+}
+/* A narrow list puts the bar on its own line under the name. The name
+   column takes its full 11rem before the bar gets any room, so a list under
+   19.5rem left the bar 8px at 320 and none at 280. Under the name it runs the
+   row's width; from 19.5rem the row keeps one line and the bar 64px or more.
+   The list's own width decides, so the two-column layout is unchanged. */
+@container rslist (width < 19.5rem) {
+  .rs-row {
+    grid-template-columns: minmax(0, 1fr) 2.5rem;
+  }
+  .rs-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-block: var(--space-4) var(--space-2);
+  }
 }
 
 /* From 900px wide (the approved B′): readout left, list right, the readout
