@@ -843,6 +843,7 @@ export default function MethodologyPage() {
                   <DataTable
                     caption="The seven originality credits: what is detected and the points it earns."
                     head={['Credit', 'Detection', 'Points']}
+                    stack="rows"
                     rows={ORIGINALITY.map((o) => [
                       <span key="o">
                         <code>{o.id}</code>{` ${o.name}`}

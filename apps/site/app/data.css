@@ -286,6 +286,21 @@
   }
 }
 
+/* A narrow strip: a third of the row cannot hold the longest label, and
+   "Conditional" ran into "Categories". The rail strip goes two to a row,
+   with the hairline before each second figure. */
+@container dxstats (width < 20rem) {
+  .dx-stats.dx-stats-rail > div:nth-child(n) {
+    grid-column: span 6;
+  }
+  .dx-stats.dx-stats-rail > div:nth-child(odd)::before {
+    content: none;
+  }
+  .dx-stats.dx-stats-rail > div:nth-child(even)::before {
+    content: "";
+  }
+}
+
 .dx-stats dd small {
   margin-left: var(--space-4);
   font: 500 var(--text-label)/1 var(--sans);
@@ -1417,6 +1432,7 @@
   line-height: var(--leading-note);
   color: var(--muted);
   text-wrap: pretty;
+  overflow-wrap: break-word;
 }
 
 .dx-defs a {
