@@ -383,24 +383,20 @@
 }
 
 /* Narrow bench: the target pill steps out (the page header names the host),
-   so the app's name and the state share one row and never collide. */
+   and the bar wraps by content. The name and the state share a row while
+   both fit; when they do not, the state takes a second row, so the lamp
+   never sits on the name. */
 @container cs-bench (width < 36rem) {
   .cs-inst-target {
     display: none;
   }
-}
-
-/* A 320px phone: the name and the state ("Build verification", "9 tests ·
-   2026-07-13") need 283px of the bar's 256, so the state takes a second
-   row. From a 20rem panel (a 352px viewport) they share one. */
-@container cs-bench (width < 20rem) {
   .cs-inst-bar {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--space-6);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6) var(--space-12);
     padding-block: var(--space-12);
-  }
-  .cs-inst-state {
-    justify-self: start;
   }
 }
 
@@ -1314,6 +1310,7 @@
    so a phone line never holds one stray word ("domains", "skip"). A segment
    wider than its line (a 320px phone) still breaks rather than overflow. */
 .work-row-readout {
+  min-width: 0;
   font: 500 var(--text-label)/1.35 var(--mono);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
