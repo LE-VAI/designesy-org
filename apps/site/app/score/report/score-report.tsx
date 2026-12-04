@@ -571,7 +571,7 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
         <p className="report-version">
           Report generated against design system contract {CONTRACT_VERSION} · {scored} of {total} checks scored
         </p>
-        <p className="report-caveat" style={{ fontSize: '0.78rem', color: 'var(--muted-dim)', lineHeight: 1.5, marginTop: '0.5rem', maxWidth: '64ch' }}>
+        <p className="report-caveat" style={{ fontSize: 'var(--text-label)', color: 'var(--muted-dim)', lineHeight: 1.5, marginTop: '0.5rem', maxWidth: '64ch' }}>
           A high score means the site ships the contract primitives the engine
           can detect: token architecture, motion hygiene, accessibility,
           typography discipline. It does{' '}
@@ -579,7 +579,7 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
           design is good. Conformance &ne; quality. A site can pass every check and
           still be mediocre, or fail many and still be excellent. The score is a{' '}
           <em>calibration point</em> for your own judgment. See the{' '}
-          <a href="/methodology#what-engine-measures" style={{ color: 'var(--signal-text)' }}>methodology</a>{' '}
+          <a href="/methodology#what-engine-measures" style={{ color: 'var(--signal-text)', textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '0.15em' }}>methodology</a>{' '}
           for what the engine can and cannot measure.
         </p>
         {/* After the caveat that the score calibrates judgment: a person can
