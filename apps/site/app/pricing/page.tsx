@@ -301,7 +301,7 @@ export default function PricingPage() {
             difference is monitoring, history, and infrastructure.
           </div>
           {/* The table sits in one rimmed reading surface, the FAQ's. */}
-          <div className="pricing-compare-wrap">
+          <div className="pricing-compare-wrap" data-scroll-region="Feature comparison">
             <table className="pricing-compare">
               <thead>
                 <tr>

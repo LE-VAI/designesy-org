@@ -597,6 +597,11 @@ html[data-motion="paused"] .pricing-faq-q::after {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
+
+  .pricing-compare-wrap:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
 }
 
 /* The Designesy Review, the one-time offer under the tiers (and the terms
