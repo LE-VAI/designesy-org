@@ -214,6 +214,7 @@
   line-height: var(--leading-prose);
   color: var(--muted);
   text-wrap: pretty;
+  overflow-wrap: break-word;
 }
 
 /* Capped like the rationale above it: uncapped, this full sentence ran 108
