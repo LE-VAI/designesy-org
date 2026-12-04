@@ -2912,6 +2912,11 @@ html[data-motion="paused"] :is(.surface-card, .pillar-grid > .pillar)::after {
   position: relative;
   padding-block: var(--space-5);
 }
+.lab-crumb::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 2.75rem) / 2 - 1px));
+}
 .lab-crumb::after {
   content: "";
   position: absolute;

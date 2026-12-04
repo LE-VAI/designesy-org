@@ -248,8 +248,18 @@
 }
 
 .mcp-tools .row-side-line {
+  position: relative;
   display: block;
   overflow-wrap: anywhere;
+}
+
+/* A row's one source link takes the whole "source" line as its 44px target.
+   The row with two links keeps their 25px boxes: two overlays would meet
+   when the line wraps. */
+.mcp-tools .row-side-line > span > span:only-child > a::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 2.75rem) / 2 - 1px)) 0;
 }
 
 .mcp-key {

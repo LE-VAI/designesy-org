@@ -673,6 +673,7 @@
   "|.lab-card:active",
   "|.lab-crumb",
   "|.lab-crumb:after",
+  "|.lab-crumb:before",
   "|.lab-grid",
   "|.lab-meta",
   "|.lab-meta-item",
