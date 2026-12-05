@@ -911,7 +911,7 @@ html[data-motion="paused"] .vc-glow {
      meter narrower than its twenty cells draws them narrower (see .hm-meter). */
   --hm-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' preserveAspectRatio='none' width='12' height='12'%3E%3Crect width='9' height='12' rx='2.25'/%3E%3C/svg%3E");
   display: grid;
-  gap: 0.7rem;
+  gap: 0.55rem;
   /* In the health panel's flex column (home.css) the rack takes the height
      left under the head, and spare height goes between the meters, never
      below the last one: the rack spans the panel, which spans the cells'
@@ -1037,53 +1037,10 @@ html[data-motion="paused"] .vc-glow {
 /* What the rack leaves out, and the run it came from: small print under the
    meters, in the panel's unit colour. */
 .home-health-note {
-  margin: var(--space-16) 0 0;
+  margin: var(--space-12) 0 0;
   font-size: var(--text-label);
-  line-height: var(--leading-prose);
+  line-height: 1.45;
   color: var(--muted);
-}
-
-/* --- Field cards: an icon tile names what each thing is ------------------ */
-.field-card-icon {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--radius-md);
-  color: var(--muted);
-  background: var(--lv-well);
-  box-shadow: inset 0 0 0 1px var(--lv-well-line);
-  transition:
-    color var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
-}
-
-.field-card.is-featured .field-card-icon,
-.field-card:focus-visible .field-card-icon {
-  color: var(--paper-on-signal);
-  background: linear-gradient(180deg, var(--lv-pass-a), var(--lv-pass-b));
-  box-shadow: inset 0 1px 0 var(--lv-shine-soft), 0 6px 16px -8px var(--lv-pass-glow);
-}
-
-@media (hover: hover) {
-  .field-card:hover .field-card-icon {
-    color: var(--paper-on-signal);
-    background: linear-gradient(180deg, var(--lv-pass-a), var(--lv-pass-b));
-    box-shadow: inset 0 1px 0 var(--lv-shine-soft), 0 6px 16px -8px var(--lv-pass-glow);
-  }
-}
-
-/* On the Azure tile the icon's signal dot would vanish into its own colour,
-   so there it takes the ink of the rest of the icon. */
-.field-card.is-featured .field-card-icon .sig,
-.field-card:focus-visible .field-card-icon .sig {
-  fill: currentColor;
-}
-@media (hover: hover) {
-  .field-card:hover .field-card-icon .sig {
-    fill: currentColor;
-  }
 }
 
 /* --- The static headline wraps like text ---------------------------------

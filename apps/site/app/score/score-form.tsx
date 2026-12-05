@@ -651,7 +651,7 @@ export function ScoreForm({
   return (
     <div className="score-form">
       <EngineBar
-        fields={[{ value: url, onChange: setUrl, label: 'Site URL to score', placeholder: 'Any public URL, like stripe.com' }]}
+        fields={[{ value: url, onChange: setUrl, label: 'Site URL to score', placeholder: 'Any URL, like stripe.com' }]}
         onSubmit={() => void runScore(normalizeInput(url))}
         busy={status === 'loading'}
         go={hero ? 'Score' : 'Score it'}
