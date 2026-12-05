@@ -1,9 +1,9 @@
 {
   "$comment": "Written by `npm run update-contract-lock` in apps/site. Do not edit by hand: scripts/check-contract-lock.js says what the hash covers and excludes. A new hash goes with a new version.",
   "contract": "designesy.design-system",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "scheme": 1,
-  "sha256": "c9f2456ae5618511ab84a1e99c95cbf8b7a66cb40da7375df3f808e738264998",
+  "sha256": "40cc8fe48c2286077de3d98ab6e7d30d35089b80638566be172f0798d929a98a",
   "excluded": [
     "adoption_history",
     "full_contract_url",
@@ -24,7 +24,7 @@
     "acoustic": "ba4d6f3a6f2dd5093fb1491b97c23da69713cfed8b83f8dc727c239d0c00884b",
     "anti_patterns": "ee6473030d14bb0ed06311f737b55d60317b8f0d961a671cb319796319c06a3a",
     "cadence": "fc9f6e98f6f73ae4a455903b55f00a07062f71fb50f86df1a9dddd9ba54be76d",
-    "colors": "75c05abd894c8dc6ecafd6982e812f783a49af9f5a99f818f350272c3cf0d3d6",
+    "colors": "48706fff23e9dd7dc6e4dfa7d600228b795593c742fd4f35c01d40c12d21573c",
     "components": "2bc979d1d17dac93ef3bd71a964cbdb894cafe193771e4f30a8f577cc622cba1",
     "copywriting": "038245754edd6a9977a50e7d9d1dbf3afae6684bfa95973ac2a60fa3479a2253",
     "implementation": "38b471e9f4c68b99a22d7a5c590c32a650c11e59d446247457cdde13b462ae74",

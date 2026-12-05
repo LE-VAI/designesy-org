@@ -229,7 +229,7 @@
   position: relative;
   border-radius: var(--radius-xl);
   background: var(--mat-instrument);
-  box-shadow: var(--elev-2);
+  box-shadow: var(--specular), var(--elev-2);
 }
 
 /* The rim: a 1px top-lit edge on a masked layer, plus the hairline of light
@@ -443,7 +443,9 @@
 
 .vc-cell.is-warn::before {
   background: linear-gradient(180deg, var(--lv-warn-a), var(--lv-warn-b));
-  box-shadow: inset 0 1px 0 var(--lv-shine);
+  box-shadow:
+    inset 0 1px 0 var(--lv-shine),
+    0 0 12px -4px color-mix(in srgb, var(--lv-warn-a) 55%, transparent);
 }
 
 .vc-cell.is-fail::before {
@@ -1096,6 +1098,16 @@ html[data-motion="paused"] .vc-glow {
 }
 
 @media (max-width: 560px) {
+  .home .home-hero {
+    padding-block: var(--space-24) var(--home-rhythm);
+  }
+  .home .home-hero .hero-title {
+    margin-bottom: var(--space-12);
+  }
+  .home .home-hero .hero-sub {
+    margin-bottom: var(--space-16);
+    font-size: var(--text-body);
+  }
   .home .hero-display {
     font-size: var(--text-home-hero-phone);
     line-height: var(--leading-heading);
@@ -1103,7 +1115,6 @@ html[data-motion="paused"] .vc-glow {
   .home .hero-display-line {
     text-wrap: balance;
   }
-
 }
 
 

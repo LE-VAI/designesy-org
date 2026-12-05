@@ -30,6 +30,7 @@ import {
   SELF_MEASURED_ON,
   MEASURED_CONTRACT_VERSION,
   SELF_COUNTS,
+  SELF_CATEGORY_SCORES,
 } from './hero-stats';
 
 // ISR: the homepage is statically rendered and cached at the Vercel edge,
@@ -383,7 +384,7 @@ const PRINCIPLES = [
 const listOf = (items: string[]) =>
   items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 const HEALTH_NOTE = [
-  `Category scores for designesy.org from its own engine (${SELF_CATEGORY_ENGINE}).`,
+  `Category scores for designesy.org from its own engine (${SELF_CATEGORY_ENGINE}): overall ${SELF_GRADE} ${SELF_SCORE}% after craft-signal lift (${SELF_COUNTS.warn} typography warnings).`,
   SELF_BROWSER_ONLY.length > 0 ? `${listOf(SELF_BROWSER_ONLY)} need a browser, so they are not scored here.` : '',
   SELF_NOT_RECORDED.length > 0 ? `The batch does not record ${listOf(SELF_NOT_RECORDED)} by category.` : '',
 ]
@@ -440,6 +441,7 @@ export default function HomePage() {
                 H1 opens the page, with no badge above it. */}
             <div id="score" className="score-hero-input">
               <ScoreForm
+                hero
                 noteAfter={
                   <Link
                     className="home-hero-held"
@@ -465,6 +467,7 @@ export default function HomePage() {
             pass={SELF_COUNTS.pass}
             warn={SELF_COUNTS.warn}
             fail={SELF_COUNTS.fail}
+            categoryScores={SELF_CATEGORY_SCORES}
           />
 
         </PlayWhenVisible>

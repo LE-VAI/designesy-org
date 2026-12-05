@@ -64,6 +64,10 @@ export const SELF_COUNTS = {
   fail: selfRow().fail ?? 0,
 };
 
+/** The self row's per-category verdict breakdown, read from the same batch run
+ *  so the hero console and the Section 4 category rack share one source of truth. */
+export const SELF_CATEGORY_SCORES = selfRow().categoryScores ?? {};
+
 // The contract version the self-score above was MEASURED against, in display
 // form. It is the version the scoring run recorded (seed.ts,
 // LEADERBOARD_VERSION), not the registry's current CONTRACT_VERSION: a contract

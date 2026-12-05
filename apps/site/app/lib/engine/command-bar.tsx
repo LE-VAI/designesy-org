@@ -124,6 +124,9 @@ export function EngineBar({
   goBusy,
   note,
   choices,
+  buoyant = false,
+  hideArrow = false,
+  starters,
 }: {
   fields: Field[];
   onSubmit: () => void;
@@ -134,6 +137,12 @@ export function EngineBar({
   note?: ReactNode;
   /** Segmented choices, drawn above the status line. */
   choices?: ReactNode;
+  /** Single-surface buoyant command bar with slim secondary rail below. */
+  buoyant?: boolean;
+  /** Omit the trailing arrow glyph on the primary submit key. */
+  hideArrow?: boolean;
+  /** Optional 1-click starter hosts that populate the first field without submitting. */
+  starters?: readonly string[];
 }) {
   const id = useId();
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
@@ -193,9 +202,21 @@ export function EngineBar({
       : { tone: 'note', text: note };
 
   const pair = fields.length > 1;
+  const firstField = fields[0];
+  const currentHost = firstField
+    ? firstField.value.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase()
+    : '';
+
+  const pickStarter = (host: string) => {
+    if (!firstField || busy) return;
+    setActive(0);
+    if (refused?.i === 0) setRefused(null);
+    firstField.onChange(host);
+    inputs.current[0]?.focus();
+  };
 
   return (
-    <form className={`eg-bar${pair ? ' is-pair' : ''}`} onSubmit={submit} noValidate aria-busy={busy}>
+    <form className={`eg-bar${pair ? ' is-pair' : ''}${buoyant ? ' is-buoyant' : ''}`} onSubmit={submit} noValidate aria-busy={busy}>
       <div className="eg-bar-line">
         {fields.map((f, i) => (
           <label className="eg-bar-field" key={f.label} data-invalid={refused?.i === i || undefined}>
@@ -231,9 +252,11 @@ export function EngineBar({
           {/* Both labels hold the key's width, so it never resizes mid-run. */}
           <span className="eg-go-l" aria-hidden={busy || undefined}>
             {go}
-            <svg className="eg-go-glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 10h11M11 5.5 15.5 10 11 14.5" />
-            </svg>
+            {!hideArrow && (
+              <svg className="eg-go-glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 10h11M11 5.5 15.5 10 11 14.5" />
+              </svg>
+            )}
           </span>
           <span className="eg-go-l is-busy" aria-hidden={!busy || undefined}>
             <i className="eg-go-spin" aria-hidden="true" />
@@ -242,7 +265,36 @@ export function EngineBar({
         </button>
       </div>
       <div className="eg-bar-foot">
-        {choices}
+        {buoyant && (starters?.length || choices) ? (
+          <div className="eg-bar-rail">
+            {starters && starters.length > 0 && (
+              <div className="eg-starters" role="group" aria-label="Example sites">
+                <span className="eg-starters-label" aria-hidden="true">Try</span>
+                {starters.map((host) => {
+                  const selected = currentHost === host.toLowerCase();
+                  return (
+                    <button
+                      key={host}
+                      type="button"
+                      className="eg-starter-chip"
+                      aria-pressed={selected}
+                      disabled={busy}
+                      onClick={() => pickStarter(host)}
+                      data-cuelume-hover="tick"
+                      data-cuelume-press="tick"
+                    >
+                      <span className="sr-only">Try </span>
+                      {host}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {choices}
+          </div>
+        ) : (
+          choices
+        )}
         {/* The note keeps its place while a live line stands over it, so the
             first keystroke never changes the bar's height. The status is a
             bar, not a paragraph: it spans the foot (it carries the slab's
@@ -310,12 +362,16 @@ export function Segmented<T extends string>({
   value,
   onChange,
   disabled,
+  compact = false,
+  hideHint = false,
 }: {
   label: string;
   options: { value: T; label: string; hint?: ReactNode }[];
   value: T;
   onChange: (v: T) => void;
   disabled?: boolean;
+  compact?: boolean;
+  hideHint?: boolean;
 }) {
   const id = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -333,7 +389,7 @@ export function Segmented<T extends string>({
   };
   const hint = options[at]?.hint;
   return (
-    <div className="eg-seg">
+    <div className={`eg-seg${compact ? ' is-compact' : ''}`}>
       <span className="eg-seg-label" id={`${id}-l`}>
         {label}
       </span>
@@ -355,6 +411,7 @@ export function Segmented<T extends string>({
             role="radio"
             aria-checked={o.value === value}
             aria-describedby={o.hint ? `${id}-d${i}` : undefined}
+            title={typeof o.hint === 'string' ? o.hint : undefined}
             tabIndex={o.value === value ? 0 : -1}
             className="eg-seg-opt"
             onClick={() => onChange(o.value)}
@@ -372,7 +429,7 @@ export function Segmented<T extends string>({
           </span>
         ) : null,
       )}
-      {hint && (
+      {hint && !hideHint && (
         <p className="eg-seg-hint" aria-hidden="true">
           {hint}
         </p>

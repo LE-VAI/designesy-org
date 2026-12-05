@@ -76,9 +76,18 @@ const pc = (x: number) => `${(Math.min(1, Math.max(0, x)) * 100).toFixed(3)}%`;
 type Cell = { id: string; item: string; category: string; status: Status; k: number };
 type Row = { category: string; cells: Cell[]; kLast: number };
 
-function layout(pass: number, warn: number, fail: number) {
+type CategoryCounts = { pass: number; warn: number; fail: number; score?: number | null };
+
+function layout(
+  pass: number,
+  warn: number,
+  fail: number,
+  categoryScores?: Record<string, CategoryCounts>
+) {
   const auto = CHECKS.filter((c) => c.type === 'auto').length;
-  const reconciled = pass === auto && warn === 0 && fail === 0;
+  const countsMatch =
+    pass >= 0 && warn >= 0 && fail >= 0 && pass + warn + fail === auto;
+
   const cats: string[] = [];
   for (const c of CHECKS) if (!cats.includes(c.category)) cats.push(c.category);
   const grouped = cats
@@ -88,15 +97,83 @@ function layout(pass: number, warn: number, fail: number) {
         b.checks.length - a.checks.length ||
         (CATEGORY_WEIGHTS[b.category] ?? 0) - (CATEGORY_WEIGHTS[a.category] ?? 0)
     );
+
+  // Reconcile per-category when warnings or failures exist, without inventing
+  // which category warned. A category present in categoryScores must match its
+  // automated check count; categories omitted from the batch ring only resolve
+  // when all remaining warnings and failures are already accounted for.
+  let reconciled = countsMatch && warn === 0 && fail === 0;
+  const categoryBudgets = new Map<string, { pass: number; warn: number; fail: number }>();
+
+  if (countsMatch && !reconciled && categoryScores) {
+    let coveredAuto = 0;
+    let coveredPass = 0;
+    let coveredWarn = 0;
+    let coveredFail = 0;
+    let valid = true;
+
+    for (const { category, checks } of grouped) {
+      const catAuto = checks.filter((c) => c.type === 'auto').length;
+      if (catAuto === 0) continue;
+      const rec = categoryScores[category];
+      if (!rec) continue;
+      if (
+        rec.pass < 0 ||
+        rec.warn < 0 ||
+        rec.fail < 0 ||
+        rec.pass + rec.warn + rec.fail !== catAuto
+      ) {
+        valid = false;
+        break;
+      }
+      categoryBudgets.set(category, { pass: rec.pass, warn: rec.warn, fail: rec.fail });
+      coveredAuto += catAuto;
+      coveredPass += rec.pass;
+      coveredWarn += rec.warn;
+      coveredFail += rec.fail;
+    }
+
+    const remAuto = auto - coveredAuto;
+    const remPass = pass - coveredPass;
+    const remWarn = warn - coveredWarn;
+    const remFail = fail - coveredFail;
+    if (
+      valid &&
+      remPass >= 0 &&
+      remWarn === 0 &&
+      remFail === 0 &&
+      remPass === remAuto
+    ) {
+      reconciled = true;
+    }
+  }
+
   let k = 0;
   const rows: Row[] = grouped.map(({ category, checks }) => {
-    const cells = checks.map((c) => ({
-      id: c.id,
-      item: c.item,
-      category,
-      status: (c.type === 'manual' ? 'manual' : reconciled ? 'pass' : 'ran') as Status,
-      k: k++,
-    }));
+    const budget = categoryBudgets.get(category);
+    let autoIdx = 0;
+    const cells = checks.map((c) => {
+      let status: Status;
+      if (c.type === 'manual') {
+        status = 'manual';
+      } else if (!reconciled) {
+        status = 'ran';
+      } else if (budget) {
+        if (autoIdx < budget.pass) status = 'pass';
+        else if (autoIdx < budget.pass + budget.warn) status = 'warn';
+        else status = 'fail';
+        autoIdx++;
+      } else {
+        status = 'pass';
+      }
+      return {
+        id: c.id,
+        item: c.item,
+        category,
+        status,
+        k: k++,
+      };
+    });
     return { category, cells, kLast: cells[cells.length - 1].k };
   });
   return { rows, cells: rows.flatMap((r) => r.cells), reconciled };
@@ -249,6 +326,7 @@ export function VerifyConsole({
   pass,
   warn,
   fail,
+  categoryScores,
 }: {
   host: string;
   score: number;
@@ -258,8 +336,9 @@ export function VerifyConsole({
   pass: number;
   warn: number;
   fail: number;
+  categoryScores?: Record<string, CategoryCounts>;
 }) {
-  const { rows, cells, reconciled } = layout(pass, warn, fail);
+  const { rows, cells, reconciled } = layout(pass, warn, fail, categoryScores);
   const n = cells.length;
   const { css, tally, logEnd } = choreography(rows, cells);
   const scoreText = Number.isInteger(score) ? String(score) : score.toFixed(1);
@@ -411,7 +490,11 @@ export function VerifyConsole({
       </div>
       <figcaption className="vc-caption">
         <span>
-          This site, scored by its own engine against contract {contract}: {scoreText}%, grade {grade}.
+          This site, scored by its own engine against contract {contract}: {scoreText}%, grade {grade}
+          {reconciled && warn > 0 && fail === 0
+            ? ` (${pass} pass, ${warn} warn; craft lift caps the total at 100%)`
+            : ''}
+          .
         </span>
         <span className="vc-caption-meta">Measured {measured}</span>
       </figcaption>

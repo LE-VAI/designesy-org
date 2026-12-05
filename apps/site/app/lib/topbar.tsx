@@ -273,9 +273,9 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
             </nav>
             <CommandPalette />
             <SensesMenu />
-            {/* One primary action, verb-first. Hidden on /score itself, where
-                the form is the page. */}
-            {!pathname.startsWith('/score') && (
+            {/* One primary action, verb-first. Hidden on / (where the hero command
+                bar is the unmistakable primary CTA) and /score (where the form is the page). */}
+            {pathname !== '/' && !pathname.startsWith('/score') && (
               <Link
                 href="/score"
                 className="topbar-cta"

@@ -87,14 +87,13 @@
      5-minute reading session. */
   --ink: #f5f5f7;
   --muted: #a0a0a0;
-  --muted-dim: #7d7d7d;
-  --paper: #010102;
-  /* 3-step surface ladder — hierarchy via surface lift, not drop shadows.
-     Each step is a deliberate plane; cards lift off paper, raised lifts
-     off cards. Matches Linear's 4-step ladder philosophy. */
-  --surface: #0a0a0c;
-  --surface-raised: #121216;
-  --surface-lifted: #16161b;
+  --muted-dim: #848790;
+  --paper: #07080B;
+  /* 4-step architectural charcoal surface ladder — hierarchy
+     via tonal plane separation and top-edge light, not flat void black. */
+  --surface: #0E1015;
+  --surface-raised: #14171F;
+  --surface-lifted: #181B22;
   --surface-soft: rgba(255, 255, 255, 0.03);
   --surface-hover: rgba(255, 255, 255, 0.06);
 
@@ -393,7 +392,7 @@
      --signal-glow uses the existing --signal-light value in rgba form.
      --signal-gradient is for borders/focus only, NOT button fill (v22). */
   --surface-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
-  --surface-card-gradient: linear-gradient(135deg, #0d0d11 0%, var(--surface) 100%);
+  --surface-card-gradient: linear-gradient(135deg, #13161D 0%, var(--surface) 100%);
   --inner-light: inset 0 1px 0 rgba(255, 255, 255, 0.055);
   --signal-glow: 0 0 60px rgba(54, 167, 255, 0.18), 0 0 24px rgba(54, 167, 255, 0.28);
   /* Azure to Teal, on black or white grounds only; one per view. */
@@ -551,7 +550,7 @@
      opacity crossfades; a gradient is never transitioned. */
   --rim: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.05) 38%, rgb(255 255 255 / 0.03));
   --rim-hot: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.08) 38%, rgb(255 255 255 / 0.05));
-  --specular: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --specular: inset 0 1px 0 rgb(255 255 255 / 0.085);
   /* Elevation. One light, straight down: every x offset is 0, and offset and
      blur double per layer while each layer's alpha stays low.
      1 reading cards · 2 instruments and paired panels · 3 floating controls ·
@@ -642,15 +641,15 @@ read-along {
      formula against the actual surfaces, not #ffffff. */
   --ink: #1a1a1e;
   --muted: #555560;
-  --muted-dim: #686872;
+  --muted-dim: #62626C;
 
-  /* Paper: warm near-white with faint blue cast (same hue as dark paper) */
-  --paper: #fbfbfc;
+  /* Paper: warm studio mineral — clean separation against pure white elevated planes */
+  --paper: #F7F7F5;
 
-  /* 3-step surface ladder inverted — white planes, subtle gray lifts */
+  /* 4-step studio mineral surface ladder — crisp white elevated sheets over warm mineral */
   --surface: #ffffff;
-  --surface-raised: #f5f5f7;
-  --surface-lifted: #ececf0;
+  --surface-raised: #F2F2EE;
+  --surface-lifted: #ECECE8;
   --surface-soft: rgba(0, 0, 0, 0.03);
   --surface-hover: rgba(0, 0, 0, 0.05);
 
@@ -741,7 +740,7 @@ read-along {
 
   /* Surface depth vocabulary adapted for light */
   --surface-gradient: linear-gradient(180deg, rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.005));
-  --surface-card-gradient: linear-gradient(135deg, #fafafc 0%, var(--surface) 100%);
+  --surface-card-gradient: linear-gradient(135deg, #ffffff 0%, #f9f9f7 100%);
   --inner-light: inset 0 1px 0 rgba(0, 0, 0, 0.04);
   --signal-glow: 0 0 60px rgba(54, 167, 255, 0.08), 0 0 24px rgba(54, 167, 255, 0.12);
 
@@ -771,7 +770,7 @@ read-along {
   /* The brief gives only the hot top (white at 1) and ring (navy .16); the
      40% stop keeps --rim's own ratio between the two. */
   --rim-hot: linear-gradient(180deg, rgb(255 255 255 / 1), rgb(0 25 51 / 0.12) 40%, rgb(0 25 51 / 0.16));
-  --specular: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --specular: inset 0 1px 0 rgb(255 255 255 / 0.92);
   --elev-1: 0 1px 1px rgb(1 40 76 / 0.06), 0 2px 4px rgb(1 40 76 / 0.05);
   --elev-2: 0 1px 1px rgb(1 40 76 / 0.06), 0 4px 8px -2px rgb(1 40 76 / 0.07), 0 12px 24px -8px rgb(1 40 76 / 0.09);
   --elev-3: 0 2px 2px rgb(1 40 76 / 0.05), 0 8px 16px -4px rgb(1 40 76 / 0.07), 0 24px 48px -12px rgb(1 40 76 / 0.1), 0 48px 96px -32px rgb(1 40 76 / 0.14);
@@ -887,75 +886,27 @@ body {
 }
 
 /* ==========================================================================
-   Background texture (Kimi K3 Stage 4)
+   Directional OKLCH atmosphere
    ==========================================================================
-   Two layered pseudo-elements behind everything on <body>:
-     ::before — faint technical grid that fades with a radial mask. Gives
-                "precision" feel without a heavy blueprint look.
-     ::after  — SVG feTurbulence noise at 2% opacity with overlay blend.
-                Kills the "too-clean AI render" feel that plagues flat
-                dark themes. Static (no animation) so prefers-reduced-motion
-                is not implicated.
-   Also inject a soft signal gradient mesh into the hero via .hero background.
-   Both are decorative: pointer-events: none + position: fixed + z-index 0,
-   content sits naturally above via existing stacking context. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--ink) 3%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--ink) 3%, transparent) 1px, transparent 1px);
-  background-size: 56px 56px;
-  /* Over-faded mask: the ellipse is far larger than any viewport (250%×190%)
-     and hits fully-transparent at 55%, well inside its far edge. Because the
-     fully-transparent zone always starts beyond the visible frame — whatever
-     the zoom level or aspect ratio — the grid fades out with no visible seam.
-     Tight ellipses (e.g. 120%×80%) show their transparent edge inside the
-     frame on ultra-wide zoomed-out viewports; the oversized ellipse can't. */
-  mask-image: radial-gradient(ellipse 250% 190% at 50% -10%, black 18%, transparent 55%);
-  -webkit-mask-image: radial-gradient(ellipse 250% 190% at 50% -10%, black 18%, transparent 55%);
-}
-
-/*
-  Ambient signal wash — viewport-pinned, cutoff-proof
-  ---------------------------------------------------
-  The signal glow that used to be painted on .hero as a percentage-sized
-  background-image. That bounding-box approach showed a hard edge when the
-  hero's aspect went extreme under browser zoom-out (the CSS viewport
-  shrinks, the hero compresses, and a percentage gradient's fade lands
-  inside the visible frame).
-
-  Now it lives on its own fixed, full-viewport layer (z-index 0, behind
-  content just like the grid + noise). Sizing is in vmax — a viewport unit,
-  not a percentage of the element — and each radial reaches fully
-  transparent at 55% of its radius, far inside the farthest viewport edge.
-  Result: the wash is always present and always seamless, at any zoom from
-  deep zoom-out to 400% zoom-in, on mobile and desktop. Decorative only:
-  pointer-events none, static (no animation) so reduced-motion is not
-  implicated. */
+   A single, wide-radius directional OKLCH ambient light plane anchored softly
+   behind the hero centerpiece with a bottom mask dissolve into Section 2.
+   Replaces the 56px technical graph-paper wireframe grid and full-viewport
+   tiled noise overlay. Static (no animation), so prefers-reduced-motion and
+   html[data-motion="paused"] stay unaffected. */
 .ambient-signal {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-image:
-    radial-gradient(circle 110vmax at 76% 12%, color-mix(in srgb, var(--signal-light) 5%, transparent), transparent 55%),
-    radial-gradient(circle 95vmax at 16% 78%, color-mix(in srgb, var(--signal-light) 2%, transparent), transparent 60%);
+  background-image: radial-gradient(
+    ellipse 92% 58% at 50% -6%,
+    oklch(0.64 0.16 251 / 0.14),
+    oklch(0.54 0.10 245 / 0.045) 42%,
+    transparent 74%
+  );
   background-repeat: no-repeat;
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.025;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 54%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 54%, transparent 100%);
 }
 
 a {
@@ -1054,9 +1005,21 @@ p {
   max-width: var(--shell-outer);
   margin: 0 auto;
   padding: 0 max(var(--shell-gutter), env(safe-area-inset-right)) 0 max(var(--shell-gutter), env(safe-area-inset-left));
-  /* Lift above body's fixed background texture layers (Stage 4) */
+  /* Lift above fixed ambient layer */
   position: relative;
   z-index: 1;
+}
+
+/* Quiet architectural border-x viewport rails framing the main shell where
+   side gutters exist. Drawn via zero-layout-cost hairline shadows so the
+   content box (--maxw-shell) and g12 7-line seam stay exact. */
+@media (min-width: 1240px) {
+  main.site-shell,
+  footer.site-shell {
+    box-shadow:
+      -1px 0 0 color-mix(in srgb, var(--line) 55%, transparent),
+      1px 0 0 color-mix(in srgb, var(--line) 55%, transparent);
+  }
 }
 
 /* The 12-column region. Any region that holds surfaces side by side or stacked
@@ -1242,24 +1205,14 @@ p {
   }
 }
 
-/* Light-mode ambient signal wash — subtle blue tint on light surface */
+/* Light-mode ambient signal plane — subtle warm-cool Azure depth over studio mineral */
 [data-theme="light"] .ambient-signal {
-  background-image:
-    radial-gradient(circle 110vmax at 76% 12%, color-mix(in srgb, var(--signal) 3%, transparent), transparent 55%),
-    radial-gradient(circle 95vmax at 16% 78%, color-mix(in srgb, var(--signal) 2%, transparent), transparent 60%);
-}
-
-/* Light-mode grid: dark lines instead of white */
-[data-theme="light"] body::before {
-  background-image:
-    linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
-}
-
-/* Light-mode noise: multiply blend with slightly higher opacity for visibility */
-[data-theme="light"] body::after {
-  opacity: 0.04;
-  mix-blend-mode: multiply;
+  background-image: radial-gradient(
+    ellipse 90% 54% at 50% -8%,
+    oklch(0.70 0.12 251 / 0.11),
+    oklch(0.84 0.04 245 / 0.04) 44%,
+    transparent 72%
+  );
 }
 
 /* Mobile nav trigger — hidden on desktop, shown at ≤720px */
@@ -7830,6 +7783,7 @@ html:not(.js-ready) .demo-stagger-bar {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
+  box-shadow: var(--specular), var(--elev-1);
   text-decoration: none;
   color: inherit;
   transition: transform 160ms var(--ease-out), border-color 0.2s var(--ease),
@@ -14688,12 +14642,12 @@ button.rs-row:focus-visible {
    so the capsule's backdrop root and blur do not change
    (scripts/check-glass-blur.js). Change a backdrop layer, change it here. */
 .topbar::before {
-  --scrim-grid: color-mix(in srgb, var(--ink) 3%, transparent);
-  --scrim-wash-a: color-mix(in srgb, var(--signal-light) 5%, transparent);
-  --scrim-wash-b: color-mix(in srgb, var(--signal-light) 2%, transparent);
-  /* The dark grain (2.5% overlay) moves this paper by zero levels. */
-  --scrim-grain: none;
-  --scrim-grain-blend: normal;
+  --scrim-wash: radial-gradient(
+    ellipse 92% 58vh at 50% -6vh,
+    oklch(0.64 0.16 251 / 0.14),
+    oklch(0.54 0.10 245 / 0.045) 42%,
+    transparent 74%
+  );
   content: "";
   position: absolute;
   inset: 0 0 auto;
@@ -14701,28 +14655,21 @@ button.rs-row:focus-visible {
   /* The bar's padding-top (the gap, or the notch), plus the fade. */
   height: calc(max(var(--space-12), env(safe-area-inset-top)) + var(--space-8));
   background-color: var(--paper);
-  background-image:
-    var(--scrim-grain),
-    linear-gradient(var(--scrim-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--scrim-grid) 1px, transparent 1px),
-    radial-gradient(circle 110vmax at 76% 12vh, var(--scrim-wash-a), transparent 55%),
-    radial-gradient(circle 95vmax at 16% 78vh, var(--scrim-wash-b), transparent 60%);
-  background-size: 240px 240px, 56px 56px, 56px 56px, auto, auto;
-  background-repeat: repeat, repeat, repeat, no-repeat, no-repeat;
-  background-blend-mode: var(--scrim-grain-blend), normal, normal, normal, normal;
+  background-image: var(--scrim-wash);
+  background-repeat: no-repeat;
   -webkit-mask-image: linear-gradient(#000 calc(100% - var(--space-8)), transparent);
   mask-image: linear-gradient(#000 calc(100% - var(--space-8)), transparent);
   pointer-events: none;
 }
 
-/* Light: the backdrop's light grid, wash and grain (4% multiply; the grain's
-   opacity rides inside the image because a background layer has none). */
+/* Light: matches the light-mode OKLCH ambient light plane above the capsule. */
 [data-theme="light"] .topbar::before {
-  --scrim-grid: rgb(0 0 0 / 0.04);
-  --scrim-wash-a: color-mix(in srgb, var(--signal) 3%, transparent);
-  --scrim-wash-b: color-mix(in srgb, var(--signal) 2%, transparent);
-  --scrim-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-  --scrim-grain-blend: multiply;
+  --scrim-wash: radial-gradient(
+    ellipse 90% 54vh at 50% -8vh,
+    oklch(0.70 0.12 251 / 0.11),
+    oklch(0.84 0.04 245 / 0.04) 44%,
+    transparent 72%
+  );
 }
 
 /* Forced colours: the page is Canvas, so the paper is too. */
@@ -14845,6 +14792,26 @@ button.rs-row:focus-visible {
 .topbar .cmdk-trigger-kbd,
 .topbar .senses-trigger {
   color: var(--ink);
+}
+
+/* Calm topbar utility controls: ghost treatment matching nav links rather
+   than competing bordered boxes on the right edge. */
+.topbar .cmdk-trigger {
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-10);
+}
+
+.topbar .cmdk-trigger-kbd {
+  border-color: var(--line-faint);
+  background: var(--surface-soft);
+}
+
+@media (hover: hover) {
+  .topbar .cmdk-trigger:hover {
+    border-color: transparent;
+    background: var(--surface-hover);
+  }
 }
 
 /* Reduced transparency, or no backdrop-filter at all: the capsule's glass
@@ -14978,11 +14945,12 @@ html[data-motion="paused"] .topbar .topbar-right::before {
 .senses-trigger {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-8);
+  justify-content: center;
+  gap: 0;
   min-height: 2.75rem;
   min-width: 2.75rem;
-  padding: 0 var(--space-12);
-  border: 1px solid var(--line);
+  padding: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--muted);
@@ -14996,16 +14964,28 @@ html[data-motion="paused"] .topbar .topbar-right::before {
     transform var(--duration-quick) var(--ease-out);
 }
 
+.senses-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .senses.is-open .senses-trigger {
   color: var(--ink);
-  border-color: var(--line-strong);
+  border-color: var(--line-faint);
   background: var(--surface-hover);
 }
 
 @media (hover: hover) {
   .senses-trigger:hover {
     color: var(--ink);
-    border-color: var(--line-strong);
+    border-color: transparent;
     background: var(--surface-hover);
   }
 }
@@ -15647,7 +15627,7 @@ html[data-motion="paused"] :is(.back-button, .director-dock) {
   animation: none;
 }
 
-@media (min-width: 721px) and (max-width: 1679.98px) {
+@media (min-width: 721px) and (max-width: 1419.98px) {
   .back-button,
   .director-dock {
     width: 2.75rem;
@@ -15709,7 +15689,64 @@ html[data-motion="paused"] :is(.back-button, .director-dock) {
   }
 }
 
-@media (min-width: 1320px) and (max-width: 1679.98px) {
+/* Standard desktop gutter (1420 to 1679px, incl. 1440x900): compact labelled
+   "Studio" pill fits cleanly inside the 130px gutter with 20px+ clearance
+   from the shell, replacing an unlabeled quote circle. */
+@media (min-width: 1420px) and (max-width: 1679.98px) {
+  .director-dock {
+    padding: 0 var(--space-12);
+    gap: var(--space-6);
+    right: max(1rem, env(safe-area-inset-right));
+  }
+  .director-dock-label-lead {
+    display: none;
+  }
+  .back-button {
+    width: 2.75rem;
+    padding: 0;
+    gap: 0;
+    left: max(1rem, env(safe-area-inset-left));
+  }
+  .back-button-label {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    left: calc(100% + var(--space-8));
+    padding: var(--space-6) var(--space-10);
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+    background:
+      linear-gradient(var(--mat-float), var(--mat-float)) padding-box,
+      var(--rim) border-box;
+    box-shadow: var(--specular), var(--elev-2);
+    color: var(--ink);
+    font-size: var(--text-label);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-0.25rem);
+    transition: opacity var(--duration-quick) var(--ease),
+      transform var(--duration-quick) var(--ease-out);
+  }
+  .back-button:focus-visible .back-button-label {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  @media (hover: hover) {
+    .back-button:hover .back-button-label {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+  }
+  .back-button[data-quiet] .back-button-label {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (min-width: 1320px) and (max-width: 1419.98px) {
   .back-button,
   .director-dock {
     --dock-gutter: calc((100% - min(100% - 2 * var(--shell-gutter), var(--maxw-shell))) / 2);

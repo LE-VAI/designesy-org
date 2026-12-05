@@ -176,8 +176,8 @@ const themeScript = `(function(){try{var d=document.documentElement;if(d.hasAttr
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#010102' },
-    { media: '(prefers-color-scheme: light)', color: '#fbfbfc' },
+    { media: '(prefers-color-scheme: dark)', color: '#07080B' },
+    { media: '(prefers-color-scheme: light)', color: '#F7F7F5' },
   ],
   width: 'device-width',
   initialScale: 1,

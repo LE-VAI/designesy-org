@@ -58,9 +58,9 @@ export type LiveBadgeState =
 
 /** The ground and its text colours, per theme (globals.css :root and [data-theme="light"]). */
 export const BADGE_GROUND: Record<BadgeTheme, { ground: string; rim: string; ink: string; muted: string; body: '#FFFFFF' | '#010102' }> = {
-  // --paper #010102; --ink #f5f5f7; --muted #a0a0a0. The rim is the static
+  // --paper #07080B; --ink #f5f5f7; --muted #a0a0a0. The rim is the static
   // badge's (public/badge.svg).
-  dark: { ground: '#010102', rim: 'rgba(255,255,255,0.12)', ink: '#f5f5f7', muted: '#a0a0a0', body: '#FFFFFF' },
+  dark: { ground: '#07080b', rim: 'rgba(255,255,255,0.12)', ink: '#f5f5f7', muted: '#a0a0a0', body: '#FFFFFF' },
   // --surface #ffffff; --ink #1a1a1e; --muted #555560. Rim as public/badge-light.svg.
   light: { ground: '#ffffff', rim: 'rgba(0,0,0,0.12)', ink: '#1a1a1e', muted: '#555560', body: '#010102' },
 };

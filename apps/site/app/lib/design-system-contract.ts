@@ -53,13 +53,13 @@ import {
 
 export const designSystemContract = {
   id: 'designesy.design-system',
-  version: '0.4.7',
+  version: '0.4.8',
   status: 'public',
   name: 'Designesy design system',
   public_url: 'https://www.designesy.org/contracts/design-system',
   full_contract_url: 'https://www.designesy.org/contracts#design-system-contract',
   machine_url: 'https://www.designesy.org/contracts/design-system.json',
-  updated: '2026-10-12',
+  updated: '2026-12-05',
   schema_hints: {
     colors: 'primitive + semantic color roles',
     typography: 'type rules and stacks',
@@ -242,20 +242,20 @@ export const designSystemContract = {
     muted: { token: '--muted', value: '#a0a0a0', role: 'Secondary text' },
     muted_dim: {
       token: '--muted-dim',
-      value: '#7d7d7d',
-      role: 'Tertiary / meta text: 5.07:1 on paper and 4.54:1 on raised in dark (on lifted planes the dim tier rides --muted); light #686872, 5.33:1 on paper and 4.68:1 on lifted',
+      value: '#848790',
+      role: 'Tertiary / meta text: clears 4.5:1 on paper, surface and raised in dark (on lifted planes the dim tier rides --muted); light #62626C clears 4.5:1 on all four light surfaces',
     },
-    paper: { token: '--paper', value: '#010102', role: 'Page background' },
-    surface: { token: '--surface', value: '#0a0a0c', role: 'Card / panel base' },
+    paper: { token: '--paper', value: '#07080B', role: 'Page background (light: #F7F7F5 studio mineral)' },
+    surface: { token: '--surface', value: '#0E1015', role: 'Card / panel base (light: #ffffff)' },
     surface_raised: {
       token: '--surface-raised',
-      value: '#121216',
-      role: 'Elevated surface',
+      value: '#14171F',
+      role: 'Elevated surface (light: #F2F2EE)',
     },
     surface_lifted: {
       token: '--surface-lifted',
-      value: '#16161b',
-      role: 'Lifted / hover panel',
+      value: '#181B22',
+      role: 'Lifted / hover panel (light: #ECECE8)',
     },
     signal: {
       token: '--signal',
@@ -1833,6 +1833,16 @@ export const designSystemContract = {
       date: '2026-10-15',
       summary:
         'The contract declares what the site ships. Eleven color-mix() tints of contract tokens join :root and the colors: the chip text (--ok-chip, --warn-chip, --error-chip), the chip edges (--ok-rim, --warn-rim, --error-rim), the Azure washes and their edge (--signal-wash, --signal-wash-raised, --signal-rim) and two surface states (--surface-selected, --surface-raised-hover). Each keeps the mix its rules wrote, so it follows its source tokens in both themes. The radius scale gains xs (2px) and full (9999px). Every fluid type size becomes a --text-<role> token holding the exact clamp() it ships (typography.fluid, 29 roles), and every line height a --leading-<role> ratio (typography.leading, 22 roles); the 16px line of the 12.8px label step stays a length, the same ratio as the 1.25 leading. The rules read the tokens, and nothing on screen moves but two: the copied button\'s edge reads --signal-rim (45% instead of 40%, and Deep Azure in the light theme), and the status badge, the score card category, the report check status, the mini cell mark and the matrix cell read --radius-sm (4px, were 3px). The hero_wordmark prose now states the clamp the site ships. --live is retired: no stylesheet declared or read it. No check, weight or verdict changed.',
+      evidence: [
+        'https://www.designesy.org/contracts/design-system.json',
+        'https://www.designesy.org/DESIGN.md',
+      ],
+    },
+    {
+      version: '0.4.8',
+      date: '2026-12-05',
+      summary:
+        'Surface ladder and atmosphere pass. Dark surfaces lift off dead black onto a 4-step architectural charcoal ladder (--paper #07080B, --surface #0E1015, --surface-raised #14171F, --surface-lifted #181B22, with --muted-dim #848790 holding WCAG AA on paper, surface and raised). Light surfaces warm to studio mineral (--paper #F7F7F5, --surface #ffffff, --surface-raised #F2F2EE, --surface-lifted #ECECE8, with --muted-dim #62626C clearing 4.5:1 on all four surfaces). The 56px technical wireframe grid and body noise overlay give way to a single wide-radius directional OKLCH ambient light plane and quiet architectural border-x viewport rails. No check, weight or verdict changed.',
       evidence: [
         'https://www.designesy.org/contracts/design-system.json',
         'https://www.designesy.org/DESIGN.md',

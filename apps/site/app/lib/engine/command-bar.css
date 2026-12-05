@@ -413,9 +413,8 @@
   border-radius: var(--ctl-r-in);
   background: linear-gradient(180deg, var(--signal-light), var(--signal));
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--paper-white) 24%, transparent),
-    0 1px 2px color-mix(in srgb, var(--paper) 45%, transparent),
-    0 10px 24px -14px var(--signal-light);
+    inset 0 1px 0 color-mix(in srgb, var(--paper-white) 26%, transparent),
+    0 1px 2px color-mix(in srgb, var(--paper) 45%, transparent);
   color: var(--paper-on-signal);
   font: 600 var(--text-body)/1.25 var(--sans);
   letter-spacing: -0.005em;
@@ -448,11 +447,10 @@
 
 @media (hover: hover) and (pointer: fine) {
   .eg-bar-go:hover:not([aria-busy="true"]) {
-    filter: brightness(1.08);
+    filter: brightness(1.06);
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--paper-white) 30%, transparent),
-      0 1px 2px color-mix(in srgb, var(--paper) 45%, transparent),
-      0 14px 30px -14px var(--signal-light);
+      inset 0 1px 0 color-mix(in srgb, var(--paper-white) 32%, transparent),
+      0 1px 3px color-mix(in srgb, var(--paper) 50%, transparent);
   }
   .eg-bar-go:hover .eg-go-glyph {
     transform: translateX(var(--space-2));
@@ -473,18 +471,16 @@
 [data-theme="light"] .eg-bar-go {
   box-shadow:
     inset 0 0 0 1px rgb(1 106 187 / 0.35),
-    inset 0 1px 0 color-mix(in srgb, var(--paper-white) 24%, transparent),
-    0 1px 2px color-mix(in srgb, var(--paper) 45%, transparent),
-    0 10px 24px -14px var(--signal-light);
+    inset 0 1px 0 color-mix(in srgb, var(--paper-white) 26%, transparent),
+    0 1px 2px color-mix(in srgb, var(--paper) 45%, transparent);
 }
 
 @media (hover: hover) and (pointer: fine) {
   [data-theme="light"] .eg-bar-go:hover:not([aria-busy="true"]) {
     box-shadow:
       inset 0 0 0 1px rgb(1 106 187 / 0.35),
-      inset 0 1px 0 color-mix(in srgb, var(--paper-white) 30%, transparent),
-      0 1px 2px color-mix(in srgb, var(--paper) 45%, transparent),
-      0 14px 30px -14px var(--signal-light);
+      inset 0 1px 0 color-mix(in srgb, var(--paper-white) 32%, transparent),
+      0 1px 3px color-mix(in srgb, var(--paper) 50%, transparent);
   }
 }
 
@@ -986,5 +982,336 @@ html[data-motion="paused"] .eg-go-spin {
   .eg-seg-opt[aria-checked="true"] {
     forced-color-adjust: none;
     color: HighlightText;
+  }
+}
+
+/* ==========================================================================
+   Buoyant hero command bar (.eg-bar.is-buoyant)
+   Flattens the 3-tier box-in-box widget into one elevated 16px glass surface
+   with a concentric inner Score key (10px radius) and a slim secondary rail
+   (1-click starter chips + quiet compact Scope toggle) below on open canvas.
+   ========================================================================== */
+
+.eg-bar.is-buoyant {
+  --ctl-pad: var(--space-6);
+  --ctl-r: var(--radius-xl);
+  --ctl-r-in: calc(var(--ctl-r) - var(--ctl-pad));
+  gap: var(--space-12);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  isolation: auto;
+}
+
+.eg-bar.is-buoyant::before,
+.eg-bar.is-buoyant::after {
+  display: none;
+}
+
+.eg-bar.is-buoyant .eg-bar-line {
+  position: relative;
+  align-items: center;
+  gap: var(--ctl-pad);
+  padding: var(--ctl-pad);
+  border-radius: var(--ctl-r);
+  background: var(--glass-regular);
+  -webkit-backdrop-filter: var(--glass-filter-regular);
+  backdrop-filter: var(--glass-filter-regular);
+  box-shadow: var(--specular), var(--elev-3);
+  isolation: isolate;
+  transition: box-shadow var(--mat-t-out);
+}
+
+/* Masked 1px top-lit rim on the buoyant command bar */
+.eg-bar.is-buoyant > :first-child::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--rim-hot);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: var(--rim-rest);
+  transition: opacity var(--mat-t-out);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eg-bar.is-buoyant .eg-bar-line:hover::before {
+    opacity: 1;
+    transition: opacity var(--mat-t-in);
+  }
+}
+
+.eg-bar.is-buoyant .eg-bar-line:focus-within::before,
+.eg-bar.is-buoyant[aria-busy="true"] .eg-bar-line::before {
+  opacity: 0;
+}
+
+.eg-bar.is-buoyant .eg-bar-line:focus-within {
+  box-shadow:
+    var(--specular),
+    inset 0 0 0 1px var(--ctl-focus, var(--signal-access)),
+    0 0 0 3px color-mix(in srgb, var(--ctl-focus, var(--signal-access)) 18%, transparent),
+    var(--elev-3);
+  transition: box-shadow var(--mat-t-in);
+}
+
+/* No nested box-in-box well border inside the buoyant bar */
+.eg-bar.is-buoyant .eg-bar-field {
+  min-height: 2.75rem;
+  padding-inline: var(--space-14) var(--space-8);
+  border-radius: var(--ctl-r-in);
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eg-bar.is-buoyant .eg-bar-field:hover {
+    box-shadow: none;
+    color: var(--ink);
+  }
+}
+
+.eg-bar.is-buoyant .eg-bar-field:focus-within {
+  box-shadow: none;
+  color: var(--ctl-focus, var(--signal-access));
+}
+
+.eg-bar.is-buoyant .eg-bar-field[data-invalid] {
+  box-shadow:
+    inset 0 0 0 1px var(--ctl-warn),
+    0 0 0 3px color-mix(in srgb, var(--ctl-warn) 18%, transparent);
+  color: var(--warn-ink);
+}
+
+.eg-bar.is-buoyant .eg-bar-field[data-invalid]:focus-within {
+  outline: 2px solid var(--ctl-focus, var(--signal-access));
+  outline-offset: 3px;
+}
+
+/* Concentric inner Score CTA flush inside the right edge, zero blue glow */
+.eg-bar.is-buoyant .eg-bar-go {
+  min-height: 2.75rem;
+  padding-inline: var(--space-20);
+  border-radius: var(--ctl-r-in);
+}
+
+/* Open secondary rail below the command bar */
+.eg-bar.is-buoyant .eg-bar-foot {
+  gap: var(--space-8);
+  padding: 0 var(--space-4);
+}
+
+.eg-bar.is-buoyant .eg-bar-foot > * + .eg-bar-status {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.eg-bar-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-12);
+  min-width: 0;
+}
+
+.eg-starters {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.eg-starters-label {
+  font: 500 var(--text-label)/1 var(--mono);
+  color: var(--muted-dim);
+  margin-right: var(--space-2);
+}
+
+.eg-starter-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--line-faint);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  color: var(--muted);
+  font: 500 var(--text-label)/1.25 var(--mono);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--duration-quick) var(--ease-out),
+    border-color var(--duration-quick) var(--ease-out),
+    background-color var(--duration-quick) var(--ease-out),
+    transform var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eg-starter-chip:hover:not(:disabled) {
+    color: var(--ink);
+    border-color: var(--line);
+    background: var(--surface-raised);
+  }
+}
+
+.eg-starter-chip:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.eg-starter-chip[aria-pressed="true"] {
+  color: var(--signal-access);
+  border-color: var(--signal-rim);
+  background: color-mix(in srgb, var(--signal) 10%, var(--surface));
+}
+
+.eg-starter-chip:focus-visible {
+  outline: 2px solid var(--ctl-focus, var(--signal-access));
+  outline-offset: 2px;
+}
+
+/* Compact quiet Scope segmented toggle on the secondary rail */
+.eg-seg.is-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.eg-seg.is-compact .eg-seg-label {
+  letter-spacing: 0.06em;
+}
+
+.eg-seg.is-compact .eg-seg-track {
+  padding: var(--space-2);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line-faint);
+}
+
+.eg-seg.is-compact .eg-seg-thumb {
+  border-radius: var(--radius-full);
+  box-shadow:
+    0 0 0 1px var(--line-faint),
+    inset 0 1px 0 var(--lv-glass-edge);
+}
+
+.eg-seg.is-compact .eg-seg-opt {
+  min-height: auto;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-full);
+  font: 500 var(--text-label)/1.15 var(--sans);
+}
+
+.eg-seg.is-compact .eg-seg-opt:focus-visible {
+  border-radius: var(--radius-full);
+}
+
+/* Mobile 390x844: keep the buoyant bar single-row so VerifyConsole peeks above the fold */
+@container ctl (width < 30rem) {
+  .eg-bar.is-buoyant .eg-bar-line {
+    flex-direction: row;
+    padding: var(--space-5);
+    gap: var(--space-5);
+  }
+  .eg-bar.is-buoyant .eg-bar-field {
+    flex: 1 1 0;
+    padding-inline: var(--space-10) var(--space-4);
+    gap: var(--space-8);
+  }
+  .eg-bar.is-buoyant .eg-bar-go {
+    padding-inline: var(--space-14);
+  }
+  .eg-bar.is-buoyant .eg-bar-rail {
+    gap: var(--space-6) var(--space-10);
+  }
+  .eg-bar.is-buoyant .eg-starters {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: var(--space-6);
+  }
+  .eg-bar.is-buoyant .eg-starters::-webkit-scrollbar {
+    display: none;
+  }
+  .eg-bar.is-buoyant .eg-starters-label {
+    display: none;
+  }
+  .eg-bar.is-buoyant .eg-seg.is-compact {
+    display: inline-flex;
+    flex-wrap: nowrap;
+  }
+  .eg-bar.is-buoyant .eg-seg.is-compact .eg-seg-track {
+    flex: 0 0 auto;
+    justify-self: start;
+  }
+  .eg-bar.is-buoyant .eg-seg.is-compact .eg-seg-opt {
+    padding: var(--space-5) var(--space-8);
+    white-space: nowrap;
+  }
+}
+
+@media (pointer: coarse) {
+  .eg-starter-chip {
+    min-height: 2.75rem;
+    padding-inline: var(--space-10);
+  }
+  .eg-seg.is-compact .eg-seg-opt {
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eg-bar.is-buoyant .eg-bar-line,
+  .eg-bar.is-buoyant > :first-child::before,
+  .eg-starter-chip {
+    transition: none;
+  }
+}
+
+html[data-motion="paused"] .eg-bar.is-buoyant .eg-bar-line,
+html[data-motion="paused"] .eg-bar.is-buoyant > :first-child::before,
+html[data-motion="paused"] .eg-starter-chip {
+  transition: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .eg-bar.is-buoyant .eg-bar-line {
+    background: var(--mat-float);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .eg-bar.is-buoyant > :first-child::before {
+    background: var(--line-strong);
+    opacity: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .eg-bar.is-buoyant {
+    border: 0;
+  }
+  .eg-bar.is-buoyant .eg-bar-line {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .eg-bar.is-buoyant .eg-bar-field {
+    border: 0;
+  }
+  .eg-starter-chip {
+    border: 1px solid CanvasText;
   }
 }
