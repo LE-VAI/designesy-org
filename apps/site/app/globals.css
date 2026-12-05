@@ -6303,6 +6303,16 @@ button.check-cell {
   .haptics-toggle {
     flex: 0 0 auto;
   }
+  /* The menu button keeps at least a 44px target from 320 up, like the find
+     and senses controls; it was the one top bar control that gave way, 42.7px
+     wide at 320. At a larger default text size it can still give way from its
+     2.75rem down to 44px, though no further, and under 320 it gives way as
+     before. */
+  @media (min-width: 320px) {
+    .nav-trigger {
+      min-width: 44px;
+    }
+  }
   /* Hide desktop-only children on mobile — reduces 5 topbar buttons to 4
      (sound, search, theme, hamburger), giving ~83px of breathing room
      instead of ~32px in a 390px viewport. */
@@ -6587,8 +6597,10 @@ button.check-cell {
   .nav-drawer-studio + .motion-toggle-row {
     margin-top: 0;
   }
-  /* The second tier: smaller, two columns, under a hairline. */
+  /* The second tier: smaller, two columns (one in a tier under 228px), under a
+     hairline. */
   .nav-drawer-more {
+    container: nav-more / inline-size;
     display: grid;
     gap: var(--space-16);
     margin-top: var(--space-12);
@@ -6618,6 +6630,19 @@ button.check-cell {
     padding: var(--space-6) var(--space-12);
     font-size: var(--text-body);
     line-height: var(--leading-tight);
+  }
+  /* One column when the second tier is too narrow for two. "Methodology", the
+     longest label, is about 100px at the body size and cannot wrap; after the
+     link's 12px start padding it needs a 112px column, so two columns and their
+     4px gap need a 228px tier (14.25rem). On a 360 screen the tier is exactly
+     that; under it (198px at 320) "Methodology" ran past its column, and at 320
+     into "Benchmarks", reading as "MethodologyBenchmarks". As the current page
+     on /methodology it is set bolder and 2px wider, so at 360 it runs 2px into
+     the gap between the columns there. */
+  @container nav-more (width < 14.25rem) {
+    .nav-drawer-group-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 }
 
@@ -11254,6 +11279,14 @@ html[data-motion="paused"] .score-signal-raw > summary::before {
   .haptics-toggle {
     display: none;
   }
+  /* At the default text size, with a 44px menu button, the wordmark, its 8px
+     space and the three controls need 273.3px at 320, and the bar gives them
+     272px. The button used to give the 1.3px by shrinking to 42.7px; it keeps
+     44px now, so the three controls step closer instead (6.4px to 5.44px
+     apart), which keeps 8px or more between them and the wordmark from 320 up. */
+  .topbar-right {
+    gap: var(--space-fine-34);
+  }
 }
 
 @media (max-width: 380px) {
@@ -12910,6 +12943,7 @@ select {
   display: grid;
   gap: var(--space-12);
   min-width: 0;
+  container: rslist / inline-size;
 }
 /* Four keys on one line in the 311px a 390 phone gives the score form. At
    the 12.8px text floor the 8px gap and 6px swatch margin wrapped it, and
@@ -13028,6 +13062,21 @@ button.rs-row:focus-visible {
   grid-column: 1 / -1;
   font: 400 var(--text-label)/1.35 var(--sans);
   color: var(--muted);
+}
+/* A narrow list puts the bar on its own line under the name. The name
+   column takes its full 11rem before the bar gets any room, so a list under
+   19.5rem left the bar 8px at 320 and none at 280. Under the name it runs the
+   row's width; from 19.5rem the row keeps one line and the bar 64px or more.
+   The list's own width decides, so the two-column layout is unchanged. */
+@container rslist (width < 19.5rem) {
+  .rs-row {
+    grid-template-columns: minmax(0, 1fr) 2.5rem;
+  }
+  .rs-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-block: var(--space-4) var(--space-2);
+  }
 }
 
 /* From 900px wide (the approved B′): readout left, list right, the readout
