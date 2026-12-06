@@ -173,25 +173,44 @@ export function InspectSequence() {
     const root = rootRef.current;
     if (!root || typeof IntersectionObserver === 'undefined') return;
     const steps = Array.from(root.querySelectorAll<HTMLElement>('[data-inspect-step]'));
+    const exitEl = root.querySelector<HTMLElement>('[data-inspect-exit]');
     const stage = root.querySelector<HTMLElement>('.inspect-stage');
     let io: IntersectionObserver | null = null;
     // While the play-on-request loop runs it owns data-step; the scroll
     // observer stands down until it stops.
     let auto = false;
 
-    /** Light step n: the section state and the list's aria-current. */
-    const show = (n: string) => {
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sda =
+      typeof CSS !== 'undefined' &&
+      CSS.supports('animation-timeline: view()') &&
+      CSS.supports('timeline-scope: --a');
+
+    const canExit = () =>
+      !auto &&
+      root.dataset.pin !== 'off' &&
+      !rm.matches &&
+      document.documentElement.dataset.motion !== 'paused';
+
+    /** Light step n: the section state, exit-beat flag, and aria-current. */
+    const show = (n: string, done = false) => {
+      const isDone = done && canExit();
       if (root.dataset.step !== n) root.dataset.step = n;
+      root.toggleAttribute('data-ix-done', isDone);
       for (const li of steps) {
-        if (li.dataset.inspectStep === n) li.setAttribute('aria-current', 'step');
+        if (!isDone && li.dataset.inspectStep === n) li.setAttribute('aria-current', 'step');
         else li.removeAttribute('aria-current');
       }
     };
 
     const setStep = (el: Element) => {
       if (auto) return;
+      if (exitEl && (el === exitEl || el.closest('[data-inspect-exit]'))) {
+        show(String(steps.length), true);
+        return;
+      }
       const step = el.closest('[data-inspect-step]');
-      show(step?.getAttribute('data-inspect-step') ?? '1');
+      show(step?.getAttribute('data-inspect-step') ?? '1', false);
     };
 
     /**
@@ -203,11 +222,6 @@ export function InspectSequence() {
      *                  (except during its one-frame reset snap)
      * The feature test is the same condition the CSS @supports block uses.
      */
-    const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sda =
-      typeof CSS !== 'undefined' &&
-      CSS.supports('animation-timeline: view()') &&
-      CSS.supports('timeline-scope: --a');
     const sync = () => {
       const calm = rm.matches || document.documentElement.dataset.motion === 'paused';
       const looping = root.hasAttribute('data-ix-auto');
@@ -216,6 +230,14 @@ export function InspectSequence() {
       root.toggleAttribute('data-ix-calm', calm);
       root.toggleAttribute('data-ix-scrub', scrub);
       root.toggleAttribute('data-ix-3d', scrub || (looping && !root.hasAttribute('data-ix-snap')));
+      if (calm || looping || root.dataset.pin === 'off') {
+        if (root.hasAttribute('data-ix-done')) {
+          root.removeAttribute('data-ix-done');
+          if (root.dataset.pin !== 'off' && root.dataset.step === String(steps.length)) {
+            steps[steps.length - 1]?.setAttribute('aria-current', 'step');
+          }
+        }
+      }
     };
 
     /**
@@ -287,30 +309,37 @@ export function InspectSequence() {
      *     travels from L up to the stage's edge, so the last heading at or
      *     above L is the step a reader can see, in either direction.
      */
-    const fromGeometry = () => {
+    const fromGeometry = (): { step: number; done: boolean } => {
+      if (exitEl && canExit() && exitEl.getBoundingClientRect().top <= line) {
+        return { step: steps.length, done: true };
+      }
       let n = 1;
-      watched.forEach((t, i) => {
+      steps.forEach((t, i) => {
         if (t.getBoundingClientRect().top <= line) n = i + 1;
       });
-      return n;
+      return { step: n, done: false };
     };
     const resync = () => {
       if (auto || root.dataset.pin === 'off') return;
-      const n = fromGeometry();
+      const g = fromGeometry();
       const cur = Number(root.dataset.step ?? 1);
-      if (n === cur) return;
+      const curDone = root.hasAttribute('data-ix-done');
+      if (g.step === cur && g.done === curDone) return;
       if (pinned) {
-        show(String(n));
+        show(String(g.step), g.done);
         return;
       }
       const lit = steps[cur - 1]?.getBoundingClientRect();
       const gone = !lit || lit.bottom <= 0 || lit.top >= window.innerHeight;
-      if (Math.abs(n - cur) >= 2 || n === steps.length || gone) show(String(n));
+      if (Math.abs(g.step - cur) >= 2 || g.step === steps.length || g.done !== curDone || gone) {
+        show(String(g.step), g.done);
+      }
     };
 
     /** Unpinned: step four, no step current, and a cut, not a replay. */
     const rest = () => {
       root.toggleAttribute('data-ix-snap', true);
+      root.removeAttribute('data-ix-done');
       if (root.dataset.step !== String(steps.length)) root.dataset.step = String(steps.length);
       for (const li of steps) li.removeAttribute('aria-current');
       requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute('data-ix-snap')));
@@ -332,6 +361,7 @@ export function InspectSequence() {
       for (const p of [
         '--ix-lead-in',
         '--ix-step-h',
+        '--ix-exit-h',
         '--ix-band-start',
         '--ix-band-end',
         '--ix-pin-end',
@@ -432,17 +462,33 @@ export function InspectSequence() {
         targets = steps;
         root.style.setProperty('--ix-band-start', `${L}px`);
         root.style.setProperty('--ix-band-end', `${Math.max(0, vh - L - 1)}px`);
-        // The pin ends when Step 04's top (numeral "04") arrives CLEAR_GAP
-        // (20px) below the stage's bottom edge S, so Step 04 finishes its
-        // flatten + verdict animation completely unobstructed before unsticking.
+        // With motion active, Step 04 travels a full stepH before the short
+        // exit sentinel triggers data-ix-done (fading Step 04 out cleanly >=20px
+        // clear of the stage) and holds a snappy solo beat (~50% of stepH) for
+        // the resolved Verified 45/45 specimen before unsticking into Section 3.
         const lastStep = steps[steps.length - 1];
+        const exitActive = canExit();
         if (list && lastStep) {
-          const fromLastTopToListEnd = list.getBoundingClientRect().bottom - lastStep.getBoundingClientRect().top;
-          const pinEnd = Math.max(0, Math.round(fromLastTopToListEnd + CLEAR_GAP));
-          root.style.setProperty('--ix-pin-end', `${pinEnd}px`);
-          const railEnd = Math.max(0, Math.round(fromLastTopToListEnd - stepH * 0.25));
-          root.style.setProperty('--ix-rail-end', `${railEnd}px`);
+          if (exitActive && exitEl) {
+            const exitH = Math.max(72, Math.round(stepH * 0.5));
+            root.style.setProperty('--ix-exit-h', `${exitH}px`);
+            const fromExitTopToListEnd = list.getBoundingClientRect().bottom - exitEl.getBoundingClientRect().top;
+            const pinEnd = Math.max(0, Math.round(CLEAR_GAP + stepH + fromExitTopToListEnd - exitH));
+            root.style.setProperty('--ix-pin-end', `${pinEnd}px`);
+            const fromLastTopToListEnd = list.getBoundingClientRect().bottom - lastStep.getBoundingClientRect().top;
+            const railEnd = Math.max(0, Math.round(fromLastTopToListEnd - stepH * 0.4));
+            root.style.setProperty('--ix-rail-end', `${railEnd}px`);
+          } else {
+            const fromLastTopToListEnd = list.getBoundingClientRect().bottom - lastStep.getBoundingClientRect().top;
+            const pinEnd = Math.max(0, Math.round(fromLastTopToListEnd + CLEAR_GAP));
+            root.style.setProperty('--ix-pin-end', `${pinEnd}px`);
+            const railEnd = Math.max(0, Math.round(fromLastTopToListEnd - stepH * 0.25));
+            root.style.setProperty('--ix-rail-end', `${railEnd}px`);
+          }
         }
+      }
+      if (exitEl && canExit()) {
+        targets = [...targets, exitEl];
       }
       io = new IntersectionObserver(
         (entries) => {
@@ -456,7 +502,8 @@ export function InspectSequence() {
         ends = new IntersectionObserver(
           ([e]) => {
             if (e.isIntersecting || auto) return;
-            show(e.boundingClientRect.top > line ? '1' : String(steps.length));
+            const pastBottom = e.boundingClientRect.top <= line;
+            show(pastBottom ? String(steps.length) : '1', pastBottom);
           },
           { rootMargin: band, threshold: 0 }
         );
@@ -464,7 +511,10 @@ export function InspectSequence() {
       }
       // Back from resting resolved: the observer reports only crossings, so
       // take the step from the geometry once.
-      if (wasOff && !auto) show(String(fromGeometry()));
+      if (wasOff && !auto) {
+        const g = fromGeometry();
+        show(String(g.step), g.done);
+      }
       sync();
       lastMeasuredStageH = stage ? stage.getBoundingClientRect().height : -1;
       lastMeasuredListW = list ? list.getBoundingClientRect().width : -1;
@@ -540,8 +590,17 @@ export function InspectSequence() {
     );
     near.observe(root);
 
-    rm.addEventListener('change', sync);
-    const mo = new MutationObserver(sync);
+    let prevCalm = rm.matches || document.documentElement.dataset.motion === 'paused';
+    const onMotionPrefChange = () => {
+      const nextCalm = rm.matches || document.documentElement.dataset.motion === 'paused';
+      sync();
+      if (nextCalm !== prevCalm) {
+        prevCalm = nextCalm;
+        schedule();
+      }
+    };
+    rm.addEventListener('change', onMotionPrefChange);
+    const mo = new MutationObserver(onMotionPrefChange);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
 
     // --- Play on request ---------------------------------------------------
@@ -643,7 +702,7 @@ export function InspectSequence() {
       ro?.disconnect();
       near.disconnect();
       mo.disconnect();
-      rm.removeEventListener('change', sync);
+      rm.removeEventListener('change', onMotionPrefChange);
       cancelAnimationFrame(raf);
       window.clearTimeout(scrollTimer);
       window.removeEventListener('resize', onResize);
@@ -672,6 +731,11 @@ export function InspectSequence() {
             <p className="inspect-step-text">{s.text}</p>
           </li>
         ))}
+        {/* Invisible exit sentinel: gives Step 04 the same clean completion
+            rhythm as Steps 01-03 before the resolved stage unsticks into
+            Section 3. Hidden from AT and collapsed to 0 height under calm /
+            paused / reduced / unpinned states. */}
+        <li className="inspect-step-exit" data-inspect-exit="" aria-hidden="true" />
       </ol>
 
       <div className="inspect-stage">

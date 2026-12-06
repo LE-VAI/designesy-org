@@ -125,8 +125,8 @@
 .inspect-steps {
   position: relative;
   margin: 0;
-  padding: 12vh 0 18vh 1.6rem;
-  padding: 12svh 0 18svh 1.6rem;
+  padding: 12vh 0 12vh 1.6rem;
+  padding: 12svh 0 12svh 1.6rem;
   list-style: none;
 }
 
@@ -137,8 +137,8 @@
   left: 0;
   top: 12vh;
   top: 12svh;
-  bottom: 18vh;
-  bottom: 18svh;
+  bottom: 46vh;
+  bottom: 46svh;
   width: 2px;
   border-radius: 1px;
 }
@@ -166,6 +166,41 @@
   min-height: 56svh;
 }
 
+/* Exit sentinel after Step 04: gives Step 04 a clean completion beat before
+   the resolved Verified 45/45 stage unsticks into Section 3. Collapses to 0
+   height whenever motion is paused, reduced, looping, or unpinned. */
+.inspect-step-exit {
+  height: 34vh;
+  height: 34svh;
+  pointer-events: none;
+}
+
+.inspect[data-ix-calm] .inspect-step-exit,
+.inspect[data-ix-auto] .inspect-step-exit,
+.inspect[data-pin="off"] .inspect-step-exit,
+html[data-motion="paused"] .inspect .inspect-step-exit {
+  height: 0;
+}
+
+.inspect[data-ix-calm] .inspect-steps::before,
+.inspect[data-ix-calm] .inspect-steps::after,
+html[data-motion="paused"] .inspect .inspect-steps::before,
+html[data-motion="paused"] .inspect .inspect-steps::after {
+  bottom: 12vh;
+  bottom: 12svh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inspect-step-exit {
+    height: 0;
+  }
+  .inspect-steps::before,
+  .inspect-steps::after {
+    bottom: 12vh;
+    bottom: 12svh;
+  }
+}
+
 /* Unlit steps dim by COLOUR, never opacity. They are the same narrative the
    reader is scrolling through, so they must stay readable: at opacity 0.36
    every colour here fell to 1.5-3.0:1 (axe 4.13.0, 2026-10-02). Unlit, the
@@ -181,21 +216,21 @@
 .inspect[data-step="1"] [data-inspect-step="1"] .inspect-step-n,
 .inspect[data-step="2"] [data-inspect-step="2"] .inspect-step-n,
 .inspect[data-step="3"] [data-inspect-step="3"] .inspect-step-n,
-.inspect[data-step="4"] [data-inspect-step="4"] .inspect-step-n {
+.inspect[data-step="4"]:not([data-ix-done]) [data-inspect-step="4"] .inspect-step-n {
   color: var(--lv-ink-accent);
 }
 
 .inspect[data-step="1"] [data-inspect-step="1"] .inspect-step-title,
 .inspect[data-step="2"] [data-inspect-step="2"] .inspect-step-title,
 .inspect[data-step="3"] [data-inspect-step="3"] .inspect-step-title,
-.inspect[data-step="4"] [data-inspect-step="4"] .inspect-step-title {
+.inspect[data-step="4"]:not([data-ix-done]) [data-inspect-step="4"] .inspect-step-title {
   color: var(--ink);
 }
 
 .inspect[data-step="1"] [data-inspect-step="1"] .inspect-step-text,
 .inspect[data-step="2"] [data-inspect-step="2"] .inspect-step-text,
 .inspect[data-step="3"] [data-inspect-step="3"] .inspect-step-text,
-.inspect[data-step="4"] [data-inspect-step="4"] .inspect-step-text {
+.inspect[data-step="4"]:not([data-ix-done]) [data-inspect-step="4"] .inspect-step-text {
   color: var(--muted);
 }
 
@@ -1825,8 +1860,8 @@
       transition: none;
       animation: ix-rail linear both;
       animation-timeline: --inspect;
-      animation-range: cover 12vh cover calc(100% - 38vh);
-      animation-range: cover 12svh cover calc(100% - 38svh);
+      animation-range: cover 12vh cover calc(100% - 64vh);
+      animation-range: cover 12svh cover calc(100% - 64svh);
     }
 
     /* Narrow: the rail follows the dynamic lead-in and finishes filling to
@@ -2059,7 +2094,7 @@ html[data-motion="paused"] .inspect[data-ix-auto] .ix-verdict::after {
   .inspect-steps::after {
     top: var(--ix-lead-in, 4vh);
     top: var(--ix-lead-in, 4svh);
-    bottom: var(--space-24);
+    bottom: calc(var(--space-24) + var(--ix-exit-h, 0px));
   }
   .inspect-step {
     /* Spaced by the readable region under the pinned stage (inspect-
@@ -2071,22 +2106,47 @@ html[data-motion="paused"] .inspect[data-ix-auto] .ix-verdict::after {
     transition: opacity 300ms var(--ease-out);
   }
   /* A step that has been read leaves with the scroll: as its successor
-     lights, it fades out of the band between the stage and the reading
-     line, so the paragraph just read never sits under the stage as if it
-     were its caption (judged at 390, 2026-10-03). Scrolling back up relights
-     it there. Opacity 0, never a partial value (a dimmed step must stay
-     readable, see above). Not while the play loop drives the step, and not
-     when the stage rests unpinned (every step lit as a list). */
-  .inspect:not([data-pin="off"], [data-ix-auto]):is([data-step="2"], [data-step="3"], [data-step="4"]) [data-inspect-step="1"],
-  .inspect:not([data-pin="off"], [data-ix-auto]):is([data-step="3"], [data-step="4"]) [data-inspect-step="2"],
-  .inspect:not([data-pin="off"], [data-ix-auto])[data-step="4"] [data-inspect-step="3"] {
+     lights (or the exit sentinel triggers data-ix-done after Step 04), it
+     fades out of the band between the stage and the reading line so the
+     paragraph just read never sits glued under the stage as it unsticks.
+     Scrolling back up relights it immediately. Never hides when unpinned,
+     looping, calm/paused, or reduced motion. */
+  .inspect:not([data-pin="off"], [data-ix-auto], [data-ix-calm]):is([data-step="2"], [data-step="3"], [data-step="4"]) [data-inspect-step="1"],
+  .inspect:not([data-pin="off"], [data-ix-auto], [data-ix-calm]):is([data-step="3"], [data-step="4"]) [data-inspect-step="2"],
+  .inspect:not([data-pin="off"], [data-ix-auto], [data-ix-calm])[data-step="4"] [data-inspect-step="3"],
+  .inspect:not([data-pin="off"], [data-ix-auto], [data-ix-calm])[data-ix-done] [data-inspect-step="4"] {
     opacity: 0;
   }
-  /* The last step needs no step-height spacer, only subtle bottom breathing
-     room above Section 3's hairline. */
-  .inspect-step:last-child {
+  .inspect-step-exit {
+    height: var(--ix-exit-h, 0px);
+  }
+  /* When motion is calm/paused/reduced or unpinned, Step 04 needs no exit
+     spacer and stays at full opacity with compact bottom breathing room. */
+  .inspect[data-ix-calm]:not([data-ix-auto]) [data-inspect-step="4"],
+  html[data-motion="paused"] .inspect:not([data-ix-auto]) [data-inspect-step="4"] {
     min-height: 0;
     padding-bottom: var(--space-16);
+    opacity: 1;
+  }
+  .inspect[data-ix-calm] .inspect-steps::before,
+  .inspect[data-ix-calm] .inspect-steps::after,
+  html[data-motion="paused"] .inspect .inspect-steps::before,
+  html[data-motion="paused"] .inspect .inspect-steps::after {
+    bottom: var(--space-24);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .inspect:not([data-ix-auto]) [data-inspect-step="4"] {
+      min-height: 0;
+      padding-bottom: var(--space-16);
+      opacity: 1;
+    }
+    .inspect-step-exit {
+      height: 0;
+    }
+    .inspect-steps::before,
+    .inspect-steps::after {
+      bottom: var(--space-24);
+    }
   }
   /* The pin ends when the LAST heading reaches the stage's bottom edge S,
      not when the list ends. The last step has no successor to take over, so
