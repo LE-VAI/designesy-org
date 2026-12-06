@@ -8,7 +8,6 @@ import { DirectorDock } from './lib/director-dock';
 import { DefinitionCopyEnhancer } from './lib/definition-copy-enhancer';
 import { EffectEnhancer } from './lib/effect-enhancer';
 import { ScrambleEnhancer } from './lib/scramble-enhancer';
-import { ScrollDepth } from './lib/scroll-depth';
 import { ScrollRegions } from './lib/scroll-regions';
 import { FlameFlipShortcut } from './lib/flame-flip';
 
@@ -286,7 +285,6 @@ export default function RootLayout({
         <DefinitionCopyEnhancer />
         <EffectEnhancer />
         <ScrambleEnhancer />
-        <ScrollDepth />
         <ScrollRegions />
         {/* Ctrl+I flips the page to the flame: one keydown
             listener; the flip itself loads on the first press. */}

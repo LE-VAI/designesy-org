@@ -501,6 +501,7 @@
    carried its citation inline and ran eight lines against the others' four. */
 .home .home-pillar-note {
   margin: var(--grid-gutter) 0 0;
+  max-width: 68ch;
   font: 400 var(--text-body)/1.5 var(--sans);
   color: var(--muted);
 }
@@ -1229,6 +1230,7 @@ html[data-motion="paused"] .home .field-card-arrow {
    same way. */
 .home .home-ledger-fact a {
   display: inline-block;
+  padding-block: 1px;
 }
 
 .home .home-ledger-fact a,

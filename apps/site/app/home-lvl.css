@@ -1008,7 +1008,7 @@ html[data-motion="paused"] .vc-glow {
     html:not([data-motion="paused"]) .hm-fill {
       animation: hm-fill linear both;
       animation-timeline: --hm;
-      animation-range: entry calc(15% + var(--hm-i) * 3%) entry 100%;
+      animation-range: entry min(45%, calc(15% + var(--hm-i) * 3%)) entry 100%;
       animation-timing-function: steps(var(--hm-lit), end);
     }
   }

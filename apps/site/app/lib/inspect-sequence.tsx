@@ -122,7 +122,11 @@ const FADE_QUICK = 150; // starting or stopping: within the 200ms reduced-motion
 
 // The least the narrow stage may scale its specimen's type to keep pinning.
 // Below it the type is too small to read, and the stage rests resolved.
-const FIT_MIN = 0.75;
+const FIT_MIN = 0.68;
+
+// Clearance below the pinned narrow stage (12px crisp fade + 8px open air)
+// so active numerals 01-04 and headings never collide with the stage edge.
+const CLEAR_GAP = 20;
 
 const LABEL = `Demo on a generic page, inspected in four steps. v03 fails because no focus-visible ring is declared. v06 warns because muted text measures 3.8 to 1, under the 4.5 to 1 body minimum. The v03 failure caps the grade at B: ${PASS} pass, ${WARN} warn, ${FAIL} fail, grade B.`;
 
@@ -312,7 +316,12 @@ export function InspectSequence() {
       requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute('data-ix-snap')));
     };
 
+    let lastMeasuredStageH = -1;
+    let lastMeasuredListW = -1;
+    let settingUp = false;
+
     const setup = () => {
+      settingUp = true;
       io?.disconnect();
       ends?.disconnect();
       const narrow = !!stage && getComputedStyle(stage).getPropertyValue('--ix-mode').trim() === 'narrow';
@@ -320,7 +329,15 @@ export function InspectSequence() {
       let band = '-50% 0px -50% 0px';
       let targets: Element[] = steps;
       line = vh / 2;
-      for (const p of ['--ix-step-h', '--ix-band-start', '--ix-band-end', '--ix-pin-end', '--ix-fit']) {
+      for (const p of [
+        '--ix-lead-in',
+        '--ix-step-h',
+        '--ix-band-start',
+        '--ix-band-end',
+        '--ix-pin-end',
+        '--ix-rail-end',
+        '--ix-fit',
+      ]) {
         root.style.removeProperty(p);
       }
       root.removeAttribute('data-ix-fit');
@@ -338,56 +355,93 @@ export function InspectSequence() {
           return a && z ? z.bottom - a.top : s.scrollHeight;
         };
         const tallest = Math.max(...steps.map(textH));
-        // 0.6R must hold the tallest step plus 24px of travel, so S may sit
-        // no lower than this.
-        const maxS = vh - (tallest + 24) / 0.6;
+        // Hard floor: readable region below S + CLEAR_GAP must hold the tallest
+        // step plus a bottom margin (keeps 375x667 pinned without overlapping).
+        // Ideal ceiling: leave at least 128px of Step 01 pinned runway and cap
+        // the pinned stage at 62% of viewport height so 620x900 and 768x1024
+        // scale smoothly instead of eating two-thirds of the screen.
+        const hardMaxS = vh - CLEAR_GAP - tallest - 20;
+        const idealMaxS = Math.min(vh - CLEAR_GAP - tallest - 128, Math.round(vh * 0.62));
         let S = bottom();
-        // Fit. First the card descriptions give up their room (data-ix-fit,
-        // as on a phone's stage), so the specimen's 10px type floor costs no
-        // height; then the type scales by the canvas height it must give up.
-        // The chrome, the log and the floors are fixed, so one pass
-        // undershoots; three converge. Synchronous reads, on setup and
-        // resize only.
-        if (S > maxS) {
+        // Converge --ix-fit toward a target ceiling. Because chrome + log rows
+        // are fixed height, boost the proportional ratio by 1.35x and try
+        // FIT_MIN directly if the loop has not yet reached it.
+        const fitTo = (targetS: number) => {
+          let fit = 1;
+          for (let k = 0; k < 6 && S > targetS && canvas; k++) {
+            const h = canvas.getBoundingClientRect().height;
+            if (h <= 0) break;
+            const ratio = Math.max(0, h - (S - targetS) * 1.35 - 2) / h;
+            fit = Math.max(FIT_MIN, fit * Math.min(0.96, ratio));
+            root.style.setProperty('--ix-fit', fit.toFixed(3));
+            S = bottom();
+            if (fit <= FIT_MIN) break;
+          }
+          if (S > targetS && fit > FIT_MIN) {
+            root.style.setProperty('--ix-fit', FIT_MIN.toFixed(3));
+            S = bottom();
+          }
+        };
+        // Pass 1: gently scale specimen type first (preserves full tablet HUD
+        // on 620x900 / 768x1024 when scaling alone clears idealMaxS).
+        if (S > idealMaxS) fitTo(idealMaxS);
+        // Pass 2: if still above hardMaxS (e.g. 375x667), engage compact
+        // narrow-fit mode (2-row log + tighter hero padding) and re-converge
+        // from fit=1 so we scale only as much as actually required.
+        if (S > hardMaxS) {
+          root.style.removeProperty('--ix-fit');
           root.toggleAttribute('data-ix-fit', true);
           S = bottom();
+          if (S > hardMaxS) fitTo(hardMaxS);
         }
-        let fit = 1;
-        for (let k = 0; k < 3 && S > maxS && canvas; k++) {
-          const h = canvas.getBoundingClientRect().height;
-          fit *= Math.max(0, h - (S - maxS) - 2) / h;
-          if (fit < FIT_MIN) break;
-          root.style.setProperty('--ix-fit', fit.toFixed(3));
-          S = bottom();
-        }
-        if (S > maxS) {
+        if (S > hardMaxS) {
           root.style.removeProperty('--ix-fit');
           root.removeAttribute('data-ix-fit');
           root.dataset.pin = 'off';
           watched = [];
           if (!auto) rest();
           sync();
+          lastMeasuredStageH = stage.getBoundingClientRect().height;
+          lastMeasuredListW = list ? list.getBoundingClientRect().width : -1;
+          settingUp = false;
           return;
         }
         pinned = true;
-        const R = vh - S;
-        const L = Math.round(S + 0.6 * R);
-        root.style.setProperty('--ix-step-h', `${Math.round(0.6 * R)}px`);
+        const sSafe = S + CLEAR_GAP;
+        const R = vh - sSafe;
+        // Keep stepH <= R - 16 so L = sSafe + stepH stays cleanly inside the
+        // viewport while L - stepH === sSafe guarantees zero overlap for every
+        // step numeral (01-04) and heading against the pinned stage.
+        const stepH = Math.max(tallest + 4, Math.min(R - 16, Math.max(tallest + 16, Math.round(0.72 * R))));
+        // Step 01 pinned travel equals (leadIn - CLEAR_GAP). Since leadIn is
+        // top padding on .inspect-steps starting at S (not sSafe), measure
+        // available height from S (vh - S - step0H - 8) so Step 01 stays
+        // 100% inside the viewport on entry while getting full runway.
+        const step0H = steps[0] ? textH(steps[0]) : tallest;
+        const leadIn = Math.max(
+          CLEAR_GAP,
+          Math.min(CLEAR_GAP + 160, Math.max(CLEAR_GAP, Math.round(vh - S - step0H - 8)))
+        );
+        const L = Math.round(sSafe + stepH);
+        root.style.setProperty('--ix-lead-in', `${leadIn}px`);
+        root.style.setProperty('--ix-step-h', `${Math.round(stepH)}px`);
         band = `-${L}px 0px -${Math.max(0, vh - L - 1)}px 0px`;
         line = L;
-        targets = steps.map((s) => s.querySelector('.inspect-step-title') ?? s);
-        const first = steps[0];
-        const head = first?.querySelector('.inspect-step-title');
-        const o = first && head ? head.getBoundingClientRect().top - first.getBoundingClientRect().top : 0;
-        const tl = Math.round(L - o);
-        root.style.setProperty('--ix-band-start', `${tl}px`);
-        root.style.setProperty('--ix-band-end', `${Math.max(0, vh - tl - 1)}px`);
-        // The pin's early end: from the last heading to the list's end (read
-        // after --ix-step-h has laid the list out).
-        const last = targets[targets.length - 1];
-        if (list && last) {
-          const end = list.getBoundingClientRect().bottom - last.getBoundingClientRect().top;
-          root.style.setProperty('--ix-pin-end', `${Math.max(0, Math.round(end))}px`);
+        // Watch full step <li> elements (not just h3) so numerals 01-04,
+        // headings, and body copy move as one indivisible unit.
+        targets = steps;
+        root.style.setProperty('--ix-band-start', `${L}px`);
+        root.style.setProperty('--ix-band-end', `${Math.max(0, vh - L - 1)}px`);
+        // The pin ends when Step 04's top (numeral "04") arrives CLEAR_GAP
+        // (20px) below the stage's bottom edge S, so Step 04 finishes its
+        // flatten + verdict animation completely unobstructed before unsticking.
+        const lastStep = steps[steps.length - 1];
+        if (list && lastStep) {
+          const fromLastTopToListEnd = list.getBoundingClientRect().bottom - lastStep.getBoundingClientRect().top;
+          const pinEnd = Math.max(0, Math.round(fromLastTopToListEnd + CLEAR_GAP));
+          root.style.setProperty('--ix-pin-end', `${pinEnd}px`);
+          const railEnd = Math.max(0, Math.round(fromLastTopToListEnd - stepH * 0.25));
+          root.style.setProperty('--ix-rail-end', `${railEnd}px`);
         }
       }
       io = new IntersectionObserver(
@@ -412,20 +466,70 @@ export function InspectSequence() {
       // take the step from the geometry once.
       if (wasOff && !auto) show(String(fromGeometry()));
       sync();
+      lastMeasuredStageH = stage ? stage.getBoundingClientRect().height : -1;
+      lastMeasuredListW = list ? list.getBoundingClientRect().width : -1;
+      settingUp = false;
     };
 
+    let alive = true;
     let raf = 0;
     const schedule = () => {
+      if (!alive) return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(setup);
     };
+    // Arm BEFORE setup() so --ix-log-h is included in the very first measurement.
+    root.toggleAttribute('data-ix-armed', true);
     setup();
     sync();
-    root.toggleAttribute('data-ix-armed', true);
-    window.addEventListener('resize', schedule);
-    window.addEventListener('scrollend', resync, { passive: true });
-    const ro = typeof ResizeObserver !== 'undefined' && stage ? new ResizeObserver(schedule) : null;
+
+    // Mobile address-bar hysteresis: ignore height-only resizes < 120px when
+    // viewport width is unchanged so mid-scroll URL bar collapse never flips
+    // data-pin or jumps scrollY.
+    let lastW = window.innerWidth;
+    let lastH = window.innerHeight;
+    const onResize = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (w === lastW && Math.abs(h - lastH) < 120) return;
+      lastW = w;
+      lastH = h;
+      schedule();
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+
+    // Resync after scroll settles; provide a debounced scroll fallback where
+    // scrollend is unsupported (older Safari / iOS WebViews).
+    const hasScrollEnd = 'onscrollend' in window;
+    let scrollTimer = 0;
+    const onScrollFallback = () => {
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(resync, 120);
+    };
+    if (hasScrollEnd) {
+      window.addEventListener('scrollend', resync, { passive: true });
+    } else {
+      window.addEventListener('scroll', onScrollFallback, { passive: true });
+    }
+
+    const ro =
+      typeof ResizeObserver !== 'undefined' && (stage || list)
+        ? new ResizeObserver(() => {
+            if (settingUp) return;
+            const sh = stage ? stage.getBoundingClientRect().height : -1;
+            const lw = list ? list.getBoundingClientRect().width : -1;
+            if (Math.abs(sh - lastMeasuredStageH) > 1 || Math.abs(lw - lastMeasuredListW) > 1) {
+              schedule();
+            }
+          })
+        : null;
     if (ro && stage) ro.observe(stage);
+    if (ro && list) ro.observe(list);
+
+    // Re-measure once webfonts resolve so step text heights and --ix-pin-end stay exact.
+    document.fonts?.ready.then(() => {
+      if (alive) schedule();
+    });
 
     // The time loops (scan, LED) and will-change run only while the section
     // is within a viewport of the screen. Not PlayWhenVisible: its blanket
@@ -530,6 +634,7 @@ export function InspectSequence() {
     ctlRef.current = { toggle: () => (auto ? stop(true) : start()) };
 
     return () => {
+      alive = false;
       ctlRef.current = null;
       clearTimers();
       leave?.disconnect();
@@ -540,8 +645,13 @@ export function InspectSequence() {
       mo.disconnect();
       rm.removeEventListener('change', sync);
       cancelAnimationFrame(raf);
-      window.removeEventListener('resize', schedule);
-      window.removeEventListener('scrollend', resync);
+      window.clearTimeout(scrollTimer);
+      window.removeEventListener('resize', onResize);
+      if (hasScrollEnd) {
+        window.removeEventListener('scrollend', resync);
+      } else {
+        window.removeEventListener('scroll', onScrollFallback);
+      }
     };
   }, []);
 

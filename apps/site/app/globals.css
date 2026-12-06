@@ -843,6 +843,16 @@ html {
   overflow-x: clip;
 }
 
+/* Anchor jump clearance derived from live --topbar-h so hash links never land
+   under the floating capsule. Keep html scroll-behavior: auto so rapid focus
+   navigation never incurs smooth-scroll lag. */
+section[id],
+h2[id],
+h3[id],
+#score {
+  scroll-margin-top: calc(var(--topbar-h, var(--space-72)) + var(--space-16));
+}
+
 /* A modal layer is open (lib/scroll-lock): the page behind holds still. It has
    to be the root: with overflow-x: clip above, the root's overflow is not
    visible, so body's overflow never reaches the viewport and a lock on body
@@ -2170,16 +2180,6 @@ html[data-motion="paused"] .cmdk-overlay[data-state] .cmdk-panel {
   font-size: var(--text-body);
   border-radius: var(--radius);
 }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* Transform-only reveal: opacity is a contrast smell for WCAG 1.4.3 —
-       sampling at any scroll position must still show AA 4.5:1 text. */
-    @keyframes section-depth {
-      from { transform: translateY(16px); }
-      to   { transform: none; }
-    }
-  }
-}
 
 .footer-dock-pill {
   /* 44px minimum at every width. A 2.75rem rule already existed inside a
@@ -2383,22 +2383,24 @@ html[data-motion="paused"] .cmdk-overlay[data-state] .cmdk-panel {
   padding: clamp(var(--space-56), 8vw, var(--space-104)) 0;
 }
 
-/* Scroll-driven depth — sections drift up 8px as they enter the viewport,
-   purely via native CSS scroll-driven animations. Progressive enhancement:
-   browsers without animation-timeline support (Firefox, older Safari) skip
-   this and sections render statically. No JS, no layout shift, no jank.
-   Reduced-motion users get the static fallback via the media query. */
+/* Scroll-driven depth — sections drift up subtly as they enter the viewport,
+   purely via native CSS scroll-driven animations. Excludes .inspect (which
+   owns its own sticky stage and must never receive a transform ancestor —
+   transform on a parent creates a containing block that breaks sticky).
+   Progressive enhancement: browsers without animation-timeline support skip
+   this and sections render statically. Reduced-motion and motion-paused
+   visitors get the static fallback. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .section > * {
+    html:not([data-motion="paused"]) .section > :not(.inspect) {
       animation: section-depth linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 100%;
+      animation-range: entry 0% entry 85%;
     }
     /* Transform-only reveal: opacity is a contrast smell for WCAG 1.4.3 —
        sampling at any scroll position must still show AA 4.5:1 text. */
     @keyframes section-depth {
-      from { transform: translateY(16px); }
+      from { transform: translateY(10px); }
       to   { transform: none; }
     }
   }
@@ -6311,17 +6313,16 @@ button.check-cell {
      implicit scroll container that traps position:sticky children, so
      the topbar stops sticking. `clip` prevents horizontal scroll without
      creating a scroll container. Baseline 2026 (all evergreen browsers).
-     overscroll-behavior-y: none prevents scroll chaining on iOS Safari —
-     without it, scrolling up at the top of the page bounces and can
-     "trap" scroll momentum near sticky elements. */
+     overscroll-behavior-x: none stops horizontal back-swipe chaining while
+     preserving native iOS/Android vertical rubber-band and pull-to-refresh. */
   html {
     overflow-x: clip;
-    overscroll-behavior-y: none;
+    overscroll-behavior-x: none;
   }
   body {
     padding-bottom: var(--space-64);
     overflow-x: clip;
-    overscroll-behavior-y: none;
+    overscroll-behavior-x: none;
   }
   /* Mobile hamburger trigger */
   .nav-trigger {
@@ -7697,6 +7698,14 @@ html:not(.js-ready) .demo-stagger-bar {
     background 0.2s var(--ease),
     opacity 0.4s var(--ease-out);
   transition-delay: 0s !important;
+}
+
+/* Paused motion reveals [data-reveal] immediately with no animation/transition. */
+html.js-ready[data-motion="paused"] [data-reveal] {
+  opacity: 1;
+  transform: none;
+  animation: none;
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -9141,7 +9150,7 @@ a.lab-card:focus-visible .lab-card-arrow {
     grid-row: 1 / span 4;
     margin-top: 0;
     position: sticky;
-    top: calc(var(--space-72) + var(--space-16));
+    top: calc(var(--topbar-h, var(--space-72)) + var(--space-16));
   }
 
   /* In the 450px pane the status tabs wrap into rows, as on a phone. */
@@ -12023,7 +12032,7 @@ html[data-motion="paused"] .pricing-card::after {
   padding: var(--space-20) 0;
   border-bottom: 1px solid var(--line-faint);
   position: sticky;
-  top: 72px;
+  top: var(--topbar-h, 4.75rem);
   background: var(--paper);
   z-index: 10;
 }
@@ -13065,7 +13074,7 @@ button.rs-row:focus-visible {
        with its one-line legend (1rem) and the list's gap. */
     .rs-side {
       position: sticky;
-      top: var(--space-96);
+      top: calc(var(--topbar-h, var(--space-72)) + var(--space-24));
       margin-top: calc(1rem + var(--space-12));
     }
   }
@@ -14462,7 +14471,7 @@ button.rs-row:focus-visible {
 
 .docs-toc {
   position: sticky;
-  top: 6rem;
+  top: calc(var(--topbar-h, 4.75rem) + var(--space-20));
   align-self: start;
   font-size: var(--text-label);
 }
@@ -14908,6 +14917,23 @@ html[data-motion="paused"] .topbar .topbar-right::before {
 .topbar .scroll-progress-fill {
   background: var(--signal-access);
   opacity: 0.9;
+}
+
+@supports (animation-timeline: scroll()) {
+  @keyframes topbar-progress {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+  .topbar .scroll-progress-fill {
+    animation: topbar-progress linear both;
+    animation-timeline: scroll(root block);
+    will-change: auto;
+  }
+  /* Deterministic scroll-position reading indicator stays active even when
+     decorative motion is paused (never auto-plays; moves 1:1 with user scroll). */
+  html[data-motion="paused"] .topbar .scroll-progress-fill {
+    animation-play-state: running !important;
+  }
 }
 
 /* Logotype (identity v1): the outlined lockup in the topbar and the outlined
