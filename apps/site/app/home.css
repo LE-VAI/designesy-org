@@ -1227,6 +1227,10 @@ html[data-motion="paused"] .home .field-card-arrow {
 /* The site's quiet link: no underline at rest, one on hover or focus.
    A row whose proof is several pages links them in its evidence, set the
    same way. */
+.home .home-ledger-fact a {
+  display: inline-block;
+}
+
 .home .home-ledger-fact a,
 .home .home-ledger-evidence a {
   color: inherit;

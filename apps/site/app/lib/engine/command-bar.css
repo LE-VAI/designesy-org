@@ -993,7 +993,7 @@ html[data-motion="paused"] .eg-go-spin {
    ========================================================================== */
 
 .eg-bar.is-buoyant {
-  --ctl-pad: var(--space-6);
+  --ctl-pad: var(--space-8);
   --ctl-r: var(--radius-xl);
   --ctl-r-in: calc(var(--ctl-r) - var(--ctl-pad));
   gap: var(--space-12);
@@ -1016,15 +1016,15 @@ html[data-motion="paused"] .eg-go-spin {
   width: 100%;
   box-sizing: border-box;
   align-items: center;
-  gap: var(--ctl-pad);
+  gap: var(--space-10);
   padding: var(--ctl-pad);
   border-radius: var(--ctl-r);
   background: var(--glass-regular);
   -webkit-backdrop-filter: var(--glass-filter-regular);
   backdrop-filter: var(--glass-filter-regular);
   box-shadow: var(--specular), var(--elev-3);
+  overflow: visible;
   isolation: isolate;
-  transition: box-shadow var(--mat-t-out);
 }
 
 /* Masked 1px top-lit rim on the buoyant command bar */
@@ -1051,21 +1051,8 @@ html[data-motion="paused"] .eg-go-spin {
   }
 }
 
-.eg-bar.is-buoyant .eg-bar-line:focus-within::before,
-.eg-bar.is-buoyant[aria-busy="true"] .eg-bar-line::before {
-  opacity: 0;
-}
-
-.eg-bar.is-buoyant .eg-bar-line:focus-within {
-  box-shadow:
-    var(--specular),
-    inset 0 0 0 1px var(--ctl-focus, var(--signal-access)),
-    0 0 0 3px color-mix(in srgb, var(--ctl-focus, var(--signal-access)) 18%, transparent),
-    var(--elev-3);
-  transition: box-shadow var(--mat-t-in);
-}
-
-/* No nested box-in-box well border inside the buoyant bar */
+/* No nested box-in-box well border at rest; on focus-within the field draws
+   its own symmetric 4-sided 2px outline clear of the glass rim and run key. */
 .eg-bar.is-buoyant .eg-bar-field {
   min-height: 2.75rem;
   padding-inline: var(--space-14) var(--space-8);
@@ -1082,6 +1069,10 @@ html[data-motion="paused"] .eg-go-spin {
 }
 
 .eg-bar.is-buoyant .eg-bar-field:focus-within {
+  position: relative;
+  z-index: 2;
+  outline: 2px solid var(--ctl-focus, var(--signal-access));
+  outline-offset: 2px;
   box-shadow: none;
   color: var(--ctl-focus, var(--signal-access));
 }
@@ -1094,8 +1085,13 @@ html[data-motion="paused"] .eg-go-spin {
 }
 
 .eg-bar.is-buoyant .eg-bar-field[data-invalid]:focus-within {
+  position: relative;
+  z-index: 2;
   outline: 2px solid var(--ctl-focus, var(--signal-access));
   outline-offset: 3px;
+  box-shadow:
+    inset 0 0 0 1px var(--ctl-warn, var(--lv-warn-a)),
+    0 0 0 3px color-mix(in srgb, var(--ctl-warn, var(--lv-warn-a)) 18%, transparent);
 }
 
 /* Concentric inner Score CTA flush inside the right edge, zero blue glow */
@@ -1103,6 +1099,11 @@ html[data-motion="paused"] .eg-go-spin {
   min-height: 2.75rem;
   padding-inline: var(--space-20);
   border-radius: var(--ctl-r-in);
+}
+
+.eg-bar.is-buoyant .eg-bar-go:focus-visible {
+  position: relative;
+  z-index: 2;
 }
 
 /* Open secondary rail below the command bar — flush with both outer edges of .eg-bar-line */
@@ -1178,6 +1179,8 @@ html[data-motion="paused"] .eg-go-spin {
 }
 
 .eg-starter-chip:focus-visible {
+  position: relative;
+  z-index: 2;
   outline: 2px solid var(--ctl-focus, var(--signal-access));
   outline-offset: 2px;
 }
@@ -1224,8 +1227,8 @@ html[data-motion="paused"] .eg-go-spin {
 @container ctl (width < 30rem) {
   .eg-bar.is-buoyant .eg-bar-line {
     flex-direction: row;
-    padding: var(--space-5);
-    gap: var(--space-5);
+    padding: var(--space-8);
+    gap: var(--space-10);
   }
   .eg-bar.is-buoyant .eg-bar-field {
     flex: 1 1 0;
@@ -1236,17 +1239,13 @@ html[data-motion="paused"] .eg-go-spin {
     padding-inline: var(--space-14);
   }
   .eg-bar.is-buoyant .eg-bar-rail {
-    gap: var(--space-6) var(--space-10);
+    gap: var(--space-8) var(--space-10);
   }
   .eg-bar.is-buoyant .eg-starters {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-    gap: var(--space-6);
-  }
-  .eg-bar.is-buoyant .eg-starters::-webkit-scrollbar {
-    display: none;
+    overflow: visible;
+    gap: var(--space-8);
   }
   .eg-bar.is-buoyant .eg-starters-label {
     display: none;
@@ -1269,7 +1268,7 @@ html[data-motion="paused"] .eg-go-spin {
 @media (pointer: coarse) {
   .eg-starter-chip {
     min-height: 2.75rem;
-    padding-inline: var(--space-10);
+    padding-inline: var(--space-8);
   }
   .eg-seg.is-compact .eg-seg-opt {
     min-height: 2.75rem;
