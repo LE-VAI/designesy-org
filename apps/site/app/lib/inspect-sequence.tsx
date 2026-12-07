@@ -961,6 +961,12 @@ export function InspectSequence() {
         <i className="ix-play-ico" aria-hidden="true" />
         Play the inspection
       </button>
+
+      {/* Scoped sticky top veil: keeps the vertical step rail and scrolled-past
+          step headings from stabbing behind/above the floating glass topbar on
+          both narrow and desktop viewports. Sibling of <ol> so :nth-child(1..4)
+          view timelines (--s1..--s4) stay untouched. */}
+      <div className="inspect-top-veil" aria-hidden="true" />
     </div>
   );
 }

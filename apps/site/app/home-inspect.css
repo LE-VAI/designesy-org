@@ -124,6 +124,7 @@
 
 .inspect-steps {
   position: relative;
+  z-index: 0;
   margin: 0;
   padding: 12vh 0 12vh 1.6rem;
   padding: 12svh 0 12svh 1.6rem;
@@ -269,6 +270,25 @@ html[data-motion="paused"] .inspect .inspect-steps::after {
   top: max(6rem, calc(50svh - 20.5rem));
 }
 
+/* Scoped sticky top veil over the steps column: seals the 2px vertical rail
+   and scrolled-past headings cleanly into --paper BEFORE reaching the floating
+   glass .topbar. z-index 1 sits above .inspect-steps (0) and strictly below
+   .inspect-stage (2) and .topbar (--z-chrome), so it never covers the section
+   heading above .inspect, the pinned stage, or shell border-x rails. */
+.inspect > .inspect-top-veil {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  z-index: 1;
+  pointer-events: none;
+  margin-inline: -4px;
+  width: calc(100% + 8px);
+}
+
+.inspect[data-pin="off"] > .inspect-top-veil {
+  display: none;
+}
+
 /* Wide: the body runs 5 then 7 under a head that runs 7 then 5, a chiasmus.
    The stage takes mirror / full-end, the same seven columns as the console
    face above it. 57rem keeps the narrow switch where it was (~959px). The
@@ -285,10 +305,19 @@ html[data-motion="paused"] .inspect .inspect-steps::after {
     grid-column: full-start / mirror;
     grid-row: 1;
   }
+  .inspect > .inspect-top-veil {
+    grid-column: full-start / full-end;
+    grid-row: 1 / span 2;
+    margin-inline: calc(-1 * var(--shell-gutter));
+    width: calc(100% + 2 * var(--shell-gutter));
+    height: calc(var(--topbar-h, 4.75rem) + var(--space-32));
+    background: linear-gradient(180deg, var(--paper) 0%, var(--paper) 72%, transparent 100%);
+  }
   .inspect > .inspect-stage {
     --ix-mode: wide;
     grid-column: mirror / full-end;
     grid-row: 1 / span 2;
+    z-index: 2;
   }
 }
 
@@ -462,6 +491,8 @@ html[data-motion="paused"] .inspect .inspect-steps::after {
    step text's. */
 .ix-play {
   display: none;
+  position: relative;
+  z-index: 2;
   justify-self: start;
   align-items: center;
   gap: var(--space-8);
@@ -1980,7 +2011,7 @@ html[data-motion="paused"] .inspect[data-ix-auto] .ix-verdict::after {
     --ix-recede: 48px;
     --ix-persp-origin: 50% 0%;
     --ix-hud-in: 140ms;
-    order: -1;
+    grid-row: 1;
     top: calc(var(--topbar-h, 4.75rem) + var(--space-4));
     z-index: 2;
     padding-bottom: 0.5rem;
@@ -2079,12 +2110,18 @@ html[data-motion="paused"] .inspect[data-ix-auto] .ix-verdict::after {
   /* Under the pinned stage, then the list: it scrolls away with the steps.
      Its top margin keeps it clear of the stage's fade at rest. */
   .inspect > .ix-play {
-    order: 0;
+    grid-row: 2;
     margin-top: 1rem;
     margin-inline-start: 1.2rem;
   }
   .inspect > .inspect-steps {
-    order: 1;
+    grid-row: 3;
+  }
+  .inspect > .inspect-top-veil {
+    grid-column: full-start / full-end;
+    grid-row: 1 / 4;
+    height: calc(var(--topbar-h, 4.75rem) + var(--space-4) + 2px);
+    background: var(--paper);
   }
   .inspect-steps {
     padding: var(--ix-lead-in, 4vh) 0 var(--space-24) 1.2rem;
