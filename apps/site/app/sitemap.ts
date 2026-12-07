@@ -569,5 +569,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.65,
     },
+    {
+      url: `${BASE}/openapi.json`,
+      lastModified: NOW,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: `${BASE}/skills/verify/SKILL.md`,
+      lastModified: NOW,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: `${BASE}/plugins/designesy/plugin.json`,
+      lastModified: NOW,
+      changeFrequency: 'monthly',
+      priority: 0.65,
+    },
+    {
+      url: `${BASE}/plugins/designesy/mcp.json`,
+      lastModified: NOW,
+      changeFrequency: 'monthly',
+      priority: 0.65,
+    },
   ];
 }

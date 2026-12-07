@@ -8,17 +8,18 @@ import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { ENGINE_CHECK_COUNT, ENGINE_SCORED_CHECK_COUNT, ENGINE_MANUAL_CHECK_COUNT, ENGINE_VERSION } from '../../lib/check-definitions';
 import { openIndex } from '../../lib/open-index';
 import { LEADERBOARD_ENGINE_VERSION } from '../../leaderboard/seed';
+import { CURSOR_MCP_DEEPLINK } from '../../lib/agent-plugin';
 import selfReportRaw from '../self-report.json';
 import '../docs.css';
 
 export const metadata: Metadata = pageMeta({
   title: 'MCP server',
   description:
-    'Designesy design intelligence over MCP: Streamable HTTP at https://www.designesy.org/api/mcp. Seventeen tools + one MCP App (interactive report dashboard). Stateless 2026-07-28 spec. Connect Claude Desktop, Cursor, or ZCode.',
+    'Designesy design intelligence over MCP: Streamable HTTP at https://www.designesy.org/api/mcp. Seventeen tools + one MCP App (interactive report dashboard), agent-plugins.org 1.0 bundle, universal verification SKILL.md, and OpenAPI 3.1 spec. Connect Claude, Cursor, Antigravity, Codex, ChatGPT, VS Code, or ZCode.',
   path: '/docs/mcp',
   ogTitle: 'MCP server · Designesy',
   ogDescription:
-    'Streamable HTTP endpoint with 17 design-intelligence tools + an MCP App (interactive report dashboard). Stateless 2026-07-28 spec. Copy-paste client configs for Claude Desktop, Cursor, and ZCode.',
+    'Streamable HTTP endpoint with 17 design-intelligence tools + an MCP App, portable agent plugin zip, universal verify SKILL.md, and one-click Cursor install.',
   twitterDescription: 'Designesy MCP server · designesy.org/docs/mcp',
 });
 
@@ -172,6 +173,8 @@ const CLIENT_CONFIGS = [
   {
     client: 'Cursor',
     file: '.cursor/mcp.json (project) or ~/.cursor/mcp.json (global)',
+    deeplink: CURSOR_MCP_DEEPLINK,
+    deeplinkLabel: 'Add to Cursor',
     config: `{
   "mcpServers": {
     "designesy": {
@@ -179,7 +182,32 @@ const CLIENT_CONFIGS = [
     }
   }
 }`,
-    note: 'Cursor supports Streamable HTTP directly: just provide url. It auto-detects HTTP vs SSE. No type field needed.',
+    note: 'Cursor supports Streamable HTTP directly: click Add to Cursor for one-click install, or provide url in mcp.json. No type field needed.',
+  },
+  {
+    client: 'Antigravity',
+    file: '~/.gemini/antigravity/mcp_config.json',
+    config: `{
+  "mcpServers": {
+    "designesy": {
+      "serverUrl": "${ENDPOINT}"
+    }
+  }
+}`,
+    note: 'Antigravity connects directly to Streamable HTTP endpoints using serverUrl. Pair with /skills/verify/SKILL.md in your workspace skills folder.',
+  },
+  {
+    client: 'OpenAI Codex',
+    file: 'CLI command or ~/.codex/config.toml',
+    config: `codex mcp add designesy --url ${ENDPOINT}`,
+    note: 'Codex supports Streamable HTTP MCP servers directly via codex mcp add. You can also import the portable plugin bundle from /plugins/designesy/designesy-plugin.zip.',
+  },
+  {
+    client: 'ChatGPT Apps and Connectors',
+    file: 'Settings -> Apps and Connectors -> Create connector',
+    config: `MCP Server URL: ${ENDPOINT}
+Authentication: None (public read-only)`,
+    note: 'Add the public Streamable HTTP endpoint directly with no OAuth handshake or API key. For Custom GPT Actions, point at https://www.designesy.org/openapi.json.',
   },
   {
     client: 'ZCode',
@@ -204,10 +232,10 @@ const CLIENT_CONFIGS = [
     }
   }
 }`,
-    note: 'VS Code with GitHub Copilot supports HTTP MCP servers. Note: key is "servers", not "mcpServers". VS Code tries HTTP Stream first, falls back to SSE.',
+    note: 'VS Code with GitHub Copilot supports HTTP MCP servers. Use the top-level "servers" key. VS Code tries Streamable HTTP first and falls back to SSE.',
   },
   {
-    client: 'Claude Desktop (stdio-only; needs the mcp-remote bridge)',
+    client: 'Claude Desktop (stdio bridge or custom connector)',
     file: '~/Library/Application Support/Claude/claude_desktop_config.json (macOS)\n%APPDATA%\\Claude\\claude_desktop_config.json (Windows)',
     config: `{
   "mcpServers": {
@@ -316,6 +344,79 @@ export default function McpDocsPage() {
             >
               View registry entry →
             </a>
+          </div>
+        </section>
+
+        <section className="doctrine-section fade-up">
+          <h2 className="doctrine-heading">Quick install and agent packaging</h2>
+          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
+            Install Designesy in one click, import the portable{' '}
+            <code>agent-plugins.org</code> 1.0 bundle, or load the universal
+            verification skill alongside any UI generator.
+          </p>
+          <div className="g12 mcp-install-grid">
+            <div className="surface-card mcp-install-card">
+              <div>
+                <p className="definition-label" style={{ marginBottom: '0.25rem' }}>
+                  Portable plugin bundle (agent-plugins.org 1.0)
+                </p>
+                <p className="surface-note" style={{ margin: 0 }}>
+                  Bundles <code>plugin.json</code>, <code>mcp.json</code>, the
+                  universal <code>designesy-verify</code> skill, and icons into
+                  one zero-auth archive for Codex, ChatGPT, and plugin-capable
+                  clients.
+                </p>
+              </div>
+              <div className="mcp-install-actions">
+                <a
+                  href={CURSOR_MCP_DEEPLINK}
+                  className="mcp-action-primary"
+                >
+                  Add to Cursor
+                </a>
+                <a
+                  href="/plugins/designesy/designesy-plugin.zip"
+                  download="designesy-plugin.zip"
+                  className="mcp-action-secondary"
+                >
+                  Download plugin zip
+                </a>
+              </div>
+              <ul className="mcp-artifact-links" aria-label="Plugin manifest files">
+                <li>
+                  <a href="/plugins/designesy/plugin.json">/plugins/designesy/plugin.json</a>
+                </li>
+                <li>
+                  <a href="/plugins/designesy/mcp.json">/plugins/designesy/mcp.json</a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="surface-card mcp-install-card">
+              <div>
+                <p className="definition-label" style={{ marginBottom: '0.25rem' }}>
+                  Universal verify skill and OpenAPI 3.1
+                </p>
+                <p className="surface-note" style={{ margin: 0 }}>
+                  Drop <code>designesy-verify</code> into any workspace so coding
+                  agents automatically run <code>designesy_report</code> and
+                  WCAG 2.2 AA checks after generating UI. Use{' '}
+                  <code>/openapi.json</code> for REST clients and Custom GPT
+                  Actions.
+                </p>
+              </div>
+              <ul className="mcp-artifact-links" aria-label="Skill and OpenAPI artifacts">
+                <li>
+                  <a href="/skills/verify/SKILL.md">/skills/verify/SKILL.md</a>
+                </li>
+                <li>
+                  <a href="/contracts/skill">/contracts/skill (brand contract)</a>
+                </li>
+                <li>
+                  <a href="/openapi.json">/openapi.json</a>
+                </li>
+              </ul>
+            </div>
           </div>
         </section>
 
@@ -458,7 +559,14 @@ export default function McpDocsPage() {
           <div className="g12 config-cols">
             {CLIENT_CONFIGS.map((cfg) => (
               <div key={cfg.client}>
-                <h3 className="mcp-client">{cfg.client}</h3>
+                <div className="mcp-client-head">
+                  <h3 className="mcp-client">{cfg.client}</h3>
+                  {'deeplink' in cfg && cfg.deeplink && (
+                    <a href={cfg.deeplink} className="mcp-action-secondary">
+                      {cfg.deeplinkLabel}
+                    </a>
+                  )}
+                </div>
                 {/* One path per line (docs.css, .mcp-paths). */}
                 <ul className="mcp-paths" aria-label={`${cfg.client} config file`}>
                   {cfg.file.split('\n').map((path) => (
@@ -468,13 +576,7 @@ export default function McpDocsPage() {
                 <pre className="mcp-pre">
                   <code data-scroll-region={`${cfg.client} config`}>{cfg.config}</code>
                 </pre>
-                <p
-                  style={{
-                    fontSize: '0.8rem',
-                    color: 'var(--muted)',
-                    marginTop: '0.5rem',
-                  }}
-                >
+                <p className="mcp-client-note">
                   {cfg.note}
                 </p>
               </div>

@@ -7,6 +7,8 @@ import { motionContract } from './motion-contract';
 import { componentsContract } from './components-contract';
 import { designReviewKit } from './kits/design-review';
 import { labs } from './labs';
+import { MCP_SERVER_VERSION } from './mcp-version';
+import { VERIFY_SKILL_VERSION } from './agent-plugin';
 
 /**
  * Every package below that has a machine export READS ITS VERSION from the
@@ -134,6 +136,11 @@ export const openIndex = {
     agent_json: 'https://www.designesy.org/.well-known/agent.json',
     security_txt: 'https://www.designesy.org/.well-known/security.txt',
     skill_md: 'https://www.designesy.org/contracts/skill',
+    verify_skill_md: 'https://www.designesy.org/skills/verify/SKILL.md',
+    plugin_manifest: 'https://www.designesy.org/plugins/designesy/plugin.json',
+    plugin_mcp: 'https://www.designesy.org/plugins/designesy/mcp.json',
+    plugin_zip: 'https://www.designesy.org/plugins/designesy/designesy-plugin.zip',
+    openapi_json: 'https://www.designesy.org/openapi.json',
     mcp_server: 'https://www.designesy.org/api/mcp',
     sitemap: 'https://www.designesy.org/sitemap.xml',
     robots: 'https://www.designesy.org/robots.txt',
@@ -511,6 +518,24 @@ export const openIndex = {
       path: '/contracts/skill',
       url: 'https://www.designesy.org/contracts/skill',
       meta: 'SKILL.md agent skill format: behavioral rules for AI coding agents',
+    },
+    {
+      title: 'Universal verification SKILL.md',
+      path: '/skills/verify/SKILL.md',
+      url: 'https://www.designesy.org/skills/verify/SKILL.md',
+      meta: 'v' + VERIFY_SKILL_VERSION + ' post-generation verification loop for any UI (report, drift, WCAG 2.2 AA axe-core, hard FAIL remediation)',
+    },
+    {
+      title: 'Agent plugin bundle',
+      path: '/plugins/designesy/plugin.json',
+      url: 'https://www.designesy.org/plugins/designesy/plugin.json',
+      meta: 'v' + MCP_SERVER_VERSION + ' agent-plugins.org 1.0 manifest with mcp.json, verify SKILL.md, and downloadable zip at /plugins/designesy/designesy-plugin.zip',
+    },
+    {
+      title: 'OpenAPI specification',
+      path: '/openapi.json',
+      url: 'https://www.designesy.org/openapi.json',
+      meta: 'OpenAPI 3.1.0 schema for public verification REST routes (/api/score, /api/drift, /api/readiness, /api/report, /api/compare, /api/guardrails, /api/monitor)',
     },
     {
       title: 'Acoustic tokens',
