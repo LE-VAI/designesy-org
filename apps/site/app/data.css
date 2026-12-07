@@ -632,13 +632,13 @@
     column-gap: var(--space-12);
     align-items: baseline;
   }
-  .dx-table[data-stack="rows"] > tbody > tr:has(> td[data-num]):not(:has(> td[data-num] ~ td[data-num])) > :is(th, td) {
+  .dx-table[data-stack="rows"] > tbody > tr:has(> td[data-num]):not(:has(> td[data-num] ~ td[data-num])) > td:not([data-num]) {
     grid-column: 1 / -1;
   }
   .dx-table[data-stack="rows"] > tbody > tr:has(> td[data-num]):not(:has(> td[data-num] ~ td[data-num])) > th {
     grid-area: 1 / 1;
   }
-  .dx-table[data-stack="rows"] > tbody > tr:not(:has(> td[data-num] ~ td[data-num])) > td[data-num] {
+  .dx-table[data-stack="rows"] > tbody > tr:has(> td[data-num]):not(:has(> td[data-num] ~ td[data-num])) > td[data-num] {
     grid-area: 1 / 2;
     margin-top: 0;
     text-align: right;
