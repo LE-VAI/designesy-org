@@ -73,6 +73,7 @@ const ROUTES = [
   'kits',
   'open',
   'benchmarks',
+  'benchmarks/slop-off',
   'contracts',
   'contracts/design-system',
   'contracts/a11y',

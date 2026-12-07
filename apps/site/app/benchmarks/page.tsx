@@ -314,9 +314,9 @@ export default function BenchmarksPage() {
 
         <EngineNext
           items={[
+            { title: 'Slop Off 115-page audit', desc: `Juice-1, Astra, Opus, Gemini, and Muse scored on ${ENGINE_CHECK_COUNT} contract checks, Drift, and WCAG 2.2 AA.`, route: '/benchmarks/slop-off' },
             { title: 'The methodology', desc: 'Every designesy check, its weight and how it is decided.', route: '/methodology' },
             { title: 'Score a site', desc: 'The same engine on any URL, on demand.', route: '/score' },
-            { title: 'The contract', desc: 'The versioned design contract every check reads.', route: '/contracts/design-system' },
           ]}
         />
       </main>
