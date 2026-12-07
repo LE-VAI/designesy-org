@@ -621,29 +621,49 @@
     text-transform: uppercase;
     color: var(--muted-dim);
   }
-  /* A number (severity, points) is not a paragraph: it joins the block's
+  /* A lone number (severity, points) is not a paragraph: it joins the block's
      title line at its end, labelled inline ("SEVERITY 5"), instead of taking
-     a 40px labelled block of its own (a 12-rule table ran 2,700px). */
-  .dx-table[data-stack="rows"] > tbody > tr:has(> td[data-num]) {
+     a 40px labelled block of its own (a 12-rule table ran 2,700px). Scope to
+     rows with exactly one numeric cell so multi-metric rows never stack every
+     td[data-num] on top of each other in grid-area 1 / 2. */
+  .dx-table[data-stack="rows"] > tbody > tr:has(> td[data-num]):not(:has(> td[data-num] ~ td[data-num])) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: var(--space-12);
     align-items: baseline;
   }
-  .dx-table[data-stack="rows"] > tbody > tr:has(> td[data-num]) > :is(th, td) {
+  .dx-table[data-stack="rows"] > tbody > tr:has(> td[data-num]):not(:has(> td[data-num] ~ td[data-num])) > :is(th, td) {
     grid-column: 1 / -1;
   }
-  .dx-table[data-stack="rows"] > tbody > tr:has(> td[data-num]) > th {
+  .dx-table[data-stack="rows"] > tbody > tr:has(> td[data-num]):not(:has(> td[data-num] ~ td[data-num])) > th {
     grid-area: 1 / 1;
   }
-  .dx-table[data-stack="rows"] > tbody > tr > td[data-num] {
+  .dx-table[data-stack="rows"] > tbody > tr:not(:has(> td[data-num] ~ td[data-num])) > td[data-num] {
     grid-area: 1 / 2;
     margin-top: 0;
     text-align: right;
   }
-  .dx-table[data-stack="rows"] > tbody > tr > td[data-num][data-label]::before {
+  .dx-table[data-stack="rows"] > tbody > tr:not(:has(> td[data-num] ~ td[data-num])) > td[data-num][data-label]::before {
     display: inline;
     margin: 0 var(--space-6) 0 0;
+  }
+  /* Rows with two or more numeric columns lay each metric out on its own
+     two-ended line (column label left, tabular number right) below the row
+     title so values never collide on narrow phones. */
+  .dx-table[data-stack="rows"] > tbody > tr:has(> td[data-num] ~ td[data-num]) > td[data-num] {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-12);
+    margin-top: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line-faint);
+    text-align: right;
+  }
+  .dx-table[data-stack="rows"] > tbody > tr:has(> td[data-num] ~ td[data-num]) > td[data-num][data-label]::before {
+    margin: 0;
+    text-align: left;
+    flex-shrink: 0;
   }
 
   /* data-stack="lead": the row's name and its first cell share the title
