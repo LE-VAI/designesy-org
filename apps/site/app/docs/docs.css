@@ -288,3 +288,129 @@
   letter-spacing: 0;
   color: var(--ink);
 }
+
+/* Quick-install and agent-plugin distribution strip on /docs/mcp. */
+.mcp-install-grid.g12 {
+  row-gap: var(--grid-gutter);
+}
+
+@container g12 (width >= 64rem) {
+  .mcp-install-grid.g12 > * {
+    grid-column: span 6;
+  }
+}
+
+.mcp-install-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-20) var(--space-24);
+}
+
+.mcp-install-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.mcp-action-primary,
+.mcp-action-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-16);
+  border-radius: var(--radius);
+  font: 600 var(--text-label)/1 var(--sans);
+  text-decoration: none;
+  transition: background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), transform 0.16s var(--ease-out);
+}
+
+.mcp-action-primary {
+  background: var(--signal);
+  color: var(--paper-on-signal);
+  border: 1px solid transparent;
+}
+
+.mcp-action-secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+
+.mcp-action-primary:active,
+.mcp-action-secondary:active {
+  transform: scale(0.97);
+}
+
+.mcp-action-primary:focus-visible,
+.mcp-action-secondary:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .mcp-action-primary:hover {
+    background: var(--signal-light);
+  }
+  .mcp-action-secondary:hover {
+    background: var(--surface-hover);
+    border-color: var(--signal-rim);
+  }
+}
+
+.mcp-artifact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 var(--text-label)/1.5 var(--mono);
+}
+
+.mcp-artifact-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color 0.2s var(--ease);
+}
+
+.mcp-artifact-links a:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+@media (hover: hover) {
+  .mcp-artifact-links a:hover {
+    text-decoration-color: var(--signal-light);
+  }
+}
+
+.mcp-client-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin-bottom: var(--space-8);
+}
+
+.mcp-client-head .mcp-client {
+  margin-bottom: 0;
+}
+
+.mcp-client-note {
+  font-size: var(--text-label);
+  color: var(--muted);
+  margin-top: var(--space-8);
+}
