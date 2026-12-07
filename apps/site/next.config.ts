@@ -85,7 +85,7 @@ const agentLinkHeaders = {
  */
 const MARKDOWN_ROUTES = [
   'index',
-  'docs', 'methodology', 'kits', 'open', 'benchmarks',
+  'docs', 'methodology', 'kits', 'open', 'benchmarks', 'benchmarks/slop-off',
   'contracts',
   'contracts/design-system', 'contracts/a11y', 'contracts/motion',
   'contracts/drift', 'contracts/readiness', 'contracts/guardrails',

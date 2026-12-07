@@ -47,7 +47,7 @@ export const SITE_DEFAULT_DESCRIPTION = LISTING_LINE;
  */
 const MARKDOWN_ROUTES = new Set([
   '',  // the homepage: public path '/', markdown twin at /index.md
-  'docs', 'methodology', 'kits', 'open', 'benchmarks',
+  'docs', 'methodology', 'kits', 'open', 'benchmarks', 'benchmarks/slop-off',
   'contracts',
   'contracts/design-system', 'contracts/a11y', 'contracts/motion',
   'contracts/drift', 'contracts/readiness', 'contracts/guardrails',
