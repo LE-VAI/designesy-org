@@ -922,6 +922,71 @@
   color: var(--ink);
 }
 
+/* Inviting resting state on /score: replaces the unlit dash placeholders with
+   clear guidance and one-click sample sites to launch all four engines. */
+.eg-ready-title {
+  margin: 0;
+  font: 500 var(--text-body)/1.5 var(--sans);
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.eg-ready-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.eg-ready-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-6) var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  background: var(--lv-well);
+  color: var(--ink);
+  font: 500 var(--text-label)/1.2 var(--mono);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-quick) var(--ease-out),
+    background-color var(--duration-quick) var(--ease-out),
+    color var(--duration-quick) var(--ease-out),
+    transform var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eg-ready-chip:hover:not(:disabled) {
+    border-color: var(--signal-access);
+    background: color-mix(in srgb, var(--signal) 10%, var(--lv-well));
+    color: var(--signal-text);
+  }
+}
+
+.eg-ready-chip:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.eg-ready-chip:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .eg-ready-chip {
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eg-ready-chip {
+    transition: none;
+  }
+}
+
+html[data-motion="paused"] .eg-ready-chip {
+  transition: none;
+}
+
 .eg-verdict-row {
   display: flex;
   align-items: baseline;

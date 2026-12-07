@@ -27,7 +27,7 @@ import { BrandIcon } from '../lib/brand-icons';
 import { CopyPrompt } from '../lib/copy-prompt';
 import { EngineBar } from '../lib/engine/command-bar';
 import { useSegmentIndicator } from '../lib/engine/use-segment-indicator';
-import { Instrument, type EngineBlock } from '../lib/engine/instrument';
+import { Instrument, GradeScale, type EngineBlock } from '../lib/engine/instrument';
 import { toOutcomes, type Phase, type RegistryView } from '../lib/engine/types';
 import { CONTRACT_VERSION } from '../lib/design-system-contract';
 import { ENGINE_CHECK_COUNT } from '../lib/check-definitions';
@@ -782,11 +782,14 @@ export function VerifyForm({
   return (
     <div className="score-form eg-bench eg-dash">
       <EngineBar
-        fields={[{ value: url, onChange: setUrl, label: 'Site URL to verify', placeholder: 'Any public URL, like stripe.com' }]}
+        fields={[{ value: url, onChange: setUrl, label: 'Site URL to verify', placeholder: 'Any URL, like stripe.com' }]}
         onSubmit={() => runVerify(normalizeInput(url))}
         busy={status === 'loading'}
         go="Run all four"
         goBusy="Running"
+        buoyant
+        hideArrow
+        starters={['stripe.com', 'linear.app', 'designesy.org']}
         note="No login. The four engines fire in parallel and each fetches the page itself."
       />
 
@@ -863,16 +866,42 @@ export function VerifyForm({
         verdictLabel="Combined score"
         verdictNote="Contract, drift and readiness together; guardrails reports beside it."
         restNote="Run a URL and all four engines light at once. Point at any cell to read the check behind it."
-        restCard={
-          <div className="eg-ref">
-            <span className="eg-label">What the combined score weighs</span>
-            <dl className="eg-ref-rows">
-              <div><dt>Contract score</dt><dd>50%</dd></div>
-              <div><dt>Drift radar</dt><dd>30%</dd></div>
-              <div><dt>AI readiness</dt><dd>20%</dd></div>
-              <div><dt>Guardrails</dt><dd>reports on its own</dd></div>
-            </dl>
-          </div>
+        restSide={
+          <>
+            <span className="eg-label">Ready to verify</span>
+            <p className="eg-ready-title">
+              Enter any public URL above or pick a live site to light all {view.checks.length} checks across four engines.
+            </p>
+            <GradeScale />
+            <div className="eg-ready-starters" role="group" aria-label="Sample sites to score">
+              {(['stripe.com', 'linear.app', 'designesy.org'] as const).map((host) => (
+                <button
+                  key={host}
+                  type="button"
+                  className="eg-ready-chip"
+                  disabled={status === 'loading'}
+                  onClick={() => {
+                    setUrl(host);
+                    void runVerify(normalizeInput(host));
+                  }}
+                  data-cuelume-hover="tick"
+                  data-cuelume-press="tick"
+                >
+                  <span className="sr-only">Score </span>
+                  {host}
+                </button>
+              ))}
+            </div>
+            <div className="eg-ref">
+              <span className="eg-label">What the combined score weighs</span>
+              <dl className="eg-ref-rows">
+                <div><dt>Contract score</dt><dd>50%</dd></div>
+                <div><dt>Drift radar</dt><dd>30%</dd></div>
+                <div><dt>AI readiness</dt><dd>20%</dd></div>
+                <div><dt>Guardrails</dt><dd>reports on its own</dd></div>
+              </dl>
+            </div>
+          </>
         }
         onOpen={openCheck}
       />

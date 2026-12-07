@@ -124,8 +124,10 @@
 
 .inspect-steps {
   position: relative;
+  z-index: 0;
   margin: 0;
-  padding: 12vh 0 18vh 1.6rem;
+  padding: 12vh 0 12vh 1.6rem;
+  padding: 12svh 0 12svh 1.6rem;
   list-style: none;
 }
 
@@ -135,7 +137,9 @@
   position: absolute;
   left: 0;
   top: 12vh;
-  bottom: 18vh;
+  top: 12svh;
+  bottom: 46vh;
+  bottom: 46svh;
   width: 2px;
   border-radius: 1px;
 }
@@ -160,6 +164,42 @@
   align-content: center;
   gap: 0.65rem;
   min-height: 56vh;
+  min-height: 56svh;
+}
+
+/* Exit sentinel after Step 04: gives Step 04 a clean completion beat before
+   the resolved Verified 45/45 stage unsticks into Section 3. Collapses to 0
+   height whenever motion is paused, reduced, looping, or unpinned. */
+.inspect-step-exit {
+  height: 34vh;
+  height: 34svh;
+  pointer-events: none;
+}
+
+.inspect[data-ix-calm] .inspect-step-exit,
+.inspect[data-ix-auto] .inspect-step-exit,
+.inspect[data-pin="off"] .inspect-step-exit,
+html[data-motion="paused"] .inspect .inspect-step-exit {
+  height: 0;
+}
+
+.inspect[data-ix-calm] .inspect-steps::before,
+.inspect[data-ix-calm] .inspect-steps::after,
+html[data-motion="paused"] .inspect .inspect-steps::before,
+html[data-motion="paused"] .inspect .inspect-steps::after {
+  bottom: 12vh;
+  bottom: 12svh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inspect-step-exit {
+    height: 0;
+  }
+  .inspect-steps::before,
+  .inspect-steps::after {
+    bottom: 12vh;
+    bottom: 12svh;
+  }
 }
 
 /* Unlit steps dim by COLOUR, never opacity. They are the same narrative the
@@ -177,21 +217,21 @@
 .inspect[data-step="1"] [data-inspect-step="1"] .inspect-step-n,
 .inspect[data-step="2"] [data-inspect-step="2"] .inspect-step-n,
 .inspect[data-step="3"] [data-inspect-step="3"] .inspect-step-n,
-.inspect[data-step="4"] [data-inspect-step="4"] .inspect-step-n {
+.inspect[data-step="4"]:not([data-ix-done]) [data-inspect-step="4"] .inspect-step-n {
   color: var(--lv-ink-accent);
 }
 
 .inspect[data-step="1"] [data-inspect-step="1"] .inspect-step-title,
 .inspect[data-step="2"] [data-inspect-step="2"] .inspect-step-title,
 .inspect[data-step="3"] [data-inspect-step="3"] .inspect-step-title,
-.inspect[data-step="4"] [data-inspect-step="4"] .inspect-step-title {
+.inspect[data-step="4"]:not([data-ix-done]) [data-inspect-step="4"] .inspect-step-title {
   color: var(--ink);
 }
 
 .inspect[data-step="1"] [data-inspect-step="1"] .inspect-step-text,
 .inspect[data-step="2"] [data-inspect-step="2"] .inspect-step-text,
 .inspect[data-step="3"] [data-inspect-step="3"] .inspect-step-text,
-.inspect[data-step="4"] [data-inspect-step="4"] .inspect-step-text {
+.inspect[data-step="4"]:not([data-ix-done]) [data-inspect-step="4"] .inspect-step-text {
   color: var(--muted);
 }
 
@@ -227,6 +267,26 @@
   position: sticky;
   /* Centred on the reading line: half the armed window plus its caption. */
   top: max(6rem, calc(50vh - 20.5rem));
+  top: max(6rem, calc(50svh - 20.5rem));
+}
+
+/* Scoped sticky top veil over the steps column: seals the 2px vertical rail
+   and scrolled-past headings cleanly into --paper BEFORE reaching the floating
+   glass .topbar. z-index 1 sits above .inspect-steps (0) and strictly below
+   .inspect-stage (2) and .topbar (--z-chrome), so it never covers the section
+   heading above .inspect, the pinned stage, or shell border-x rails. */
+.inspect > .inspect-top-veil {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  z-index: 1;
+  pointer-events: none;
+  margin-inline: -4px;
+  width: calc(100% + 8px);
+}
+
+.inspect[data-pin="off"] > .inspect-top-veil {
+  display: none;
 }
 
 /* Wide: the body runs 5 then 7 under a head that runs 7 then 5, a chiasmus.
@@ -245,10 +305,19 @@
     grid-column: full-start / mirror;
     grid-row: 1;
   }
+  .inspect > .inspect-top-veil {
+    grid-column: full-start / full-end;
+    grid-row: 1 / span 2;
+    margin-inline: calc(-1 * var(--shell-gutter));
+    width: calc(100% + 2 * var(--shell-gutter));
+    height: calc(var(--topbar-h, 4.75rem) + var(--space-32));
+    background: linear-gradient(180deg, var(--paper) 0%, var(--paper) 72%, transparent 100%);
+  }
   .inspect > .inspect-stage {
     --ix-mode: wide;
     grid-column: mirror / full-end;
     grid-row: 1 / span 2;
+    z-index: 2;
   }
 }
 
@@ -422,6 +491,8 @@
    step text's. */
 .ix-play {
   display: none;
+  position: relative;
+  z-index: 2;
   justify-self: start;
   align-items: center;
   gap: var(--space-8);
@@ -1820,13 +1891,16 @@
       transition: none;
       animation: ix-rail linear both;
       animation-timeline: --inspect;
-      animation-range: cover 12vh cover calc(100% - 18vh);
+      animation-range: cover 12vh cover calc(100% - 64vh);
+      animation-range: cover 12svh cover calc(100% - 64svh);
     }
 
-    /* Narrow: the list's padding (and the rail's ends) are 4vh and 2vh. */
+    /* Narrow: the rail follows the dynamic lead-in and finishes filling to
+       scaleY(1) while Step 04 is still pinned, well before unsticking. */
     @container g12 (width < 57rem) {
       .inspect[data-ix-scrub] .inspect-steps::after {
-        animation-range: cover 4vh cover calc(100% - 2vh);
+        animation-range: cover var(--ix-lead-in, 4vh) cover calc(100% - var(--ix-rail-end, 2vh));
+        animation-range: cover var(--ix-lead-in, 4svh) cover calc(100% - var(--ix-rail-end, 2svh));
       }
     }
 
@@ -1936,71 +2010,180 @@ html[data-motion="paused"] .inspect[data-ix-auto] .ix-verdict::after {
     --ix-tilt: 10deg;
     --ix-recede: 48px;
     --ix-persp-origin: 50% 0%;
-    order: -1;
-    top: 4.75rem;
+    --ix-hud-in: 140ms;
+    grid-row: 1;
+    top: calc(var(--topbar-h, 4.75rem) + var(--space-4));
     z-index: 2;
-    padding-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
     background: var(--paper);
   }
-  /* The list fades out where it passes under the pinned stage, so no glyph
-     is guillotined by the stage's edge (judged at 390, 2026-10-03: the
-     step-01 heading sliced at the window's bottom, its body reading as the
-     stage's caption). A mask on the list would scroll with the list; this
-     fade is the stage's own, so it holds at S in the viewport: paper at S,
-     the page by S + 1.5rem. Nothing animates. */
+  /* Snappier Step 04 flatten on narrow stacked layouts so the specimen lands
+     flat and the verdict reaches full opacity while still pinned. */
+  .inspect[data-ix-3d][data-step="4"] .mp {
+    transition:
+      translate 340ms var(--ease-land) 60ms,
+      rotate 340ms var(--ease-land) 60ms;
+  }
+  /* Tighter bottom fade (12px inside the 20px CLEAR_GAP) that cleanly fades
+     out at Step 04 once no further steps scroll under the stage. */
   .inspect > .inspect-stage::after {
     content: "";
     position: absolute;
     inset-inline: 0;
     top: 100%;
-    height: 1.5rem;
+    height: 0.75rem;
     background: linear-gradient(180deg, var(--paper), transparent);
     pointer-events: none;
+    transition: opacity 220ms var(--ease-out);
+  }
+  .inspect[data-step="4"] > .inspect-stage::after {
+    opacity: 0;
+  }
+  /* Compact narrow-fit mode when vertical height is tight (e.g. 375x667,
+     560x844, 620x900): tighten specimen hero padding, dock gaps, and switch
+     stacked narrow canvases to the compact 2-row single-step log so they pin
+     cleanly with active scroll choreography. */
+  .inspect[data-ix-fit] .mp {
+    padding-top: max(1.1em, calc(var(--ix-tag-h) + 0.1 * var(--mp-fs)));
+  }
+  .inspect[data-ix-fit] .mp-hero {
+    padding: 1.15em 0 1em;
+    gap: 0.75em;
+  }
+  .inspect[data-ix-fit] .ix-clip,
+  .inspect[data-ix-fit] .ix-scene,
+  .inspect[data-ix-fit] .ix-verdict,
+  .inspect[data-ix-fit] .ix-log {
+    --ix-dock-b: calc(0.75 * var(--mp-fs));
+    --ix-dock-g: calc(0.75 * var(--mp-fs));
+    --ix-log-rows: 2;
+    --ix-log-lh: 1.25rem;
+    --ix-log-pad: var(--space-6);
+  }
+  .inspect[data-ix-fit] .ix-flag,
+  .inspect[data-ix-fit] .ix-verdict {
+    display: none;
+  }
+  .inspect[data-ix-fit] .ix-log {
+    padding-inline: var(--space-8);
+  }
+  .inspect[data-ix-fit] .ix-log-line {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-12);
+    white-space: normal;
+  }
+  .inspect[data-ix-fit]:not([data-step="1"]) .ix-log-line[data-n="1"],
+  .inspect[data-ix-fit]:not([data-step="2"]) .ix-log-line[data-n="2"],
+  .inspect[data-ix-fit]:not([data-step="3"]) .ix-log-line[data-n="3"],
+  .inspect[data-ix-fit]:not([data-step="4"]) .ix-log-line[data-n="4"] {
+    opacity: 0;
+  }
+  .inspect[data-ix-fit] .ix-log-wide,
+  .inspect[data-ix-fit] .ix-log-wait {
+    display: none;
+  }
+  .inspect[data-ix-fit][data-step="4"] .ix-log {
+    opacity: 1;
+  }
+  .inspect[data-ix-fit] .ix-log-rows {
+    display: grid;
+    align-items: center;
+    grid-auto-rows: minmax(var(--ix-log-lh), auto);
+  }
+  .inspect[data-ix-fit] .ix-log-line[data-n="4"] .ix-log-k {
+    display: none;
+  }
+  .inspect[data-ix-fit] .ix-log-grade {
+    display: block;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: var(--text-h2);
+    line-height: var(--leading-single);
+    color: var(--ink);
+  }
+  .inspect[data-ix-fit] .ix-log-bar {
+    align-self: center;
   }
   .inspect-caption { display: none; }
   /* Under the pinned stage, then the list: it scrolls away with the steps.
      Its top margin keeps it clear of the stage's fade at rest. */
   .inspect > .ix-play {
-    order: 0;
-    margin-top: 1.5rem;
+    grid-row: 2;
+    margin-top: 1rem;
     margin-inline-start: 1.2rem;
   }
   .inspect > .inspect-steps {
-    order: 1;
+    grid-row: 3;
+  }
+  .inspect > .inspect-top-veil {
+    grid-column: full-start / full-end;
+    grid-row: 1 / 4;
+    height: calc(var(--topbar-h, 4.75rem) + var(--space-4) + 2px);
+    background: var(--paper);
   }
   .inspect-steps {
-    padding: 4vh 0 2vh 1.2rem;
+    padding: var(--ix-lead-in, 4vh) 0 var(--space-24) 1.2rem;
+    padding: var(--ix-lead-in, 4svh) 0 var(--space-24) 1.2rem;
   }
   .inspect-steps::before,
   .inspect-steps::after {
-    top: 4vh;
-    bottom: 2vh;
+    top: var(--ix-lead-in, 4vh);
+    top: var(--ix-lead-in, 4svh);
+    bottom: calc(var(--space-24) + var(--ix-exit-h, 0px));
   }
   .inspect-step {
     /* Spaced by the readable region under the pinned stage (inspect-
-       sequence.tsx sets --ix-step-h = 0.6R), text at the top of its block:
-       the lit step's heading stays clear of the stage for its whole turn. */
+       sequence.tsx sets --ix-step-h), text at the top of its block:
+       every active numeral and heading stays >= 20px clear of the stage. */
     min-height: var(--ix-step-h, 46vh);
+    min-height: var(--ix-step-h, 46svh);
     align-content: start;
     transition: opacity 300ms var(--ease-out);
   }
   /* A step that has been read leaves with the scroll: as its successor
-     lights, it fades out of the band between the stage and the reading
-     line, so the paragraph just read never sits under the stage as if it
-     were its caption (judged at 390, 2026-10-03). Scrolling back up relights
-     it there. Opacity 0, never a partial value (a dimmed step must stay
-     readable, see above). Not while the play loop drives the step, and not
-     when the stage rests unpinned (every step lit as a list). */
-  .inspect:not([data-pin="off"], [data-ix-auto]):is([data-step="2"], [data-step="3"], [data-step="4"]) [data-inspect-step="1"],
-  .inspect:not([data-pin="off"], [data-ix-auto]):is([data-step="3"], [data-step="4"]) [data-inspect-step="2"],
-  .inspect:not([data-pin="off"], [data-ix-auto])[data-step="4"] [data-inspect-step="3"] {
+     lights (or the exit sentinel triggers data-ix-done after Step 04), it
+     fades out of the band between the stage and the reading line so the
+     paragraph just read never sits glued under the stage as it unsticks.
+     Scrolling back up relights it immediately. Never hides when unpinned,
+     looping, calm/paused, or reduced motion. */
+  .inspect:not([data-pin="off"], [data-ix-auto], [data-ix-calm]):is([data-step="2"], [data-step="3"], [data-step="4"]) [data-inspect-step="1"],
+  .inspect:not([data-pin="off"], [data-ix-auto], [data-ix-calm]):is([data-step="3"], [data-step="4"]) [data-inspect-step="2"],
+  .inspect:not([data-pin="off"], [data-ix-auto], [data-ix-calm])[data-step="4"] [data-inspect-step="3"],
+  .inspect:not([data-pin="off"], [data-ix-auto], [data-ix-calm])[data-ix-done] [data-inspect-step="4"] {
     opacity: 0;
   }
-  /* The last step needs no spacing after it: the pinned stage releases when
-     the list ends, so trailing space only kept step 4's heading parked under
-     the stage after it had been read. */
-  .inspect-step:last-child {
+  .inspect-step-exit {
+    height: var(--ix-exit-h, 0px);
+  }
+  /* When motion is calm/paused/reduced or unpinned, Step 04 needs no exit
+     spacer and stays at full opacity with compact bottom breathing room. */
+  .inspect[data-ix-calm]:not([data-ix-auto]) [data-inspect-step="4"],
+  html[data-motion="paused"] .inspect:not([data-ix-auto]) [data-inspect-step="4"] {
     min-height: 0;
+    padding-bottom: var(--space-16);
+    opacity: 1;
+  }
+  .inspect[data-ix-calm] .inspect-steps::before,
+  .inspect[data-ix-calm] .inspect-steps::after,
+  html[data-motion="paused"] .inspect .inspect-steps::before,
+  html[data-motion="paused"] .inspect .inspect-steps::after {
+    bottom: var(--space-24);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .inspect:not([data-ix-auto]) [data-inspect-step="4"] {
+      min-height: 0;
+      padding-bottom: var(--space-16);
+      opacity: 1;
+    }
+    .inspect-step-exit {
+      height: 0;
+    }
+    .inspect-steps::before,
+    .inspect-steps::after {
+      bottom: var(--space-24);
+    }
   }
   /* The pin ends when the LAST heading reaches the stage's bottom edge S,
      not when the list ends. The last step has no successor to take over, so
@@ -2077,6 +2260,7 @@ html[data-motion="paused"] .inspect[data-ix-auto] .ix-verdict::after {
   .inspect > .inspect-stage {
     --ix-cw: calc((100cqi - 11 * var(--grid-gutter)) * 7 / 12 + 6 * var(--grid-gutter));
     top: max(6rem, calc(50vh - 2.8rem - 18.25 * clamp(15px, 0.022 * var(--ix-cw), 22px)));
+    top: max(6rem, calc(50svh - 2.8rem - 18.25 * clamp(15px, 0.022 * var(--ix-cw), 22px)));
   }
 }
 

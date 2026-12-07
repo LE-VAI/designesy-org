@@ -501,6 +501,7 @@
    carried its citation inline and ran eight lines against the others' four. */
 .home .home-pillar-note {
   margin: var(--grid-gutter) 0 0;
+  max-width: 68ch;
   font: 400 var(--text-body)/1.5 var(--sans);
   color: var(--muted);
 }
@@ -543,15 +544,19 @@
     display: grid;
     grid-template-rows: subgrid;
   }
-  /* The 24px between lede and list moves onto the lede, so the list's box
-     starts exactly on row 3's top edge, as the panel's does. */
+  /* The 24px between lede and list moves onto the lede, and the health panel
+     spans rows 2..4 (lede, list, and link) so both columns share their top
+     reading line and finish together with zero empty void above the link. */
   .home .home-principles-main > .surface-lede {
     margin-bottom: var(--space-24);
+  }
+  .home .home-principles-main > .section-more {
+    margin-top: var(--space-20);
   }
 
   .home .home-health {
     grid-column: split / full-end;
-    grid-row: 3;
+    grid-row: 2 / span 3;
     align-self: stretch;
   }
 }
@@ -845,7 +850,7 @@
 }
 
 .home .home-principle-list > li {
-  padding-block: var(--space-12);
+  padding-block: var(--space-14);
   border-top: 1px solid var(--line);
   font-family: var(--display);
   font-weight: 400;
@@ -870,9 +875,61 @@
   }
 }
 
-/* --- Four ways: one meta line per card -----------------------------------
-   The chips and the LIVE dots are gone. A card says what it is and whether
-   it is there, in sentence case, in the label size and the muted ink. */
+/* --- Four ways: restrained tactile cards + Continuity drift preview ------
+   Sentence-case architectural kicker, no boxed icon badges, no middot chrome,
+   and no 3D hover tilt/lift. Tactile hover/press is gated to fine pointers
+   with explicit properties only. */
+.home .field-card {
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-quick) var(--ease-out);
+}
+
+.home .field-card::before {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home .field-card:hover {
+    transform: none;
+    border-color: var(--line-strong);
+    background: var(--surface-raised);
+  }
+  .home .field-card.is-featured:hover {
+    border-color: var(--signal-access);
+    background: color-mix(in srgb, var(--signal) 10%, var(--surface));
+  }
+  .home .field-card:hover .field-card-arrow {
+    color: var(--signal-text);
+    transform: translateX(3px);
+  }
+}
+
+.home a.field-card:active {
+  transform: scale(0.992);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .field-card,
+  .home .field-card-arrow {
+    transition: none;
+  }
+  .home a.field-card:active,
+  .home .field-card:hover .field-card-arrow {
+    transform: none;
+  }
+}
+
+html[data-motion="paused"] .home .field-card,
+html[data-motion="paused"] .home .field-card-arrow {
+  transition: none;
+}
+
+.home .field-card-top {
+  margin-bottom: var(--space-2);
+}
+
 .home .field-card-meta {
   margin: 0;
   font-size: var(--text-label);
@@ -881,23 +938,169 @@
   color: var(--muted);
 }
 
-/* --- The index: an anchor row and a two-column list -----------------------
-   Score and the contracts lead under a heavy ink rule (a rule, not a card
-   edge: it is the ink colour, the full width of its entry). The rest are a
-   name and one line each, divided by hairlines, in two columns from 720px.
-   No boxes, no micro-labels; each entry is one link. */
+.home .field-card.is-featured .field-card-meta {
+  color: var(--signal-text);
+}
+
+.home .field-card .field-card-arrow {
+  margin-top: auto;
+  padding-top: var(--space-12);
+}
+
+/* Continuity wide card: copy on the left, illustrative score-drift receipt
+   preview on the right so the 2-column slot has an architectural anchor. */
+.home-continuity-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-20);
+  height: 100%;
+  align-items: center;
+}
+
+.home-continuity-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-fine-45);
+  height: 100%;
+}
+
+@media (min-width: 760px) {
+  .home-continuity-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: var(--space-24);
+  }
+}
+
+.home-drift-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border-radius: var(--radius);
+  background: var(--lv-well);
+  box-shadow: inset 0 0 0 1px var(--lv-well-line);
+}
+
+.home-drift-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.home-drift-title {
+  font: 600 var(--text-label)/1.2 var(--sans);
+  color: var(--ink);
+}
+
+.home-drift-tag {
+  font: 500 var(--text-label)/1.2 var(--mono);
+  color: var(--muted);
+}
+
+.home-drift-chart {
+  width: 100%;
+  height: 3.5rem;
+}
+
+.home-drift-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.home-drift-baseline {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.home-drift-line {
+  fill: none;
+  stroke: var(--signal-access);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-drift-dot.is-pass {
+  fill: var(--signal-access);
+}
+
+.home-drift-dot.is-warn {
+  fill: var(--warn-ink);
+}
+
+.home-drift-revs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+  margin: 0;
+  padding-top: var(--space-10);
+  border-top: 1px solid var(--line-faint);
+}
+
+.home-drift-rev {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.home-drift-rev dt {
+  font: 500 var(--text-label)/1.2 var(--mono);
+  color: var(--muted);
+}
+
+.home-drift-rev dd {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.home-drift-score {
+  font: 600 var(--text-body)/1.1 var(--mono);
+  color: var(--ink);
+}
+
+.home-drift-delta {
+  font: 500 var(--text-label)/1.1 var(--mono);
+  color: var(--muted);
+}
+
+.home-drift-rev.is-warn .home-drift-delta {
+  color: var(--warn-ink);
+}
+
+@media (max-width: 480px) {
+  .home-drift-revs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* --- Lower sections: tighter architectural pacing & tonal separation ----- */
+.home .home-index,
+.home .home-state {
+  --home-rule-gap: clamp(var(--space-24), 3vw, var(--space-36));
+  padding-block: clamp(var(--space-28), 3.6vw, var(--space-44));
+}
+
+/* --- The index: compact 3-column architectural directory on desktop ------
+   Score and Contracts lead under a heavy ink rule; the remaining 11 public
+   surfaces pack into 3 crisp columns on desktop so the directory scans in
+   four compact rows without sacrificing a single route link. */
 .home .home-index-anchors,
 .home .home-index-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  column-gap: var(--space-40);
+  column-gap: var(--space-28);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .home .home-index-anchors {
-  margin-bottom: var(--space-24);
+  margin-bottom: var(--space-16);
 }
 
 .home-index-anchor,
@@ -908,8 +1111,8 @@
 }
 
 .home-index-anchor {
-  gap: var(--space-6);
-  padding-block: var(--space-16) var(--space-20);
+  gap: var(--space-4);
+  padding-block: var(--space-12) var(--space-14);
   border-top: 2px solid var(--ink);
 }
 
@@ -926,7 +1129,7 @@
 .home-index-row {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
-  padding-block: var(--space-12);
+  padding-block: var(--space-10);
   border-top: 1px solid var(--line);
 }
 
@@ -940,10 +1143,15 @@
   color: var(--ink);
 }
 
-.home-index-anchor .home-index-desc,
-.home-index-row .home-index-desc {
+.home-index-anchor .home-index-desc {
   font-size: var(--text-body);
   line-height: var(--leading-prose);
+  color: var(--muted);
+}
+
+.home-index-row .home-index-desc {
+  font-size: var(--text-label);
+  line-height: 1.45;
   color: var(--muted);
 }
 
@@ -962,49 +1170,53 @@
   }
 }
 
-@media (min-width: 480px) {
-  .home-index-row {
-    grid-template-columns: 8.5rem minmax(0, 1fr);
-    column-gap: var(--space-16);
-    align-items: baseline;
-  }
-}
-
-@media (min-width: 720px) {
+@media (min-width: 640px) {
   .home .home-index-anchors,
   .home .home-index-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* --- System state: one ledger ------------------------------------------
-   Fact, evidence, state. Every fact is already true, so the state is a word
-   beside a drawn check, in the text colour: no numerals, no empty boxes, no
-   flame. The rows share their columns through subgrid, so every state word
-   starts on one line. On a phone the evidence drops under the fact. */
+@media (min-width: 960px) {
+  .home .home-index-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --- System state: two-column tonal ledger instrument --------------------
+   Every confirmed proof row sits in a compact 2-column studio matrix on
+   desktop, framed as a subtle elevated surface band so Sections 6 & 7 read
+   as distinct architectural tiers at roughly half the prior vertical height. */
 .home .home-ledger {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--space-16);
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--specular), var(--elev-1);
+  overflow: hidden;
 }
 
 .home .home-ledger-row {
   display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     "fact state"
     "evidence evidence";
-  row-gap: var(--space-2);
+  column-gap: var(--space-12);
+  row-gap: var(--space-4);
   align-items: baseline;
-  padding-block: var(--space-12);
-  border-top: 1px solid var(--line);
+  padding: var(--space-12) var(--space-16);
+  border-top: 1px solid var(--line-faint);
   font-size: var(--text-body);
-  line-height: var(--leading-prose);
+  line-height: 1.45;
+}
+
+.home .home-ledger-row:first-child {
+  border-top: 0;
 }
 
 .home .home-ledger-fact {
@@ -1016,6 +1228,11 @@
 /* The site's quiet link: no underline at rest, one on hover or focus.
    A row whose proof is several pages links them in its evidence, set the
    same way. */
+.home .home-ledger-fact a {
+  display: inline-block;
+  padding-block: 1px;
+}
+
 .home .home-ledger-fact a,
 .home .home-ledger-evidence a {
   color: inherit;
@@ -1053,11 +1270,15 @@
 
 .home .home-ledger-evidence {
   grid-area: evidence;
+  font-size: var(--text-label);
+  line-height: 1.45;
   color: var(--muted);
 }
 
 .home .home-ledger-state {
   grid-area: state;
+  font-family: var(--mono);
+  font-size: var(--text-label);
   color: var(--ink);
   white-space: nowrap;
 }
@@ -1068,7 +1289,7 @@
   display: inline-block;
   width: 1em;
   height: 1em;
-  margin-inline-end: var(--space-6);
+  margin-inline-end: var(--space-4);
   vertical-align: -0.14em;
   fill: none;
   stroke: var(--signal-access);
@@ -1077,13 +1298,15 @@
   stroke-linejoin: round;
 }
 
-@media (min-width: 720px) {
+@media (min-width: 860px) {
   .home .home-ledger {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) auto;
-    column-gap: var(--space-24);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .home .home-ledger-row {
-    grid-template-areas: "fact evidence state";
+  .home .home-ledger-row:nth-child(2) {
+    border-top: 0;
+  }
+  .home .home-ledger-row:nth-child(odd) {
+    border-right: 1px solid var(--line-faint);
   }
 }
 

@@ -524,9 +524,11 @@ function withDecl(file, selector, prop, from, to) {
 }
 
 const clean = compare({ text: served, vars, faces, rules });
+const paperHex = vars.get('--paper') || '#07080B';
+const paperMutant = paperHex.toLowerCase() === '#010103' ? '#010104' : '#010103';
 const canaries = [
-  ['a front matter color changed', { text: served.replace(/^ {2}paper: "#010102"$/m, '  paper: "#010103"'), vars, faces, rules }],
-  ['a table value changed', { text: served.replace('| `color.paper` | `#010102` |', '| `color.paper` | `#010103` |'), vars, faces, rules }],
+  ['a front matter color changed', { text: served.replace(new RegExp(`^ {2}paper: "${paperHex}"$`, 'im'), `  paper: "${paperMutant}"`), vars, faces, rules }],
+  ['a table value changed', { text: served.replace(new RegExp(`\\| \`color\\.paper\` \\| \`${paperHex}\` \\|`, 'i'), `| \`color.paper\` | \`${paperMutant}\` |`), vars, faces, rules }],
   ['a :root value changed', { text: served, vars: new Map([...vars, ['--radius-lg', '13px']]), faces, rules }],
   ['a color-mix() percentage changed', { text: served, vars: vars.has('--ok-chip') ? new Map([...vars, ['--ok-chip', vars.get('--ok-chip').replace(/ (\d+)%/, (_, p) => ` ${Number(p) - 10}%`)]]) : vars, faces, rules }],
   ['a fluid role\'s rule weight changed', { text: served, vars, faces, rules: withDecl('globals.css', '.surface-title', 'font-weight', '700', '600') }],

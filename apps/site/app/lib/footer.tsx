@@ -127,19 +127,24 @@ export function Footer() {
             data-cuelume-hover="droplet"
             data-cuelume-press="tick"
           >
-            {/* badge.svg is the dark-surface variant (black ground, white
-                text); badge-light.svg is the white chip the /badge page
-                documents "for light-background sites". The footer is black, so
-                the white chip read as a foreign sticker with a barely legible
-                mark on it (2026-10-04). The dark variant belongs on this
-                surface. */}
+            {/* Theme-paired badge variants: dark ground on dark mode, white
+                mineral chip on light mode, toggled cleanly via CSS so there
+                is no hydration flash and only one img is active per theme. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/badge.svg"
               alt="Scored by Designesy: see our live score"
               width={156}
               height={32}
-              style={{ display: 'block' }}
+              className="footer-badge-img footer-badge-img--dark"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/badge-light.svg"
+              alt="Scored by Designesy: see our live score"
+              width={156}
+              height={32}
+              className="footer-badge-img footer-badge-img--light"
             />
           </Link>
 

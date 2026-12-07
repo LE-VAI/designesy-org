@@ -7,14 +7,11 @@ import './home-lvl.css';
 import './home-inspect.css';
 import { Topbar } from './lib/topbar';
 import { Footer } from './lib/footer';
-import { BrandIcon } from './lib/brand-icons';
 import { pageMeta, LISTING_LINE } from './lib/site-meta';
 import { ScoreForm } from './score/score-form';
 import {
   ContractHealthRack,
   SELF_CATEGORY_DIMS,
-  SELF_BROWSER_ONLY,
-  SELF_NOT_RECORDED,
   SELF_CATEGORY_DATE,
   SELF_CATEGORY_ENGINE,
 } from './contract-health-rack';
@@ -30,6 +27,7 @@ import {
   SELF_MEASURED_ON,
   MEASURED_CONTRACT_VERSION,
   SELF_COUNTS,
+  SELF_CATEGORY_SCORES,
 } from './hero-stats';
 
 // ISR: the homepage is statically rendered and cached at the Vercel edge,
@@ -202,56 +200,85 @@ const SURFACES = [
 const FIELD = [
   {
     href: '/contracts/design-system',
-    meta: `Contract · ${CONTRACT_VERSION}`,
+    meta: 'Published contract',
     title: 'Design system contract',
     lede: 'The rules behind this site, portable and versioned.',
     desc: 'Tokens, motion, components, and the Poise, Takt, Cadence, and Acoustics rules. A human overview, plus a machine export agents can cite directly.',
     arrow: 'Read the contract →',
     kind: 'contract' as const,
-    icon: 'contract' as const,
   },
   {
     href: '/kits/design-review',
-    meta: 'Kit · available',
+    meta: 'Use kit',
     title: 'Design Review',
     lede: 'Turn taste into inspection. Point your agent at any design.',
     desc: 'Eight dimensions, a copyable agent prompt, output format, and verification checklist. Human and machine read the same rules.',
     arrow: 'Open the kit →',
     kind: 'kit' as const,
-    icon: 'review' as const,
   },
   {
     href: 'https://designesy.ai.studio/',
-    meta: 'Studio · available',
+    meta: 'Director chat',
     title: 'Try the Studio',
     lede: 'The contract, conversational. Ask about type, motion, or spacing, or score any site.',
     desc: 'A conversational instance of the Designesy Director. It answers from the designesy.org contract: tokens, principles, and open tensions.',
     arrow: 'Open the chat →',
     kind: 'kit' as const,
-    icon: 'studio' as const,
   },
   {
     href: '/continuity',
-    meta: 'Continuity · waitlist',
+    meta: 'Early access',
     title: 'Continuity',
     lede: 'Design judgment that stays current.',
     desc: 'Score, contract, verify, and keep the receipt. Open core stays free. Continuity adds history and drift for work that continues.',
     arrow: 'Join the waitlist →',
     kind: 'kit' as const,
-    icon: 'continuity' as const,
   },
 ];
 
-/** One icon per "put the contract to work" card: what the thing is, from the
- *  icon family (v2 and v2.1), as in the search palette's rows. */
-function FieldIcon({ name }: { name: 'contract' | 'review' | 'studio' | 'continuity' }) {
-  // The contract (its dot the signature), the Design Review kit (its dot the
-  // head), the Studio bubble (its dot the reply), and Continuity's history
-  // clock (a neutral hub dot at its centre).
-  if (name === 'contract') return <BrandIcon name="contract" size={18} />;
-  if (name === 'review') return <BrandIcon name="kit" size={18} />;
-  if (name === 'studio') return <BrandIcon name="studio" size={18} />;
-  return <BrandIcon name="continuity" size={18} />;
+// Illustrative multi-revision score-drift preview for the Continuity card's
+// right pane: shows how Continuity tracks baseline, catches a drop, and logs
+// the recovery receipt without claiming customer data.
+const CONTINUITY_DRIFT = [
+  { rev: 'Rev 01', score: '91.4', delta: 'Baseline', pct: 91, tone: 'pass' as const },
+  { rev: 'Rev 02', score: '94.2', delta: '+2.8', pct: 94, tone: 'pass' as const },
+  { rev: 'Rev 03', score: '89.6', delta: '−4.6', pct: 89, tone: 'warn' as const },
+  { rev: 'Rev 04', score: '96.8', delta: '+7.2', pct: 97, tone: 'pass' as const },
+];
+
+function ContinuityDriftPreview() {
+  return (
+    <div className="home-drift-preview" aria-label="Illustrative score-drift receipt preview">
+      <div className="home-drift-head">
+        <span className="home-drift-title">Score-drift receipt</span>
+        <span className="home-drift-tag">Example preview</span>
+      </div>
+      <div className="home-drift-chart" aria-hidden="true">
+        <svg className="home-drift-svg" viewBox="0 0 280 56" preserveAspectRatio="none">
+          <line className="home-drift-baseline" x1="8" y1="26" x2="272" y2="26" />
+          <polyline
+            className="home-drift-line"
+            points="16,28 100,18 184,36 264,10"
+          />
+          <circle className="home-drift-dot is-pass" cx="16" cy="28" r="3.5" />
+          <circle className="home-drift-dot is-pass" cx="100" cy="18" r="3.5" />
+          <circle className="home-drift-dot is-warn" cx="184" cy="36" r="4" />
+          <circle className="home-drift-dot is-pass" cx="264" cy="10" r="3.5" />
+        </svg>
+      </div>
+      <dl className="home-drift-revs">
+        {CONTINUITY_DRIFT.map((pt) => (
+          <div className={`home-drift-rev is-${pt.tone}`} key={pt.rev}>
+            <dt>{pt.rev}</dt>
+            <dd>
+              <span className="home-drift-score" data-tabular>{pt.score}</span>
+              <span className="home-drift-delta" data-tabular>{pt.delta}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
 }
 
 // System state: one ledger. Each fact appears once, with its
@@ -378,17 +405,9 @@ const PRINCIPLES = [
   'Responsibility is a design material',
 ];
 
-// The note under the category rack names its run and what it leaves out, from
-// the data.
-const listOf = (items: string[]) =>
-  items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-const HEALTH_NOTE = [
-  `Category scores for designesy.org from its own engine (${SELF_CATEGORY_ENGINE}).`,
-  SELF_BROWSER_ONLY.length > 0 ? `${listOf(SELF_BROWSER_ONLY)} need a browser, so they are not scored here.` : '',
-  SELF_NOT_RECORDED.length > 0 ? `The batch does not record ${listOf(SELF_NOT_RECORDED)} by category.` : '',
-]
-  .filter(Boolean)
-  .join(' ');
+// Concise factual metadata under the category rack: reconciles the hero
+// overall grade/score with the category meters and states what is omitted.
+const HEALTH_NOTE = `Overall ${SELF_GRADE} ${SELF_SCORE}% after craft-signal lift (${SELF_COUNTS.warn} typography warnings, engine ${SELF_CATEGORY_ENGINE}). Browser-only and ungrouped checks omitted.`;
 
 export default function HomePage() {
   return (
@@ -440,6 +459,7 @@ export default function HomePage() {
                 H1 opens the page, with no badge above it. */}
             <div id="score" className="score-hero-input">
               <ScoreForm
+                hero
                 noteAfter={
                   <Link
                     className="home-hero-held"
@@ -465,6 +485,7 @@ export default function HomePage() {
             pass={SELF_COUNTS.pass}
             warn={SELF_COUNTS.warn}
             fail={SELF_COUNTS.fail}
+            categoryScores={SELF_CATEGORY_SCORES}
           />
 
         </PlayWhenVisible>
@@ -567,9 +588,9 @@ export default function HomePage() {
         </section>
 
         {/* --- Four ways: a bento with one featured card (the contract) ---
-            Each card carries one meta line in sentence case. Availability is a
-            plain word: the flame means "happening now", and the
-            contract card's full border is the set's one accent. */}
+            Each card carries a clean sentence-case architectural kicker with
+            no boxed icon badges or middot chrome; the wide Continuity card
+            pairs its copy with an illustrative score-drift receipt preview. */}
         <section className="section home-field" aria-labelledby="field-title">
           <h2 className="section-title home-title home-title--section" id="field-title" data-scramble>
             Four ways to put the contract to work.
@@ -577,24 +598,15 @@ export default function HomePage() {
           <div className="field-grid home-bento">
             {FIELD.map((item, i) => {
               const isExternal = item.href.startsWith('http');
+              const isWide = i === 3;
               const CardTag = isExternal ? 'a' : Link;
               const externalProps = isExternal
                 ? { target: '_blank' as const, rel: 'noopener noreferrer' }
                 : {};
-              return (
-                <CardTag
-                  className={`field-card field-card--${item.kind}${i === 0 ? ' is-featured' : ''}`}
-                  href={item.href}
-                  key={item.href}
-                  data-cuelume-hover={item.kind === 'kit' ? 'chime' : 'tick'}
-                  data-cuelume-press
-                  {...externalProps}
-                >
+              const content = (
+                <>
                   <div className="field-card-top">
                     <p className="field-card-meta">{item.meta}</p>
-                    <span className="field-card-icon" aria-hidden="true">
-                      <FieldIcon name={item.icon} />
-                    </span>
                   </div>
                   <h3 className="field-card-title">{item.title}</h3>
                   <p className="field-card-lede">{item.lede}</p>
@@ -607,6 +619,25 @@ export default function HomePage() {
                     </dl>
                   )}
                   <span className="field-card-arrow">{item.arrow}</span>
+                </>
+              );
+              return (
+                <CardTag
+                  className={`field-card field-card--${item.kind}${i === 0 ? ' is-featured' : ''}${isWide ? ' field-card--wide' : ''}`}
+                  href={item.href}
+                  key={item.href}
+                  data-cuelume-hover={item.kind === 'kit' ? 'chime' : 'tick'}
+                  data-cuelume-press
+                  {...externalProps}
+                >
+                  {isWide ? (
+                    <div className="home-continuity-split">
+                      <div className="home-continuity-copy">{content}</div>
+                      <ContinuityDriftPreview />
+                    </div>
+                  ) : (
+                    content
+                  )}
                 </CardTag>
               );
             })}

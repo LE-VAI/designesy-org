@@ -190,7 +190,8 @@ export function ScoreForm({
   initialUrl = '',
   prefillUrl = '',
   noteAfter,
-}: { initialUrl?: string; prefillUrl?: string; noteAfter?: ReactNode } = {}) {
+  hero = false,
+}: { initialUrl?: string; prefillUrl?: string; noteAfter?: ReactNode; hero?: boolean } = {}) {
   const [status, setStatus] = useState<Status>('idle');
   const [url, setUrl] = useState(initialUrl || prefillUrl);
   const [scopeMode, setScopeMode] = useState<ScopeMode>('auto');
@@ -650,11 +651,14 @@ export function ScoreForm({
   return (
     <div className="score-form">
       <EngineBar
-        fields={[{ value: url, onChange: setUrl, label: 'Site URL to score', placeholder: 'Any public URL, like stripe.com' }]}
+        fields={[{ value: url, onChange: setUrl, label: 'Site URL to score', placeholder: 'Any URL, like stripe.com' }]}
         onSubmit={() => void runScore(normalizeInput(url))}
         busy={status === 'loading'}
-        go="Score it"
+        go={hero ? 'Score' : 'Score it'}
         goBusy="Scoring"
+        buoyant={hero}
+        hideArrow={hero}
+        starters={hero ? ['stripe.com', 'linear.app', 'designesy.org'] : undefined}
         choices={
           <Segmented<ScopeMode>
             label="Scope"
@@ -662,6 +666,8 @@ export function ScoreForm({
             onChange={setScopeMode}
             options={SCOPE_OPTIONS}
             disabled={status === 'loading'}
+            compact={hero}
+            hideHint={hero}
           />
         }
         note={

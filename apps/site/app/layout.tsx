@@ -8,7 +8,6 @@ import { DirectorDock } from './lib/director-dock';
 import { DefinitionCopyEnhancer } from './lib/definition-copy-enhancer';
 import { EffectEnhancer } from './lib/effect-enhancer';
 import { ScrambleEnhancer } from './lib/scramble-enhancer';
-import { ScrollDepth } from './lib/scroll-depth';
 import { ScrollRegions } from './lib/scroll-regions';
 import { FlameFlipShortcut } from './lib/flame-flip';
 
@@ -176,8 +175,8 @@ const themeScript = `(function(){try{var d=document.documentElement;if(d.hasAttr
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#010102' },
-    { media: '(prefers-color-scheme: light)', color: '#fbfbfc' },
+    { media: '(prefers-color-scheme: dark)', color: '#07080B' },
+    { media: '(prefers-color-scheme: light)', color: '#F7F7F5' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -286,7 +285,6 @@ export default function RootLayout({
         <DefinitionCopyEnhancer />
         <EffectEnhancer />
         <ScrambleEnhancer />
-        <ScrollDepth />
         <ScrollRegions />
         {/* Ctrl+I flips the page to the flame: one keydown
             listener; the flip itself loads on the first press. */}
