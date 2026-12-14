@@ -5,11 +5,13 @@ import type { Metadata } from 'next';
 import './brand.css';
 import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
+import { FlameFlipKeys } from '../lib/flame-flip';
 import { pageMeta } from '../lib/site-meta';
 import { designSystemContract } from '../lib/design-system-contract';
 import { Lockup, SmallLockup, Wordmark, MARK_BODY, MARK_DOT } from '../lib/brand-logotype';
 import { BrandIcon, type BrandIconName } from '../lib/brand-icons';
 import { SEED, LEADERBOARD_LAST_SCORED } from '../leaderboard/seed';
+import { BrandSting } from './brand-sting';
 
 /*
   The public brand page: the Ctrl+I story, the logo, the
@@ -162,6 +164,20 @@ const KIT = (() => {
   return { kb: Math.round(bytes.length / 1024), files: bytes.readUInt16LE(eocd + 10) };
 })();
 
+const STING_MEDIA = (() => {
+  const mp4 = fs.readFileSync(path.join(process.cwd(), 'public', 'media', 'brand', 'designesy-sting-16x9.mp4'));
+  const png = fs.readFileSync(path.join(process.cwd(), 'public', 'media', 'brand', 'designesy-sting-16x9-endcard.png'));
+  return { mp4Kb: Math.round(mp4.length / 1024), pngKb: Math.round(png.length / 1024) };
+})();
+
+const STING_BEATS = [
+  { t: '0.00 s', label: 'Iris cut', detail: 'The white end card closes into ink (#010102) with zero dissolve.' },
+  { t: '0.17 s', label: 'Modular assembly', detail: 'Four geometric modules snap from 94% scale at 67 ms intervals; the Azure dot (#0A94FF) drops in.' },
+  { t: '0.93 s', label: 'Keycap press', detail: 'The ctrl + i trigger depresses asymmetrically in lockstep with the dot.' },
+  { t: '1.00 s', label: 'Polarity inversion', detail: 'A razor circle expands from the dot centre, inverting Azure directly into flame (#F56B00) on white.' },
+  { t: '1.47 s', label: 'Lockup settle', detail: 'The mark moves into its horizontal slot as designesy. rises from its clip mask and locks.' },
+] as const;
+
 export const metadata: Metadata = pageMeta({
   title: 'Brand',
   description: `Designesy's blue is ${AZURE}. Invert it, the way Ctrl+I inverts a screen, and you get ${FLAME}: the flame we use when something is happening now. The logo, colours, type, icons and brand kit.`,
@@ -219,12 +235,17 @@ export default function BrandPage() {
               <Mark dot="flame" className="brand-flip-mark" />
             </div>
           </div>
-          {/* A <p> inside the caption so the markdown twin keeps the line. */}
-          <figcaption>
+          {/* A <p> inside the caption so the markdown twin keeps the line;
+              the interactive trigger sits in its own non-<p> wrapper ignored by Pagefind. */}
+          <figcaption className="brand-flip-caption">
             <p className="brand-eq">
               255 − <span className="brand-eq-term">{ARITHMETIC[0]}</span> ={' '}
               <span className="brand-eq-term">{ARITHMETIC[1]}</span>
             </p>
+            <div className="brand-flip-try" data-pagefind-ignore>
+              <span className="brand-mono">Try it</span>
+              <FlameFlipKeys />
+            </div>
           </figcaption>
         </figure>
 
@@ -375,6 +396,26 @@ export default function BrandPage() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="brand-section" aria-labelledby="brand-motion">
+          <h2 id="brand-motion">Motion</h2>
+          <p>
+            The brand sting plays the inversion live: four modules and the Azure dot assemble on ink, the keycap
+            presses, and a razor circle flips the frame from the dot into flame on white. At rest it holds the finished
+            end card with zero autoplay.
+          </p>
+          <BrandSting mp4Kb={STING_MEDIA.mp4Kb} pngKb={STING_MEDIA.pngKb} />
+          <ol className="brand-sting-beats">
+            {STING_BEATS.map((b) => (
+              <li key={b.label} className="brand-sting-beat">
+                <span className="brand-mono brand-sting-beat-t">{b.t}</span>
+                <span className="brand-sting-beat-body">
+                  <strong>{b.label}.</strong> {b.detail}
+                </span>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section className="brand-section" aria-labelledby="brand-donts">

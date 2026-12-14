@@ -419,10 +419,12 @@ export default function HomePage() {
             Positioning: Designesy states design judgment as a published
             standard and proves it live on any page, its own included:
             authoritative in what it claims, playful in how it shows the proof.
-            The claim and the command bar sit still; the console below is the
-            page's one moving mass. PlayWhenVisible pauses the hero as one unit
-            off screen, so the console clock and the headline underline (same
-            timing, VC_TIMING) can never drift apart. The hero is a 12-column
+            The claim and the command bar sit still; the console below runs
+            its 3.6 s verification cascade once on load, locks on the verdict
+            and headline underline, and replays on explicit request.
+            PlayWhenVisible pauses the hero as one unit off screen, so the
+            console clock and the headline underline (same timing, VC_TIMING)
+            can never drift apart. The hero is a 12-column
             region (g12): the command bar ends on the 7-line, the same x as
             the console's divider, so control and instrument read as one
             device (home-lvl.css). */}
