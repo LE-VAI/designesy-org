@@ -3,16 +3,15 @@
 import { useEffect } from 'react';
 
 /**
- * Effect enhancer — applies cursor-tracking CSS variables and
- * tap-triggered effects to site-wide elements:
+ * Effect enhancer — applies cursor-tracking CSS variables to site-wide
+ * reading cards and the hero seam mark:
  *
  * - .surface-card, .field-card, .check-cell, .pillar: sets --spot-x /
  *   --spot-y (the contact light's position) on pointermove, one write per
  *   animation frame
  * - .hero-seam-mark: per-shape opacity dim (closest shape highlights)
- * - .principle, .pipeline-step: adds .is-shaking on pointerdown
  *
- * Respects prefers-reduced-motion (exits early).
+ * Skips decorative pulses and click bursts under prefers-reduced-motion.
  * Zero dependencies, passive listeners only.
  */
 
@@ -69,16 +68,6 @@ export function EffectEnhancer() {
       }
       card.style.removeProperty('--spot-x');
       card.style.removeProperty('--spot-y');
-    };
-
-    /* --- Shake on tap for non-link elements --- */
-    const handleShake = (e: PointerEvent) => {
-      const target = e.target as HTMLElement;
-      const shakeEl = target.closest<HTMLElement>('.principle, .pipeline-step');
-      if (shakeEl && !shakeEl.classList.contains('is-shaking')) {
-        shakeEl.classList.add('is-shaking');
-        setTimeout(() => shakeEl.classList.remove('is-shaking'), 400);
-      }
     };
 
     /* --- Hero seam: per-shape color shift + magnetic drift + pulse + click burst --- */
@@ -280,7 +269,6 @@ export function EffectEnhancer() {
     document.addEventListener('pointermove', handleSeamMove, { passive: true });
     document.addEventListener('pointerout', handleLeave, { passive: true });
     document.addEventListener('pointerout', handleSeamOut, { passive: true });
-    document.addEventListener('pointerdown', handleShake, { passive: true });
     document.addEventListener('pointerdown', handleSeamPress, { passive: true });
 
     return () => {
@@ -289,7 +277,6 @@ export function EffectEnhancer() {
       document.removeEventListener('pointermove', handleSeamMove);
       document.removeEventListener('pointerout', handleLeave);
       document.removeEventListener('pointerout', handleSeamOut);
-      document.removeEventListener('pointerdown', handleShake);
       document.removeEventListener('pointerdown', handleSeamPress);
     };
   }, []);

@@ -20,7 +20,8 @@ import { useDockPacing } from './director-dock';
  * opposite another on the right; the pair read as carousel arrows.)
  */
 export function BackButton() {
-  const pathname = usePathname();
+  const rawPathname = usePathname();
+  const pathname = !rawPathname || rawPathname === '/index' ? '/' : rawPathname;
   const [visible, setVisible] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const ref = useRef<HTMLButtonElement | null>(null);

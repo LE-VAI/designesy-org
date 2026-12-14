@@ -902,6 +902,34 @@ const CHANGELOG: ChangelogEntry[] = [
       'Rules changed: how a token\'s type is found, what counts as a token and as its value, the t01 verdict on a missing $schema, the dimension form t08 accepts and the $ref that t10 reports. The checks misread valid DTCG files and stated requirements the format does not make.',
     source: 'tokens contract 0.1.3 entry in CHANGELOG.md; Design Tokens Format Module 2025.10, sections 5.2.2, 6.7.3, 7.1.2, 7.2.3, 7.5.1 and 8.2',
   },
+
+  // ── v0.4.8: studio mineral light ladder and dim contrast lift ──
+  {
+    version: 'v0.4.8',
+    date: '2026-12-05',
+    dimension: 'tokens',
+    change: 'modified',
+    title: 'Studio mineral light ladder and dim contrast tokens',
+    description:
+      'Light surfaces move to warm studio mineral (--paper #F7F7F5, --surface #ffffff, --surface-raised #F2F2EE, --surface-lifted #ECECE8) with --muted-dim #62626C clearing 4.5 to 1 across all four planes; dark --muted-dim lifts to #848790. Dark surfaces stepped to charcoal (#07080B to #181B22) before returning to Obsidian in v0.4.9.',
+    rationale:
+      'Warm mineral light planes reduce glare while keeping every tertiary label above WCAG AA contrast on paper, surface, raised and lifted cards.',
+    source: 'Designesy design system contract v0.4.8',
+  },
+
+  // ── v0.4.9: Obsidian dark ground restoration and motion subtraction ──
+  {
+    version: 'v0.4.9',
+    date: '2026-12-14',
+    dimension: 'tokens',
+    change: 'modified',
+    title: 'Obsidian dark ground restoration and ambient wash removal',
+    description:
+      'Dark surfaces return to the Obsidian register (--paper #010102, --surface #0a0a0c, --surface-raised #121216, --surface-lifted #16161b) while keeping dark --muted-dim #848790 (5.01 to 1 or better on every dark plane) and the light studio mineral ladder. The fixed radial ambient plane behind the hero and its matching topbar wash are removed, along with redundant button hover halos, underline pseudo-elements, card tap shake and bouncy check scaling.',
+    rationale:
+      'High-contrast Obsidian ground keeps the Azure accent and white type crisp with zero haze behind the centerpiece. Removing redundant micro-effects holds interaction feedback to state changes that carry meaning.',
+    source: 'Designesy design system contract v0.4.9',
+  },
 ];
 
 // ── Sorted by date descending ───────────────────────────────────────────────
@@ -940,6 +968,8 @@ const VERSIONS: { version: string; date: string; checks: number; title: string; 
   { version: 'v0.4.6 · engine 1.5.1', date: '2026-10-15', checks: 45, title: 'Linear-time matching', summary: 'Every pattern that read a page now reads each run once and returns what it returned, so scoring time grows in step with the page. The rule parser and the hosted reads are bounded. The contract is unchanged.' },
   { version: 'v0.4.6 · engine 1.5.2', date: '2026-10-15', checks: 45, title: 'v46 reads the font shorthand', summary: 'v46 takes the size from font: as well as font-size, so a sub-floor size set through the shorthand is listed, and it reads a sheet in linear time. No score moves. The contract is unchanged.' },
   { version: 'v0.4.7 · engine 1.5.4', date: '2026-10-24', checks: 45, title: 'Pages read as served', summary: 'Stylesheet links resolve against the URL that answered, compressed bodies are decoded within the read caps and a page budget, and links that write href first are read. No check, weight or ceiling moved. The contract is unchanged.' },
+  { version: 'v0.4.8', date: '2026-12-05', checks: 45, title: 'Studio mineral light ladder', summary: 'Light surfaces move to studio mineral (#F7F7F5 to #ECECE8) and --muted-dim lifts to #848790 dark and #62626C light. No check, weight or verdict changed.' },
+  { version: 'v0.4.9', date: '2026-12-14', checks: 45, title: 'Obsidian ground restoration', summary: 'Dark surfaces return to the Obsidian ladder (#010102 to #16161b), ambient radial hero washes are removed, and redundant hover halos and tap shake are retired. No check, weight or verdict changed.' },
 ];
 
 const CHANGE_COLORS: Record<string, string> = {

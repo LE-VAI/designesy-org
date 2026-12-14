@@ -387,7 +387,7 @@ export function VerifyConsole({
             </svg>
             {host}
           </span>
-          <span className="vc-bar-contract">Contract {contract}</span>
+          <span className="vc-bar-contract">Measured {contract}</span>
         </div>
 
         <div className="vc-body" aria-hidden="true">
