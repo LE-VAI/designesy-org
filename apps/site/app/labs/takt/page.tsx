@@ -461,8 +461,8 @@ export default function TaktLabPage() {
               },
               { title: 'No transition: all in globals.css', status: 'pass' },
               {
-                title: 'will-change: stays on in three places',
-                meta: 'The rule allows it only where a stutter was seen. It stays on for the scroll progress bar, the nav drawer at 720px and below, and the check mark of a checked cell. The home page scene sets it only while it is near the screen. One more selector matches no element.',
+                title: 'will-change: stays on in two places',
+                meta: 'The rule allows it only where a stutter was seen. It stays on for the scroll progress bar and the nav drawer at 720px and below. The home page scene sets it only while it is near the screen. One more selector matches no element.',
                 status: 'fail',
               },
               {

@@ -524,7 +524,7 @@ function withDecl(file, selector, prop, from, to) {
 }
 
 const clean = compare({ text: served, vars, faces, rules });
-const paperHex = vars.get('--paper') || '#07080B';
+const paperHex = vars.get('--paper') || '#010102';
 const paperMutant = paperHex.toLowerCase() === '#010103' ? '#010104' : '#010103';
 const canaries = [
   ['a front matter color changed', { text: served.replace(new RegExp(`^ {2}paper: "${paperHex}"$`, 'im'), `  paper: "${paperMutant}"`), vars, faces, rules }],

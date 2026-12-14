@@ -175,7 +175,7 @@ const themeScript = `(function(){try{var d=document.documentElement;if(d.hasAttr
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#07080B' },
+    { media: '(prefers-color-scheme: dark)', color: '#010102' },
     { media: '(prefers-color-scheme: light)', color: '#F7F7F5' },
   ],
   width: 'device-width',
@@ -289,16 +289,10 @@ export default function RootLayout({
         {/* Ctrl+I flips the page to the flame: one keydown
             listener; the flip itself loads on the first press. */}
         <FlameFlipShortcut />
-        {/* Ambient signal wash — fixed full-viewport gradient layer, sits
-            behind all content (z-index 0 with grid + noise). Pure CSS, no
-            JS. Replaces the old hero-bounded mesh that showed a cutoff at
-            extreme zoom-out. aria-hidden: decorative only. */}
-        <div className="ambient-signal" aria-hidden="true" />
-        {/* The ambient particle field and the click fireworks were removed in
-            the 2026-09-27 level-up: drifting dots and confetti are the stock
-            "AI site" look this contract exists to flag (DESIGN.md: no glowing
-            blobs, no AI sparkles), and the dots floated over body text. Motion
-            now lives only in instruments that show the product working. */}
+        {/* The ambient particle field, click fireworks, and fixed top radial
+            glow were removed: drifting dots, confetti, and ambient hero washes
+            read as generic template effects. Motion lives only in instruments
+            that show the product working. */}
         {children}
         {/* The floating pills (Back, Ask the Studio) are position: fixed, so
             their place here is invisible, but it is their place in the Tab

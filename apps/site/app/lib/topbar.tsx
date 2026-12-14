@@ -71,12 +71,20 @@ function isActiveRoute(pathname: string, href: string) {
   return pathname.startsWith(`${href}/`);
 }
 
+function normalizePathname(raw: string | null): string {
+  if (!raw || raw === '/index') return '/';
+  return raw;
+}
+
 /**
  * Shared topbar — wordmark, primary routes, sense toggles, scroll progress.
  * Scrolled state uses restrained frost for chrome.
  */
 export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
-  const pathname = usePathname() || '/';
+  // ISR revalidation of the root route can hand usePathname() '/index' on the
+  // server while the browser reads '/', which mismatches the homepage CTA and
+  // wordmark aria-current during hydration. Normalize both to '/'.
+  const pathname = normalizePathname(usePathname());
   const [isScrolled, setIsScrolled] = useState(scrolled);
   const [deepScrolled, setDeepScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);

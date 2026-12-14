@@ -1,5 +1,5 @@
 /**
- * Designesy design system contract v0.4.7: machine + human source.
+ * Designesy design system contract v0.4.9: machine + human source.
  * Values must match the live site token foundation in globals.css :root.
  * When CSS and this file disagree, the live styles win until revised.
  * v0.1.1 adopts Lab One · Poise interaction rules (adopted 2026-07-12).
@@ -40,6 +40,12 @@
  *   rules read them; --live, which nothing declared or read, is retired.
  *   Some rules move: the copied button's edge onto --signal-rim, and five
  *   3px corners onto --radius-sm. No check, weight or verdict changed.
+ * v0.4.8 updates light surfaces to studio mineral (#F7F7F5, #F2F2EE, #ECECE8)
+ *   and sets --muted-dim to #848790 dark / #62626C light (2026-12-05).
+ * v0.4.9 restores the Obsidian dark ground ladder (--paper #010102,
+ *   --surface #0a0a0c, --surface-raised #121216, --surface-lifted #16161b)
+ *   while retaining --muted-dim #848790 dark and the light studio mineral
+ *   surfaces (2026-12-14). No check, weight or verdict changed.
  */
 
 import {
@@ -53,13 +59,13 @@ import {
 
 export const designSystemContract = {
   id: 'designesy.design-system',
-  version: '0.4.8',
+  version: '0.4.9',
   status: 'public',
   name: 'Designesy design system',
   public_url: 'https://www.designesy.org/contracts/design-system',
   full_contract_url: 'https://www.designesy.org/contracts#design-system-contract',
   machine_url: 'https://www.designesy.org/contracts/design-system.json',
-  updated: '2026-12-05',
+  updated: '2026-12-14',
   schema_hints: {
     colors: 'primitive + semantic color roles',
     typography: 'type rules and stacks',
@@ -245,16 +251,16 @@ export const designSystemContract = {
       value: '#848790',
       role: 'Tertiary / meta text: clears 4.5:1 on paper, surface and raised in dark (on lifted planes the dim tier rides --muted); light #62626C clears 4.5:1 on all four light surfaces',
     },
-    paper: { token: '--paper', value: '#07080B', role: 'Page background (light: #F7F7F5 studio mineral)' },
-    surface: { token: '--surface', value: '#0E1015', role: 'Card / panel base (light: #ffffff)' },
+    paper: { token: '--paper', value: '#010102', role: 'Page background (light: #F7F7F5 studio mineral)' },
+    surface: { token: '--surface', value: '#0a0a0c', role: 'Card / panel base (light: #ffffff)' },
     surface_raised: {
       token: '--surface-raised',
-      value: '#14171F',
+      value: '#121216',
       role: 'Elevated surface (light: #F2F2EE)',
     },
     surface_lifted: {
       token: '--surface-lifted',
-      value: '#181B22',
+      value: '#16161b',
       role: 'Lifted / hover panel (light: #ECECE8)',
     },
     signal: {
@@ -1846,6 +1852,17 @@ export const designSystemContract = {
       evidence: [
         'https://www.designesy.org/contracts/design-system.json',
         'https://www.designesy.org/DESIGN.md',
+      ],
+    },
+    {
+      version: '0.4.9',
+      date: '2026-12-14',
+      summary:
+        'Obsidian dark ground restoration and motion subtraction. Dark surfaces return to the Obsidian ladder (--paper #010102, --surface #0a0a0c, --surface-raised #121216, --surface-lifted #16161b) while keeping dark --muted-dim #848790 (clearing 4.5:1 across all four dark planes) and the light studio mineral ladder (#F7F7F5 to #ECECE8). The fixed radial hero wash and matching topbar wash are removed so pages sit cleanly on the base ground. Secondary micro-effects (primary hover outer halo, button pseudo-element ring and sweep, nav link underline pseudo-element, card tap shake, and bouncy check scale) are removed or quieted to a 0.95 entry. No check, weight or verdict changed.',
+      evidence: [
+        'https://www.designesy.org/contracts/design-system.json',
+        'https://www.designesy.org/DESIGN.md',
+        'https://www.designesy.org/changelog',
       ],
     },
   ],

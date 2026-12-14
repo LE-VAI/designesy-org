@@ -88,12 +88,11 @@
   --ink: #f5f5f7;
   --muted: #a0a0a0;
   --muted-dim: #848790;
-  --paper: #07080B;
-  /* 4-step architectural charcoal surface ladder — hierarchy
-     via tonal plane separation and top-edge light, not flat void black. */
-  --surface: #0E1015;
-  --surface-raised: #14171F;
-  --surface-lifted: #181B22;
+  --paper: #010102;
+  /* Obsidian surface ladder: #010102 ground with subtle tonal steps. */
+  --surface: #0a0a0c;
+  --surface-raised: #121216;
+  --surface-lifted: #16161b;
   --surface-soft: rgba(255, 255, 255, 0.03);
   --surface-hover: rgba(255, 255, 255, 0.06);
 
@@ -392,7 +391,7 @@
      --signal-glow uses the existing --signal-light value in rgba form.
      --signal-gradient is for borders/focus only, NOT button fill (v22). */
   --surface-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
-  --surface-card-gradient: linear-gradient(135deg, #13161D 0%, var(--surface) 100%);
+  --surface-card-gradient: linear-gradient(135deg, #121216 0%, var(--surface) 100%);
   --inner-light: inset 0 1px 0 rgba(255, 255, 255, 0.055);
   --signal-glow: 0 0 60px rgba(54, 167, 255, 0.18), 0 0 24px rgba(54, 167, 255, 0.28);
   /* Azure to Teal, on black or white grounds only; one per view. */
@@ -895,30 +894,6 @@ body {
   min-height: 100dvh;
 }
 
-/* ==========================================================================
-   Directional OKLCH atmosphere
-   ==========================================================================
-   A single, wide-radius directional OKLCH ambient light plane anchored softly
-   behind the hero centerpiece with a bottom mask dissolve into Section 2.
-   Replaces the 56px technical graph-paper wireframe grid and full-viewport
-   tiled noise overlay. Static (no animation), so prefers-reduced-motion and
-   html[data-motion="paused"] stay unaffected. */
-.ambient-signal {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: radial-gradient(
-    ellipse 92% 58% at 50% -6%,
-    oklch(0.64 0.16 251 / 0.14),
-    oklch(0.54 0.10 245 / 0.045) 42%,
-    transparent 74%
-  );
-  background-repeat: no-repeat;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 54%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 54%, transparent 100%);
-}
-
 a {
   color: inherit;
   text-decoration: none;
@@ -1213,16 +1188,6 @@ p {
   [data-theme="light"] .nav-scrim {
     background: color-mix(in srgb, var(--paper) 25%, transparent);
   }
-}
-
-/* Light-mode ambient signal plane — subtle warm-cool Azure depth over studio mineral */
-[data-theme="light"] .ambient-signal {
-  background-image: radial-gradient(
-    ellipse 90% 54% at 50% -8%,
-    oklch(0.70 0.12 251 / 0.11),
-    oklch(0.84 0.04 245 / 0.04) 44%,
-    transparent 72%
-  );
 }
 
 /* Mobile nav trigger — hidden on desktop, shown at ≤720px */
@@ -2293,12 +2258,10 @@ html[data-motion="paused"] .cmdk-overlay[data-state] .cmdk-panel {
   .button.primary:hover {
     background: var(--signal-light);
     border-color: var(--signal-light);
-    box-shadow: var(--inner-light), 0 0 32px color-mix(in srgb, var(--signal-light) 24%, transparent);
   }
   [data-theme="light"] .button.primary:hover {
     background: var(--action-pressed);
     border-color: var(--action-pressed);
-    box-shadow: var(--inner-light), inset 0 0 0 1px rgb(1 106 187 / 0.35), 0 0 32px color-mix(in srgb, var(--signal-light) 24%, transparent);
   }
 }
 
@@ -2743,57 +2706,8 @@ html[data-motion="paused"] :is(.surface-card, .pillar-grid > .pillar)::after {
   }
 }
 
-/* --- Underline: signal underline grows under nav links on hover --- */
-.nav-links a::after {
-  left: 0.65rem;
-  right: 0.65rem;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--duration-fast) var(--ease-out),
-    opacity var(--duration-fast) var(--ease-out);
-  content: "";
-  position: absolute;
-  left: 50%;
-  right: 50%;
-  bottom: 0.2rem;
-  height: 1px;
-  background: var(--signal);
-  opacity: 0;
-  transition: left 250ms var(--ease-out), right 250ms var(--ease-out),
-    opacity 200ms var(--ease);
-}
-@media (hover: hover) {
-  .nav-links a:hover::after {
-    left: 0.65rem;
-    right: 0.65rem;
-    opacity: 0.7;
-  }
-}
-/* Active link keeps its static underline, overrides the hover animation */
-.nav-links a.is-active::after,
-.nav-links a[aria-current="page"]::after {
-  transform: scaleX(1);
-  left: 0.65rem;
-  right: 0.65rem;
-  opacity: 0.9;
-  transition: none;
-}
-
 /* --- Surface card desc brightens on contact. The label no longer slides:
    claims hold still; the contact reads in the card's material. --- */
-
-/* --- Shake: non-link elements jitter on tap --- */
-.principle.is-shaking,
-.pipeline-step.is-shaking {
-  animation: site-shake 400ms var(--ease-out);
-}
-@keyframes site-shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-4px); }
-  40% { transform: translateX(3px); }
-  60% { transform: translateX(-2px); }
-  80% { transform: translateX(1px); }
-}
 
 /* --- Reduced motion: disable all site-wide effects --- */
 @media (prefers-reduced-motion: reduce) {
@@ -2802,15 +2716,6 @@ html[data-motion="paused"] :is(.surface-card, .pillar-grid > .pillar)::after {
   }
   /* The surface card's rim and contact light stay: they are opacity, and
      their fades fit the 200ms tier (see the reading-material block below). */
-  /* Keep field-card hover tilt — it's interaction feedback, not motion.
-     The --tilt-rx/--tilt-ry vars are set by EffectEnhancer on pointermove. */
-  .nav-links a::after {
-    display: none;
-  }
-  .principle.is-shaking,
-  .pipeline-step.is-shaking {
-    animation: none;
-  }
 }
 
 /*
@@ -2895,45 +2800,6 @@ html[data-motion="paused"] :is(.surface-card, .pillar-grid > .pillar)::after {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-}
-
-/* --- Buttons: signal glow ring on hover (primary) --- */
-.button.primary::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  border: 1px solid var(--signal-light);
-  opacity: 0;
-  transform: scale(1.04);
-  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
-  pointer-events: none;
-  z-index: -1;
-}
-@media (hover: hover) {
-  .button.primary:hover::after {
-    opacity: 0.4;
-    transform: scale(1);
-  }
-}
-
-/* --- Ghost buttons: signal-dim underline sweep --- */
-.button.ghost::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: var(--signal);
-  transform: translateX(-100%);
-  transition: transform 300ms var(--ease-out);
-  pointer-events: none;
-}
-@media (hover: hover) {
-  .button.ghost:hover::after {
-    transform: translateX(0);
-  }
 }
 
 /* --- Toggle (pillar): signal left-edge trace on hover --- */
@@ -3219,8 +3085,6 @@ html[data-motion="paused"] :is(.surface-card, .pillar-grid > .pillar)::after {
 /* --- Reduced motion: disable all second-pass effects --- */
 @media (prefers-reduced-motion: reduce) {
   .lab-card::after,
-  .button.primary::after,
-  .button.ghost::after,
   button.pillar::before,
   .footer-dock-pill::after,
   .footer-link::after,
@@ -5217,7 +5081,7 @@ button.layer-item {
 
 .row-check svg {
   position: relative;
-  animation: check-pop 280ms var(--ease-out) both;
+  animation: check-pop var(--duration-quick) var(--ease-out) both;
 }
 
 /* Tiered: under reduce the tick fades in (no scale) inside 200ms; paused,
@@ -5930,8 +5794,7 @@ button.check-cell {
   width: 1.05rem;
   height: 1.05rem;
   color: var(--signal-text);
-  animation: check-pop 280ms var(--ease-out) both;
-  will-change: transform, opacity;
+  animation: check-pop var(--duration-quick) var(--ease-out) both;
 }
 
 /* Avoid items show an X instead of the checkmark, in the text colour: the
@@ -5942,16 +5805,13 @@ button.check-cell {
 }
 
 @keyframes check-pop {
-  0% {
+  from {
     opacity: 0;
-    transform: scale(0.3);
+    transform: scale(0.95);
   }
-  55% {
-    transform: scale(1.2);
-  }
-  100% {
+  to {
     opacity: 1;
-    transform: scale(1);
+    transform: none;
   }
 }
 
@@ -9062,17 +8922,11 @@ a.lab-card:focus-visible .lab-card-arrow {
     animation-duration: 12s !important;
   }
 
-  /* Check marks: check-pop scales from 0.3, which is movement. Under reduce
+  /* Check marks: check-pop scales from 0.95, which is movement. Under reduce
      they fade in, inside the 200 ms budget. */
   .row-check,
   .check-cell-check {
     animation: check-fade 200ms var(--ease-out) both !important;
-  }
-
-  /* Tap feedback shake: kept as feedback, inside the 200 ms budget. */
-  .pipeline-step.is-shaking,
-  .principle.is-shaking {
-    animation-duration: 0.2s !important;
   }
 } /* close @media (prefers-reduced-motion: reduce) */
 
@@ -13610,7 +13464,6 @@ button.rs-row:focus-visible {
    NO drop-shadow glow: the halo blurs past the glyph edges and spreads over
    the entire sentence. Flat clip:text band only. */
 
-[data-data-scramble-rotate] [data-word],
 [data-scramble-rotate-words] [data-word] {
   /* DESCENDER FIX (final — do not regress). background-clip:text paints the
      gradient ONLY inside the element's background painting area (the
@@ -14655,25 +14508,15 @@ button.rs-row:focus-visible {
 
 /* The paper above the capsule. The capsule floats a gap below the viewport's
    top edge, and on every scrolled frame that band showed the page crisp and
-   cut in half by the capsule's top edge. This layer is the page's own
-   backdrop for that band: the paper, grid, signal wash and (light) grain that
-   body::before, .ambient-signal and body::after paint, from the same viewport
-   origin (the bar is sticky at 0,0, so its box is the top of the viewport).
-   At rest it matches the bare page to within 2 levels, so it is always on and
-   needs no scroll state; content scrolling up passes under the paper. It is
-   solid through the gap, then fades over 8px under the capsule's top edge, so
-   at the rounded corners and in the gutters text dissolves instead of being
-   sliced. Opaque material, not glass: it sits at z -1 in the bar's stacking
-   context, under every capsule layer, and is never an ancestor of the glass,
-   so the capsule's backdrop root and blur do not change
-   (scripts/check-glass-blur.js). Change a backdrop layer, change it here. */
+   cut in half by the capsule's top edge. This layer paints the bare page
+   ground (--paper) over that band from the same viewport origin (the bar is
+   sticky at 0,0, so its box is the top of the viewport). It is solid through
+   the gap, then fades over 8px under the capsule's top edge, so at the
+   rounded corners and in the gutters text dissolves cleanly. Opaque
+   material: it sits at z -1 in the bar's stacking context, under every
+   capsule layer, and is never an ancestor of the glass, so the capsule's
+   backdrop root and blur do not change (scripts/check-glass-blur.js). */
 .topbar::before {
-  --scrim-wash: radial-gradient(
-    ellipse 92% 58vh at 50% -6vh,
-    oklch(0.64 0.16 251 / 0.14),
-    oklch(0.54 0.10 245 / 0.045) 42%,
-    transparent 74%
-  );
   content: "";
   position: absolute;
   inset: 0 0 auto;
@@ -14681,21 +14524,9 @@ button.rs-row:focus-visible {
   /* The bar's padding-top (the gap, or the notch), plus the fade. */
   height: calc(max(var(--space-12), env(safe-area-inset-top)) + var(--space-8));
   background-color: var(--paper);
-  background-image: var(--scrim-wash);
-  background-repeat: no-repeat;
   -webkit-mask-image: linear-gradient(#000 calc(100% - var(--space-8)), transparent);
   mask-image: linear-gradient(#000 calc(100% - var(--space-8)), transparent);
   pointer-events: none;
-}
-
-/* Light: matches the light-mode OKLCH ambient light plane above the capsule. */
-[data-theme="light"] .topbar::before {
-  --scrim-wash: radial-gradient(
-    ellipse 90% 54vh at 50% -8vh,
-    oklch(0.70 0.12 251 / 0.11),
-    oklch(0.84 0.04 245 / 0.04) 44%,
-    transparent 72%
-  );
 }
 
 /* Forced colours: the page is Canvas, so the paper is too. */
