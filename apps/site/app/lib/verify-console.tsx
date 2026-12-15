@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { CHECKS, CATEGORY_WEIGHTS } from './check-definitions';
 import { logLabel } from './check-labels';
+import { VerifyConsoleReplay } from './verify-console-replay';
 
 /**
  * VerifyConsole — the homepage's one instrument: the engine verifying this
@@ -11,53 +12,39 @@ import { logLabel } from './check-labels';
  * the rows are the contract's real anatomy (cadence's twelve checks make the
  * longest row). The statuses are the self-score's: the seed's self row records
  * pass/warn/fail counts for designesy.org, and when those counts reconcile with
- * the registry (every automated check passed, nothing warned or failed) each
- * automated cell resolves to pass and each manual one to "by a person". If they
- * ever stop reconciling, the cells resolve to a neutral "ran" state instead of
- * inventing which check did what, and the verdict still quotes the seed.
+ * the registry each automated cell resolves to its real status and each manual
+ * one to "by a person". If they ever stop reconciling, the cells resolve to a
+ * neutral "ran" state instead of inventing which check did what, and the
+ * verdict still quotes the seed.
  *
- * HOW IT MOVES: ONE SCHEDULE, COMPOSITOR-ONLY
- * A single schedule (SCHEDULE below) places every event on one loop of LOOP_S
- * seconds: check k starts at at(k) and resolves a third of a step later; the
- * verdict lands; everything holds; then the stage fades and resets. Every
- * moving part gets @keyframes generated from that schedule, all with the same
- * duration and the same delay, so the parts cannot drift, and every keyframe
- * set ends where it begins (anything that jumps at the wrap is at opacity 0
- * when it does), so the loop is exact by construction.
+ * HOW IT MOVES: ONE CRISP 3.6 S RUN, THEN LOCKED ON THE VERDICT
+ * A single schedule places all 45 checks across a 3.6 s one-shot run (~54 ms
+ * per check, inside the contract's 30 to 80 ms stagger budget). Each cell
+ * enters from scale(0.94) on --ease-out with zero overshoot; the verdict and
+ * the headline proof underline land together on one beat and stay permanently
+ * lit (zero dissolve, zero withdrawal). Only transform and opacity animate, so
+ * the browser runs all of it on the compositor. Pressing "Replay the run" in
+ * the caption restarts the console and the headline underline on one frame.
  *
- * Only transform and opacity animate, so the browser runs all of it on the
- * compositor. (The first build drove everything from three registered custom
- * properties animated on the root. It was elegant and it cost ~400 ms of style
- * recalculation per frame at 4x CPU throttle: every descendant re-matched the
- * site stylesheet on every frame. Measured, then replaced.) Counters are digit
- * strips moved by translateY in steps, not CSS counters.
- *
- * AT REST
- * Every element's static style is its hold state: cells lit, verdict shown,
- * the log at its last lines, the counters at their totals. Reduced motion
- * removes the animations and that state is what renders. The negative delay
- * starts the loop inside the hold, so first paint (and every screenshot,
- * preview, and crawler) shows the complete verdict, not an empty grid. The
- * one exception is the verdict light (.vc-glow): coloured light means a state,
- * so its static style is off and reduced motion shows the verdict unlit.
+ * AT REST (REDUCED MOTION AND PAUSE)
+ * Every element's static style is its landed state: cells lit, verdict shown,
+ * the log at its last lines, the counters at their totals, underline filled.
+ * Reduced motion and Pause jump immediately to the final frame (negative delay
+ * past the 3.6 s duration) so nothing is hidden and no glow persists.
  */
 
 type Status = 'pass' | 'warn' | 'fail' | 'manual' | 'ran';
 
-const LOOP_S = 12; // the site's master period; every other loop divides it
+const LOOP_S = 3.6; // one-shot cascade duration: 45 checks (~54 ms each) + verdict settle
 const PH = {
-  fadeIn: 0.035,
-  runStart: 0.07,
-  runEnd: 0.58,
-  verdictIn: 0.615,
-  holdEnd: 0.885,
-  fadeOut: 0.955,
+  runStart: 0.04,
+  runEnd: 0.72,
+  verdictIn: 0.78,
 };
-const START_AT = 0.63; // first paint lands at the start of the hold: the verdict is on screen
-const RESOLVE_AT = 0.34; // a cell resolves a third of the way through its step
-const GLOW_IN_S = 0.15; // the verdict light's entry, seconds (material law: 150 ms, under the 200 ms reduced-motion allowance)
-const GLOW_HOLD_S = 1.2; // it holds while the result is news (material law 3)
-const GLOW_OUT_S = 0.6; // then decays to the rest floor, long before the verdict leaves
+const RESOLVE_AT = 0.45; // each cell finishes its scale(0.94) -> none settle inside its step
+const GLOW_IN_S = 0.15; // brief landing pulse on the verdict beat
+const GLOW_HOLD_S = 0.25;
+const GLOW_OUT_S = 0.35; // settles permanently to opacity 0 before 3.6 s ends
 const LOG_ROWS = 5;
 const LOG_LH = 1.45; // rem, one log line
 const DIGIT_LH = 1.25; // em, one counter digit line
@@ -65,10 +52,10 @@ const DIGIT_LH = 1.25; // em, one counter digit line
 const EASE_OUT = 'cubic-bezier(.23,1,.32,1)';
 const EASE_IN_OUT = 'cubic-bezier(.77,0,.175,1)';
 
-/** Loop timing, shared with anything on the page that moves on the same clock. */
+/** Run timing, shared with the headline proof underline so both land on one beat. */
 export const VC_TIMING = {
   '--vc-loop': `${LOOP_S}s`,
-  '--vc-delay': `${-(START_AT * LOOP_S).toFixed(3)}s`,
+  '--vc-delay': '0s',
 } as CSSProperties;
 
 const pc = (x: number) => `${(Math.min(1, Math.max(0, x)) * 100).toFixed(3)}%`;
@@ -189,23 +176,20 @@ function choreography(rows: Row[], cells: Cell[]) {
   const at = (x: number) => PH.runStart + x * step;
   const css: string[] = [];
 
-  // Cells: each pops lit as it resolves (a small overshoot is the "scan
-  // head": no separate element), holds, and fades with the stage.
+  // Cells: each snaps in cleanly from scale(0.94) on --ease-out with zero
+  // overshoot, then locks permanently lit (zero dissolve or fade-out).
   for (const c of cells) {
     const a = at(c.k);
-    const b = at(c.k + RESOLVE_AT);
+    const b = at(c.k + RESOLVE_AT + 0.9);
     css.push(
-      `@keyframes vcf${c.k}{0%,${pc(a)}{opacity:0;transform:scale(.5);animation-timing-function:${EASE_OUT}}` +
-        `${pc(b)}{opacity:1;transform:scale(1.14);animation-timing-function:${EASE_OUT}}` +
-        `${pc(b + step * 0.9)},${pc(PH.holdEnd)}{opacity:1;transform:none}${pc(PH.fadeOut)}{opacity:0;transform:none}` +
-        `100%{opacity:0;transform:scale(.5)}}`
+      `@keyframes vcf${c.k}{0%,${pc(a)}{opacity:0;transform:scale(.94);animation-timing-function:${EASE_OUT}}` +
+        `${pc(b)},100%{opacity:1;transform:none}}`
     );
   }
 
   // The log: one list, one animation. It starts with LOG_ROWS blank lines in
-  // the window and moves up one line per resolved check, so each check line
-  // rises in at the bottom as its cell lights. The container fades with the
-  // stage (vc-gate), which hides the jump back to the top at the wrap.
+  // the window and moves up one line per resolved check, locking on the
+  // verdict line at 100%.
   const logY = (lines: number) => `translateY(-${(lines * LOG_LH).toFixed(3)}rem)`;
   const scroll: string[] = [`0%{transform:${logY(0)}}`];
   for (const c of cells) {
@@ -218,7 +202,7 @@ function choreography(rows: Row[], cells: Cell[]) {
   css.push(`@keyframes vc-log{${scroll.join('')}}`);
 
   // Counters: digit strips moved in steps. Values change on the frame their
-  // cell starts (check n of N) or resolves (the tally).
+  // cell starts (check n of N) or resolves (the tally), locking at totals.
   const strip = (name: string, events: [number, number][]) => {
     const y = (v: number) => `translateY(-${(v * DIGIT_LH).toFixed(3)}em)`;
     const stops = [`0%{transform:${y(0)}}`, ...events.map(([x, v]) => `${pc(x)}{transform:${y(v)}}`)];
@@ -235,45 +219,39 @@ function choreography(rows: Row[], cells: Cell[]) {
   }
   (Object.keys(tallyEvents) as (keyof Tally)[]).forEach((key) => strip(`vcn-${key}`, tallyEvents[key]));
 
-  // Rows: the count rolls up to a tick when the row's last check resolves, and
-  // rolls back down during the reset.
+  // Rows: each count rolls up to a check mark when its row finishes and locks.
   rows.forEach((r, i) => {
     const done = at(r.kLast + RESOLVE_AT) + step * 0.3;
     css.push(
       `@keyframes vcr${i}{0%,${pc(done)}{transform:none;animation-timing-function:${EASE_OUT}}` +
-        `${pc(done + step * 1.5)},${pc(PH.holdEnd)}{transform:translateY(-${DIGIT_LH}em);animation-timing-function:${EASE_IN_OUT}}` +
-        `${pc(PH.fadeOut)},100%{transform:none}}`
+        `${pc(done + step * 1.5)},100%{transform:translateY(-${DIGIT_LH}em)}}`
     );
   });
 
-  // Panels: running while checks run, the verdict after; the stage gate.
+  // Panels: running while checks sweep, verdict locks permanently at verdictIn.
   css.push(
-    `@keyframes vc-run{0%{opacity:0}${pc(PH.fadeIn)},${pc(PH.runEnd)}{opacity:1}${pc(PH.verdictIn)},100%{opacity:0}}`,
-    `@keyframes vc-verdict{0%,${pc(PH.runEnd)}{opacity:0;transform:translateY(.5rem);animation-timing-function:${EASE_OUT}}` +
-      `${pc(PH.verdictIn)},${pc(PH.holdEnd)}{opacity:1;transform:none}${pc(PH.fadeOut)},100%{opacity:0;transform:none}}`,
-    `@keyframes vc-gate{0%{opacity:0}${pc(PH.fadeIn)},${pc(PH.holdEnd)}{opacity:1}${pc(PH.fadeOut)},100%{opacity:0}}`,
+    `@keyframes vc-run{0%,${pc(PH.runEnd)}{opacity:1}${pc(PH.verdictIn)},100%{opacity:0}}`,
+    `@keyframes vc-verdict{0%,${pc(PH.runEnd)}{opacity:0;transform:translateY(.4rem);animation-timing-function:${EASE_OUT}}` +
+      `${pc(PH.verdictIn)},100%{opacity:1;transform:none}}`,
     `@keyframes vc-meter{0%,${pc(PH.runStart)}{transform:scaleX(0)}${pc(PH.runEnd)},100%{transform:scaleX(1)}}`
   );
 
-  // The hero's "provable" underline: drawn as the verdict lands, withdrawn
-  // with it.
+  // The hero's "provable" underline: draws in on the verdict beat and locks.
   css.push(
     `@keyframes vc-underline{0%,${pc(PH.runEnd)}{transform:translateX(-101%);animation-timing-function:${EASE_OUT}}` +
-      `${pc(PH.verdictIn + 0.02)},${pc(PH.holdEnd)}{transform:none;animation-timing-function:${EASE_IN_OUT}}` +
-      `${pc(PH.fadeOut)},100%{transform:translateX(101%)}}`
+      `${pc(PH.verdictIn + 0.03)},100%{transform:none}}`
   );
 
-  // The verdict light under the window (.vc-glow): it reaches full on the
-  // frame the verdict does, so the claim's underline, the verdict and the
-  // light land on one beat. Then it behaves as news, not decoration: 1.2 s
-  // of hold and a 600 ms decay, and the verdict stays on screen unlit for
-  // the rest of the hold. Opacity of a pre-rendered shadow layer only; the
-  // shadow itself never animates.
-  const glowHold = PH.verdictIn + GLOW_HOLD_S / LOOP_S;
+  // The verdict light under the window (.vc-glow): brief arrival pulse on the
+  // verdict beat, decaying permanently to opacity 0 so the locked state holds
+  // zero ambient glow.
+  const glowStart = Math.max(0, PH.verdictIn - GLOW_IN_S / LOOP_S);
+  const glowHold = Math.min(0.95, PH.verdictIn + GLOW_HOLD_S / LOOP_S);
+  const glowEnd = Math.min(1, glowHold + GLOW_OUT_S / LOOP_S);
   css.push(
-    `@keyframes vc-glow{0%,${pc(PH.verdictIn - GLOW_IN_S / LOOP_S)}{opacity:0;animation-timing-function:${EASE_OUT}}` +
+    `@keyframes vc-glow{0%,${pc(glowStart)}{opacity:0;animation-timing-function:${EASE_OUT}}` +
       `${pc(PH.verdictIn)},${pc(glowHold)}{opacity:1;animation-timing-function:${EASE_IN_OUT}}` +
-      `${pc(glowHold + GLOW_OUT_S / LOOP_S)},100%{opacity:0}}`
+      `${pc(glowEnd)},100%{opacity:0}}`
   );
 
   return { css: css.join('\n'), tally, logEnd: logY(n + 1) };
@@ -496,7 +474,10 @@ export function VerifyConsole({
             : ''}
           .
         </span>
-        <span className="vc-caption-meta">Measured {measured}</span>
+        <span className="vc-caption-actions">
+          <span className="vc-caption-meta">Measured {measured}</span>
+          <VerifyConsoleReplay />
+        </span>
       </figcaption>
     </figure>
   );

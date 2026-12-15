@@ -133,16 +133,11 @@
   display: inline-block;
 }
 
-/* The claim's underline: drawn when the console's verdict lands, withdrawn
-   with it. Same duration and delay as the console clock (VC_TIMING), so the
-   two never drift; the hero pauses as one unit off screen. It runs under the
-   descenders: at -0.02em the bar crossed the "p" (descender 0.23em below the
-   baseline, the bar 0.15-0.2em) and left a blob at the word's left end. At
-   -0.17em its top clears the descender by 2px at 390, 5px at 1440. */
+/* The claim's underline: draws in once on the verdict beat and locks lit.
+   Same duration and delay as the console clock (VC_TIMING), so the two never
+   drift; the hero pauses as one unit off screen. Runs under the descenders at
+   -0.17em so its top clears the "p" at every width. */
 .hero-proof-line {
-  /* The resting rule: the console withdraws the underline for about seven
-     seconds of every twelve while it runs, and "provable" lost its mark.
-     The track stays; the verdict fills it. */
   background: color-mix(in oklab, var(--ink) 16%, transparent);
   position: absolute;
   left: 0.02em;
@@ -161,7 +156,7 @@
   border-radius: inherit;
   background: linear-gradient(90deg, var(--lv-pass-b), var(--lv-pass-a));
   transform: translateX(0);
-  animation: vc-underline var(--vc-loop) linear var(--vc-delay) infinite both;
+  animation: vc-underline var(--vc-loop) linear var(--vc-delay) 1 both;
 }
 
 .home .home-hero .hero-sub {
@@ -284,20 +279,18 @@
   pointer-events: none;
 }
 
-/* Every moving part runs on the loop: same duration, same delay. */
+/* Every moving part runs once on the 3.6 s schedule and locks at 100%. */
 .vc-cell::before,
-.vc-log,
 .vc-log-list,
 .vc-num-strip,
 .vc-row-strip,
 .vc-running,
 .vc-verdict,
 .vc-glow,
-.vc-tally,
 .vc-meter i {
   animation-duration: var(--vc-loop);
   animation-delay: var(--vc-delay);
-  animation-iteration-count: infinite;
+  animation-iteration-count: 1;
   animation-fill-mode: both;
   animation-timing-function: linear;
 }
@@ -616,7 +609,6 @@
   list-style: none;
   font: 400 var(--text-label)/1.25 var(--sans);
   color: var(--muted);
-  animation-name: vc-gate;
 }
 
 .vc-tally li {
@@ -665,7 +657,6 @@
   container-type: inline-size;
   -webkit-mask-image: linear-gradient(180deg, transparent 0, var(--ink) 42%);
   mask-image: linear-gradient(180deg, transparent 0, var(--ink) 42%);
-  animation-name: vc-gate;
 }
 
 .vc-log-list {
@@ -727,18 +718,70 @@
 .vc-caption {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.4rem 1.5rem;
+  gap: 0.6rem 1.5rem;
   margin-top: var(--space-24);
   padding-inline: 0;
   font: 400 var(--text-body)/1.45 var(--sans);
   color: var(--muted);
 }
 
+.vc-caption-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
 .vc-caption-meta {
   font-family: var(--mono);
   font-size: var(--text-label);
   color: var(--muted-dim);
+}
+
+/* Keyboard-accessible 44px replay control outside role="img". */
+.vc-replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 var(--text-label)/1 var(--mono);
+  cursor: pointer;
+  transition: border-color var(--duration-quick) var(--ease-out),
+    background var(--duration-quick) var(--ease-out),
+    transform var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .vc-replay:hover {
+    border-color: var(--signal-access);
+    background: var(--surface-raised);
+  }
+}
+
+.vc-replay:active {
+  transform: scale(0.97);
+}
+
+.vc-replay:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+.vc-replay-ico {
+  flex: none;
+  width: 0.5rem;
+  height: 0.625rem;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
 /* --- The 7-line through the console --------------------------------------
@@ -784,24 +827,68 @@
   }
 }
 
-/* --- Rest state: reduced motion shows the verdict, still ----------------
-   Tier 1: everything that moves stops, and the verdict light is removed, not
-   frozen. Paused (the site's motion toggle) freezes each frame in place, so
-   the light goes too: a frozen glow would be coloured light with no state. */
+/* --- Rest state: reduced motion and Pause jump straight to the landed frame -
+   A negative delay past the 3.6 s duration lands every one-shot animation at
+   100% (verdict lit, cells lit, underline filled, glow off). Explicit
+   html[data-motion="paused"] selectors keep v45 and check-motion-pause clean.
+   Pressing "Replay the run" temporarily sets data-vc-replay="on" on the hero
+   so the explicit demo can play even under calm motion settings. */
 @media (prefers-reduced-motion: reduce) {
-  .vc *,
-  .vc *::before,
-  .vc *::after,
+  .vc-cell::before,
+  .vc-log-list,
+  .vc-num-strip,
+  .vc-row-strip,
+  .vc-running,
+  .vc-verdict,
+  .vc-meter i,
   .hero-proof-line i {
-    animation: none !important;
+    animation-delay: -10s;
   }
   .vc-glow {
     display: none;
   }
 }
 
+html[data-motion="paused"] .vc-cell::before,
+html[data-motion="paused"] .vc-log-list,
+html[data-motion="paused"] .vc-num-strip,
+html[data-motion="paused"] .vc-row-strip,
+html[data-motion="paused"] .vc-running,
+html[data-motion="paused"] .vc-verdict,
+html[data-motion="paused"] .vc-meter i,
+html[data-motion="paused"] .hero-proof-line i {
+  animation-delay: -10s;
+}
+
 html[data-motion="paused"] .vc-glow {
   display: none;
+}
+
+/* Explicit user-requested replay ("Replay the run"): restarts only the console
+   and headline underline together, overriding calm rest while playing. */
+.home-hero[data-vc-replay="on"] .vc-cell::before,
+.home-hero[data-vc-replay="on"] .vc-log-list,
+.home-hero[data-vc-replay="on"] .vc-num-strip,
+.home-hero[data-vc-replay="on"] .vc-row-strip,
+.home-hero[data-vc-replay="on"] .vc-running,
+.home-hero[data-vc-replay="on"] .vc-verdict,
+.home-hero[data-vc-replay="on"] .vc-glow,
+.home-hero[data-vc-replay="on"] .vc-meter i,
+.home-hero[data-vc-replay="on"] .hero-proof-line i {
+  animation-delay: 0s !important;
+  animation-play-state: running !important;
+}
+
+.home-hero.is-vc-restarting .vc-cell::before,
+.home-hero.is-vc-restarting .vc-log-list,
+.home-hero.is-vc-restarting .vc-num-strip,
+.home-hero.is-vc-restarting .vc-row-strip,
+.home-hero.is-vc-restarting .vc-running,
+.home-hero.is-vc-restarting .vc-verdict,
+.home-hero.is-vc-restarting .vc-glow,
+.home-hero.is-vc-restarting .vc-meter i,
+.home-hero.is-vc-restarting .hero-proof-line i {
+  animation: none !important;
 }
 
 /* --- Material floors ----------------------------------------------------- */
