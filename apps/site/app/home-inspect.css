@@ -2132,6 +2132,10 @@ html[data-motion="paused"] .inspect[data-ix-auto] .ix-verdict::after {
     top: var(--ix-lead-in, 4vh);
     top: var(--ix-lead-in, 4svh);
     bottom: calc(var(--space-24) + var(--ix-exit-h, 0px));
+    transition: opacity 300ms var(--ease-out);
+  }
+  .inspect-steps::after {
+    transition: transform 600ms var(--ease-out), opacity 300ms var(--ease-out);
   }
   .inspect-step {
     /* Spaced by the readable region under the pinned stage (inspect-
@@ -2146,12 +2150,16 @@ html[data-motion="paused"] .inspect[data-ix-auto] .ix-verdict::after {
      lights (or the exit sentinel triggers data-ix-done after Step 04), it
      fades out of the band between the stage and the reading line so the
      paragraph just read never sits glued under the stage as it unsticks.
-     Scrolling back up relights it immediately. Never hides when unpinned,
+     The vertical progress rail fades out in lockstep on data-ix-done so no
+     stray blue line lingers over empty space below the unsticking stage.
+     Scrolling back up relights both immediately. Never hides when unpinned,
      looping, calm/paused, or reduced motion. */
   .inspect:not([data-pin="off"], [data-ix-auto], [data-ix-calm]):is([data-step="2"], [data-step="3"], [data-step="4"]) [data-inspect-step="1"],
   .inspect:not([data-pin="off"], [data-ix-auto], [data-ix-calm]):is([data-step="3"], [data-step="4"]) [data-inspect-step="2"],
   .inspect:not([data-pin="off"], [data-ix-auto], [data-ix-calm])[data-step="4"] [data-inspect-step="3"],
-  .inspect:not([data-pin="off"], [data-ix-auto], [data-ix-calm])[data-ix-done] [data-inspect-step="4"] {
+  .inspect:not([data-pin="off"], [data-ix-auto], [data-ix-calm])[data-ix-done] [data-inspect-step="4"],
+  .inspect:not([data-pin="off"], [data-ix-auto], [data-ix-calm])[data-ix-done] .inspect-steps::before,
+  .inspect:not([data-pin="off"], [data-ix-auto], [data-ix-calm])[data-ix-done] .inspect-steps::after {
     opacity: 0;
   }
   .inspect-step-exit {
@@ -2170,6 +2178,7 @@ html[data-motion="paused"] .inspect[data-ix-auto] .ix-verdict::after {
   html[data-motion="paused"] .inspect .inspect-steps::before,
   html[data-motion="paused"] .inspect .inspect-steps::after {
     bottom: var(--space-24);
+    opacity: 1;
   }
   @media (prefers-reduced-motion: reduce) {
     .inspect:not([data-ix-auto]) [data-inspect-step="4"] {
@@ -2183,6 +2192,7 @@ html[data-motion="paused"] .inspect[data-ix-auto] .ix-verdict::after {
     .inspect-steps::before,
     .inspect-steps::after {
       bottom: var(--space-24);
+      opacity: 1;
     }
   }
   /* The pin ends when the LAST heading reaches the stage's bottom edge S,
