@@ -1,24 +1,13 @@
 'use client';
 
 /**
- * OrbLab — Designesy-blue Poise-lab experiment.
- *
- * Self-contained WebGL2 orb in the Poise lab. The exact shader (OkLab palette,
- * MurmurHash3 noise, premultiplied alpha, seamless-loop phase) comes from
- * Martin Štrba's orb editor at orb-pg.vercel.app / postgeneric.com — see the
- * attribution footer on the page. We reuse the math and the parameter shape
- * verbatim; we paint the orb in Designesy contract tokens and present six
- * parameters instead of twenty, because the lab framing is "dial the orb,
- * export the embed" — not "ship a full DAW."
- *
- * This file contains the full 32 KB orb factory (createOrb) imported from
- * Strba's source, re-tuned with the Designesy blue preset, and a small
- * client wrapper that exposes the six surfaced controls + a copy-embed
- * button. Reduced-motion is honoured by Strba's matchMedia hook (verbatim
- * in createOrb); the entire orb pauses on the OS-level preference.
+ * OrbLab — a third-party experiment (Martin Štrba's orb editor, credited on
+ * the page), painted in Designesy blue. Shows a few parameters and an embed
+ * to copy; the loop stops for reduced motion and for the site's Pause.
  */
 
 import { useEffect, useRef, useState, useCallback, type CSSProperties } from 'react';
+import { ORB_PARAMS, type OrbParamKey } from './orb-params';
 
 // ── Orb factory (Martin Štrba's exact shader + JS, ported to Designesy blue) ──
 //
@@ -33,6 +22,48 @@ declare global {
   interface Window { __designesyOrb?: ReturnType<typeof createOrb> | null }
 }
 
+// ── Designesy-blue preset (tokens → orb state) ───────────────────────────
+//
+// Tokens mapped from design-system-contract.ts (identity v1, dark theme):
+//   --signal         #0A94FF  (Azure, brand action)
+//   --signal-light   #36A7FF  (hover)
+//   --field-dot-3    #7CC4FF  (the lightest step of the Azure field)
+//   --ink            #f5f5f7  (primary foreground)
+//
+// Five parameters surfaced, mapped to orb shader uniforms:
+//   colorShift  → uShift (palette position)
+//   flow        → uFlow  (domain warp magnitude)
+//   turbulence  → uTurb  (nested warp)
+//   light       → uLight.x / uLight.y (rim catch direction)
+//   grain       → uGrain (display-space noise)
+// All other parameters (iridescence, chroma, aberration, etc) are held at
+// calm defaults — the lab is "dial the orb", not "ship a DAW".
+
+type OrbState = {
+  colors: string[];
+  colorShift: number;
+  flow: number;
+  turbulence: number;
+  light: number; // 0..1, mapped to lightX [-1..1]
+  grain: number;
+};
+
+const DESIGNESY_PRESET: OrbState = {
+  colors: ['#0A94FF', '#36A7FF', '#7CC4FF', '#f5f5f7'],
+  colorShift: 0.18,
+  flow: 0.55,
+  turbulence: 0.35,
+  light: 0.18, // lightX = -0.64 (up-and-left)
+  grain: 0.45,
+};
+
+type OrbInstance = {
+  update: (state: OrbState) => void;
+  destroy: () => void;
+  supported: boolean;
+};
+
+function createOrb(container: HTMLDivElement, state: OrbState): OrbInstance {
 const TAU = Math.PI * 2;
 
 function hexToRGB(hex: string): [number, number, number] {
@@ -213,51 +244,6 @@ void main() {
   fragColor = vec4(outCol * a, a);
 }`;
 
-// ── Designesy-blue preset (tokens → orb state) ───────────────────────────
-//
-// Tokens mapped from design-system-contract.ts (identity v1, dark theme):
-//   --signal         #0A94FF  (Azure, brand action)
-//   --signal-light   #36A7FF  (hover)
-//   --field-dot-3    #7CC4FF  (the lightest step of the Azure field)
-//   --ink            #f5f5f7  (primary foreground)
-//
-// 6 parameters surfaced, mapped to orb shader uniforms:
-//   colorShift  → uShift (palette position)
-//   flow        → uFlow  (domain warp magnitude)
-//   turbulence  → uTurb  (nested warp)
-//   light       → uLight.x / uLight.y (rim catch direction)
-//   grain       → uGrain (display-space noise)
-//   glow        → uGlow  (outside-radius halo)
-// All other parameters (iridescence, chroma, aberration, etc) are held at
-// calm defaults — the lab is "dial the orb", not "ship a DAW".
-
-type OrbState = {
-  colors: string[];
-  colorShift: number;
-  flow: number;
-  turbulence: number;
-  light: number; // 0..1, mapped to lightX [-1..1]
-  grain: number;
-  glow: number;
-};
-
-const DESIGNESY_PRESET: OrbState = {
-  colors: ['#0A94FF', '#36A7FF', '#7CC4FF', '#f5f5f7'],
-  colorShift: 0.18,
-  flow: 0.55,
-  turbulence: 0.35,
-  light: 0.18, // lightX = -0.64 (up-and-left)
-  grain: 0.45,
-  glow: 0,
-};
-
-type OrbInstance = {
-  update: (state: OrbState) => void;
-  destroy: () => void;
-  supported: boolean;
-};
-
-function createOrb(container: HTMLDivElement, state: OrbState): OrbInstance {
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'width:100%;height:100%;display:block;';
   container.appendChild(canvas);
@@ -357,7 +343,7 @@ function createOrb(container: HTMLDivElement, state: OrbState): OrbInstance {
     vals.uChroma = 0.7; // restrained
     vals.uContrast = 1.0;
     vals.uSoft = 0.005;
-    vals.uGlow = next.glow;
+    vals.uGlow = 0; // held at zero: no halo outside the body
     vals.uShading = 0.05;
     vals.uSpec = 0.2;
     vals.uRim = 1.3;
@@ -396,6 +382,7 @@ function createOrb(container: HTMLDivElement, state: OrbState): OrbInstance {
   let running = false;
   let onScreen = true;
   let reduced = false;
+  let paused = false;
 
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
@@ -412,7 +399,7 @@ function createOrb(container: HTMLDivElement, state: OrbState): OrbInstance {
   }
 
   function start() {
-    if (running || reduced || !onScreen || !prog) return;
+    if (running || reduced || paused || !onScreen || !prog) return;
     running = true;
     last = 0;
     pending = 0;
@@ -461,6 +448,19 @@ function createOrb(container: HTMLDivElement, state: OrbState): OrbInstance {
   );
   io.observe(container);
 
+  // The site's Pause (html[data-motion="paused"]): the loop stops on the frame
+  // it has drawn and resumes from the same phase. Browser globals only,
+  // because the embed snippet is this function's own text.
+  const root = document.documentElement;
+  function applyPause() {
+    paused = root.getAttribute('data-motion') === 'paused';
+    if (paused) stop();
+    else start();
+  }
+  const mo = new MutationObserver(applyPause);
+  mo.observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+  paused = root.getAttribute('data-motion') === 'paused';
+
   applyMotionPref();
 
   return {
@@ -469,6 +469,7 @@ function createOrb(container: HTMLDivElement, state: OrbState): OrbInstance {
       stop();
       ro.disconnect();
       io.disconnect();
+      mo.disconnect();
       if (mq && mq.removeEventListener) mq.removeEventListener('change', applyMotionPref);
       if (prog) gl!.deleteProgram(prog);
       const ext = gl!.getExtension('WEBGL_lose_context');
@@ -481,9 +482,9 @@ function createOrb(container: HTMLDivElement, state: OrbState): OrbInstance {
 
 // ── Public embed snippet generator ────────────────────────────────────────
 //
-// Re-stringifies createOrb into a self-contained <script> tag. The user can
-// paste this into any HTML page and get a working orb in their own colors.
-// Comment header includes TASL attribution to Martin Štrba + Designesy.
+// Re-stringifies createOrb into a self-contained <script> tag: the snippet is
+// the factory's own text and needs nothing else.
+// Comment header includes attribution to Martin Štrba + Designesy.
 
 function buildEmbed(state: OrbState): string {
   const conf = JSON.stringify(state)
@@ -504,24 +505,6 @@ function buildEmbed(state: OrbState): string {
 }
 
 // ── React wrapper ────────────────────────────────────────────────────────
-
-type ParamKey = Exclude<keyof OrbState, 'colors' | 'light'>;
-
-const PARAM_LABELS: Record<ParamKey, string> = {
-  colorShift: 'Color shift',
-  flow: 'Flow',
-  turbulence: 'Turbulence',
-  grain: 'Grain',
-  glow: 'Glow',
-};
-
-const PARAM_HINTS: Record<ParamKey, string> = {
-  colorShift: 'Palette position: animates where the colors sit on the ramp',
-  flow: 'Domain-warp magnitude: how far the noise field carries each pixel',
-  turbulence: 'Nested warp: marbled ink-in-water vs a smooth blob',
-  grain: 'Display-space noise, like film grain',
-  glow: 'Outside-radius halo: 0 reads as a clean brand surface',
-};
 
 export function OrbLab() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -549,7 +532,7 @@ export function OrbLab() {
     orbRef.current?.update(state);
   }, [state]);
 
-  const updateParam = useCallback(<K extends ParamKey>(key: K, value: OrbState[K]) => {
+  const updateParam = useCallback(<K extends OrbParamKey>(key: K, value: OrbState[K]) => {
     setState((s) => ({ ...s, [key]: value }));
   }, []);
 
@@ -591,32 +574,30 @@ export function OrbLab() {
       </div>
 
       <div className="orb-controls">
-        {(['colorShift', 'flow', 'turbulence', 'grain', 'glow'] as ParamKey[]).map(
-          (k) => (
-            <label key={k} className="orb-param">
-              <span className="orb-param-label">
-                <span>{PARAM_LABELS[k]}</span>
-                <output className="orb-param-value">
-                  {state[k].toFixed(2)}
-                </output>
-              </span>
-              <input
-                type="range"
-                min={k === 'colorShift' ? 0 : k === 'glow' ? 0 : 0}
-                max={k === 'colorShift' ? 1 : k === 'glow' ? 2 : 1}
-                step={0.01}
-                value={state[k]}
-                onChange={(e) => updateParam(k, parseFloat(e.target.value))}
-                aria-label={PARAM_LABELS[k]}
-                aria-valuetext={`${state[k].toFixed(2)}, ${PARAM_HINTS[k]}`}
-                style={{ '--v': (state[k] / (k === 'glow' ? 2 : 1)) * 100 } as CSSProperties}
-              />
-              <span className="orb-param-hint" aria-hidden="true">
-                {PARAM_HINTS[k]}
-              </span>
-            </label>
-          ),
-        )}
+        {ORB_PARAMS.map((p) => (
+          <label key={p.key} className="orb-param">
+            <span className="orb-param-label">
+              <span>{p.label}</span>
+              <output className="orb-param-value">
+                {state[p.key].toFixed(2)}
+              </output>
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={state[p.key]}
+              onChange={(e) => updateParam(p.key, parseFloat(e.target.value))}
+              aria-label={p.label}
+              aria-valuetext={`${state[p.key].toFixed(2)}, ${p.hint}`}
+              style={{ '--v': state[p.key] * 100 } as CSSProperties}
+            />
+            <span className="orb-param-hint" aria-hidden="true">
+              {p.hint}
+            </span>
+          </label>
+        ))}
 
         <div className="orb-actions">
           <button

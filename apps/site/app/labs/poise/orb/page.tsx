@@ -4,18 +4,19 @@ import './orb.css';
 import { Topbar } from '../../../lib/topbar';
 import { Footer } from '../../../lib/footer';
 import { OrbLab } from './orb-lab';
+import { ORB_PARAM_COUNT } from './orb-params';
 import { pageMeta } from '../../../lib/site-meta';
 
 export const metadata: Metadata = pageMeta({
   title: 'Orb',
   description:
-    'A 32KB WebGL2 orb in Designesy blue. Tweak the six parameters that matter; export a one-line embed for your own page. No build, no dependency, no account.',
+    `A WebGL2 orb in Designesy blue, a third-party experiment by Martin Štrba. Tweak the ${ORB_PARAM_COUNT} parameters that matter and copy an embed for your own page. No build, no dependency, no account.`,
   path: '/labs/poise/orb',
-  ogTitle: 'Orb · Poise Lab experiment',
+  ogTitle: 'Orb · a third-party experiment',
   ogDescription:
-    'A 32KB WebGL2 orb in Designesy blue: colors, flow, light. Edit any parameter; export a one-line embed.',
+    'A WebGL2 orb by Martin Štrba, painted in Designesy blue: colors, flow, light. Edit any parameter and copy the embed.',
   twitterDescription:
-    'Orb: Designesy-blue WebGL2 shader lab at designesy.org/labs/poise/orb',
+    'Orb: a third-party WebGL2 shader experiment at designesy.org/labs/poise/orb',
 });
 
 export default function OrbLabPage() {
@@ -33,13 +34,13 @@ export default function OrbLabPage() {
               Poise
             </Link>
             <span aria-hidden="true"> · </span>
-            Experiment
+            Third-party experiment
           </p>
           <h1 className="orb-hero-title">A quiet surface that knows how to look alive.</h1>
           <p className="orb-hero-lede">
-            Orb is a 32KB WebGL2 shader in Designesy blue: colors, flow, light.
-            Edit any of the six parameters that matter; export a one-line embed
-            for your own page. No build, no dependency, no account.
+            Orb is a WebGL2 shader by Martin Štrba, painted in Designesy blue: colors, flow, light. It is a
+            third-party experiment, so the rules and the field check of Poise do not cover it. Edit any of the{' '}
+            {ORB_PARAM_COUNT} parameters and copy an embed for your own page. No build, no dependency, no account.
           </p>
         </section>
 

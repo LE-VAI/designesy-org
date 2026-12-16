@@ -1,14 +1,7 @@
 /* ── Orb lab — /labs/poise/orb ──────────────────────────────────────────────
  *
- * Restrained lab page. One authored moment: the orb itself (mark-settle on
- * first paint). Everything else is restful. Per the AnySearch-researcher
- * brief, the reference vocabulary is Vercel + Rauno Freiberg + GenCircuitLab
- * — massive whitespace, gallery-like emptiness, dark first, no animated
- * chrome, the lab page strips controls to six sliders and one copy button.
- *
- * Per the standing-order memory (2026-08-09 aesthetic audit): no scan-beams,
- * no signal-sweeps, no generic-tech-trope decoration. ONE authored moment per
- * composition, not scattered identical entrances. Character-led motion.
+ * A restrained lab page with one authored entrance, the orb itself; everything
+ * else on the surface stays still.
  */
 
 /* ── Page ───────────────────────────────────────────────────────────────── */
@@ -77,14 +70,6 @@
   border-radius: var(--radius-lg);
   background: var(--paper);
   overflow: hidden;
-  /* Subtle radial anchor — keeps the orb from floating in pure void */
-  background-image:
-    radial-gradient(
-      ellipse 60% 50% at 50% 48%,
-      rgba(54, 167, 255, 0.06) 0%,
-      rgba(54, 167, 255, 0.02) 40%,
-      transparent 70%
-    );
 }
 
 .orb-canvas {
@@ -359,7 +344,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .orb-canvas-wrap {
-    animation: orb-mark-settle 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: orb-mark-settle var(--duration) var(--ease-out) both;
   }
 }
 
@@ -369,9 +354,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* The shader itself honours prefers-reduced-motion via its matchMedia hook
-     (Strba's verbatim code). We additionally collapse the entrance to zero
-     duration so the page renders complete, not half-revealed. */
+  /* The shader loop stops for reduced motion and for Pause in the lab's own code.
+     Here the entrance is dropped so the page renders whole. */
   .orb-canvas-wrap {
     animation: none !important;
   }
