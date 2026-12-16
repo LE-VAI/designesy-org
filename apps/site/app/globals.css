@@ -12346,6 +12346,15 @@ html[data-motion="paused"] .pricing-card::after {
 
   .report-check-summary {
     flex-wrap: wrap;
+    row-gap: var(--space-6);
+  }
+
+  /* The check name takes the row under the status and the id, at the card's
+     full width, and a token with no break in it wraps instead of running
+     under the card's clip. */
+  .report-check-item {
+    flex-basis: 100%;
+    overflow-wrap: break-word;
   }
 }
 
