@@ -83,13 +83,34 @@ function midCols(count: number, stack: boolean, long: boolean) {
  * a 235px cell). Internal route paths (`/contracts#design-system-contract`)
  * are code too, for the same reason: a path that broke at its hyphen read
  * "/contracts#design-system-" / "contract". A host with a path
- * (`le-vai.github.io/compile`) is one token, so a URL is never half mono.
- * Plain hyphenated words ("press-and-release") stay prose.
+ * (`le-vai.github.io/compile`) is one token, so host and path are both mono;
+ * a scheme ("https://") is not matched and stays in the text face.
+ * Plain hyphenated words ("press-and-release") stay prose. A path is set as
+ * one code per segment, split after each inner "/" or "#" (PATH_PIECE).
+ * A path that reaches the end of a line breaks at a separator, even one that
+ * would fit whole on the next line, and never at a hyphen; a single segment
+ * wider than its cell still runs past it.
+ * The <wbr> between the codes sits outside them because one inside a nowrap
+ * element is not a reliable break (CSS Text 3; whatwg/html#6227), and it is
+ * aria-hidden because Chrome reads a bare <wbr> as a space in the accessible
+ * name (app/review/url-break.tsx).
  */
 const CODE_TOKEN =
   /(^|[^\w-])(var\(--[\w-]+\)|--[a-z][\w-]*|:root|\/[a-z0-9/#._-]*[a-z0-9](?:-[a-z0-9]+)+[a-z0-9/#._-]*|#[a-z][\w-]*|\[[a-z-]+(?:="?[\w-]+"?)?\]|[a-z][a-z0-9-]*(?:\.[a-z][\w-]*)+(?:\/[\w#-]+(?:\.[\w#-]+)*)*|[a-z]+(?:-[a-z0-9]+)+(?=:)|(?:prefers|margin|padding|border|font|text|user|will|focus|tabular|inset|scroll|overflow|line|letter|word|white|align|justify|grid|flex|place|box|outline|transition|animation|transform|backdrop|background|aspect|pointer|touch|data|aria)-[a-z0-9]+(?:-[a-z0-9]+)*|[a-z]+(?:-[a-z]+)*-\d+)(?![\w-])/g;
 
-// No lookbehind in the pattern (a parse error before Safari 16.4 would take
+// The segments of a path token: a leading mark run stays with the first
+// segment ("/contracts" or "//host") and each inner mark stays with the
+// segment before it, so no piece is a lone "/" or "#". CSS names, var(), #ids
+// and selectors come back whole. A /g regex keeps lastIndex in .test and
+// .exec, so this one is used only through String.prototype.match.
+const PATH_PIECE = /^[/#]*[^/#]+[/#]*|[^/#]+[/#]*/g;
+
+function pathPieces(token: string): string[] {
+  const pieces = token.match(PATH_PIECE);
+  return pieces && pieces.length > 1 && pieces.join('') === token ? pieces : [token];
+}
+
+// No lookbehind in the patterns (a parse error before Safari 16.4 would take
 // the whole client bundle down): the boundary is a captured leading character.
 function withCode(text: string): ReactNode {
   const out: ReactNode[] = [];
@@ -97,7 +118,10 @@ function withCode(text: string): ReactNode {
   for (const m of text.matchAll(CODE_TOKEN)) {
     const start = (m.index ?? 0) + m[1].length;
     if (start > last) out.push(text.slice(last, start));
-    out.push(<code key={start}>{m[2]}</code>);
+    pathPieces(m[2]).forEach((piece, i) => {
+      if (i > 0) out.push(<wbr key={`${start}-w${i}`} aria-hidden="true" />);
+      out.push(<code key={`${start}-${i}`}>{piece}</code>);
+    });
     last = start + m[2].length;
   }
   if (last === 0) return text;
