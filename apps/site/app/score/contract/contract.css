@@ -127,11 +127,19 @@
 }
 
 .cf-aside a {
+  position: relative;
+  display: inline-block;
   color: var(--ink);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-decoration-color: var(--line-strong);
   text-underline-offset: 3px;
+}
+
+.cf-aside a::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 2.75rem) / 2 - 1px));
 }
 
 /* The slab above is positioned, so it paints after this in-flow link, and its

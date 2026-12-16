@@ -1220,9 +1220,18 @@ html[data-motion="paused"] .home .field-card-arrow {
 }
 
 .home .home-ledger-fact {
+  position: relative;
   grid-area: fact;
   font-weight: 600;
   color: var(--ink);
+}
+
+/* The whole fact is the target, 44px tall. It grows upward, into the row's
+   padding: the evidence line under it can hold links of its own. */
+.home .home-ledger-fact a::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc(100% - 2.75rem - 1px)) 0 0;
 }
 
 /* The site's quiet link: no underline at rest, one on hover or focus.

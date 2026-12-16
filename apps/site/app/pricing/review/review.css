@@ -76,12 +76,20 @@
 /* The contact address in a key row: the row's mono, underlined as a link
    (the status note's idiom), the underline taking the brand on hover. */
 .review-offer-mail {
+  position: relative;
+  display: inline-block;
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
   text-underline-offset: 0.15em;
   overflow-wrap: anywhere;
   transition: text-decoration-color var(--duration-fast) var(--ease-out);
+}
+
+.review-offer-mail::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 2.75rem) / 2 - 1px));
 }
 
 @media (hover: hover) {
