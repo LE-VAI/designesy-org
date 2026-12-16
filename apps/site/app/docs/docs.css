@@ -382,10 +382,13 @@
   font: 400 var(--text-label)/1.5 var(--mono);
 }
 
+/* Each artifact link stands alone, so it gets the site's 44px target. The
+   height itself grows (an overlay would meet the next row's across the 8px
+   gap), and 2.75rem keeps the target with the reader's text size. */
 .mcp-artifact-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 2.75rem;
   color: var(--ink);
   text-decoration: underline;
   text-decoration-thickness: 1px;
