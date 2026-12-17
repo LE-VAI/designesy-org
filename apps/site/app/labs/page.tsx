@@ -18,7 +18,7 @@ const LAB_INDEX = [labs.poise, labs.takt, labs.cadence, labs.acoustics];
 type VerdictState = 'pass' | 'warn' | 'fail';
 
 /** A field-check outcome as a state: a clean pass, a pass with notes (warn),
- *  or anything else (fail). Never the brand blue. */
+ *  or anything else (fail). */
 function verdictState(outcome: string): VerdictState {
   if (outcome === 'pass') return 'pass';
   return outcome.startsWith('pass') ? 'warn' : 'fail';

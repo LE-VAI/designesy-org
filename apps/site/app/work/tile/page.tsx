@@ -188,7 +188,7 @@ export default function TileCaseStudyPage() {
             Kit One.
           </p>
           <div className="lab-meta fade-up fade-up-delay-1">
-            <span className="status-badge">Pass with notes</span>
+            <span className="status-badge status-badge--warn">Pass with notes</span>
             <span className="lab-meta-item">Kit · Design Review</span>
             <span className="lab-meta-item">Artifact · le-vai.github.io/tile</span>
             <span className="lab-meta-item">Reviewed · 2026-07-13</span>

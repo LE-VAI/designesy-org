@@ -133,7 +133,7 @@ const ANTI = [
 const FIELD_CHECK = { holds: 7, openTensions: 2, reviewed: '2026-07-13' };
 
 /** A field-check outcome as a state: a clean pass, a pass with notes (warn),
- *  or anything else (fail). Never the brand blue. */
+ *  or anything else (fail). */
 function verdictState(outcome: string): 'pass' | 'warn' | 'fail' {
   if (outcome === 'pass') return 'pass';
   return outcome.startsWith('pass') ? 'warn' : 'fail';

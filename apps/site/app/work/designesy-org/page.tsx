@@ -103,7 +103,7 @@ export default function DesignesyOrgCaseStudy() {
             verified on the same terms as everyone else&rsquo;s.
           </p>
           <div className="lab-meta fade-up fade-up-delay-1">
-            <span className="status-badge">A · 96.3</span>
+            <span className="status-badge" data-grade="a">A · 96.3</span>
             <span className="lab-meta-item">Score · D 67.4 → A 96.3</span>
             <span className="lab-meta-item">Artifact · designesy.org</span>
             <span className="lab-meta-item">Date · 2026-07-25</span>
@@ -123,7 +123,7 @@ export default function DesignesyOrgCaseStudy() {
               <p>{SUMMARY}</p>
             </div>
             <div className="definition-side">
-              <span className="row-side-chip" data-state="pass">
+              <span className="row-side-chip" data-grade="a">
                 A · {AFTER_SCORE}
               </span>
               <dl>
