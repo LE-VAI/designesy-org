@@ -930,6 +930,20 @@ const CHANGELOG: ChangelogEntry[] = [
       'High-contrast Obsidian ground keeps the Azure accent and white type crisp with zero haze behind the centerpiece. Removing redundant micro-effects holds interaction feedback to state changes that carry meaning.',
     source: 'Designesy design system contract v0.4.9',
   },
+
+  // ── v0.4.10: status and grade colours follow identity v1 ──
+  {
+    version: 'v0.4.10',
+    date: '2026-12-16',
+    dimension: 'tokens',
+    change: 'modified',
+    title: 'Status and grade colours follow identity v1',
+    description:
+      'Status and grade colours follow identity v1, and no status or grade is yellow, lime or green. Pass takes Azure #0A94FF with grade A (light #016ABB, text #005AA0); a warning is an Activated Orange #F56B00 ring, the ember #B04D00 on light, and a filled Orange still means live; fail is grade F\'s red #ef4444 in dark. Grades run A Azure, B Light Azure #36A7FF (light #058ce2), C mid grey with an ink letter, D rose and F red. Status words pass, warn and fail on the engine pages are ink, with the colour on the lamp. The live badge letters and the shields colours recolour for every site that embeds them. --grade-b-light, --grade-d-glow, --text-metric and --text-report-grade, which no rendered element used, are retired. No check, weight or verdict changed.',
+    rationale:
+      'Identity v1 has no green, lime or yellow. Good grades now speak in the brand colour and the failing end keeps its alarm colours. Shape tells a warning from a pass, so Azure leads and the filled flame never reads as a warning, and colour is never the only cue.',
+    source: 'Designesy design system contract v0.4.10',
+  },
 ];
 
 // ── Sorted by date descending ───────────────────────────────────────────────
@@ -970,6 +984,7 @@ const VERSIONS: { version: string; date: string; checks: number; title: string; 
   { version: 'v0.4.7 · engine 1.5.4', date: '2026-10-24', checks: 45, title: 'Pages read as served', summary: 'Stylesheet links resolve against the URL that answered, compressed bodies are decoded within the read caps and a page budget, and links that write href first are read. No check, weight or ceiling moved. The contract is unchanged.' },
   { version: 'v0.4.8', date: '2026-12-05', checks: 45, title: 'Studio mineral light ladder', summary: 'Light surfaces move to studio mineral (#F7F7F5 to #ECECE8) and --muted-dim lifts to #848790 dark and #62626C light. No check, weight or verdict changed.' },
   { version: 'v0.4.9', date: '2026-12-14', checks: 45, title: 'Obsidian ground restoration', summary: 'Dark surfaces return to the Obsidian ladder (#010102 to #16161b), ambient radial hero washes are removed, and redundant hover halos and tap shake are retired. No check, weight or verdict changed.' },
+  { version: 'v0.4.10', date: '2026-12-16', checks: 45, title: 'Identity v1 status colours', summary: 'Pass is Azure with grade A, a warning is an Orange ring, fail is grade F red, and grades run Azure, Light Azure, grey, rose and red. No status or grade is yellow, lime or green. No check, weight or verdict changed.' },
 ];
 
 const CHANGE_COLORS: Record<string, string> = {

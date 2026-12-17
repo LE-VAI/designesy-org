@@ -5,9 +5,9 @@
 // only colour carrier and is Azure.
 //
 // Kept apart from the badge renderer on purpose: the renderer draws grades,
-// and a grade never takes a brand colour, which
-// scripts/check-results-language.mjs asserts by finding no brand blue in it.
-// The Azure here is the mark's dot, which is artwork, not a grade.
+// each in its own grade token, which scripts/check-badge-grade-tokens.js
+// ties to globals.css. The Azure here is the mark's dot, which is artwork,
+// not a grade.
 
 /** The four body shapes in the master's 512 box (favicon variant, r 7.5). */
 const BODY = [

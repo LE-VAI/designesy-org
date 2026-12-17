@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * badge grade tokens: the grade colours on the two score badges and on the
- * report's grade letter are grade tokens, never a brand colour, and the text
- * on or in them stays readable.
+ * report's grade letter are each grade's own grade token, whatever its value,
+ * and the text on or in them stays readable.
  *
  * WHY THIS EXISTS
  * The live badge (/api/badge?url=, also served at /score/badge) is an SVG
@@ -36,10 +36,9 @@
  * The shields endpoint (app/api/badge/route.ts):
  *   5. GRADE_COLOR has exactly the grades A, B, C, D, F, each a bare six-digit
  *      hex, and no string in the route is a shields named colour.
- *   6. Each colour is that grade's light --grade-* base, unless shields' text
- *      on the base is under 4.5:1, in which case it is the grade's light
- *      --grade-*-ink. Shields picks the text itself and the endpoint cannot
- *      set it: white (#fff) when (299r + 587g + 114b) / 255000 is at most
+ *   6. Each colour is that grade's light --grade-*-ink, the text token, so
+ *      the five stay apart (A's base equals B's text token on light). Shields
+ *      picks the text itself and the endpoint cannot set it: white (#fff) when (299r + 587g + 114b) / 255000 is at most
  *      0.69, else #333 (badge-maker's colorsForBackground; every colour here
  *      was checked against a real img.shields.io render). That text is at
  *      least 4.5:1 on the colour.
@@ -228,10 +227,8 @@ function checkShields(src, bases, inks, findings) {
       continue;
     }
     const colour = `#${raw.toLowerCase()}`;
-    const baseText = shieldsText(bases[g]);
-    const baseOk = contrast(baseText, bases[g]) >= TEXT_MIN;
-    const want = baseOk ? bases[g] : inks[g];
-    const wantName = `--grade-${g.toLowerCase()}${baseOk ? '' : '-ink'}`;
+    const want = inks[g];
+    const wantName = `--grade-${g.toLowerCase()}-ink`;
     const text = shieldsText(colour);
     const row = {
       grade: g,
@@ -243,8 +240,7 @@ function checkShields(src, bases, inks, findings) {
     rows.push(row);
     if (colour !== want) {
       findings.push(
-        `shields endpoint: grade ${g} colour ${colour} is not light ${wantName} ${want}` +
-          (baseOk ? '' : ` (shields paints ${baseText} on the base ${bases[g]} at ${contrast(baseText, bases[g]).toFixed(2)}:1)`),
+        `shields endpoint: grade ${g} colour ${colour} is not light ${wantName} ${want}`,
       );
     }
     if (row.textOnColour < TEXT_MIN) findings.push(`shields endpoint: grade ${g}: shields text ${text} on ${colour} is ${row.textOnColour}:1, under ${TEXT_MIN}:1`);

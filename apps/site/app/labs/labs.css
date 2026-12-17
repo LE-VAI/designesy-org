@@ -134,7 +134,7 @@
 
 /* A field-check outcome is a state, so its LED takes the state token: pass,
    warn for a pass with notes, fail. The word beside it stays --muted. It
-   was brand blue, the colour of "live", on all four rows. */
+   once took the "live" colour on all four rows. */
 .labs-rack-led[data-state="pass"] {
   background: var(--ok);
 }

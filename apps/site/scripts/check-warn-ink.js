@@ -6,11 +6,13 @@
  * WHY THIS EXISTS
  * The status hues (--ok, --warn, --error), the grade hues (--grade-a ... -f)
  * and --activation are for icons, dots, bars, arcs and tints. In the light
- * theme several of them are under the 4.5:1 that text needs: --warn #b07d04
- * is 3.51:1 on --paper, --grade-b #5D960C 3.48:1, --activation #F56B00
- * 2.91:1, and --ok and --error fall to 4.26:1 and 4.10:1 on
- * --surface-lifted. (Before identity v1: --grade-b #65a30d 2.99:1, --grade-d
- * #ea580c 3.44:1, --activation #d4a017 2.30:1.) Until 2026-10-08 the warn hue painted the WARN status
+ * theme several of them are under the 4.5:1 that text needs: --grade-b
+ * #058ce2 is 3.03:1 on --surface-lifted, --activation #F56B00 2.80:1 on
+ * --paper, and --error falls to 4.08:1 on --surface-lifted. (Before the
+ * identity v1 status colours of contract v0.4.10: --warn #b07d04 3.51:1 on
+ * --paper and --grade-b #5D960C 3.48:1; before identity v1: --grade-b
+ * #65a30d 2.99:1, --grade-d #ea580c 3.44:1, --activation #d4a017 2.30:1.)
+ * Until 2026-10-08 the warn hue painted the WARN status
  * words; a contrast sweep of the live site then found the grade-B letter on
  * the home page at 3.09:1 and the badge table's B at 2.93:1, among others.
  * The fix is one text token per hue, --<hue>-ink, equal to the hue in the
@@ -78,11 +80,11 @@ const GLOBALS = path.join(APP, 'globals.css');
 const MIN = 4.5;
 
 // Hues that are for marks, not text.
-const HUES = ['ok', 'warn', 'error', 'grade-a', 'grade-b', 'grade-c', 'grade-d', 'grade-f', 'grade-d-glow', 'activation', 'signal-pos', 'live'];
-// Text tokens: the -ink token of each hue used as text, and three text-only
+const HUES = ['ok', 'warn', 'error', 'grade-a', 'grade-b', 'grade-c', 'grade-d', 'grade-f', 'activation', 'signal-pos', 'live'];
+// Text tokens: the -ink token of each hue used as text, and two text-only
 // roles whose light values point at an ink token.
 const INK = ['warn-ink', 'ok-ink', 'error-ink', 'grade-a-ink', 'grade-b-ink', 'grade-c-ink', 'grade-d-ink', 'grade-f-ink', 'activation-ink'];
-const TEXT_ROLES = ['grade-b-light', 'error-text', 'amber-notice'];
+const TEXT_ROLES = ['error-text', 'amber-notice'];
 // Chip text (contract v0.4.7): each status hue pulled toward --ink, declared
 // once on :root as the color-mix() the chip rules used to write inline, so
 // the gate measures the token where it used to measure each inline mix.

@@ -28,8 +28,9 @@
  *      "contract violation", "universal scope", "N/A", "Manual", "by a
  *      person", the old category names as labels, "composite" as a word, a
  *      score printed with "%", its own colour thresholds, or fmtPct.
- *   3. The share card and the badge draw grades in the contract's grade
- *      colours; the instrument's pass lamp is the contract's green.
+ *   3. The share card and the badge draw each grade in its own grade token
+ *      (a hex in globals.css, whatever its value), and the shared readout
+ *      holds no colour literal.
  *
  * PROVING IT CAN FAIL
  * Each surface assertion is run once on a copy of score-form.tsx with one
@@ -208,7 +209,7 @@ check('the surface check fails on each retired form put back (the gate can fail)
 });
 
 // ── 3. Colours outside CSS ─────────────────────────────────────────────────
-check("share card and badge draw grades in the grade tokens, never a brand colour", () => {
+check("share card and badge draw each grade in its own grade token", () => {
   const css = read('app/globals.css');
   const darkBlock = css.slice(css.indexOf(':root {'), css.indexOf('[data-theme="light"] {'));
   const lightStart = css.indexOf('[data-theme="light"] {');
@@ -223,11 +224,14 @@ check("share card and badge draw grades in the grade tokens, never a brand colou
   assert.deepEqual(bands, dark, 'opengraph-image.tsx BANDS');
   // The live badge carries its own ground, dark and light, and its letter is
   // that ground's grade text token, --grade-<g>-ink.
-  const inkOf = (block, g) => {
-    const v = (block.match(new RegExp(`--grade-${g}-ink:\\s*([^;]+);`)) || [])[1]?.trim();
-    const ref = v?.match(/^var\((--grade-[a-f])\)$/);
-    return (ref ? token(block, g) : v)?.toLowerCase();
+  // A var() is followed inside the same block (dark C's letter is var(--ink)).
+  const valueOf = (block, name, seen = new Set()) => {
+    const v = (block.match(new RegExp(`(?:^|[\\s;{])${name}:\\s*([^;]+);`)) || [])[1]?.trim();
+    const ref = v?.match(/^var\((--[\w-]+)\)$/);
+    if (ref && !seen.has(ref[1])) return valueOf(block, ref[1], seen.add(ref[1]));
+    return v?.toLowerCase();
   };
+  const inkOf = (block, g) => valueOf(block, `--grade-${g}-ink`);
   const darkInk = Object.fromEntries(grades.map((g) => [g.toUpperCase(), inkOf(darkBlock, g)]));
   const lightInk = Object.fromEntries(grades.map((g) => [g.toUpperCase(), inkOf(lightBlock, g)]));
   const badge = read('app/lib/badge/live-badge.ts');
@@ -238,11 +242,10 @@ check("share card and badge draw grades in the grade tokens, never a brand colou
     );
   assert.deepEqual(letters('dark'), darkInk, 'live-badge.ts GRADE_INK.dark');
   assert.deepEqual(letters('light'), lightInk, 'live-badge.ts GRADE_INK.light');
-  // No grade in a brand colour: the brand blues never name a grade. (The
-  // mark's Azure dot is artwork and lives in lib/badge/mark.ts.)
-  for (const [rel, src] of [['opengraph-image.tsx', og], ['lib/badge/live-badge.ts', badge], ['result-parts.tsx', read('app/score/result-parts.tsx')]]) {
-    assert.doesNotMatch(src, /#(36a7ff|0a94ff|3358e8|0133cb)/i, `${rel} draws with a brand blue`);
-  }
+  // The shared readout draws every grade through the CSS tokens, so it holds
+  // no colour literal of its own. (Retired colours anywhere in app/ are
+  // check-retired-literals' job.)
+  assert.doesNotMatch(read('app/score/result-parts.tsx'), /#[0-9a-fA-F]{3,8}\b/, 'result-parts.tsx holds a hex literal');
 });
 
 if (failures.length) {

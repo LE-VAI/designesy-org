@@ -81,7 +81,7 @@
 
 /* An invalid contract marks its well the way an invalid URL marks its own
    (command-bar.css [data-invalid]); the status line says why. Focused, it
-   keeps the amber edge and adds the house ring outside it. */
+   keeps the warn edge and adds the house ring outside it. */
 .cf-bar .eg-bar-field.is-area[data-invalid],
 .cf-drop[data-invalid] {
   box-shadow:
@@ -546,8 +546,8 @@
   height: 0.4rem;
 }
 
-/* The grade letter in its grade text token (brand D48, D56): grades never
-   borrow a brand colour. A kept previous run steps the letter down to its
+/* The grade letter in its own grade text token, whatever its value. A kept
+   previous run steps the letter down to its
    block's muted ink, so it does not read as current. */
 .cf-grade[data-grade="A"] { color: var(--grade-a-ink); }
 .cf-grade[data-grade="B"] { color: var(--grade-b-ink); }

@@ -25,7 +25,7 @@
     { "hex": "f97316", "why": "old grade D glow; orange is the brand's colour, not a grade's" },
     {
       "hex": "3358e8",
-      "why": "old --signal-light blue; the light tint is now #36A7FF, and a grade never takes a brand colour"
+      "why": "old --signal-light blue; the light tint is now #36A7FF"
     }
   ],
   "rgb": [
