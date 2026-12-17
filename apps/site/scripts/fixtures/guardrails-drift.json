@@ -1,0 +1,4201 @@
+{
+  "capturedAt": "2026-12-16",
+  "source": "https://www.designesy.org",
+  "guardrails": {
+    "ok": true,
+    "url": "https://www.designesy.org/",
+    "score": 100,
+    "grade": "A",
+    "pass": 6,
+    "warn": 0,
+    "fail": 0,
+    "total": 6,
+    "tokensExtracted": 287,
+    "bundle": {
+      "tokens": {
+        "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+        "$description": "Design tokens extracted from https://www.designesy.org/ by Designesy Guardrails v0.1.3: W3C DTCG 2025.10 format. Values the format cannot type are kept verbatim in $extensions.designesy.css.",
+        "ink": {
+          "$root": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9607843137254902,
+                0.9607843137254902,
+                0.9686274509803922
+              ],
+              "alpha": 1
+            }
+          },
+          "soft": {
+            "$type": "color",
+            "$value": "{muted.dim}"
+          }
+        },
+        "muted": {
+          "$root": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6274509803921569,
+                0.6274509803921569,
+                0.6274509803921569
+              ],
+              "alpha": 1
+            }
+          },
+          "dim": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5176470588235295,
+                0.5294117647058824,
+                0.5647058823529412
+              ],
+              "alpha": 1
+            }
+          }
+        },
+        "paper": {
+          "$root": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.00392156862745098,
+                0.00392156862745098,
+                0.00784313725490196
+              ],
+              "alpha": 1
+            }
+          },
+          "on": {
+            "signal": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.00392156862745098,
+                  0.00392156862745098,
+                  0.00784313725490196
+                ],
+                "alpha": 1
+              }
+            }
+          },
+          "white": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 1
+            }
+          }
+        },
+        "surface": {
+          "2": {
+            "$type": "color",
+            "$value": "{surface.raised}"
+          },
+          "$root": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0392156862745098,
+                0.0392156862745098,
+                0.047058823529411764
+              ],
+              "alpha": 1
+            }
+          },
+          "raised": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.07058823529411765,
+                0.07058823529411765,
+                0.08627450980392157
+              ],
+              "alpha": 1
+            }
+          },
+          "lifted": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.08627450980392157,
+                0.08627450980392157,
+                0.10588235294117647
+              ],
+              "alpha": 1
+            }
+          },
+          "soft": {
+            "$type": "color",
+            "$value": "{surface.$root}"
+          },
+          "hover": {
+            "$type": "color",
+            "$value": "{surface.raised}"
+          }
+        },
+        "line": {
+          "$root": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 0.12
+            }
+          },
+          "strong": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 0.22
+            }
+          },
+          "faint": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 0.06
+            }
+          }
+        },
+        "signal": {
+          "$root": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0392156862745098,
+                0.5803921568627451,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          "light": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.21176470588235294,
+                0.6549019607843137,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          "access": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0392156862745098,
+                0.5803921568627451,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          "text": {
+            "$type": "color",
+            "$value": "{signal.access}"
+          },
+          "deep": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.00392156862745098,
+                0.41568627450980394,
+                0.7333333333333333
+              ],
+              "alpha": 1
+            }
+          },
+          "dim": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0392156862745098,
+                0.5803921568627451,
+                1
+              ],
+              "alpha": 0.14
+            }
+          },
+          "teal": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.17254901960784313,
+                0.9215686274509803,
+                0.792156862745098
+              ],
+              "alpha": 1
+            }
+          },
+          "pos": {
+            "$type": "color",
+            "$value": "{ok.$root}"
+          },
+          "glow": {
+            "$type": "shadow",
+            "$value": [
+              {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.21176470588235294,
+                    0.6549019607843137,
+                    1
+                  ],
+                  "alpha": 0.18
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 60,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": 0,
+                  "unit": "px"
+                }
+              },
+              {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.21176470588235294,
+                    0.6549019607843137,
+                    1
+                  ],
+                  "alpha": 0.28
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 24,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": 0,
+                  "unit": "px"
+                }
+              }
+            ]
+          }
+        },
+        "activation": {
+          "$root": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9607843137254902,
+                0.4196078431372549,
+                0
+              ],
+              "alpha": 1
+            }
+          },
+          "ink": {
+            "$type": "color",
+            "$value": "{activation.$root}"
+          }
+        },
+        "action": {
+          "$root": {
+            "$type": "color",
+            "$value": "{signal.$root}"
+          },
+          "pressed": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.03137254901960784,
+                0.49411764705882355,
+                0.8509803921568627
+              ],
+              "alpha": 1
+            }
+          }
+        },
+        "on": {
+          "action": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.00392156862745098,
+                0.00392156862745098,
+                0.00784313725490196
+              ],
+              "alpha": 1
+            }
+          }
+        },
+        "field": {
+          "dot": {
+            "1": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.0392156862745098,
+                  0.5803921568627451,
+                  1
+                ],
+                "alpha": 1
+              }
+            },
+            "2": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.21176470588235294,
+                  0.6549019607843137,
+                  1
+                ],
+                "alpha": 1
+              }
+            },
+            "3": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.48627450980392156,
+                  0.7686274509803922,
+                  1
+                ],
+                "alpha": 1
+              }
+            }
+          },
+          "alpha": {
+            "$type": "number",
+            "$value": 1
+          }
+        },
+        "hover": {
+          "fill": {
+            "$type": "color",
+            "$value": "{surface.hover}"
+          }
+        },
+        "press": {
+          "fill": {
+            "$type": "color",
+            "$value": "{surface.soft}"
+          }
+        },
+        "focus": {
+          "ring": {
+            "$type": "color",
+            "$value": "{signal.access}"
+          }
+        },
+        "shadow": {
+          "sm": {
+            "$type": "shadow",
+            "$value": {
+              "color": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0,
+                  0
+                ],
+                "alpha": 0.4
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 1,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 3,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              }
+            }
+          },
+          "md": {
+            "$type": "shadow",
+            "$value": {
+              "color": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0,
+                  0
+                ],
+                "alpha": 0.35
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 8,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 30,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              }
+            }
+          },
+          "lg": {
+            "$type": "shadow",
+            "$value": {
+              "color": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0,
+                  0
+                ],
+                "alpha": 0.5
+              },
+              "offsetX": {
+                "value": 0,
+                "unit": "px"
+              },
+              "offsetY": {
+                "value": 24,
+                "unit": "px"
+              },
+              "blur": {
+                "value": 80,
+                "unit": "px"
+              },
+              "spread": {
+                "value": 0,
+                "unit": "px"
+              }
+            }
+          }
+        },
+        "maxw": {
+          "$root": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1080,
+              "unit": "px"
+            }
+          },
+          "wide": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1180,
+              "unit": "px"
+            }
+          }
+        },
+        "grid": {
+          "gutter": {
+            "$type": "dimension",
+            "$value": "{space.16}"
+          }
+        },
+        "radius": {
+          "$root": {
+            "$type": "dimension",
+            "$value": {
+              "value": 6,
+              "unit": "px"
+            }
+          },
+          "xs": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2,
+              "unit": "px"
+            }
+          },
+          "sm": {
+            "$type": "dimension",
+            "$value": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
+          "md": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "lg": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "xl": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "full": {
+            "$type": "dimension",
+            "$value": {
+              "value": 9999,
+              "unit": "px"
+            }
+          }
+        },
+        "ease": {
+          "$root": {
+            "$type": "cubicBezier",
+            "$value": [
+              0.22,
+              0.61,
+              0.36,
+              1
+            ]
+          },
+          "out": {
+            "$type": "cubicBezier",
+            "$value": [
+              0.23,
+              1,
+              0.32,
+              1
+            ]
+          },
+          "in": {
+            "out": {
+              "$type": "cubicBezier",
+              "$value": [
+                0.77,
+                0,
+                0.175,
+                1
+              ]
+            }
+          },
+          "drawer": {
+            "$type": "cubicBezier",
+            "$value": [
+              0.32,
+              0.72,
+              0,
+              1
+            ]
+          },
+          "quiet": {
+            "$type": "cubicBezier",
+            "$value": [
+              0.4,
+              0,
+              0.2,
+              1
+            ]
+          }
+        },
+        "duration": {
+          "$root": {
+            "$type": "duration",
+            "$value": {
+              "value": 0.6,
+              "unit": "s"
+            }
+          },
+          "quick": {
+            "$type": "duration",
+            "$value": {
+              "value": 150,
+              "unit": "ms"
+            }
+          },
+          "fast": {
+            "$type": "duration",
+            "$value": {
+              "value": 250,
+              "unit": "ms"
+            }
+          },
+          "medium": {
+            "$type": "duration",
+            "$value": {
+              "value": 350,
+              "unit": "ms"
+            }
+          },
+          "slow": {
+            "$type": "duration",
+            "$value": {
+              "value": 400,
+              "unit": "ms"
+            }
+          }
+        },
+        "ok": {
+          "$root": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0392156862745098,
+                0.5803921568627451,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          "ink": {
+            "$type": "color",
+            "$value": "{ok.$root}"
+          }
+        },
+        "error": {
+          "$root": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9372549019607843,
+                0.26666666666666666,
+                0.26666666666666666
+              ],
+              "alpha": 1
+            }
+          },
+          "text": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.996078431372549,
+                0.792156862745098,
+                0.792156862745098
+              ],
+              "alpha": 1
+            }
+          }
+        },
+        "warn": {
+          "$root": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9607843137254902,
+                0.4196078431372549,
+                0
+              ],
+              "alpha": 1
+            }
+          },
+          "ink": {
+            "$type": "color",
+            "$value": "{warn.$root}"
+          }
+        },
+        "grade": {
+          "a": {
+            "$root": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.0392156862745098,
+                  0.5803921568627451,
+                  1
+                ],
+                "alpha": 1
+              }
+            },
+            "ink": {
+              "$type": "color",
+              "$value": "{grade.a.$root}"
+            }
+          },
+          "b": {
+            "$root": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.21176470588235294,
+                  0.6549019607843137,
+                  1
+                ],
+                "alpha": 1
+              }
+            },
+            "ink": {
+              "$type": "color",
+              "$value": "{grade.b.$root}"
+            }
+          },
+          "c": {
+            "$root": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.6274509803921569,
+                  0.6274509803921569,
+                  0.6274509803921569
+                ],
+                "alpha": 1
+              }
+            },
+            "ink": {
+              "$type": "color",
+              "$value": "{ink.$root}"
+            }
+          },
+          "d": {
+            "$root": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.984313725490196,
+                  0.44313725490196076,
+                  0.5215686274509804
+                ],
+                "alpha": 1
+              }
+            },
+            "ink": {
+              "$type": "color",
+              "$value": "{grade.d.$root}"
+            }
+          },
+          "f": {
+            "$root": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9372549019607843,
+                  0.26666666666666666,
+                  0.26666666666666666
+                ],
+                "alpha": 1
+              }
+            },
+            "ink": {
+              "$type": "color",
+              "$value": "{grade.f.$root}"
+            }
+          }
+        },
+        "amber": {
+          "notice": {
+            "$type": "color",
+            "$value": "{warn.ink}"
+          }
+        },
+        "shimmer": {
+          "1": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9450980392156862,
+                0.9686274509803922,
+                1
+              ],
+              "alpha": 1
+            }
+          },
+          "2": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8823529411764706,
+                0.9372549019607843,
+                0.996078431372549
+              ],
+              "alpha": 1
+            }
+          },
+          "3": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.00784313725490196,
+                0.5254901960784314,
+                0.9137254901960784
+              ],
+              "alpha": 1
+            }
+          },
+          "4": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.48627450980392156,
+                0.7294117647058823,
+                0.9921568627450981
+              ],
+              "alpha": 1
+            }
+          },
+          "5": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8274509803921568,
+                0.9058823529411765,
+                0.996078431372549
+              ],
+              "alpha": 1
+            }
+          }
+        },
+        "text": {
+          "$root": {
+            "$type": "color",
+            "$value": "{ink.$root}"
+          },
+          "label": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.8,
+              "unit": "rem"
+            }
+          },
+          "body": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1,
+              "unit": "rem"
+            }
+          },
+          "lead": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.25,
+              "unit": "rem"
+            }
+          },
+          "h3": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.563,
+              "unit": "rem"
+            }
+          },
+          "h2": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.953,
+              "unit": "rem"
+            }
+          },
+          "h1": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2.441,
+              "unit": "rem"
+            }
+          }
+        },
+        "leading": {
+          "numeral": {
+            "$type": "number",
+            "$value": 0.9
+          },
+          "single": {
+            "$type": "number",
+            "$value": 1
+          },
+          "title": {
+            "$type": "number",
+            "$value": 1.02
+          },
+          "display": {
+            "$type": "number",
+            "$value": 1.06
+          },
+          "heading": {
+            "$type": "number",
+            "$value": 1.08
+          },
+          "figure": {
+            "$root": {
+              "$type": "number",
+              "$value": 1.1
+            },
+            "tight": {
+              "$type": "number",
+              "$value": 1.05
+            }
+          },
+          "step": {
+            "$type": "number",
+            "$value": 1.12
+          },
+          "segment": {
+            "$type": "number",
+            "$value": 1.15
+          },
+          "tight": {
+            "$type": "number",
+            "$value": 1.2
+          },
+          "snug": {
+            "$type": "number",
+            "$value": 1.25
+          },
+          "compact": {
+            "$type": "number",
+            "$value": 1.3
+          },
+          "card": {
+            "$type": "number",
+            "$value": 1.35
+          },
+          "cell": {
+            "title": {
+              "$type": "number",
+              "$value": 1.38
+            },
+            "meta": {
+              "$type": "number",
+              "$value": 1.42
+            }
+          },
+          "lede": {
+            "$type": "number",
+            "$value": 1.4
+          },
+          "meta": {
+            "$type": "number",
+            "$value": 1.45
+          },
+          "prose": {
+            "$type": "number",
+            "$value": 1.5
+          },
+          "body": {
+            "$type": "number",
+            "$value": 1.55
+          },
+          "note": {
+            "$type": "number",
+            "$value": 1.6
+          },
+          "reading": {
+            "$type": "number",
+            "$value": 1.65
+          },
+          "fidelity": {
+            "$type": "number",
+            "$value": 0.92
+          }
+        },
+        "fg": {
+          "$type": "color",
+          "$value": "{signal.access}"
+        },
+        "motion": {
+          "short": {
+            "$type": "duration",
+            "$value": "{duration.quick}"
+          }
+        },
+        "space": {
+          "0": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0,
+              "unit": "px"
+            }
+          },
+          "1": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.0625,
+              "unit": "rem"
+            }
+          },
+          "2": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.125,
+              "unit": "rem"
+            }
+          },
+          "3": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.1875,
+              "unit": "rem"
+            }
+          },
+          "4": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.25,
+              "unit": "rem"
+            }
+          },
+          "5": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.3125,
+              "unit": "rem"
+            }
+          },
+          "6": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.375,
+              "unit": "rem"
+            }
+          },
+          "7": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.4375,
+              "unit": "rem"
+            }
+          },
+          "8": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.5,
+              "unit": "rem"
+            }
+          },
+          "9": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.5625,
+              "unit": "rem"
+            }
+          },
+          "10": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.625,
+              "unit": "rem"
+            }
+          },
+          "11": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.6875,
+              "unit": "rem"
+            }
+          },
+          "12": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.75,
+              "unit": "rem"
+            }
+          },
+          "13": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.8125,
+              "unit": "rem"
+            }
+          },
+          "14": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.875,
+              "unit": "rem"
+            }
+          },
+          "15": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0.9375,
+              "unit": "rem"
+            }
+          },
+          "16": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1,
+              "unit": "rem"
+            }
+          },
+          "17": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.0625,
+              "unit": "rem"
+            }
+          },
+          "18": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.125,
+              "unit": "rem"
+            }
+          },
+          "19": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.1875,
+              "unit": "rem"
+            }
+          },
+          "20": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.25,
+              "unit": "rem"
+            }
+          },
+          "21": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.3125,
+              "unit": "rem"
+            }
+          },
+          "22": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.375,
+              "unit": "rem"
+            }
+          },
+          "24": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.5,
+              "unit": "rem"
+            }
+          },
+          "28": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.75,
+              "unit": "rem"
+            }
+          },
+          "32": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2,
+              "unit": "rem"
+            }
+          },
+          "35": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2.1875,
+              "unit": "rem"
+            }
+          },
+          "36": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2.25,
+              "unit": "rem"
+            }
+          },
+          "40": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2.5,
+              "unit": "rem"
+            }
+          },
+          "44": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2.75,
+              "unit": "rem"
+            }
+          },
+          "48": {
+            "$type": "dimension",
+            "$value": {
+              "value": 3,
+              "unit": "rem"
+            }
+          },
+          "56": {
+            "$type": "dimension",
+            "$value": {
+              "value": 3.5,
+              "unit": "rem"
+            }
+          },
+          "64": {
+            "$type": "dimension",
+            "$value": {
+              "value": 4,
+              "unit": "rem"
+            }
+          },
+          "72": {
+            "$type": "dimension",
+            "$value": {
+              "value": 4.5,
+              "unit": "rem"
+            }
+          },
+          "88": {
+            "$type": "dimension",
+            "$value": {
+              "value": 5.5,
+              "unit": "rem"
+            }
+          },
+          "96": {
+            "$type": "dimension",
+            "$value": {
+              "value": 6,
+              "unit": "rem"
+            }
+          },
+          "104": {
+            "$type": "dimension",
+            "$value": {
+              "value": 6.5,
+              "unit": "rem"
+            }
+          },
+          "112": {
+            "$type": "dimension",
+            "$value": {
+              "value": 7,
+              "unit": "rem"
+            }
+          },
+          "144": {
+            "$type": "dimension",
+            "$value": {
+              "value": 9,
+              "unit": "rem"
+            }
+          },
+          "fine": {
+            "10": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.1,
+                "unit": "rem"
+              }
+            },
+            "12": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.12,
+                "unit": "rem"
+              }
+            },
+            "15": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.15,
+                "unit": "rem"
+              }
+            },
+            "20": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.2,
+                "unit": "rem"
+              }
+            },
+            "22": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.22,
+                "unit": "rem"
+              }
+            },
+            "28": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.28,
+                "unit": "rem"
+              }
+            },
+            "30": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.3,
+                "unit": "rem"
+              }
+            },
+            "32": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.32,
+                "unit": "rem"
+              }
+            },
+            "34": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.34,
+                "unit": "rem"
+              }
+            },
+            "35": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.35,
+                "unit": "rem"
+              }
+            },
+            "40": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.4,
+                "unit": "rem"
+              }
+            },
+            "42": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.42,
+                "unit": "rem"
+              }
+            },
+            "45": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.45,
+                "unit": "rem"
+              }
+            },
+            "55": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.55,
+                "unit": "rem"
+              }
+            },
+            "60": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.6,
+                "unit": "rem"
+              }
+            },
+            "65": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.65,
+                "unit": "rem"
+              }
+            },
+            "68": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.68,
+                "unit": "rem"
+              }
+            },
+            "70": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.7,
+                "unit": "rem"
+              }
+            },
+            "80": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.8,
+                "unit": "rem"
+              }
+            },
+            "85": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.85,
+                "unit": "rem"
+              }
+            },
+            "90": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.9,
+                "unit": "rem"
+              }
+            },
+            "95": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.95,
+                "unit": "rem"
+              }
+            },
+            "105": {
+              "$type": "dimension",
+              "$value": {
+                "value": 1.05,
+                "unit": "rem"
+              }
+            },
+            "110": {
+              "$type": "dimension",
+              "$value": {
+                "value": 1.1,
+                "unit": "rem"
+              }
+            },
+            "115": {
+              "$type": "dimension",
+              "$value": {
+                "value": 1.15,
+                "unit": "rem"
+              }
+            },
+            "120": {
+              "$type": "dimension",
+              "$value": {
+                "value": 1.2,
+                "unit": "rem"
+              }
+            },
+            "130": {
+              "$type": "dimension",
+              "$value": {
+                "value": 1.3,
+                "unit": "rem"
+              }
+            },
+            "135": {
+              "$type": "dimension",
+              "$value": {
+                "value": 1.35,
+                "unit": "rem"
+              }
+            },
+            "140": {
+              "$type": "dimension",
+              "$value": {
+                "value": 1.4,
+                "unit": "rem"
+              }
+            },
+            "160": {
+              "$type": "dimension",
+              "$value": {
+                "value": 1.6,
+                "unit": "rem"
+              }
+            },
+            "220": {
+              "$type": "dimension",
+              "$value": {
+                "value": 2.2,
+                "unit": "rem"
+              }
+            },
+            "02": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.02,
+                "unit": "rem"
+              }
+            },
+            "03": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.03,
+                "unit": "rem"
+              }
+            },
+            "05": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0.05,
+                "unit": "rem"
+              }
+            }
+          }
+        },
+        "z": {
+          "content": {
+            "$type": "number",
+            "$value": 1
+          },
+          "sticky": {
+            "$type": "number",
+            "$value": 10
+          },
+          "chrome": {
+            "$type": "number",
+            "$value": 100
+          },
+          "popover": {
+            "$type": "number",
+            "$value": 120
+          },
+          "scrim": {
+            "$type": "number",
+            "$value": 150
+          },
+          "drawer": {
+            "$type": "number",
+            "$value": 200
+          },
+          "modal": {
+            "$type": "number",
+            "$value": 300
+          },
+          "toast": {
+            "$type": "number",
+            "$value": 400
+          }
+        },
+        "mat": {
+          "base": {
+            "$type": "color",
+            "$value": "{paper.$root}"
+          },
+          "reading": {
+            "$type": "color",
+            "$value": "{surface.$root}"
+          },
+          "float": {
+            "$type": "color",
+            "$value": "{surface.lifted}"
+          }
+        },
+        "elev": {
+          "1": {
+            "$type": "shadow",
+            "$value": [
+              {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0.3
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 1,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 1,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": 0,
+                  "unit": "px"
+                }
+              },
+              {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0.22
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 2,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 4,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": 0,
+                  "unit": "px"
+                }
+              }
+            ]
+          },
+          "2": {
+            "$type": "shadow",
+            "$value": [
+              {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0.28
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 1,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 1,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": 0,
+                  "unit": "px"
+                }
+              },
+              {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0.3
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 4,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 8,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": -2,
+                  "unit": "px"
+                }
+              },
+              {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0.36
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 12,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 24,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": -8,
+                  "unit": "px"
+                }
+              }
+            ]
+          },
+          "3": {
+            "$type": "shadow",
+            "$value": [
+              {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0.26
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 2,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 2,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": 0,
+                  "unit": "px"
+                }
+              },
+              {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0.32
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 8,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 16,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": -4,
+                  "unit": "px"
+                }
+              },
+              {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0.42
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 24,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 48,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": -12,
+                  "unit": "px"
+                }
+              },
+              {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0.55
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 48,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 96,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": -32,
+                  "unit": "px"
+                }
+              }
+            ]
+          },
+          "4": {
+            "$type": "shadow",
+            "$value": [
+              {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0.3
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 2,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 4,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": 0,
+                  "unit": "px"
+                }
+              },
+              {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0.4
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 16,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 32,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": -8,
+                  "unit": "px"
+                }
+              },
+              {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0.5
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 40,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 80,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": -16,
+                  "unit": "px"
+                }
+              },
+              {
+                "color": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "alpha": 0.6
+                },
+                "offsetX": {
+                  "value": 0,
+                  "unit": "px"
+                },
+                "offsetY": {
+                  "value": 80,
+                  "unit": "px"
+                },
+                "blur": {
+                  "value": 140,
+                  "unit": "px"
+                },
+                "spread": {
+                  "value": -40,
+                  "unit": "px"
+                }
+              }
+            ]
+          }
+        },
+        "lv": {
+          "glass": {
+            "ring": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  1,
+                  1,
+                  1
+                ],
+                "alpha": 0.09
+              }
+            },
+            "edge": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  1,
+                  1,
+                  1
+                ],
+                "alpha": 0.07
+              }
+            },
+            "shadow": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.85
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 44,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 110,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -44,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.55
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 14,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 36,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -16,
+                    "unit": "px"
+                  }
+                }
+              ]
+            }
+          },
+          "sheen": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 0.3
+            }
+          },
+          "well": {
+            "$root": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  1,
+                  1,
+                  1
+                ],
+                "alpha": 0.035
+              }
+            },
+            "line": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  1,
+                  1,
+                  1
+                ],
+                "alpha": 0.1
+              }
+            }
+          },
+          "pass": {
+            "a": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.21176470588235294,
+                  0.6549019607843137,
+                  1
+                ],
+                "alpha": 1
+              }
+            },
+            "b": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.0392156862745098,
+                  0.5803921568627451,
+                  1
+                ],
+                "alpha": 1
+              }
+            },
+            "glow": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.21176470588235294,
+                  0.6549019607843137,
+                  1
+                ],
+                "alpha": 0.55
+              }
+            }
+          },
+          "warn": {
+            "a": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9921568627450981,
+                  0.5098039215686274,
+                  0.24313725490196078
+                ],
+                "alpha": 1
+              }
+            },
+            "b": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9607843137254902,
+                  0.4196078431372549,
+                  0
+                ],
+                "alpha": 1
+              }
+            }
+          },
+          "fail": {
+            "a": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  1,
+                  0.3333333333333333,
+                  0.3254901960784314
+                ],
+                "alpha": 1
+              }
+            },
+            "b": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9372549019607843,
+                  0.26666666666666666,
+                  0.26666666666666666
+                ],
+                "alpha": 1
+              }
+            }
+          },
+          "hatch": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                1,
+                1
+              ],
+              "alpha": 0.2
+            }
+          },
+          "head": {
+            "$root": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.21176470588235294,
+                  0.6549019607843137,
+                  1
+                ],
+                "alpha": 1
+              }
+            },
+            "ink": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.00392156862745098,
+                  0.00392156862745098,
+                  0.00784313725490196
+                ],
+                "alpha": 1
+              }
+            }
+          },
+          "ink": {
+            "accent": {
+              "$type": "color",
+              "$value": "{signal.access}"
+            }
+          }
+        },
+        "$extensions": {
+          "designesy": {
+            "source": "https://www.designesy.org/",
+            "extracted": "2026-12-17T01:42:57.118Z",
+            "generator": "Designesy Guardrails v0.1.3",
+            "css": {
+              "--maxw-shell": "clamp(var(--maxw-wide),calc(var(--maxw-wide) + (100vw - 1440px) / 2),1560px)",
+              "--shell-gutter": "clamp(var(--space-16),4vw,var(--space-24))",
+              "--shell-outer": "calc(var(--maxw-shell) + 2 * var(--shell-gutter))",
+              "--grid-12": "[full-start] repeat(5,minmax(0,1fr)) [mirror] repeat(2,minmax(0,1fr)) [split] repeat(5,minmax(0,1fr)) [full-end]",
+              "--track-split": "calc((100% - 11 * var(--grid-gutter)) * 7 / 12 + 6 * var(--grid-gutter))",
+              "--error-ink": "color-mix(in srgb,var(--error) 92%,var(--ink))",
+              "--ok-chip": "color-mix(in srgb,var(--ok) 72%,var(--ink))",
+              "--warn-chip": "color-mix(in srgb,var(--warn) 70%,var(--ink))",
+              "--error-chip": "color-mix(in srgb,var(--error) 82%,var(--ink))",
+              "--ok-rim": "color-mix(in srgb,var(--ok) 28%,var(--line))",
+              "--warn-rim": "color-mix(in srgb,var(--warn) 28%,var(--line))",
+              "--error-rim": "color-mix(in srgb,var(--error) 28%,var(--line))",
+              "--signal-wash": "color-mix(in srgb,var(--signal) 8%,var(--surface))",
+              "--signal-wash-raised": "color-mix(in srgb,var(--signal) 8%,var(--surface-raised))",
+              "--signal-rim": "color-mix(in srgb,var(--signal-access) 45%,var(--line))",
+              "--surface-selected": "color-mix(in srgb,var(--ink) 8%,var(--surface-lifted))",
+              "--surface-raised-hover": "color-mix(in srgb,var(--surface-raised) 70%,var(--surface-hover))",
+              "--sans": "var(--font-sans),-apple-system,BlinkMacSystemFont,\"Segoe UI\",Arial,Helvetica,sans-serif",
+              "--serif": "var(--font-display),\"Iowan Old Style\",\"Palatino Linotype\",\"Times New Roman\",serif",
+              "--mono": "var(--font-mono),ui-monospace,\"SF Mono\",\"Cascadia Code\",\"Source Code Pro\",Menlo,Consolas,monospace",
+              "--text-title": "clamp(2rem,1.45rem + 2.9vw,4.25rem)",
+              "--text-lede": "clamp(1.05rem,1rem + 0.3vw,1.2rem)",
+              "--text-thesis": "clamp(1.06rem,1rem + 0.35vw,1.24rem)",
+              "--text-sub": "clamp(1rem,1rem + 0.1vw,1.1rem)",
+              "--text-card-title": "clamp(1.3rem,1.15rem + 0.75vw,1.55rem)",
+              "--text-run-title": "clamp(1.25rem,1.15rem + 0.4vw,1.5rem)",
+              "--text-section": "clamp(1.875rem,1.875rem + 1.1vw,2.75rem)",
+              "--text-home-section": "clamp(2rem,1.45rem + 1.9vw,3.1rem)",
+              "--text-statement": "clamp(2.5rem,1.5rem + 3.6vw,4.5rem)",
+              "--text-compact": "clamp(1.6rem,1.3rem + 1vw,2.1rem)",
+              "--text-hero": "clamp(2.35rem,2.35rem + 3.2vw,4.9rem)",
+              "--text-hero-phone": "clamp(1.75rem,1.4rem + 2.4vw,3.2rem)",
+              "--text-home-hero": "clamp(2.6rem,1rem + 4.5vw,4.9rem)",
+              "--text-home-hero-phone": "clamp(1.85rem,1.1rem + 3.4vw,2.6rem)",
+              "--text-panel-title": "clamp(1.55rem,1.3rem + 1vw,2.1rem)",
+              "--text-readout": "clamp(2.441rem,1.5rem + 2.5vw,3.25rem)",
+              "--text-console-grade": "clamp(2.441rem,1.25rem + 4.5vw,3.4rem)",
+              "--text-engine-grade": "clamp(2.441rem,2.8rem + 1.5vw,3.6rem)",
+              "--text-figure": "clamp(2.5rem,2.1rem + 0.6vw,3rem)",
+              "--text-fidelity": "clamp(1.5rem,min(1.6rem + 9cqi,18.519cqi - 0.556rem),4.25rem)",
+              "--text-fidelity-null": "clamp(1.5rem,1.2rem + 3cqi,2.1rem)",
+              "--text-stat": "clamp(0.9375rem,4.6cqi,1.625rem)",
+              "--text-stat-solo": "clamp(1.5rem,5vw,1.625rem)",
+              "--text-orb-title": "clamp(2.25rem,2rem + 1.4vw,3.5rem)",
+              "--text-wordmark": "clamp(2.4rem,2.4rem + 1.8vw,3.8rem)",
+              "--text-wordmark-demo": "clamp(1.8rem,1.8rem + 1.3vw,2.8rem)",
+              "--text-wordmark-hero": "clamp(3.2rem,3.2rem + 2.5vw,5.5rem)",
+              "--surface-gradient": "linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.012))",
+              "--surface-card-gradient": "linear-gradient(135deg,#121216 0%,var(--surface) 100%)",
+              "--inner-light": "inset 0 1px 0 rgba(255,255,255,0.055)",
+              "--signal-gradient": "linear-gradient(135deg,#0A94FF,#0A94FF 35%,#2CEBCA)",
+              "--mat-instrument": "linear-gradient(180deg,var(--surface-lifted),var(--surface-raised))",
+              "--glass-thin": "color-mix(in srgb,var(--surface-raised) 80%,transparent)",
+              "--glass-regular": "color-mix(in srgb,var(--surface-raised) 88%,transparent)",
+              "--glass-filter-thin": "blur(16px) saturate(140%)",
+              "--glass-filter-regular": "blur(16px) saturate(140%)",
+              "--glass-grain": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+              "--rim": "linear-gradient(180deg,rgb(255 255 255/0.14),rgb(255 255 255/0.05) 38%,rgb(255 255 255/0.03))",
+              "--rim-hot": "linear-gradient(180deg,rgb(255 255 255/0.24),rgb(255 255 255/0.08) 38%,rgb(255 255 255/0.05))",
+              "--specular": "inset 0 1px 0 rgb(255 255 255/0.085)",
+              "--floor-pool": "radial-gradient(closest-side,oklch(0.55 0.2 251/0.16),transparent)",
+              "--glow-signal": "0 18px 44px -26px var(--signal-light)",
+              "--glow-contact": "radial-gradient(240px circle at var(--spot-x,50%) var(--spot-y,0%),color-mix(in srgb,var(--signal-access) 12%,transparent),transparent 62%)",
+              "--mat-t-in": "var(--duration-quick) var(--ease-out)",
+              "--mat-t-out": "var(--duration-fast) var(--ease-out)",
+              "--lv-shine": "color-mix(in srgb,var(--paper-white) 34%,transparent)",
+              "--lv-shine-soft": "color-mix(in srgb,var(--paper-white) 26%,transparent)",
+              "--display": "var(--serif)",
+              "--lv-glass": "var(--mat-instrument)"
+            }
+          }
+        }
+      },
+      "lintConfig": {
+        "extends": [
+          "stylelint-config-standard"
+        ],
+        "rules": {
+          "color-no-hex": [
+            true,
+            {
+              "severity": "warning"
+            }
+          ],
+          "declaration-property-value-allowed-list": {
+            "color": [
+              "#f5f5f7",
+              "#a0a0a0",
+              "#848790",
+              "#010102",
+              "#0a0a0c",
+              "#121216",
+              "#16161b",
+              "var(--surface)",
+              "var(--surface-raised)",
+              "rgba(255,255,255,0.12)",
+              "rgba(255,255,255,0.22)",
+              "rgba(255,255,255,0.06)",
+              "#0A94FF",
+              "#36A7FF",
+              "#0A94FF",
+              "var(--signal-access)",
+              "#016ABB",
+              "rgba(10,148,255,0.14)",
+              "#2CEBCA",
+              "#010102",
+              "#FFFFFF",
+              "#F56B00",
+              "var(--activation)",
+              "#010102",
+              "#087ED9",
+              "#0A94FF",
+              "#36A7FF",
+              "#7CC4FF",
+              "0 1px 3px rgba(0,0,0,0.4)",
+              "0 8px 30px rgba(0,0,0,0.35)",
+              "0 24px 80px rgba(0,0,0,0.5)",
+              "#0A94FF",
+              "#ef4444",
+              "#F56B00",
+              "var(--warn)",
+              "var(--ok)",
+              "color-mix(in srgb,var(--error) 92%,var(--ink))",
+              "color-mix(in srgb,var(--ok) 72%,var(--ink))",
+              "color-mix(in srgb,var(--warn) 70%,var(--ink))",
+              "color-mix(in srgb,var(--error) 82%,var(--ink))",
+              "color-mix(in srgb,var(--ok) 28%,var(--line))",
+              "color-mix(in srgb,var(--warn) 28%,var(--line))",
+              "color-mix(in srgb,var(--error) 28%,var(--line))",
+              "color-mix(in srgb,var(--signal) 8%,var(--surface))",
+              "color-mix(in srgb,var(--signal) 8%,var(--surface-raised))",
+              "color-mix(in srgb,var(--signal-access) 45%,var(--line))",
+              "color-mix(in srgb,var(--ink) 8%,var(--surface-lifted))",
+              "color-mix(in srgb,var(--surface-raised) 70%,var(--surface-hover))",
+              "#0A94FF",
+              "#36A7FF",
+              "#a0a0a0",
+              "#FB7185",
+              "#ef4444",
+              "var(--grade-a)",
+              "var(--grade-b)",
+              "var(--ink)",
+              "var(--grade-d)",
+              "var(--grade-f)",
+              "var(--ok)",
+              "#fecaca",
+              "#f1f7ff",
+              "#e1effe",
+              "#0286e9",
+              "#7cbafd",
+              "#d3e7fe",
+              "linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.012))",
+              "linear-gradient(135deg,#121216 0%,var(--surface) 100%)",
+              "inset 0 1px 0 rgba(255,255,255,0.055)",
+              "0 0 60px rgba(54,167,255,0.18),0 0 24px rgba(54,167,255,0.28)",
+              "linear-gradient(135deg,#0A94FF,#0A94FF 35%,#2CEBCA)",
+              "var(--muted-dim)",
+              "var(--surface-raised)",
+              "color-mix(in srgb,var(--surface-raised) 80%,transparent)",
+              "color-mix(in srgb,var(--surface-raised) 88%,transparent)",
+              "linear-gradient(180deg,rgb(255 255 255/0.14),rgb(255 255 255/0.05) 38%,rgb(255 255 255/0.03))",
+              "linear-gradient(180deg,rgb(255 255 255/0.24),rgb(255 255 255/0.08) 38%,rgb(255 255 255/0.05))",
+              "inset 0 1px 0 rgb(255 255 255/0.085)",
+              "0 1px 1px rgb(0 0 0/0.3),0 2px 4px rgb(0 0 0/0.22)",
+              "0 1px 1px rgb(0 0 0/0.28),0 4px 8px -2px rgb(0 0 0/0.3),0 12px 24px -8px rgb(0 0 0/0.36)",
+              "0 2px 2px rgb(0 0 0/0.26),0 8px 16px -4px rgb(0 0 0/0.32),0 24px 48px -12px rgb(0 0 0/0.42),0 48px 96px -32px rgb(0 0 0/0.55)",
+              "0 2px 4px rgb(0 0 0/0.3),0 16px 32px -8px rgb(0 0 0/0.4),0 40px 80px -16px rgb(0 0 0/0.5),0 80px 140px -40px rgb(0 0 0/0.6)",
+              "radial-gradient(closest-side,oklch(0.55 0.2 251/0.16),transparent)",
+              "0 18px 44px -26px var(--signal-light)",
+              "radial-gradient(240px circle at var(--spot-x,50%) var(--spot-y,0%),color-mix(in srgb,var(--signal-access) 12%,transparent),transparent 62%)",
+              "rgba(255,255,255,0.09)",
+              "rgba(255,255,255,0.07)",
+              "0 44px 110px -44px rgba(0,0,0,0.85),0 14px 36px -16px rgba(0,0,0,0.55)",
+              "rgba(255,255,255,0.3)",
+              "rgba(255,255,255,0.035)",
+              "rgba(255,255,255,0.1)",
+              "#36A7FF",
+              "#0A94FF",
+              "rgba(54,167,255,0.55)",
+              "#FD823E",
+              "#F56B00",
+              "#ff5553",
+              "#ef4444",
+              "rgba(255,255,255,0.2)",
+              "#36A7FF",
+              "#010102",
+              "var(--signal-access)",
+              "color-mix(in srgb,var(--paper-white) 34%,transparent)",
+              "color-mix(in srgb,var(--paper-white) 26%,transparent)",
+              "inherit",
+              "transparent",
+              "currentColor"
+            ],
+            "/^padding/": [
+              "0",
+              "0.0625rem",
+              "0.125rem",
+              "0.1875rem",
+              "0.25rem",
+              "0.3125rem",
+              "0.375rem",
+              "0.4375rem",
+              "0.5rem",
+              "0.5625rem",
+              "0.625rem",
+              "0.6875rem",
+              "0.75rem",
+              "0.8125rem",
+              "0.875rem",
+              "0.9375rem",
+              "1rem",
+              "1.0625rem",
+              "1.125rem",
+              "1.1875rem",
+              "1.25rem",
+              "1.3125rem",
+              "1.375rem",
+              "1.5rem",
+              "1.75rem",
+              "2rem",
+              "2.1875rem",
+              "2.25rem",
+              "2.5rem",
+              "2.75rem",
+              "3rem",
+              "3.5rem",
+              "4rem",
+              "4.5rem",
+              "5.5rem",
+              "6.5rem",
+              "7rem",
+              "0.02rem",
+              "0.1rem",
+              "0.12rem",
+              "0.15rem",
+              "0.2rem",
+              "0.3rem",
+              "0.32rem",
+              "0.35rem",
+              "0.4rem",
+              "0.42rem",
+              "0.45rem",
+              "0.55rem",
+              "0.6rem",
+              "0.65rem",
+              "0.68rem",
+              "0.7rem",
+              "0.8rem",
+              "0.85rem",
+              "0.95rem",
+              "1.1rem",
+              "1.2rem",
+              "1.3rem",
+              "1.35rem",
+              "1.4rem",
+              "2.2rem",
+              "0.03rem",
+              "0.05rem",
+              "0.22rem",
+              "0.34rem",
+              "1.05rem",
+              "1.15rem",
+              "1.6rem",
+              "0.28rem",
+              "0.9rem",
+              "6rem",
+              "9rem",
+              "0",
+              "inherit"
+            ],
+            "/^margin/": [
+              "0",
+              "0.0625rem",
+              "0.125rem",
+              "0.1875rem",
+              "0.25rem",
+              "0.3125rem",
+              "0.375rem",
+              "0.4375rem",
+              "0.5rem",
+              "0.5625rem",
+              "0.625rem",
+              "0.6875rem",
+              "0.75rem",
+              "0.8125rem",
+              "0.875rem",
+              "0.9375rem",
+              "1rem",
+              "1.0625rem",
+              "1.125rem",
+              "1.1875rem",
+              "1.25rem",
+              "1.3125rem",
+              "1.375rem",
+              "1.5rem",
+              "1.75rem",
+              "2rem",
+              "2.1875rem",
+              "2.25rem",
+              "2.5rem",
+              "2.75rem",
+              "3rem",
+              "3.5rem",
+              "4rem",
+              "4.5rem",
+              "5.5rem",
+              "6.5rem",
+              "7rem",
+              "0.02rem",
+              "0.1rem",
+              "0.12rem",
+              "0.15rem",
+              "0.2rem",
+              "0.3rem",
+              "0.32rem",
+              "0.35rem",
+              "0.4rem",
+              "0.42rem",
+              "0.45rem",
+              "0.55rem",
+              "0.6rem",
+              "0.65rem",
+              "0.68rem",
+              "0.7rem",
+              "0.8rem",
+              "0.85rem",
+              "0.95rem",
+              "1.1rem",
+              "1.2rem",
+              "1.3rem",
+              "1.35rem",
+              "1.4rem",
+              "2.2rem",
+              "0.03rem",
+              "0.05rem",
+              "0.22rem",
+              "0.34rem",
+              "1.05rem",
+              "1.15rem",
+              "1.6rem",
+              "0.28rem",
+              "0.9rem",
+              "6rem",
+              "9rem",
+              "0",
+              "inherit",
+              "auto"
+            ],
+            "border-radius": [
+              "2px",
+              "6px",
+              "4px",
+              "8px",
+              "12px",
+              "16px",
+              "9999px",
+              "0",
+              "50%"
+            ],
+            "/^transition/": [
+              "0.6s",
+              "150ms",
+              "250ms",
+              "350ms",
+              "400ms"
+            ]
+          },
+          "scale-unlimited-implicit": true,
+          "custom-property-empty-line-before": "never",
+          "no-duplicate-selectors": true,
+          "no-invalid-position-at-import-rule": true,
+          "named-grid-areas-no-invalid": true,
+          "no-irregular-whitespace": true,
+          "function-calc-no-unspaced-operator": true,
+          "comment-no-empty": true,
+          "declaration-block-no-redundant-longhand-properties": true,
+          "no-descending-specificity": true,
+          "unit-no-unknown": true
+        },
+        "overrides": [
+          {
+            "files": [
+              "*.css"
+            ],
+            "customSyntax": "postcss-css"
+          }
+        ],
+        "tokenNames": [
+          "--ink",
+          "--muted",
+          "--muted-dim",
+          "--paper",
+          "--surface",
+          "--surface-raised",
+          "--surface-lifted",
+          "--surface-soft",
+          "--surface-hover",
+          "--line",
+          "--line-strong",
+          "--line-faint",
+          "--signal",
+          "--signal-light",
+          "--signal-access",
+          "--signal-text",
+          "--signal-deep",
+          "--signal-dim",
+          "--signal-teal",
+          "--paper-on-signal",
+          "--paper-white",
+          "--activation",
+          "--activation-ink",
+          "--action",
+          "--on-action",
+          "--action-pressed",
+          "--field-dot-1",
+          "--field-dot-2",
+          "--field-dot-3",
+          "--field-alpha",
+          "--hover-fill",
+          "--press-fill",
+          "--focus-ring",
+          "--shadow-sm",
+          "--shadow-md",
+          "--shadow-lg",
+          "--maxw",
+          "--maxw-wide",
+          "--maxw-shell",
+          "--shell-gutter",
+          "--shell-outer",
+          "--grid-gutter",
+          "--grid-12",
+          "--track-split",
+          "--radius-xs",
+          "--radius",
+          "--radius-sm",
+          "--radius-md",
+          "--radius-lg",
+          "--radius-xl",
+          "--radius-full",
+          "--ease",
+          "--duration",
+          "--ok",
+          "--error",
+          "--warn",
+          "--warn-ink",
+          "--ok-ink",
+          "--error-ink",
+          "--ok-chip",
+          "--warn-chip",
+          "--error-chip",
+          "--ok-rim",
+          "--warn-rim",
+          "--error-rim",
+          "--signal-wash",
+          "--signal-wash-raised",
+          "--signal-rim",
+          "--surface-selected",
+          "--surface-raised-hover",
+          "--grade-a",
+          "--grade-b",
+          "--grade-c",
+          "--grade-d",
+          "--grade-f",
+          "--grade-a-ink",
+          "--grade-b-ink",
+          "--grade-c-ink",
+          "--grade-d-ink",
+          "--grade-f-ink",
+          "--signal-pos",
+          "--error-text",
+          "--amber-notice",
+          "--shimmer-1",
+          "--shimmer-2",
+          "--shimmer-3",
+          "--shimmer-4",
+          "--shimmer-5",
+          "--ease-out",
+          "--ease-in-out",
+          "--ease-drawer",
+          "--duration-quick",
+          "--duration-fast",
+          "--duration-medium",
+          "--duration-slow",
+          "--sans",
+          "--serif",
+          "--display",
+          "--mono",
+          "--text-label",
+          "--text-body",
+          "--text-lead",
+          "--text-h3",
+          "--text-h2",
+          "--text-h1",
+          "--text-title",
+          "--text-lede",
+          "--text-thesis",
+          "--text-sub",
+          "--text-card-title",
+          "--text-run-title",
+          "--text-section",
+          "--text-home-section",
+          "--text-statement",
+          "--text-compact",
+          "--text-hero",
+          "--text-hero-phone",
+          "--text-home-hero",
+          "--text-home-hero-phone",
+          "--text-panel-title",
+          "--text-readout",
+          "--text-console-grade",
+          "--text-engine-grade",
+          "--text-figure",
+          "--text-fidelity",
+          "--text-fidelity-null",
+          "--text-stat",
+          "--text-stat-solo",
+          "--text-orb-title",
+          "--text-wordmark",
+          "--text-wordmark-demo",
+          "--text-wordmark-hero",
+          "--leading-numeral",
+          "--leading-single",
+          "--leading-title",
+          "--leading-display",
+          "--leading-heading",
+          "--leading-figure",
+          "--leading-step",
+          "--leading-segment",
+          "--leading-tight",
+          "--leading-snug",
+          "--leading-compact",
+          "--leading-card",
+          "--leading-cell-title",
+          "--leading-lede",
+          "--leading-cell-meta",
+          "--leading-meta",
+          "--leading-prose",
+          "--leading-body",
+          "--leading-note",
+          "--leading-reading",
+          "--leading-figure-tight",
+          "--leading-fidelity",
+          "--surface-gradient",
+          "--surface-card-gradient",
+          "--inner-light",
+          "--signal-glow",
+          "--signal-gradient",
+          "--fg",
+          "--text",
+          "--ink-soft",
+          "--surface-2",
+          "--motion-short",
+          "--ease-quiet",
+          "--space-0",
+          "--space-1",
+          "--space-2",
+          "--space-3",
+          "--space-4",
+          "--space-5",
+          "--space-6",
+          "--space-7",
+          "--space-8",
+          "--space-9",
+          "--space-10",
+          "--space-11",
+          "--space-12",
+          "--space-13",
+          "--space-14",
+          "--space-15",
+          "--space-16",
+          "--space-17",
+          "--space-18",
+          "--space-19",
+          "--space-20",
+          "--space-21",
+          "--space-22",
+          "--space-24",
+          "--space-28",
+          "--space-32",
+          "--space-35",
+          "--space-36",
+          "--space-40",
+          "--space-44",
+          "--space-48",
+          "--space-56",
+          "--space-64",
+          "--space-72",
+          "--space-88",
+          "--space-104",
+          "--space-112",
+          "--space-fine-02",
+          "--space-fine-10",
+          "--space-fine-12",
+          "--space-fine-15",
+          "--space-fine-20",
+          "--space-fine-30",
+          "--space-fine-32",
+          "--space-fine-35",
+          "--space-fine-40",
+          "--space-fine-42",
+          "--space-fine-45",
+          "--space-fine-55",
+          "--space-fine-60",
+          "--space-fine-65",
+          "--space-fine-68",
+          "--space-fine-70",
+          "--space-fine-80",
+          "--space-fine-85",
+          "--space-fine-95",
+          "--space-fine-110",
+          "--space-fine-120",
+          "--space-fine-130",
+          "--space-fine-135",
+          "--space-fine-140",
+          "--space-fine-220",
+          "--space-fine-03",
+          "--space-fine-05",
+          "--space-fine-22",
+          "--space-fine-34",
+          "--space-fine-105",
+          "--space-fine-115",
+          "--space-fine-160",
+          "--space-fine-28",
+          "--space-fine-90",
+          "--space-96",
+          "--space-144",
+          "--z-content",
+          "--z-sticky",
+          "--z-chrome",
+          "--z-popover",
+          "--z-scrim",
+          "--z-drawer",
+          "--z-modal",
+          "--z-toast",
+          "--mat-base",
+          "--mat-reading",
+          "--mat-instrument",
+          "--mat-float",
+          "--glass-thin",
+          "--glass-regular",
+          "--glass-filter-thin",
+          "--glass-filter-regular",
+          "--glass-grain",
+          "--rim",
+          "--rim-hot",
+          "--specular",
+          "--elev-1",
+          "--elev-2",
+          "--elev-3",
+          "--elev-4",
+          "--floor-pool",
+          "--glow-signal",
+          "--glow-contact",
+          "--mat-t-in",
+          "--mat-t-out",
+          "--lv-glass",
+          "--lv-glass-ring",
+          "--lv-glass-edge",
+          "--lv-glass-shadow",
+          "--lv-sheen",
+          "--lv-well",
+          "--lv-well-line",
+          "--lv-pass-a",
+          "--lv-pass-b",
+          "--lv-pass-glow",
+          "--lv-warn-a",
+          "--lv-warn-b",
+          "--lv-fail-a",
+          "--lv-fail-b",
+          "--lv-hatch",
+          "--lv-head",
+          "--lv-head-ink",
+          "--lv-ink-accent",
+          "--lv-shine",
+          "--lv-shine-soft"
+        ]
+      },
+      "agentRules": "# AGENTS.md: Design System Guardrails\n\n> Auto-generated by Designesy Guardrails v0.1.3\n> Source: https://www.designesy.org/\n> Extracted: <ignored>\n\n## Token allowlist\n\nThis project uses a design token system. **Never use raw values** (hex colors,\nmagic numbers, inline spacing). Always reference tokens via `var(--token-name)`.\n\n### Color tokens (44)\n- `--ink` → #f5f5f7\n- `--muted` → #a0a0a0\n- `--muted-dim` → #848790\n- `--surface` → #0a0a0c\n- `--surface-raised` → #121216\n- `--surface-lifted` → #16161b\n- `--surface-soft` → var(--surface)\n- `--surface-hover` → var(--surface-raised)\n- `--line` → rgba(255,255,255,0.12)\n- `--line-strong` → rgba(255,255,255,0.22)\n- `--line-faint` → rgba(255,255,255,0.06)\n- `--signal` → #0A94FF\n- `--signal-light` → #36A7FF\n- `--signal-access` → #0A94FF\n- `--signal-text` → var(--signal-access)\n- `--signal-deep` → #016ABB\n- `--signal-dim` → rgba(10,148,255,0.14)\n- `--signal-teal` → #2CEBCA\n- `--paper-on-signal` → #010102\n- `--activation-ink` → var(--activation)\n- `--warn-ink` → var(--warn)\n- `--ok-ink` → var(--ok)\n- `--error-ink` → color-mix(in srgb,var(--error) 92%,var(--ink))\n- `--signal-wash` → color-mix(in srgb,var(--signal) 8%,var(--surface))\n- `--signal-wash-raised` → color-mix(in srgb,var(--signal) 8%,var(--surface-raised))\n- `--signal-rim` → color-mix(in srgb,var(--signal-access) 45%,var(--line))\n- `--surface-selected` → color-mix(in srgb,var(--ink) 8%,var(--surface-lifted))\n- `--surface-raised-hover` → color-mix(in srgb,var(--surface-raised) 70%,var(--surface-hover))\n- `--grade-a-ink` → var(--grade-a)\n- `--grade-b-ink` → var(--grade-b)\n- `--grade-c-ink` → var(--ink)\n- `--grade-d-ink` → var(--grade-d)\n- `--grade-f-ink` → var(--grade-f)\n- `--signal-pos` → var(--ok)\n- `--surface-gradient` → linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.012))\n- `--surface-card-gradient` → linear-gradient(135deg,#121216 0%,var(--surface) 100%)\n- `--signal-glow` → 0 0 60px rgba(54,167,255,0.18),0 0 24px rgba(54,167,255,0.28)\n- `--signal-gradient` → linear-gradient(135deg,#0A94FF,#0A94FF 35%,#2CEBCA)\n- `--ink-soft` → var(--muted-dim)\n- `--surface-2` → var(--surface-raised)\n- `--glow-signal` → 0 18px 44px -26px var(--signal-light)\n- `--lv-well-line` → rgba(255,255,255,0.1)\n- `--lv-head-ink` → #010102\n- `--lv-ink-accent` → var(--signal-access)\n\n### Spacing tokens (73)\n- `--space-0` → 0\n- `--space-1` → 0.0625rem\n- `--space-2` → 0.125rem\n- `--space-3` → 0.1875rem\n- `--space-4` → 0.25rem\n- `--space-5` → 0.3125rem\n- `--space-6` → 0.375rem\n- `--space-7` → 0.4375rem\n- `--space-8` → 0.5rem\n- `--space-9` → 0.5625rem\n- `--space-10` → 0.625rem\n- `--space-11` → 0.6875rem\n- `--space-12` → 0.75rem\n- `--space-13` → 0.8125rem\n- `--space-14` → 0.875rem\n- `--space-15` → 0.9375rem\n- `--space-16` → 1rem\n- `--space-17` → 1.0625rem\n- `--space-18` → 1.125rem\n- `--space-19` → 1.1875rem\n- `--space-20` → 1.25rem\n- `--space-21` → 1.3125rem\n- `--space-22` → 1.375rem\n- `--space-24` → 1.5rem\n- `--space-28` → 1.75rem\n- `--space-32` → 2rem\n- `--space-35` → 2.1875rem\n- `--space-36` → 2.25rem\n- `--space-40` → 2.5rem\n- `--space-44` → 2.75rem\n- `--space-48` → 3rem\n- `--space-56` → 3.5rem\n- `--space-64` → 4rem\n- `--space-72` → 4.5rem\n- `--space-88` → 5.5rem\n- `--space-104` → 6.5rem\n- `--space-112` → 7rem\n- `--space-fine-02` → 0.02rem\n- `--space-fine-10` → 0.1rem\n- `--space-fine-12` → 0.12rem\n- `--space-fine-15` → 0.15rem\n- `--space-fine-20` → 0.2rem\n- `--space-fine-30` → 0.3rem\n- `--space-fine-32` → 0.32rem\n- `--space-fine-35` → 0.35rem\n- `--space-fine-40` → 0.4rem\n- `--space-fine-42` → 0.42rem\n- `--space-fine-45` → 0.45rem\n- `--space-fine-55` → 0.55rem\n- `--space-fine-60` → 0.6rem\n- `--space-fine-65` → 0.65rem\n- `--space-fine-68` → 0.68rem\n- `--space-fine-70` → 0.7rem\n- `--space-fine-80` → 0.8rem\n- `--space-fine-85` → 0.85rem\n- `--space-fine-95` → 0.95rem\n- `--space-fine-110` → 1.1rem\n- `--space-fine-120` → 1.2rem\n- `--space-fine-130` → 1.3rem\n- `--space-fine-135` → 1.35rem\n- `--space-fine-140` → 1.4rem\n- `--space-fine-220` → 2.2rem\n- `--space-fine-03` → 0.03rem\n- `--space-fine-05` → 0.05rem\n- `--space-fine-22` → 0.22rem\n- `--space-fine-34` → 0.34rem\n- `--space-fine-105` → 1.05rem\n- `--space-fine-115` → 1.15rem\n- `--space-fine-160` → 1.6rem\n- `--space-fine-28` → 0.28rem\n- `--space-fine-90` → 0.9rem\n- `--space-96` → 6rem\n- `--space-144` → 9rem\n\n### Border-radius tokens (7)\n- `--radius-xs` → 2px\n- `--radius` → 6px\n- `--radius-sm` → 4px\n- `--radius-md` → 8px\n- `--radius-lg` → 12px\n- `--radius-xl` → 16px\n- `--radius-full` → 9999px\n\n### Duration tokens (5)\n- `--duration` → 0.6s\n- `--duration-quick` → 150ms\n- `--duration-fast` → 250ms\n- `--duration-medium` → 350ms\n- `--duration-slow` → 400ms\n\n### Font tokens (0)\n- (none detected)\n\n## Rules\n\n1. **No raw colors.** Use `var(--<color-token>)`. Never `#ffffff` or `rgb()` in declarations.\n2. **No magic numbers.** Spacing, radius, and duration must reference tokens.\n3. **No fabricated tokens.** Every `var()` must name a declared custom property or carry a fallback.\n4. **No off-system fonts.** Use `var(--<font-token>)` for font-family.\n5. **Composition over value.** When adding a new value, add a token instead of inlining it.\n\n## Anti-patterns\n\n```css\n/* ❌ WRONG: raw value */\ncolor: #ff0000;\npadding: 16px;\n\n/* ✅ RIGHT: token reference */\ncolor: var(--signal);\npadding: var(--space-md);\n```\n\n## Lint enforcement\n\nThis project uses Stylelint with rules generated from the token system.\nRun `npx stylelint \"**/*.css\"` to enforce. CI fails on violations.\n",
+      "componentContract": {
+        "version": "0.1.3",
+        "generator": "Designesy Guardrails v0.1.3",
+        "patternCount": 115,
+        "patterns": [
+          {
+            "token": "--ink",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --ink for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--muted",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --muted for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--muted-dim",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --muted-dim for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--signal",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --signal for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--signal-light",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --signal-light for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--signal-access",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --signal-access for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--signal-text",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --signal-text for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--signal-deep",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --signal-deep for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--signal-dim",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --signal-dim for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--signal-teal",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --signal-teal for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--paper-on-signal",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --paper-on-signal for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--activation-ink",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --activation-ink for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--radius-xs",
+            "props": [
+              "borderRadius",
+              "borderTopLeftRadius",
+              "borderTopRightRadius",
+              "borderBottomLeftRadius",
+              "borderBottomRightRadius"
+            ],
+            "description": "Use --radius-xs for corner radii."
+          },
+          {
+            "token": "--radius",
+            "props": [
+              "borderRadius",
+              "borderTopLeftRadius",
+              "borderTopRightRadius",
+              "borderBottomLeftRadius",
+              "borderBottomRightRadius"
+            ],
+            "description": "Use --radius for corner radii."
+          },
+          {
+            "token": "--radius-sm",
+            "props": [
+              "borderRadius",
+              "borderTopLeftRadius",
+              "borderTopRightRadius",
+              "borderBottomLeftRadius",
+              "borderBottomRightRadius"
+            ],
+            "description": "Use --radius-sm for corner radii."
+          },
+          {
+            "token": "--radius-md",
+            "props": [
+              "borderRadius",
+              "borderTopLeftRadius",
+              "borderTopRightRadius",
+              "borderBottomLeftRadius",
+              "borderBottomRightRadius"
+            ],
+            "description": "Use --radius-md for corner radii."
+          },
+          {
+            "token": "--radius-lg",
+            "props": [
+              "borderRadius",
+              "borderTopLeftRadius",
+              "borderTopRightRadius",
+              "borderBottomLeftRadius",
+              "borderBottomRightRadius"
+            ],
+            "description": "Use --radius-lg for corner radii."
+          },
+          {
+            "token": "--radius-xl",
+            "props": [
+              "borderRadius",
+              "borderTopLeftRadius",
+              "borderTopRightRadius",
+              "borderBottomLeftRadius",
+              "borderBottomRightRadius"
+            ],
+            "description": "Use --radius-xl for corner radii."
+          },
+          {
+            "token": "--radius-full",
+            "props": [
+              "borderRadius",
+              "borderTopLeftRadius",
+              "borderTopRightRadius",
+              "borderBottomLeftRadius",
+              "borderBottomRightRadius"
+            ],
+            "description": "Use --radius-full for corner radii."
+          },
+          {
+            "token": "--duration",
+            "props": [
+              "transitionDuration",
+              "animationDuration",
+              "transitionDelay",
+              "animationDelay"
+            ],
+            "description": "Use --duration for motion timing."
+          },
+          {
+            "token": "--warn-ink",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --warn-ink for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--ok-ink",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --ok-ink for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--error-ink",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --error-ink for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--signal-wash",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --signal-wash for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--signal-wash-raised",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --signal-wash-raised for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--signal-rim",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --signal-rim for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--grade-a-ink",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --grade-a-ink for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--grade-b-ink",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --grade-b-ink for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--grade-c-ink",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --grade-c-ink for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--grade-d-ink",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --grade-d-ink for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--grade-f-ink",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --grade-f-ink for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--signal-pos",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --signal-pos for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--duration-quick",
+            "props": [
+              "transitionDuration",
+              "animationDuration",
+              "transitionDelay",
+              "animationDelay"
+            ],
+            "description": "Use --duration-quick for motion timing."
+          },
+          {
+            "token": "--duration-fast",
+            "props": [
+              "transitionDuration",
+              "animationDuration",
+              "transitionDelay",
+              "animationDelay"
+            ],
+            "description": "Use --duration-fast for motion timing."
+          },
+          {
+            "token": "--duration-medium",
+            "props": [
+              "transitionDuration",
+              "animationDuration",
+              "transitionDelay",
+              "animationDelay"
+            ],
+            "description": "Use --duration-medium for motion timing."
+          },
+          {
+            "token": "--duration-slow",
+            "props": [
+              "transitionDuration",
+              "animationDuration",
+              "transitionDelay",
+              "animationDelay"
+            ],
+            "description": "Use --duration-slow for motion timing."
+          },
+          {
+            "token": "--signal-glow",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --signal-glow for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--signal-gradient",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --signal-gradient for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--ink-soft",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --ink-soft for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--space-0",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-0 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-1",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-1 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-2",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-2 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-3",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-3 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-4",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-4 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-5",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-5 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-6",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-6 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-7",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-7 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-8",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-8 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-9",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-9 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-10",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-10 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-11",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-11 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-12",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-12 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-13",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-13 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-14",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-14 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-15",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-15 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-16",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-16 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-17",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-17 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-18",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-18 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-19",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-19 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-20",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-20 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-21",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-21 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-22",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-22 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-24",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-24 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-28",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-28 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-32",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-32 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-35",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-35 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-36",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-36 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-40",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-40 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-44",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-44 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-48",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-48 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-56",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-56 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-64",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-64 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-72",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-72 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-88",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-88 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-104",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-104 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-112",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-112 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-02",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-02 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-10",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-10 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-12",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-12 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-15",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-15 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-20",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-20 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-30",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-30 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-32",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-32 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-35",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-35 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-40",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-40 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-42",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-42 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-45",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-45 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-55",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-55 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-60",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-60 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-65",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-65 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-68",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-68 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-70",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-70 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-80",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-80 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-85",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-85 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-95",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-95 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-110",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-110 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-120",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-120 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-130",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-130 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-135",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-135 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-140",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-140 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-220",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-220 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-03",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-03 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-05",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-05 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-22",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-22 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-34",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-34 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-105",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-105 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-115",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-115 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-160",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-160 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-28",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-28 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-fine-90",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-fine-90 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-96",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-96 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--space-144",
+            "props": [
+              "padding",
+              "margin",
+              "gap",
+              "inset"
+            ],
+            "description": "Use --space-144 for spacing: padding, margin, gap, inset."
+          },
+          {
+            "token": "--glow-signal",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --glow-signal for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--lv-head-ink",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --lv-head-ink for color properties (color, background, border, outline)."
+          },
+          {
+            "token": "--lv-ink-accent",
+            "props": [
+              "color",
+              "backgroundColor",
+              "borderColor",
+              "outlineColor"
+            ],
+            "description": "Use --lv-ink-accent for color properties (color, background, border, outline)."
+          }
+        ],
+        "borderRadius": "var(--radius-xs)",
+        "padding": "var(--space-0)",
+        "fontFamily": "var(--sans)"
+      },
+      "antiPatterns": {
+        "inlineColors": {
+          "count": 515,
+          "examples": [
+            "rgba(255,255,255,0.03)",
+            "rgba(0,0,0,0.4)",
+            "rgba(0,0,0,0.35)",
+            "rgba(0,0,0,0.5)",
+            "rgba(255,255,255,0.045)",
+            "rgba(255,255,255,0.012)",
+            "rgba(255,255,255,0.055)",
+            "rgba(54,167,255,0.18)",
+            "rgba(54,167,255,0.28)",
+            "rgb(255 255 255/0.14)"
+          ],
+          "rule": "Replace inline color values with var(--<color-token>) references."
+        },
+        "magicNumbers": {
+          "count": 296,
+          "examples": [
+            "0",
+            "0}html{scroll-behavior:auto",
+            "0 auto",
+            "1px",
+            "0}.definition-side>dl,dl.definition-side{display:grid",
+            "0}@container docs-layout (width >= 30rem){.docs-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@container docs-layout (width >= 48rem){.docs-card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.docs-card-grid>[role=listitem]>.row{grid-template-columns:minmax(0,1fr)",
+            "0}button.row:not(:has(.row-meta))>.row-side{grid-row:2}button.row:not(:has(.row-meta)):has(>.row-side)>.row-check{grid-area:2/1",
+            "0}.doctrine-cols:has(>:nth-child(2):last-child):has(>*>.check-grid):not(:has(>*>:not(h3,h4,.check-grid),>*>:is(h3,h4):not(:first-child),>*>.check-grid:not(:is(h3,h4)+.check-grid:last-child),>*>.check-grid:is(.is-stack,:not([data-count=\"2\"],[data-count=\"3\"],[data-count=\"4\"],[data-count=\"5\"],[data-count=\"6\"],[data-count=\"7\"],[data-count=\"8\"],[data-count=\"9\"],[data-count=\"10\"],[data-count=\"11\"],[data-count=\"12\"]))))>*>.check-grid{container-type:normal",
+            "0}.doctrine-cols:has(>:nth-child(3):last-child):has(>*>.check-grid):not(:has(>*>:not(h3,h4,.check-grid),>*>:is(h3,h4):not(:first-child),>*>.check-grid:not(:is(h3,h4)+.check-grid:last-child),>*>.check-grid:is(.is-stack,:not([data-count=\"2\"],[data-count=\"3\"],[data-count=\"4\"],[data-count=\"5\"],[data-count=\"6\"],[data-count=\"7\"],[data-count=\"8\"],[data-count=\"9\"],[data-count=\"10\"],[data-count=\"11\"],[data-count=\"12\"]))))>*>.check-grid{container-type:normal",
+            "5px"
+          ],
+          "rule": "Replace raw spacing values with var(--<spacing-token>) references."
+        },
+        "fabricatedTokens": {
+          "count": 0,
+          "examples": [],
+          "rule": "Every var() with no fallback must name a custom property declared on the page: in a stylesheet, a <style> block or a style attribute (the definition drift check d02 uses). Declare each listed property, or give its references a fallback."
+        }
+      },
+      "designMd": "---\nversion: \"alpha\"\nname: Design System from https://www.designesy.org/\ndescription: Auto-generated by Designesy Guardrails from extracted :root tokens. 287 tokens detected.\ncolors:\n  ink: \"#f5f5f7\"\n  muted: \"#a0a0a0\"\n  muted-dim: \"#848790\"\n  paper: \"#010102\"\n  surface: \"#0a0a0c\"\n  surface-raised: \"#121216\"\n  surface-lifted: \"#16161b\"\n  surface-soft: \"var(--surface)\"\n  surface-hover: \"var(--surface-raised)\"\n  line: \"rgba(255,255,255,0.12)\"\n  line-strong: \"rgba(255,255,255,0.22)\"\n  line-faint: \"rgba(255,255,255,0.06)\"\n  signal: \"#0A94FF\"\n  signal-light: \"#36A7FF\"\n  signal-access: \"#0A94FF\"\n  signal-text: \"var(--signal-access)\"\n  signal-deep: \"#016ABB\"\n  signal-dim: \"rgba(10,148,255,0.14)\"\n  signal-teal: \"#2CEBCA\"\n  paper-on-signal: \"#010102\"\n  paper-white: \"#FFFFFF\"\n  activation: \"#F56B00\"\n  activation-ink: \"var(--activation)\"\n  on-action: \"#010102\"\n  action-pressed: \"#087ED9\"\n  field-dot-1: \"#0A94FF\"\n  field-dot-2: \"#36A7FF\"\n  field-dot-3: \"#7CC4FF\"\n  shadow-sm: \"0 1px 3px rgba(0,0,0,0.4)\"\n  shadow-md: \"0 8px 30px rgba(0,0,0,0.35)\"\n  shadow-lg: \"0 24px 80px rgba(0,0,0,0.5)\"\n  ok: \"#0A94FF\"\n  error: \"#ef4444\"\n  warn: \"#F56B00\"\n  warn-ink: \"var(--warn)\"\n  ok-ink: \"var(--ok)\"\n  error-ink: \"color-mix(in srgb,var(--error) 92%,var(--ink))\"\n  signal-wash: \"color-mix(in srgb,var(--signal) 8%,var(--surface))\"\n  signal-wash-raised: \"color-mix(in srgb,var(--signal) 8%,var(--surface-raised))\"\n  signal-rim: \"color-mix(in srgb,var(--signal-access) 45%,var(--line))\"\n  surface-selected: \"color-mix(in srgb,var(--ink) 8%,var(--surface-lifted))\"\n  surface-raised-hover: \"color-mix(in srgb,var(--surface-raised) 70%,var(--surface-hover))\"\n  grade-a: \"#0A94FF\"\n  grade-b: \"#36A7FF\"\n  grade-c: \"#a0a0a0\"\n  grade-d: \"#FB7185\"\n  grade-f: \"#ef4444\"\n  grade-a-ink: \"var(--grade-a)\"\n  grade-b-ink: \"var(--grade-b)\"\n  grade-c-ink: \"var(--ink)\"\n  grade-d-ink: \"var(--grade-d)\"\n  grade-f-ink: \"var(--grade-f)\"\n  signal-pos: \"var(--ok)\"\n  error-text: \"#fecaca\"\n  shimmer-1: \"#f1f7ff\"\n  shimmer-2: \"#e1effe\"\n  shimmer-3: \"#0286e9\"\n  shimmer-4: \"#7cbafd\"\n  shimmer-5: \"#d3e7fe\"\n  surface-gradient: \"linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.012))\"\n  surface-card-gradient: \"linear-gradient(135deg,#121216 0%,var(--surface) 100%)\"\n  inner-light: \"inset 0 1px 0 rgba(255,255,255,0.055)\"\n  signal-glow: \"0 0 60px rgba(54,167,255,0.18),0 0 24px rgba(54,167,255,0.28)\"\n  signal-gradient: \"linear-gradient(135deg,#0A94FF,#0A94FF 35%,#2CEBCA)\"\n  ink-soft: \"var(--muted-dim)\"\n  surface-2: \"var(--surface-raised)\"\n  rim: \"linear-gradient(180deg,rgb(255 255 255/0.14),rgb(255 255 255/0.05) 38%,rgb(255 255 255/0.03))\"\n  rim-hot: \"linear-gradient(180deg,rgb(255 255 255/0.24),rgb(255 255 255/0.08) 38%,rgb(255 255 255/0.05))\"\n  specular: \"inset 0 1px 0 rgb(255 255 255/0.085)\"\n  elev-1: \"0 1px 1px rgb(0 0 0/0.3),0 2px 4px rgb(0 0 0/0.22)\"\n  elev-2: \"0 1px 1px rgb(0 0 0/0.28),0 4px 8px -2px rgb(0 0 0/0.3),0 12px 24px -8px rgb(0 0 0/0.36)\"\n  elev-3: \"0 2px 2px rgb(0 0 0/0.26),0 8px 16px -4px rgb(0 0 0/0.32),0 24px 48px -12px rgb(0 0 0/0.42),0 48px 96px -32px rgb(0 0 0/0.55)\"\n  elev-4: \"0 2px 4px rgb(0 0 0/0.3),0 16px 32px -8px rgb(0 0 0/0.4),0 40px 80px -16px rgb(0 0 0/0.5),0 80px 140px -40px rgb(0 0 0/0.6)\"\n  floor-pool: \"radial-gradient(closest-side,oklch(0.55 0.2 251/0.16),transparent)\"\n  glow-signal: \"0 18px 44px -26px var(--signal-light)\"\n  lv-glass-ring: \"rgba(255,255,255,0.09)\"\n  lv-glass-edge: \"rgba(255,255,255,0.07)\"\n  lv-glass-shadow: \"0 44px 110px -44px rgba(0,0,0,0.85),0 14px 36px -16px rgba(0,0,0,0.55)\"\n  lv-sheen: \"rgba(255,255,255,0.3)\"\n  lv-well: \"rgba(255,255,255,0.035)\"\n  lv-well-line: \"rgba(255,255,255,0.1)\"\n  lv-pass-a: \"#36A7FF\"\n  lv-pass-b: \"#0A94FF\"\n  lv-pass-glow: \"rgba(54,167,255,0.55)\"\n  lv-warn-a: \"#FD823E\"\n  lv-warn-b: \"#F56B00\"\n  lv-fail-a: \"#ff5553\"\n  lv-fail-b: \"#ef4444\"\n  lv-hatch: \"rgba(255,255,255,0.2)\"\n  lv-head: \"#36A7FF\"\n  lv-head-ink: \"#010102\"\n  lv-ink-accent: \"var(--signal-access)\"\nrounded:\n  xs: 2px\n  md: 8px\n  sm: 4px\n  lg: 12px\n  xl: 16px\n  full: 9999px\nspacing:\n  0: 0\n  1: 0.0625rem\n  2: 0.125rem\n  3: 0.1875rem\n  4: 0.25rem\n  5: 0.3125rem\n  6: 0.375rem\n  7: 0.4375rem\n  8: 0.5rem\n  9: 0.5625rem\n  10: 0.625rem\n  11: 0.6875rem\n  12: 0.75rem\n  13: 0.8125rem\n  14: 0.875rem\n  15: 0.9375rem\n  16: 1rem\n  17: 1.0625rem\n  18: 1.125rem\n  19: 1.1875rem\n  20: 1.25rem\n  21: 1.3125rem\n  22: 1.375rem\n  24: 1.5rem\n  28: 1.75rem\n  32: 2rem\n  35: 2.1875rem\n  36: 2.25rem\n  40: 2.5rem\n  44: 2.75rem\n  48: 3rem\n  56: 3.5rem\n  64: 4rem\n  72: 4.5rem\n  88: 5.5rem\n  96: 6rem\n  104: 6.5rem\n  112: 7rem\n  144: 9rem\n  fine-02: 0.02rem\n  fine-10: 0.1rem\n  fine-12: 0.12rem\n  fine-15: 0.15rem\n  fine-20: 0.2rem\n  fine-30: 0.3rem\n  fine-32: 0.32rem\n  fine-35: 0.35rem\n  fine-40: 0.4rem\n  fine-42: 0.42rem\n  fine-45: 0.45rem\n  fine-55: 0.55rem\n  fine-60: 0.6rem\n  fine-65: 0.65rem\n  fine-68: 0.68rem\n  fine-70: 0.7rem\n  fine-80: 0.8rem\n  fine-85: 0.85rem\n  fine-95: 0.95rem\n  fine-110: 1.1rem\n  fine-120: 1.2rem\n  fine-130: 1.3rem\n  fine-135: 1.35rem\n  fine-140: 1.4rem\n  fine-220: 2.2rem\n  fine-03: 0.03rem\n  fine-05: 0.05rem\n  fine-22: 0.22rem\n  fine-34: 0.34rem\n  fine-105: 1.05rem\n  fine-115: 1.15rem\n  fine-160: 1.6rem\n  fine-28: 0.28rem\n  fine-90: 0.9rem\ncomponents:\n  button:\n    backgroundColor: \"{colors.signal}\"\n    textColor: \"{colors.ink}\"\n    rounded: \"{rounded.md}\"\n    padding: \"{spacing.0}\"\n---\n\n## Overview\n\nDesign system extracted from https://www.designesy.org/ by Designesy Guardrails.\n287 design tokens detected in :root custom properties. This file gives AI agents a persistent understanding of the system (colors, typography, spacing, shapes, and component patterns) so generated UI stays on-brand.\n\n## Colors\n\nThe palette has 92 color tokens. Use these via `var(--<name>)` instead of raw hex values.\n\n- **ink** (`#f5f5f7`): design token for ink.\n- **muted** (`#a0a0a0`): design token for muted.\n- **muted-dim** (`#848790`): design token for muted dim.\n- **paper** (`#010102`): design token for paper.\n- **surface** (`#0a0a0c`): design token for surface.\n- **surface-raised** (`#121216`): design token for surface raised.\n- **surface-lifted** (`#16161b`): design token for surface lifted.\n- **surface-soft** (`var(--surface)`): design token for surface soft.\n- **surface-hover** (`var(--surface-raised)`): design token for surface hover.\n- **line** (`rgba(255,255,255,0.12)`): design token for line.\n- **line-strong** (`rgba(255,255,255,0.22)`): design token for line strong.\n- **line-faint** (`rgba(255,255,255,0.06)`): design token for line faint.\n- **signal** (`#0A94FF`): design token for signal.\n- **signal-light** (`#36A7FF`): design token for signal light.\n- **signal-access** (`#0A94FF`): design token for signal access.\n- **signal-text** (`var(--signal-access)`): design token for signal text.\n- **signal-deep** (`#016ABB`): design token for signal deep.\n- **signal-dim** (`rgba(10,148,255,0.14)`): design token for signal dim.\n- **signal-teal** (`#2CEBCA`): design token for signal teal.\n- **paper-on-signal** (`#010102`): design token for paper on signal.\n- **paper-white** (`#FFFFFF`): design token for paper white.\n- **activation** (`#F56B00`): design token for activation.\n- **activation-ink** (`var(--activation)`): design token for activation ink.\n- **on-action** (`#010102`): design token for on action.\n- **action-pressed** (`#087ED9`): design token for action pressed.\n- **field-dot-1** (`#0A94FF`): design token for field dot 1.\n- **field-dot-2** (`#36A7FF`): design token for field dot 2.\n- **field-dot-3** (`#7CC4FF`): design token for field dot 3.\n- **shadow-sm** (`0 1px 3px rgba(0,0,0,0.4)`): design token for shadow sm.\n- **shadow-md** (`0 8px 30px rgba(0,0,0,0.35)`): design token for shadow md.\n- **shadow-lg** (`0 24px 80px rgba(0,0,0,0.5)`): design token for shadow lg.\n- **ok** (`#0A94FF`): design token for ok.\n- **error** (`#ef4444`): design token for error.\n- **warn** (`#F56B00`): design token for warn.\n- **warn-ink** (`var(--warn)`): design token for warn ink.\n- **ok-ink** (`var(--ok)`): design token for ok ink.\n- **error-ink** (`color-mix(in srgb,var(--error) 92%,var(--ink))`): design token for error ink.\n- **signal-wash** (`color-mix(in srgb,var(--signal) 8%,var(--surface))`): design token for signal wash.\n- **signal-wash-raised** (`color-mix(in srgb,var(--signal) 8%,var(--surface-raised))`): design token for signal wash raised.\n- **signal-rim** (`color-mix(in srgb,var(--signal-access) 45%,var(--line))`): design token for signal rim.\n- **surface-selected** (`color-mix(in srgb,var(--ink) 8%,var(--surface-lifted))`): design token for surface selected.\n- **surface-raised-hover** (`color-mix(in srgb,var(--surface-raised) 70%,var(--surface-hover))`): design token for surface raised hover.\n- **grade-a** (`#0A94FF`): design token for grade a.\n- **grade-b** (`#36A7FF`): design token for grade b.\n- **grade-c** (`#a0a0a0`): design token for grade c.\n- **grade-d** (`#FB7185`): design token for grade d.\n- **grade-f** (`#ef4444`): design token for grade f.\n- **grade-a-ink** (`var(--grade-a)`): design token for grade a ink.\n- **grade-b-ink** (`var(--grade-b)`): design token for grade b ink.\n- **grade-c-ink** (`var(--ink)`): design token for grade c ink.\n- **grade-d-ink** (`var(--grade-d)`): design token for grade d ink.\n- **grade-f-ink** (`var(--grade-f)`): design token for grade f ink.\n- **signal-pos** (`var(--ok)`): design token for signal pos.\n- **error-text** (`#fecaca`): design token for error text.\n- **shimmer-1** (`#f1f7ff`): design token for shimmer 1.\n- **shimmer-2** (`#e1effe`): design token for shimmer 2.\n- **shimmer-3** (`#0286e9`): design token for shimmer 3.\n- **shimmer-4** (`#7cbafd`): design token for shimmer 4.\n- **shimmer-5** (`#d3e7fe`): design token for shimmer 5.\n- **surface-gradient** (`linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.012))`): design token for surface gradient.\n- **surface-card-gradient** (`linear-gradient(135deg,#121216 0%,var(--surface) 100%)`): design token for surface card gradient.\n- **inner-light** (`inset 0 1px 0 rgba(255,255,255,0.055)`): design token for inner light.\n- **signal-glow** (`0 0 60px rgba(54,167,255,0.18),0 0 24px rgba(54,167,255,0.28)`): design token for signal glow.\n- **signal-gradient** (`linear-gradient(135deg,#0A94FF,#0A94FF 35%,#2CEBCA)`): design token for signal gradient.\n- **ink-soft** (`var(--muted-dim)`): design token for ink soft.\n- **surface-2** (`var(--surface-raised)`): design token for surface 2.\n- **rim** (`linear-gradient(180deg,rgb(255 255 255/0.14),rgb(255 255 255/0.05) 38%,rgb(255 255 255/0.03))`): design token for rim.\n- **rim-hot** (`linear-gradient(180deg,rgb(255 255 255/0.24),rgb(255 255 255/0.08) 38%,rgb(255 255 255/0.05))`): design token for rim hot.\n- **specular** (`inset 0 1px 0 rgb(255 255 255/0.085)`): design token for specular.\n- **elev-1** (`0 1px 1px rgb(0 0 0/0.3),0 2px 4px rgb(0 0 0/0.22)`): design token for elev 1.\n- **elev-2** (`0 1px 1px rgb(0 0 0/0.28),0 4px 8px -2px rgb(0 0 0/0.3),0 12px 24px -8px rgb(0 0 0/0.36)`): design token for elev 2.\n- **elev-3** (`0 2px 2px rgb(0 0 0/0.26),0 8px 16px -4px rgb(0 0 0/0.32),0 24px 48px -12px rgb(0 0 0/0.42),0 48px 96px -32px rgb(0 0 0/0.55)`): design token for elev 3.\n- **elev-4** (`0 2px 4px rgb(0 0 0/0.3),0 16px 32px -8px rgb(0 0 0/0.4),0 40px 80px -16px rgb(0 0 0/0.5),0 80px 140px -40px rgb(0 0 0/0.6)`): design token for elev 4.\n- **floor-pool** (`radial-gradient(closest-side,oklch(0.55 0.2 251/0.16),transparent)`): design token for floor pool.\n- **glow-signal** (`0 18px 44px -26px var(--signal-light)`): design token for glow signal.\n- **lv-glass-ring** (`rgba(255,255,255,0.09)`): design token for lv glass ring.\n- **lv-glass-edge** (`rgba(255,255,255,0.07)`): design token for lv glass edge.\n- **lv-glass-shadow** (`0 44px 110px -44px rgba(0,0,0,0.85),0 14px 36px -16px rgba(0,0,0,0.55)`): design token for lv glass shadow.\n- **lv-sheen** (`rgba(255,255,255,0.3)`): design token for lv sheen.\n- **lv-well** (`rgba(255,255,255,0.035)`): design token for lv well.\n- **lv-well-line** (`rgba(255,255,255,0.1)`): design token for lv well line.\n- **lv-pass-a** (`#36A7FF`): design token for lv pass a.\n- **lv-pass-b** (`#0A94FF`): design token for lv pass b.\n- **lv-pass-glow** (`rgba(54,167,255,0.55)`): design token for lv pass glow.\n- **lv-warn-a** (`#FD823E`): design token for lv warn a.\n- **lv-warn-b** (`#F56B00`): design token for lv warn b.\n- **lv-fail-a** (`#ff5553`): design token for lv fail a.\n- **lv-fail-b** (`#ef4444`): design token for lv fail b.\n- **lv-hatch** (`rgba(255,255,255,0.2)`): design token for lv hatch.\n- **lv-head** (`#36A7FF`): design token for lv head.\n- **lv-head-ink** (`#010102`): design token for lv head ink.\n- **lv-ink-accent** (`var(--signal-access)`): design token for lv ink accent.\n\n## Layout\n\n73 spacing tokens detected. Use `var(--<spacing-token>)` for padding, margin, and gap instead of raw pixel values.\n\n- **0**: `0`\n- **1**: `0.0625rem`\n- **2**: `0.125rem`\n- **3**: `0.1875rem`\n- **4**: `0.25rem`\n- **5**: `0.3125rem`\n- **6**: `0.375rem`\n- **7**: `0.4375rem`\n- **8**: `0.5rem`\n- **9**: `0.5625rem`\n- **10**: `0.625rem`\n- **11**: `0.6875rem`\n- **12**: `0.75rem`\n- **13**: `0.8125rem`\n- **14**: `0.875rem`\n- **15**: `0.9375rem`\n- **16**: `1rem`\n- **17**: `1.0625rem`\n- **18**: `1.125rem`\n- **19**: `1.1875rem`\n- **20**: `1.25rem`\n- **21**: `1.3125rem`\n- **22**: `1.375rem`\n- **24**: `1.5rem`\n- **28**: `1.75rem`\n- **32**: `2rem`\n- **35**: `2.1875rem`\n- **36**: `2.25rem`\n- **40**: `2.5rem`\n- **44**: `2.75rem`\n- **48**: `3rem`\n- **56**: `3.5rem`\n- **64**: `4rem`\n- **72**: `4.5rem`\n- **88**: `5.5rem`\n- **96**: `6rem`\n- **104**: `6.5rem`\n- **112**: `7rem`\n- **144**: `9rem`\n- **fine-02**: `0.02rem`\n- **fine-10**: `0.1rem`\n- **fine-12**: `0.12rem`\n- **fine-15**: `0.15rem`\n- **fine-20**: `0.2rem`\n- **fine-30**: `0.3rem`\n- **fine-32**: `0.32rem`\n- **fine-35**: `0.35rem`\n- **fine-40**: `0.4rem`\n- **fine-42**: `0.42rem`\n- **fine-45**: `0.45rem`\n- **fine-55**: `0.55rem`\n- **fine-60**: `0.6rem`\n- **fine-65**: `0.65rem`\n- **fine-68**: `0.68rem`\n- **fine-70**: `0.7rem`\n- **fine-80**: `0.8rem`\n- **fine-85**: `0.85rem`\n- **fine-95**: `0.95rem`\n- **fine-110**: `1.1rem`\n- **fine-120**: `1.2rem`\n- **fine-130**: `1.3rem`\n- **fine-135**: `1.35rem`\n- **fine-140**: `1.4rem`\n- **fine-220**: `2.2rem`\n- **fine-03**: `0.03rem`\n- **fine-05**: `0.05rem`\n- **fine-22**: `0.22rem`\n- **fine-34**: `0.34rem`\n- **fine-105**: `1.05rem`\n- **fine-115**: `1.15rem`\n- **fine-160**: `1.6rem`\n- **fine-28**: `0.28rem`\n- **fine-90**: `0.9rem`\n\n## Elevation & Depth\n\n4 shadow tokens detected. Reference elevation via `var(--<shadow-token>)`.\n\n- **--shadow-sm**: `0 1px 3px rgba(0,0,0,0.4)`\n- **--shadow-md**: `0 8px 30px rgba(0,0,0,0.35)`\n- **--shadow-lg**: `0 24px 80px rgba(0,0,0,0.5)`\n- **--lv-glass-shadow**: `0 44px 110px -44px rgba(0,0,0,0.85),0 14px 36px -16px rgba(0,0,0,0.55)`\n\n## Shapes\n\n6 border-radius tokens detected. Use `var(--<radius-token>)` for corners instead of raw pixel values.\n\n- **xs**: `2px`\n- **md**: `8px`\n- **sm**: `4px`\n- **lg**: `12px`\n- **xl**: `16px`\n- **full**: `9999px`\n\n## Components\n\nComponent tokens derived from the design system. These give AI agents the allowed property bindings: which tokens apply to which component props.\n\n- **button**: primary action component. Uses the signal/activation color for background, ink color for text, medium radius, and medium spacing for padding.\n\n## Do's and Don'ts\n\n### Do\n\n- Reference tokens via `var(--<name>)` in all CSS declarations.\n- Add a new token when a new value is needed instead of inlining it.\n- Use the lint config (Stylelint) to enforce token usage in CI.\n- Keep this DESIGN.md alongside the codebase so AI agents read it.\n\n### Don't\n\n- Don't use raw hex colors, magic numbers, or inline values.\n- Don't reference a custom property that is declared nowhere without giving `var()` a fallback.\n- Don't mix off-system fonts: use the declared font tokens.\n- Don't scatter spacing values: use the spacing scale.\n"
+    },
+    "checks": [
+      {
+        "id": "g01",
+        "item": "Token extraction: :root custom properties captured",
+        "category": "tokens",
+        "status": "PASS",
+        "detail": "287 tokens extracted and converted to DTCG format"
+      },
+      {
+        "id": "g02",
+        "item": "Lint config generated: Stylelint rules from token values",
+        "category": "lint",
+        "status": "PASS",
+        "detail": "Stylelint config with 287 token references generated"
+      },
+      {
+        "id": "g03",
+        "item": "Agent rules emitted: AGENTS.md format with token allowlist",
+        "category": "rules",
+        "status": "PASS",
+        "detail": "AGENTS.md rules file generated with 287 token references"
+      },
+      {
+        "id": "g04",
+        "item": "Component contract derived: allowed prop patterns",
+        "category": "contract",
+        "status": "PASS",
+        "detail": "Component contract with patterns derived from 287 tokens"
+      },
+      {
+        "id": "g05",
+        "item": "Anti-patterns documented: what NOT to do",
+        "category": "anti",
+        "status": "PASS",
+        "detail": "811 anti-patterns detected and documented (515 inline colors, 296 magic numbers, 0 fabricated tokens)"
+      },
+      {
+        "id": "g06",
+        "item": "DESIGN.md emitted: the open DESIGN.md format (google-labs-code/design.md)",
+        "category": "designmd",
+        "status": "PASS",
+        "detail": "DESIGN.md generated with YAML front matter + markdown body from 287 tokens"
+      }
+    ]
+  },
+  "designMd": "---\nname: Designesy\nversion: 0.4.10\ndescription: Organization-first design system contract. Deterministic verification, DTCG-aligned tokens, 45 checks (42 automated).\nstandards:\n  - WCAG 2.1 AA\n  - APCA\n  - DTCG 2025.10\n  - EU AI Act Article 50\ncolors:\n  primary: \"{colors.signal}\"\n  ink: \"#f5f5f7\"\n  muted: \"#a0a0a0\"\n  muted-dim: \"#848790\"\n  paper: \"#010102\"\n  surface: \"#0a0a0c\"\n  surface-raised: \"#121216\"\n  surface-lifted: \"#16161b\"\n  signal: \"#0A94FF\"\n  signal-light: \"#36A7FF\"\n  activation: \"#F56B00\"\n  activation-ink: \"{colors.activation}\"\n  signal-access: \"#0A94FF\"\n  signal-text: \"{colors.signal-access}\"\n  paper-on-signal: \"#010102\"\n  paper-white: \"#FFFFFF\"\n  signal-deep: \"#016ABB\"\n  signal-teal: \"#2CEBCA\"\n  action: \"{colors.signal}\"\n  on-action: \"#010102\"\n  action-pressed: \"#087ED9\"\n  ok: \"#0A94FF\"\n  ok-ink: \"{colors.ok}\"\n  warn: \"#F56B00\"\n  warn-ink: \"{colors.warn}\"\n  error: \"#ef4444\"\n  error-ink: \"#EF5252\"\n  grade-a: \"#0A94FF\"\n  grade-b: \"#36A7FF\"\n  grade-c: \"#a0a0a0\"\n  grade-d: \"#FB7185\"\n  grade-f: \"#ef4444\"\n  grade-a-ink: \"{colors.grade-a}\"\n  grade-b-ink: \"{colors.grade-b}\"\n  grade-c-ink: \"{colors.ink}\"\n  grade-d-ink: \"{colors.grade-d}\"\n  grade-f-ink: \"{colors.grade-f}\"\n  signal-pos: \"{colors.ok}\"\n  ok-chip: \"#4CAFFD\"\n  warn-chip: \"#F5944A\"\n  error-chip: \"#F06464\"\n  ok-rim: \"#44ADFF5D\"\n  warn-rim: \"#F78E3C5D\"\n  error-rim: \"#F370705D\"\n  signal-wash: \"#0A151F\"\n  signal-wash-raised: \"#111C29\"\n  signal-rim: \"#29A2FF84\"\n  surface-selected: \"#28282D\"\n  surface-raised-hover: \"#18181CB7\"\n  error-text: \"#fecaca\"\n  amber-notice: \"{colors.warn-ink}\"\n  shimmer-1: \"#f1f7ff\"\n  shimmer-2: \"#e1effe\"\n  shimmer-3: \"#0286e9\"\n  shimmer-4: \"#7cbafd\"\n  shimmer-5: \"#d3e7fe\"\ntypography:\n  h1:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"2.441rem\"\n    fontWeight: 700\n    lineHeight: 1.08\n    letterSpacing: \"-0.02em\"\n  h2:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"1.953rem\"\n    fontWeight: 700\n    lineHeight: 1.08\n    letterSpacing: \"-0.02em\"\n  h3:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"1.563rem\"\n    fontWeight: 700\n    lineHeight: 1.08\n    letterSpacing: \"-0.02em\"\n  lead:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"1.25rem\"\n  body:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"1rem\"\n    lineHeight: 1.55\n  label:\n    fontFamily: \"Atkinson Hyperlegible Mono, ui-monospace, 'SF Mono', 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace\"\n    fontSize: \"0.8rem\"\n  title-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"32px\"\n    fontWeight: 700\n    lineHeight: 1.02\n  title-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"68px\"\n    fontWeight: 700\n    lineHeight: 1.02\n  lede-narrow:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"16.8px\"\n    fontWeight: 400\n    lineHeight: 1.4\n  lede-wide:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"19.2px\"\n    fontWeight: 400\n    lineHeight: 1.4\n  thesis-narrow:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"16.96px\"\n    fontWeight: 400\n    lineHeight: 1.5\n  thesis-wide:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"19.84px\"\n    fontWeight: 400\n    lineHeight: 1.5\n  sub-narrow:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"16px\"\n    fontWeight: 400\n    lineHeight: 1.45\n  sub-wide:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"17.6px\"\n    fontWeight: 400\n    lineHeight: 1.45\n  card-title-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"20.8px\"\n    fontWeight: 700\n    lineHeight: 1.08\n  card-title-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"24.8px\"\n    fontWeight: 700\n    lineHeight: 1.08\n  run-title-narrow:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"20px\"\n    fontWeight: 650\n    lineHeight: 1.25\n  run-title-wide:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"24px\"\n    fontWeight: 650\n    lineHeight: 1.25\n  section-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"30px\"\n    fontWeight: 400\n    lineHeight: 1.08\n  section-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"44px\"\n    fontWeight: 400\n    lineHeight: 1.08\n  home-section-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"32px\"\n    fontWeight: 700\n    lineHeight: 1.08\n  home-section-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"49.6px\"\n    fontWeight: 700\n    lineHeight: 1.08\n  statement-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"40px\"\n    fontWeight: 700\n    lineHeight: 1.08\n  statement-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"72px\"\n    fontWeight: 700\n    lineHeight: 1.08\n  compact-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"25.6px\"\n    fontWeight: 700\n    lineHeight: 1.08\n  compact-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"33.6px\"\n    fontWeight: 700\n    lineHeight: 1.08\n  hero-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"37.6px\"\n    fontWeight: 340\n    lineHeight: 1.02\n  hero-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"78.4px\"\n    fontWeight: 340\n    lineHeight: 1.02\n  hero-phone-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"28px\"\n    fontWeight: 340\n    lineHeight: 1.06\n  hero-phone-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"51.2px\"\n    fontWeight: 340\n    lineHeight: 1.06\n  home-hero-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"41.6px\"\n    fontWeight: 700\n    lineHeight: 1.08\n  home-hero-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"78.4px\"\n    fontWeight: 700\n    lineHeight: 1.08\n  home-hero-phone-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"29.6px\"\n    fontWeight: 700\n    lineHeight: 1.08\n  home-hero-phone-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"41.6px\"\n    fontWeight: 700\n    lineHeight: 1.08\n  panel-title-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"24.8px\"\n    fontWeight: 700\n    lineHeight: 1.1\n  panel-title-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"33.6px\"\n    fontWeight: 700\n    lineHeight: 1.1\n  readout-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"39.06px\"\n    fontWeight: 700\n    lineHeight: 1\n  readout-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"52px\"\n    fontWeight: 700\n    lineHeight: 1\n  console-grade-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"39.06px\"\n    fontWeight: 700\n    lineHeight: 0.9\n  console-grade-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"54.4px\"\n    fontWeight: 700\n    lineHeight: 0.9\n  engine-grade-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"39.06px\"\n    fontWeight: 700\n    lineHeight: 0.9\n  engine-grade-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"57.6px\"\n    fontWeight: 700\n    lineHeight: 0.9\n  figure-narrow:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"40px\"\n    fontWeight: 600\n    lineHeight: 1\n  figure-wide:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"48px\"\n    fontWeight: 600\n    lineHeight: 1\n  fidelity-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"24px\"\n    fontWeight: 700\n    lineHeight: 0.92\n  fidelity-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"68px\"\n    fontWeight: 700\n    lineHeight: 0.92\n  fidelity-null-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"24px\"\n    fontWeight: 700\n    lineHeight: 1.05\n  fidelity-null-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"33.6px\"\n    fontWeight: 700\n    lineHeight: 1.05\n  stat-narrow:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"15px\"\n    fontWeight: 600\n    lineHeight: 1.1\n  stat-wide:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"26px\"\n    fontWeight: 600\n    lineHeight: 1.1\n  stat-solo-narrow:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"24px\"\n    fontWeight: 600\n    lineHeight: 1.1\n  stat-solo-wide:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"26px\"\n    fontWeight: 600\n    lineHeight: 1.1\n  orb-title-narrow:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"36px\"\n    fontWeight: 500\n    lineHeight: 1.08\n  orb-title-wide:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    fontSize: \"56px\"\n    fontWeight: 500\n    lineHeight: 1.08\n  wordmark-narrow:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"38.4px\"\n    fontWeight: 800\n    lineHeight: 1.06\n  wordmark-wide:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"60.8px\"\n    fontWeight: 800\n    lineHeight: 1.06\n  wordmark-demo-narrow:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"28.8px\"\n    fontWeight: 800\n    lineHeight: 1.06\n  wordmark-demo-wide:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"44.8px\"\n    fontWeight: 800\n    lineHeight: 1.06\n  wordmark-hero-narrow:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"51.2px\"\n    fontWeight: 800\n    lineHeight: 1.06\n  wordmark-hero-wide:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    fontSize: \"88px\"\n    fontWeight: 800\n    lineHeight: 1.06\n  leading-step:\n    fontFamily: \"Fraunces, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif\"\n    lineHeight: 1.12\n  leading-segment:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    lineHeight: 1.15\n  leading-tight:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    lineHeight: 1.2\n  leading-compact:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    lineHeight: 1.3\n  leading-card:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    lineHeight: 1.35\n  leading-cell-title:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    lineHeight: 1.38\n  leading-cell-meta:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    lineHeight: 1.42\n  leading-note:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    lineHeight: 1.6\n  leading-reading:\n    fontFamily: \"Schibsted Grotesk, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif\"\n    lineHeight: 1.65\nrounded:\n  xs: \"2px\"\n  default: \"6px\"\n  sm: \"4px\"\n  md: \"8px\"\n  lg: \"12px\"\n  xl: \"16px\"\n  full: \"9999px\"\nspacing:\n  space-0: 0\n  space-1: \"0.0625rem\"\n  space-2: \"0.125rem\"\n  space-3: \"0.1875rem\"\n  space-4: \"0.25rem\"\n  space-5: \"0.3125rem\"\n  space-6: \"0.375rem\"\n  space-7: \"0.4375rem\"\n  space-8: \"0.5rem\"\n  space-9: \"0.5625rem\"\n  space-10: \"0.625rem\"\n  space-11: \"0.6875rem\"\n  space-12: \"0.75rem\"\n  space-13: \"0.8125rem\"\n  space-14: \"0.875rem\"\n  space-15: \"0.9375rem\"\n  space-16: \"1rem\"\n  space-17: \"1.0625rem\"\n  space-18: \"1.125rem\"\n  space-19: \"1.1875rem\"\n  space-20: \"1.25rem\"\n  space-21: \"1.3125rem\"\n  space-22: \"1.375rem\"\n  space-24: \"1.5rem\"\n  space-28: \"1.75rem\"\n  space-32: \"2rem\"\n  space-35: \"2.1875rem\"\n  space-36: \"2.25rem\"\n  space-40: \"2.5rem\"\n  space-44: \"2.75rem\"\n  space-48: \"3rem\"\n  space-56: \"3.5rem\"\n  space-64: \"4rem\"\n  space-72: \"4.5rem\"\n  space-88: \"5.5rem\"\n  space-104: \"6.5rem\"\n  space-112: \"7rem\"\n  space-fine-02: \"0.02rem\"\n  space-fine-10: \"0.1rem\"\n  space-fine-12: \"0.12rem\"\n  space-fine-15: \"0.15rem\"\n  space-fine-20: \"0.2rem\"\n  space-fine-30: \"0.3rem\"\n  space-fine-32: \"0.32rem\"\n  space-fine-35: \"0.35rem\"\n  space-fine-40: \"0.4rem\"\n  space-fine-42: \"0.42rem\"\n  space-fine-45: \"0.45rem\"\n  space-fine-55: \"0.55rem\"\n  space-fine-60: \"0.6rem\"\n  space-fine-65: \"0.65rem\"\n  space-fine-68: \"0.68rem\"\n  space-fine-70: \"0.7rem\"\n  space-fine-80: \"0.8rem\"\n  space-fine-85: \"0.85rem\"\n  space-fine-95: \"0.95rem\"\n  space-fine-110: \"1.1rem\"\n  space-fine-120: \"1.2rem\"\n  space-fine-130: \"1.3rem\"\n  space-fine-135: \"1.35rem\"\n  space-fine-140: \"1.4rem\"\n  space-fine-220: \"2.2rem\"\n  space-fine-03: \"0.03rem\"\n  space-fine-05: \"0.05rem\"\n  space-fine-22: \"0.22rem\"\n  space-fine-34: \"0.34rem\"\n  space-fine-105: \"1.05rem\"\n  space-fine-115: \"1.15rem\"\n  space-fine-160: \"1.6rem\"\n  space-fine-28: \"0.28rem\"\n  space-fine-90: \"0.9rem\"\n  space-96: \"6rem\"\n  space-144: \"9rem\"\n---\n\n# Designesy Design System\n\n## Overview\n\nOrganization-first design system with deterministic verification. The contract is the scoring basis: 42 automated checks extract live CSS, compare :root tokens, run WCAG/APCA contrast math, and score against 14 weighted categories; 3 more are left to a person. No LLM, no vibes.\n\n## Tokens\n\n### Colors\n\nThe front matter at the top of this file holds these colors, the type scale, the radii and the spacing scale as tokens, with the default (dark) theme's values. This table repeats the colors for people, with the light theme's values in the roles. A build check holds the two equal. The front matter's `primary` is the name the format requires for the brand accent: it points at `signal`.\n\n| Token | Value | Role |\n|---|---|---|\n| `color.ink` | `#f5f5f7` | Primary text / foreground |\n| `color.muted` | `#a0a0a0` | Secondary text |\n| `color.muted.dim` | `#848790` | Tertiary / meta text: clears 4.5:1 on paper, surface and raised in dark (on lifted planes the dim tier rides --muted); light #62626C clears 4.5:1 on all four light surfaces |\n| `color.paper` | `#010102` | Page background (light: #F7F7F5 studio mineral) |\n| `color.surface` | `#0a0a0c` | Card / panel base (light: #ffffff) |\n| `color.surface.raised` | `#121216` | Elevated surface (light: #F2F2EE) |\n| `color.surface.lifted` | `#16161b` | Lifted / hover panel (light: #ECECE8) |\n| `color.signal` | `#0A94FF` | Brand accent (internal token name; public products avoid this vocabulary) |\n| `color.signal.light` | `#36A7FF` | Accent hover / focus lift |\n| `color.activation` | `#F56B00` | Activated Orange, the exact RGB inverse of --signal: live moments (a scan running, the live monitor, the activated mark), filled. A warning takes the same hue as --warn, drawn as a ring and never filled. Selection is blue |\n| `color.activation.ink` | `var(--activation)` | Activation used as text: --activation on dark (6.94:1 on paper, 6.00:1 on lifted); on light #B04D00 (5.20:1 on paper, 4.56:1 on lifted). Light --activation itself (#F56B00, 3.01:1 on white) is for fills only |\n| `color.signal.access` | `#0A94FF · light: #016ABB` | Accessible signal: text, links and focus. Dark is Azure itself (5.75:1 or more on every dark surface); light is Deep Azure #016ABB (4.71 to 5.55:1 on the four light surfaces) |\n| `color.signal.text` | `var(--signal-access)` | Signal used as text: --signal-access in both themes. --signal itself is a fill; on light it is 3.14:1 on white and never text |\n| `color.paper.on.signal` | `#010102` | Text on an Azure fill, and only that: ink, 6.65:1 on Azure. White on Azure is 3.14:1 and is not used |\n| `color.paper.white` | `#FFFFFF` | The constant white, the same in both themes: the dark increase-contrast ink, text on red fills (5.56:1 on #ca2323), shimmer and shine highlights |\n| `color.signal.deep` | `#016ABB` | Deep Azure: Azure's own 251° hue, darker. Links, focus and selected states on light surfaces (4.71 to 5.55:1 on all four). Never a button fill |\n| `color.signal.teal` | `#2CEBCA` | Gradient end only (Azure to Teal, on black or white). Never a standalone colour, never behind body text, never paired with the activation colour |\n| `color.action` | `var(--signal) · light: #0A94FF` | Primary action fill: Azure in both themes |\n| `color.on.action` | `#010102` | Primary action label: ink on --action, 6.65:1 in both themes |\n| `color.action.pressed` | `#087ED9` | Primary action pressed fill, and the light-theme hover: --on-action on it is 4.96:1 |\n| `color.ok` | `#0A94FF` | Verification status: pass, the colour of grade A (light #016ABB, grade A's light fill). Status colour sits on the mark (dot, lamp, rim, bar); the words pass, warn and fail are ink |\n| `color.ok.ink` | `var(--ok)` | Pass status used as text: --ok on dark (6.65:1 on paper, 5.75:1 on lifted); on light, grade A's letter #005AA0 (6.59:1 on paper, 5.97:1 on lifted). Light --ok itself (#016ABB, 4.69:1 on lifted) is for icons, dots, bars and tints |\n| `color.warn` | `#F56B00` | Verification status: warn, drawn as an unfilled ring (Activated Orange; a filled Orange means live). Light #B04D00, the ember ink (4.54:1 on lifted), because Activated Orange is under 3:1 on light |\n| `color.warn.ink` | `var(--warn)` | Warn used as text: --warn on dark (6.94:1 on paper, 6.00:1 on lifted); on light, --warn mixed 88% with --ink in oklab (#9c4710, 5.89:1 on paper, 5.34:1 on lifted, 4.55:1 on its own 12% tint) |\n| `color.error` | `#ef4444` | Verification status: fail, the red of grade F in both themes (light #dc2626) |\n| `color.error.ink` | `color-mix(in srgb, var(--error) 92%, var(--ink))` | Fail status used as text: on dark, --error with 8% of --ink (#ef5252, 5.96:1 on paper, 5.15:1 on lifted, 4.57:1 on its own 12% tint); on light, --error mixed 70% toward --ink in oklab (#9e2c29, 6.88:1 on paper, 6.23:1 on lifted). Light --error itself (#dc2626, 4.08:1 on lifted) is for icons, dots, bars and tints, never text |\n| `color.grade.a` | `#0A94FF` | Grade scale A (≥90%): Azure. Score emblem, constellation, badge; pass marks share it. Light #016ABB (4.69:1 on lifted), because Azure is under 3:1 on light |\n| `color.grade.b` | `#36A7FF` | Grade scale B (≥80%): Light Azure, score emblem arc. Light #058ce2 (3.03:1 on lifted) |\n| `color.grade.c` | `#a0a0a0` | Grade scale C (≥70%): mid grey, the value of --muted, score emblem arc; its letter is ink. Light #555560 (6.21:1 on lifted) |\n| `color.grade.d` | `#FB7185` | Grade scale D (≥60%): rose, score emblem arc (light #C9216C). Off orange, which is the brand's activation colour |\n| `color.grade.f` | `#ef4444` | Grade scale F (<60%): red, score emblem arc |\n| `color.grade.a.ink` | `var(--grade-a)` | Grade A used as text: --grade-a on dark (6.65:1 on paper, 5.75:1 on lifted); light #005AA0 (6.59:1 on paper, 5.97:1 on lifted). Light --grade-a itself (#016ABB) is for arcs, borders and tints |\n| `color.grade.b.ink` | `var(--grade-b)` | Grade B used as text: --grade-b on dark (8.08:1 on paper, 6.98:1 on lifted); light #016ABB (5.18:1 on paper, 4.69:1 on lifted), 0.059 from A's letter in OKLab. Light --grade-b itself (#058ce2, 3.03:1 on lifted) is for arcs, borders and tints |\n| `color.grade.c.ink` | `var(--ink)` | Grade C used as text: ink in both themes (dark 19.16:1 on paper, light #1a1a1e 14.65:1 on lifted). The C letter sits beside its grey fill, never on it |\n| `color.grade.d.ink` | `var(--grade-d)` | Grade D used as text: --grade-d on dark (7.75:1 on paper, 6.70:1 on lifted); light #BE1F67 (5.47:1 on paper, 4.95:1 on lifted). Light --grade-d itself (#C9216C, 4.53:1 on lifted) is for arcs, borders and tints |\n| `color.grade.f.ink` | `var(--grade-f)` | Grade F used as text: --grade-f on dark (5.54:1 on paper, 4.79:1 on lifted); light #CD2323 (5.07:1 on paper, 4.59:1 on lifted). Light --grade-f itself (#dc2626, 4.08:1 on lifted) is for arcs, borders and tints |\n| `color.signal.pos` | `var(--ok)` | Positive signal points in the score breakdown: the pass colour in both themes |\n| `color.ok.chip` | `color-mix(in srgb, var(--ok) 72%, var(--ink))` | Pass and hold chip text, held to 4.5:1 on the chip (dark #4caffd, light #08548f) |\n| `color.warn.chip` | `color-mix(in srgb, var(--warn) 70%, var(--ink))` | Warn chip text (dark #f5944a, light #833e09) |\n| `color.error.chip` | `color-mix(in srgb, var(--error) 82%, var(--ink))` | Fail chip text (dark #f06464, light #b92425) |\n| `color.ok.rim` | `color-mix(in srgb, var(--ok) 28%, var(--line))` | Pass chip edge |\n| `color.warn.rim` | `color-mix(in srgb, var(--warn) 28%, var(--line))` | Warn chip edge |\n| `color.error.rim` | `color-mix(in srgb, var(--error) 28%, var(--line))` | Fail chip edge |\n| `color.signal.wash` | `color-mix(in srgb, var(--signal) 8%, var(--surface))` | Featured surface: an Azure wash on --surface |\n| `color.signal.wash.raised` | `color-mix(in srgb, var(--signal) 8%, var(--surface-raised))` | The same wash on a raised surface (the copied state) |\n| `color.signal.rim` | `color-mix(in srgb, var(--signal-access) 45%, var(--line))` | Featured and copied edge |\n| `color.surface.selected` | `color-mix(in srgb, var(--ink) 8%, var(--surface-lifted))` | The selected tile in a segmented control (dark) |\n| `color.surface.raised.hover` | `color-mix(in srgb, var(--surface-raised) 70%, var(--surface-hover))` | Hover on a raised cell |\n| `color.error.text` | `#fecaca` | Light red-200 for error text on dark error surfaces (14.42:1 on paper); light value is --error-ink (#9e2c29, 7.13:1 on paper) |\n| `color.amber.notice` | `var(--warn-ink)` | The score drawer's remediation heading: the warn text colour in both themes (dark #F56B00, 6.94:1 on paper; light #9c4710, 5.89:1 on paper) |\n| `color.shimmer.1` | `#f1f7ff` | Wordmark shimmer gradient stop 1: decorative animation |\n| `color.shimmer.2` | `#e1effe` | Wordmark shimmer gradient stop 2: decorative animation |\n| `color.shimmer.3` | `#0286e9` | Wordmark shimmer gradient stop 3: decorative animation |\n| `color.shimmer.4` | `#7cbafd` | Wordmark shimmer gradient stop 4: decorative animation |\n| `color.shimmer.5` | `#d3e7fe` | Wordmark shimmer gradient stop 5: decorative animation |\n\n## Typography\n\n- **Root font size:** 16px (never lower: iOS Safari auto-zooms inputs below 16px)\n- **Heading line-height:** 1.08 (tight, deliberate)\n- **Body line-height:** 1.55 (relaxed, confident)\n- **Font smoothing:** antialiased + grayscale (prevents subpixel artifacts on dark backgrounds)\n- **Font synthesis:** none (prevents browser from synthesizing missing weights)\n- **Text wrap:** balance (headings) + pretty (body)\n- **Underline position:** from-font (uses font designer's position, not browser default)\n- **Skip ink:** auto (underlines skip descenders: g, j, p, q, y)\n- **Tabular nums:** required on numeric displays (scores, counts, prices, timestamps)\n\n## Motion\n\n- **Durations:** 150ms (quick), 250ms (fast), 350ms (medium), 400ms (slow), 600ms (default)\n- **Easing:** cubic-bezier(0.22, 1, 0.36, 1) primary out; cubic-bezier(0.65, 0, 0.35, 1) in-out\n- **Press scale (Takt):** 0.96 cells, 0.985 cards, 0.995 large surfaces: all above 0.95 floor\n- **Reduced motion:** prefers-reduced-motion disables all animations and transitions\n- **No transition:all:** use named properties to avoid layout-thrash\n\n## Acoustic\n\n- **Sound toggle:** aria-pressed + data-audio attribute on html/body\n- **Reduced motion:** prefers-reduced-motion disables entrance loops, parallax, wordmark breath\n\n## Takt\n\n- **Press scale floor:** 0.95 (below reads as a glitch, not a press)\n- **Cell press:** 0.96 (buttons, chips, toggles)\n- **Card press:** 0.985 (cards, rows)\n- **Large surface press:** 0.995 (panels, sheets)\n- **Stagger enter:** animation-delay 60-120ms band\n- **Soften exits:** transition on transform with ease-out\n\n## Verification\n\n- **Checks:** 45 (v01 to v29, v34 to v46, x01 to x03)\n- **Categories:** 14 weighted (cadence 18, accessibility 15, semantic 12, motion 10, copywriting 8, tokens 9, takt 8, poise 7, identity 6, interaction 6, performance 6, responsive 3, security 5, spec 4)\n- **A11y floor:** 60% (accessibility category below 60% caps overall score at C/70)\n- **Standards:** WCAG 2.1 AA + APCA supplementary + DTCG 2025.10 + EU AI Act Art 50\n- **v34 AI-Disclosure:** effective 2026-08-02 (EU AI Act Art 50)\n- **v35 Forced-colors:** Windows HCM / Chrome forced-colors readiness\n\n## Provenance\n\nContract v0.4.10. DTCG 2025.10 aligned. EU AI Act Art 50 check (v34) effective 2026-08-02. Forced-colors readiness (v35) per WCAG 2.2 HCM guidance.\n"
+}
