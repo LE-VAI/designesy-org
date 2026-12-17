@@ -129,6 +129,10 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         env:
           PKG_DIR: ${{ steps.pkg.outputs.dir }}
+          # Tests that read the live site (the guardrails drift check) skip
+          # here, as in CI: a publish is decided by the package's own code,
+          # never by whether the deployed site matches a snapshot.
+          SKIP_LIVE_TESTS: '1'
         run: |
           cd "$PKG_DIR"
           npm test

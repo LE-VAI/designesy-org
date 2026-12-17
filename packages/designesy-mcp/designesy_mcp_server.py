@@ -70,7 +70,7 @@ import zlib
 from typing import Any, Callable
 
 SERVER_NAME = "designesy-mcp-server"
-SERVER_VERSION = "1.13.10"
+SERVER_VERSION = "1.13.11"
 
 # ── Configuration ────────────────────────────────────────────────────────────
 

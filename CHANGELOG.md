@@ -6,6 +6,68 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.13.11] — 2026-12-17
+
+**Release: designesy-mcp 1.13.11 and @designesy/score 0.9.4.** Both
+packages ship what has merged since designesy-mcp 1.13.10 and
+@designesy/score 0.9.3. @designesy/cli 0.3.3 follows once 0.9.4 is on npm,
+because its lockfile must resolve it.
+
+- **@designesy/score 0.9.4.** The engine connects directly and ignores proxy
+  settings (#458), checks one address rule for URL hosts and every lookup
+  answer (#457), and bounds a run's time (#358). Engine 1.5.4 reads the page
+  the site served, decoded (#389). The contract it scores against moves from
+  v0.4.6 to v0.4.10 (#494, #508, #526); no check, weight or verdict changed.
+- **designesy-mcp 1.13.11.** Every offline fetch hop is checked for host and
+  address (#430); offline reads and error bodies stop at 16 MiB (#438); a 308
+  is followed on Python 3.10 and offline page reads end at 8 s (#439);
+  stylesheet hrefs resolve as `new URL` does (#454). The offline engine mirror
+  moves from engine 1.5.3 and contract v0.4.7 to engine 1.5.4 and contract
+  v0.4.10. Monitor alert email is retired (#385, #388), the guardrails file
+  emits DTCG 2025.10 `{ value, unit }` dimensions (#395), and the public
+  leaderboard is withdrawn (#387).
+- **Version notes in the entries below.** Entries written between releases
+  say "designesy-mcp stays 1.13.10": each meant that change did not move the
+  version number. Every server change in this section ships in 1.13.11.
+- **Dependency overrides.** The zod and minimatch overrides (#431) apply when
+  this repository installs; npm does not apply a package's overrides for the
+  people who install it.
+
+**Site changes since 2026-12-02** (no package version moves).
+
+- **Contract v0.4.8, v0.4.9 and v0.4.10.** The studio mineral light ladder
+  (#494), the Obsidian dark ground restored with redundant micro-effects
+  quieted (#508), and the identity v1 status and grade colours (#526): pass
+  takes Azure with grade A, a warning is an Activated Orange ring, fail takes
+  grade F's red, and grades run Azure, Light Azure, grey, rose and red. The
+  live badge recolours for every site that embeds it. Status words are ink
+  with the colour on the mark, warning marks and bars are Orange outlines,
+  one verdict reads in one tone, and the labs live count is an ink dot (#527,
+  #529).
+- **Token export.** /export/dtcg names the activation colour
+  `color.activation.orange`, keeping `color.activation.yellow` as a
+  deprecated alias for contract 0.4.10, and `color.signal.access` exports
+  Azure instead of black (#530).
+- **Pages and features.** Agent plugin bundle, SKILL.md, OpenAPI 3.1 and MCP
+  onboarding (#495); the /benchmarks/slop-off audit and its JSON export
+  (#496), whose provenance now names the contract its engine shipped; the
+  hero console runs once and holds its verdict, with the /brand sting (#509);
+  the Orb's glow pinned at 0, stopped under Pause and labelled third-party
+  (#525); the IndexNow key served from the repository (#512).
+- **Small phones.** Menu labels stay apart (#491); stacked data tables keep
+  numeric cells apart, with a visual-floor guard (#497, #502); long paths,
+  check names, rationales, bars, rails, notes and pills wrap (#514 to #520);
+  the pricing comparison scrolls by keyboard (#521); links, breadcrumbs and
+  the /docs/mcp artifact links get 44px targets (#522, #523); the inspect
+  progress rail fades out with step 4 (#510).
+- **Dependencies.** cross-spawn 7.1.2, minimatch 11.0.13, css-what 8.1.0, and
+  semver 6.3.2 and 7.8.6 in the site (#492, #493, #511, #524).
+- **Gates.** A guardrails drift check compares the live /api/guardrails and
+  /DESIGN.md with a snapshot (#528); the retired-literal gates block the
+  status and grade colours contract v0.4.10 replaced (#531).
+- **Release.** The npm publish skips tests that read the live site, as CI
+  does.
+
 **The score bars have room at phone widths** (the site; no version
 moves). Each row of a score result names a category, draws its score
 as a bar, and prints the number. On a phone the bar got what the name
