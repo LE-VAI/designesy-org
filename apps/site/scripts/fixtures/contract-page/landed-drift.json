@@ -5,7 +5,7 @@
   "ok": true,
   "mode": "own-contract",
   "scope": "own-contract",
-  "contractVersion": "v0.4.9",
+  "contractVersion": "v0.4.10",
   "engineVersion": "1.5.4",
   "score": 70,
   "grade": "C",
@@ -1634,7 +1634,7 @@
   "receipt": {
    "subject": "https://designesy.org/",
    "retrieved_at": "2026-12-14T20:03:28.024Z",
-   "contract_version": "v0.4.9",
+   "contract_version": "v0.4.10",
    "engine_version": "1.5.4",
    "scope": "own-contract",
    "digest": "abe9546b7e0c92b6165514da1efb8cc05a699f7f5437721267356a06777a0ea5",

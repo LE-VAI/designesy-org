@@ -9,14 +9,15 @@ export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const alt = 'Designesy contract score and grade';
 
-// Grade inks on the dark surfaces (identity v1): a data palette
-// that never borrows the brand's colours. Order is the band's, F to A.
+// The dark grade tokens (globals.css --grade-*), each grade its own colour:
+// A Azure, B Light Azure, C mid grey, D rose, F red. Order is the band's,
+// F to A.
 const BANDS = [
   { grade: 'F', color: '#EF4444', span: 2 },
   { grade: 'D', color: '#FB7185', span: 1 },
-  { grade: 'C', color: '#EAB308', span: 1 },
-  { grade: 'B', color: '#84CC16', span: 1 },
-  { grade: 'A', color: '#22C55E', span: 1 },
+  { grade: 'C', color: '#A0A0A0', span: 1 },
+  { grade: 'B', color: '#36A7FF', span: 1 },
+  { grade: 'A', color: '#0A94FF', span: 1 },
 ] as const;
 
 // Mirrors the engine's ScoreResult, but score/grade are nullable: an
@@ -87,7 +88,9 @@ function summary({ pass, fail, warn }: ScoreResult): { lead: string; rest: strin
 function renderScoreCard(siteUrl: string, score: ScoreResult) {
   const grade = score.grade ?? '';
   const band = BANDS.find((b) => b.grade === grade);
-  const gradeColor = band ? band.color : T.muted;
+  // The letter takes its grade's colour, except C, whose letter is ink
+  // beside its grey band (--grade-c-ink).
+  const gradeColor = !band ? T.muted : band.grade === 'C' ? T.ink : band.color;
   const displayUrl = siteUrl.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '').slice(0, 40);
   const reading = scopeLabel(score.scope);
   const { lead, rest } = summary(score);

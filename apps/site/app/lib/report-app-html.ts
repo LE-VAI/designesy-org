@@ -43,11 +43,14 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Designesy Report</title>
 <style>
-  /* Status hues (--ok, --warn, --error) paint the dial and the tints; text in a
-     status uses its --*-ink token. In light the hues are 2.4-3.7:1 on this
-     page's surfaces, so each ink mixes 65% toward --ink in oklab, which holds
-     4.5:1 on every surface here, the soft washes and the status tints
-     included. In dark the hues already do, so the inks are the hues.
+  /* Status hues (--ok, --warn, --error) paint the tints; text in a status
+     uses its --*-ink token. Pass is Azure, a warning Activated Orange (the
+     ember #B04D00 on light) and fail red, as on the site. In light each ink
+     mixes 65% toward --ink in oklab, which holds 4.5:1 on every surface here,
+     the soft washes and the status tints included. In dark the inks are the
+     hues, except fail, which takes 8% of --ink to hold 4.5:1 on its own tint.
+     The grade tokens are the site's (globals.css --grade-*): the dial and the
+     engine cards take the grade's colour, the letter's text its -ink.
      scripts/check-warn-ink.js measures this palette from this file. */
   :root {
     --ink: #1a1a1e;
@@ -59,12 +62,22 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
     --surface-hover: rgba(0,0,0,0.05);
     --line: rgba(0,0,0,0.10);
     --line-strong: rgba(0,0,0,0.18);
-    --ok: #16a34a;
+    --ok: #016ABB;
     --error: #dc2626;
-    --warn: #ca8a04;
+    --warn: #B04D00;
     --ok-ink: color-mix(in oklab, var(--ok) 65%, var(--ink));
     --error-ink: color-mix(in oklab, var(--error) 65%, var(--ink));
     --warn-ink: color-mix(in oklab, var(--warn) 65%, var(--ink));
+    --grade-a: #016ABB;
+    --grade-b: #058ce2;
+    --grade-c: #555560;
+    --grade-d: #C9216C;
+    --grade-f: #dc2626;
+    --grade-a-ink: #005AA0;
+    --grade-b-ink: #016ABB;
+    --grade-c-ink: var(--ink);
+    --grade-d-ink: #BE1F67;
+    --grade-f-ink: #CD2323;
     --radius: 6px;
     --radius-sm: 4px;
     --radius-lg: 12px;
@@ -84,12 +97,22 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
       --surface-hover: rgba(255,255,255,0.06);
       --line: rgba(255,255,255,0.12);
       --line-strong: rgba(255,255,255,0.22);
-      --ok: #4ade80;
-      --error: #f87171;
-      --warn: #facc15;
+      --ok: #0A94FF;
+      --error: #ef4444;
+      --warn: #F56B00;
       --ok-ink: var(--ok);
-      --error-ink: var(--error);
+      --error-ink: color-mix(in srgb, var(--error) 92%, var(--ink));
       --warn-ink: var(--warn);
+      --grade-a: #0A94FF;
+      --grade-b: #36A7FF;
+      --grade-c: #a0a0a0;
+      --grade-d: #FB7185;
+      --grade-f: #ef4444;
+      --grade-a-ink: var(--grade-a);
+      --grade-b-ink: var(--grade-b);
+      --grade-c-ink: var(--ink);
+      --grade-d-ink: var(--grade-d);
+      --grade-f-ink: var(--grade-f);
     }
   }
   * { box-sizing: border-box; }
@@ -235,9 +258,16 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
     state.style.display = 'none';
   }
 
+  // A grade's own token (the site's --grade-*), never a status hue: a B is
+  // Light Azure, not a warning. Anything but A to F reads in --muted.
+  function gradeVar(grade, suffix) {
+    var g = String(grade || '').charAt(0).toLowerCase();
+    return /^[abcdf]$/.test(g) ? 'var(--grade-' + g + suffix + ')' : 'var(--muted)';
+  }
+
   function dial(score, grade) {
     var r = 52, c = 2 * Math.PI * r, offset = c - (score / 100) * c;
-    var fill = score >= 90 ? 'var(--ok)' : score >= 70 ? 'var(--warn)' : 'var(--error)';
+    var fill = gradeVar(grade, '');
     return '<svg class="dial" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Grade ' + grade + ', ' + score + ' percent">' +
       '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="var(--line)" stroke-width="6" />' +
       '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + fill + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + offset + '" transform="rotate(-90 60 60)" style="transition: stroke-dashoffset 0.6s var(--ease)" />' +
@@ -262,7 +292,7 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
         '<p class="engine-fail">' + escapeHtml(result && result.error ? result.error : 'Engine did not return a score') + '</p></div>';
     }
     var s = num(result.score), g = escapeHtml(result.grade);
-    var ink = s >= 90 ? 'var(--ok-ink)' : s >= 70 ? 'var(--warn-ink)' : 'var(--error-ink)';
+    var ink = gradeVar(result.grade, '-ink');
     return '<div class="engine-card"><p class="engine-label">' + label + ' ' + weight + '</p>' +
       '<p class="engine-grade" style="color:' + ink + '">' + g + ' · ' + s + '</p>' +
       '<p class="engine-totals">' + num(result.pass) + ' pass · ' + num(result.warn) + ' warn · ' + num(result.fail) + ' fail of ' + num(result.total) + '</p>' +

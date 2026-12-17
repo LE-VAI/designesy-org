@@ -1,5 +1,5 @@
 /**
- * Designesy design system contract v0.4.9: machine + human source.
+ * Designesy design system contract v0.4.10: machine + human source.
  * Values must match the live site token foundation in globals.css :root.
  * When CSS and this file disagree, the live styles win until revised.
  * v0.1.1 adopts Lab One · Poise interaction rules (adopted 2026-07-12).
@@ -46,6 +46,11 @@
  *   --surface #0a0a0c, --surface-raised #121216, --surface-lifted #16161b)
  *   while retaining --muted-dim #848790 dark and the light studio mineral
  *   surfaces (2026-12-14). No check, weight or verdict changed.
+ * v0.4.10 recolours status and grades to identity v1 (2026-12-16): pass is
+ *   Azure with grade A, a warning is an Activated Orange ring, fail is grade
+ *   F's red, and C is mid grey; no status or grade is yellow, lime or green.
+ *   Four tokens no rendered element used are retired. No check, weight or
+ *   verdict changed.
  */
 
 import {
@@ -59,7 +64,7 @@ import {
 
 export const designSystemContract = {
   id: 'designesy.design-system',
-  version: '0.4.9',
+  version: '0.4.10',
   status: 'public',
   name: 'Designesy design system',
   public_url: 'https://www.designesy.org/contracts/design-system',
@@ -276,7 +281,7 @@ export const designSystemContract = {
     activation: {
       token: '--activation',
       value: '#F56B00',
-      role: 'Activated Orange, the exact RGB inverse of --signal: live moments only (a scan running, the live monitor, the activated mark). Selection is blue',
+      role: 'Activated Orange, the exact RGB inverse of --signal: live moments (a scan running, the live monitor, the activated mark), filled. A warning takes the same hue as --warn, drawn as a ring and never filled. Selection is blue',
     },
     activation_ink: {
       token: '--activation-ink',
@@ -330,48 +335,48 @@ export const designSystemContract = {
     },
     ok: {
       token: '--ok',
-      value: '#4ade80',
-      role: 'Verification status: pass',
+      value: '#0A94FF',
+      role: 'Verification status: pass, the colour of grade A (light #016ABB, grade A\'s light fill). Status colour sits on the mark (dot, lamp, rim, bar); the words pass, warn and fail are ink',
     },
     ok_ink: {
       token: '--ok-ink',
       value: 'var(--ok)',
-      role: 'Pass status used as text: --ok on dark (11.97:1 on paper, 10.35:1 on lifted); on light, --ok mixed 70% toward --ink in oklab (#215f35, 7.38:1 on paper, 6.47:1 on lifted). Light --ok itself (#15803d, 4.26:1 on lifted) is for icons, dots, bars and tints',
+      role: 'Pass status used as text: --ok on dark (6.65:1 on paper, 5.75:1 on lifted); on light, grade A\'s letter #005AA0 (6.59:1 on paper, 5.97:1 on lifted). Light --ok itself (#016ABB, 4.69:1 on lifted) is for icons, dots, bars and tints',
     },
     warn: {
       token: '--warn',
-      value: '#facc15',
-      role: 'Verification status: warn',
+      value: '#F56B00',
+      role: 'Verification status: warn, drawn as an unfilled ring (Activated Orange; a filled Orange means live). Light #B04D00, the ember ink (4.54:1 on lifted), because Activated Orange is under 3:1 on light',
     },
     warn_ink: {
       token: '--warn-ink',
       value: 'var(--warn)',
-      role: 'Warn used as text: --warn on dark (13.62:1 on paper); on light, --warn mixed 70% toward --ink in oklab (#7f5e21, 5.76:1 on paper as painted, 5.06:1 on lifted). Light --warn itself (#b07d04, 3.51:1 on paper) is for icons, dots and tints',
+      role: 'Warn used as text: --warn on dark (6.94:1 on paper, 6.00:1 on lifted); on light, --warn mixed 88% with --ink in oklab (#9c4710, 5.89:1 on paper, 5.34:1 on lifted, 4.55:1 on its own 12% tint)',
     },
     error: {
       token: '--error',
-      value: '#f87171',
-      role: 'Verification status: fail',
+      value: '#ef4444',
+      role: 'Verification status: fail, the red of grade F in both themes (light #dc2626)',
     },
     error_ink: {
       token: '--error-ink',
-      value: 'var(--error)',
-      role: 'Fail status used as text: --error on dark (7.54:1 on paper, 6.52:1 on lifted); on light, --error mixed 70% toward --ink in oklab (#9e2c29, 7.13:1 on paper, 6.26:1 on lifted). Light --error itself (#dc2626, 4.10:1 on lifted) is for icons, dots, bars and tints',
+      value: 'color-mix(in srgb, var(--error) 92%, var(--ink))',
+      role: 'Fail status used as text: on dark, --error with 8% of --ink (#ef5252, 5.96:1 on paper, 5.15:1 on lifted, 4.57:1 on its own 12% tint); on light, --error mixed 70% toward --ink in oklab (#9e2c29, 6.88:1 on paper, 6.23:1 on lifted). Light --error itself (#dc2626, 4.08:1 on lifted) is for icons, dots, bars and tints, never text',
     },
     grade_a: {
       token: '--grade-a',
-      value: '#22c55e',
-      role: 'Grade scale A (≥90%): score emblem, constellation, badge. Distinct from --ok (#4ade80, verification status)',
+      value: '#0A94FF',
+      role: 'Grade scale A (≥90%): Azure. Score emblem, constellation, badge; pass marks share it. Light #016ABB (4.69:1 on lifted), because Azure is under 3:1 on light',
     },
     grade_b: {
       token: '--grade-b',
-      value: '#84cc16',
-      role: 'Grade scale B (≥80%): lime, score emblem arc',
+      value: '#36A7FF',
+      role: 'Grade scale B (≥80%): Light Azure, score emblem arc. Light #058ce2 (3.03:1 on lifted)',
     },
     grade_c: {
       token: '--grade-c',
-      value: '#eab308',
-      role: 'Grade scale C (≥70%): yellow, score emblem arc',
+      value: '#a0a0a0',
+      role: 'Grade scale C (≥70%): mid grey, the value of --muted, score emblem arc; its letter is ink. Light #555560 (6.21:1 on lifted)',
     },
     grade_d: {
       token: '--grade-d',
@@ -386,57 +391,47 @@ export const designSystemContract = {
     grade_a_ink: {
       token: '--grade-a-ink',
       value: 'var(--grade-a)',
-      role: 'Grade A used as text: --grade-a on dark (9.16:1 on paper, 7.91:1 on lifted); light #147839 (5.38:1 on paper, 4.72:1 on lifted). Light --grade-a itself (#15803d, 4.26:1 on lifted) is for arcs, borders and tints',
+      role: 'Grade A used as text: --grade-a on dark (6.65:1 on paper, 5.75:1 on lifted); light #005AA0 (6.59:1 on paper, 5.97:1 on lifted). Light --grade-a itself (#016ABB) is for arcs, borders and tints',
     },
     grade_b_ink: {
       token: '--grade-b-ink',
       value: 'var(--grade-b)',
-      role: 'Grade B used as text: --grade-b on dark (10.56:1 on paper, 9.13:1 on lifted); light #497509 (5.30:1 on paper, 4.65:1 on lifted). Light --grade-b itself (#5D960C, 3.06:1 on lifted) is for arcs, borders and tints',
+      role: 'Grade B used as text: --grade-b on dark (8.08:1 on paper, 6.98:1 on lifted); light #016ABB (5.18:1 on paper, 4.69:1 on lifted), 0.059 from A\'s letter in OKLab. Light --grade-b itself (#058ce2, 3.03:1 on lifted) is for arcs, borders and tints',
     },
     grade_c_ink: {
       token: '--grade-c-ink',
-      value: 'var(--grade-c)',
-      role: 'Grade C used as text: --grade-c on dark (10.88:1 on paper, 9.40:1 on lifted); light #896203 (5.33:1 on paper, 4.68:1 on lifted). Light --grade-c itself (#b07d04, 3.08:1 on lifted) is for arcs, borders and tints',
+      value: 'var(--ink)',
+      role: 'Grade C used as text: ink in both themes (dark 19.16:1 on paper, light #1a1a1e 14.65:1 on lifted). The C letter sits beside its grey fill, never on it',
     },
     grade_d_ink: {
       token: '--grade-d-ink',
       value: 'var(--grade-d)',
-      role: 'Grade D used as text: --grade-d on dark (7.75:1 on paper, 6.70:1 on lifted); light #BE1F67 (5.67:1 on paper, 4.98:1 on lifted, 4.67:1 on its own 12% emblem tint). Light --grade-d itself (#C9216C, 4.55:1 on lifted) is for arcs, borders and tints',
+      role: 'Grade D used as text: --grade-d on dark (7.75:1 on paper, 6.70:1 on lifted); light #BE1F67 (5.47:1 on paper, 4.95:1 on lifted). Light --grade-d itself (#C9216C, 4.53:1 on lifted) is for arcs, borders and tints',
     },
     grade_f_ink: {
       token: '--grade-f-ink',
       value: 'var(--grade-f)',
-      role: 'Grade F used as text: --grade-f on dark (5.54:1 on paper, 4.79:1 on lifted); light #CD2323 (5.26:1 on paper, 4.62:1 on lifted). Light --grade-f itself (#dc2626, 4.10:1 on lifted) is for arcs, borders and tints',
-    },
-    grade_b_light: {
-      token: '--grade-b-light',
-      value: '#a3e635',
-      role: 'Lighter lime for grade-B text on dark surfaces (13.84:1 on paper); light value is --grade-b-ink (#497509, 5.30:1 on paper), because light lime #5D960C is 3.48:1',
-    },
-    grade_d_glow: {
-      token: '--grade-d-glow',
-      value: '#FB7185',
-      role: 'Glow variant for the D-grade emblem and hero proof: the same rose as --grade-d (light #C9216C)',
+      role: 'Grade F used as text: --grade-f on dark (5.54:1 on paper, 4.79:1 on lifted); light #CD2323 (5.07:1 on paper, 4.59:1 on lifted). Light --grade-f itself (#dc2626, 4.08:1 on lifted) is for arcs, borders and tints',
     },
     signal_pos: {
       token: '--signal-pos',
-      value: '#34d399',
-      role: 'Emerald for positive signal points in score breakdown',
+      value: 'var(--ok)',
+      role: 'Positive signal points in the score breakdown: the pass colour in both themes',
     },
     ok_chip: {
       token: '--ok-chip',
       value: 'color-mix(in srgb, var(--ok) 72%, var(--ink))',
-      role: 'Pass and hold chip text, held to 4.5:1 on the chip',
+      role: 'Pass and hold chip text, held to 4.5:1 on the chip (dark #4caffd, light #08548f)',
     },
     warn_chip: {
       token: '--warn-chip',
       value: 'color-mix(in srgb, var(--warn) 70%, var(--ink))',
-      role: 'Warn chip text',
+      role: 'Warn chip text (dark #f5944a, light #833e09)',
     },
     error_chip: {
       token: '--error-chip',
       value: 'color-mix(in srgb, var(--error) 82%, var(--ink))',
-      role: 'Fail chip text',
+      role: 'Fail chip text (dark #f06464, light #b92425)',
     },
     ok_rim: {
       token: '--ok-rim',
@@ -485,8 +480,8 @@ export const designSystemContract = {
     },
     amber_notice: {
       token: '--amber-notice',
-      value: '#c9a227',
-      role: 'Amber for score-drawer remediation heading: contract-restrained (8.62:1 on paper); light value is --warn-ink (#7f5e21, 5.76:1 on paper), because light amber #b07d04 is 3.51:1',
+      value: 'var(--warn-ink)',
+      role: 'The score drawer\'s remediation heading: the warn text colour in both themes (dark #F56B00, 6.94:1 on paper; light #9c4710, 5.89:1 on paper)',
     },
     shimmer_1: {
       token: '--shimmer-1',
@@ -747,10 +742,10 @@ export const designSystemContract = {
       lv_pass_a: { token: '--lv-pass-a', value: '#36A7FF', role: 'Pass fill, light stop (both themes)' },
       lv_pass_b: { token: '--lv-pass-b', value: '#0A94FF', role: 'Pass fill, deep stop (both themes); ink on the gradient 6.65 to 8.08:1' },
       lv_pass_glow: { token: '--lv-pass-glow', value: 'rgba(54, 167, 255, 0.55) · light: rgba(1, 106, 187, 0.22)', role: 'Pass glow' },
-      lv_warn_a: { token: '--lv-warn-a', value: '#f7c948 · light: #e0a917', role: 'Warn fill, light stop' },
-      lv_warn_b: { token: '--lv-warn-b', value: '#d79a06 · light: #b07d04', role: 'Warn fill, deep stop' },
-      lv_fail_a: { token: '--lv-fail-a', value: '#ff7f7f · light: #ef5b5b', role: 'Fail fill, light stop' },
-      lv_fail_b: { token: '--lv-fail-b', value: '#e0454a · light: #c62828', role: 'Fail fill, deep stop' },
+      lv_warn_a: { token: '--lv-warn-a', value: '#FD823E · light: #F56B00', role: 'Warn, light stop of the Activated Orange pair (the warn lamp itself is a ring in the deep stop)' },
+      lv_warn_b: { token: '--lv-warn-b', value: '#F56B00 · light: #B04D00', role: 'Warn ring and deep stop' },
+      lv_fail_a: { token: '--lv-fail-a', value: '#ff5553 · light: #ee3b36', role: 'Fail fill, light stop' },
+      lv_fail_b: { token: '--lv-fail-b', value: '#ef4444 · light: #dc2626', role: 'Fail fill, deep stop: grade F\'s red' },
       lv_hatch: { token: '--lv-hatch', value: 'rgba(255, 255, 255, 0.2) · light: rgba(0, 25, 51, 0.22)', role: 'Hatching for skipped or person-checked cells: the drawing convention for a different material' },
       lv_head: { token: '--lv-head', value: '#36A7FF · light: #0A94FF', role: 'Inspection highlight: the element outline and tag fill in the inspection demo' },
       lv_head_ink: {
@@ -1303,22 +1298,6 @@ export const designSystemContract = {
         wide: '33.6px',
         selectors: ['engine.css .eg-h2'],
       },
-      metric: {
-        token: '--text-metric',
-        value: 'clamp(2rem, 2rem + 0.9vw, 2.75rem)',
-        role: 'Report hero values',
-        narrow: '32px',
-        wide: '44px',
-        selectors: ['globals.css .report-hero-value'],
-      },
-      report_grade: {
-        token: '--text-report-grade',
-        value: 'clamp(3.5rem, 3.5rem + 1.9vw, 5rem)',
-        role: 'The report hero grade',
-        narrow: '56px',
-        wide: '80px',
-        selectors: ['globals.css .report-hero-grade'],
-      },
       readout: {
         token: '--text-readout',
         value: 'clamp(2.441rem, 1.5rem + 2.5vw, 3.25rem)',
@@ -1859,6 +1838,17 @@ export const designSystemContract = {
       date: '2026-12-14',
       summary:
         'Obsidian dark ground restoration and motion subtraction. Dark surfaces return to the Obsidian ladder (--paper #010102, --surface #0a0a0c, --surface-raised #121216, --surface-lifted #16161b) while keeping dark --muted-dim #848790 (clearing 4.5:1 across all four dark planes) and the light studio mineral ladder (#F7F7F5 to #ECECE8). The fixed radial hero wash and matching topbar wash are removed so pages sit cleanly on the base ground. Secondary micro-effects (primary hover outer halo, button pseudo-element ring and sweep, nav link underline pseudo-element, card tap shake, and bouncy check scale) are removed or quieted to a 0.95 entry. No check, weight or verdict changed.',
+      evidence: [
+        'https://www.designesy.org/contracts/design-system.json',
+        'https://www.designesy.org/DESIGN.md',
+        'https://www.designesy.org/changelog',
+      ],
+    },
+    {
+      version: '0.4.10',
+      date: '2026-12-16',
+      summary:
+        'Status and grade colours follow identity v1, and no status or grade is yellow, lime or green. Pass takes Azure #0A94FF with grade A (light #016ABB, text #005AA0); a warning is an Activated Orange #F56B00 ring, the ember #B04D00 on light, and a filled Orange still means live; fail is grade F\'s red #ef4444 in dark. Grades run A Azure, B Light Azure #36A7FF (light #058ce2), C mid grey with an ink letter, D rose and F red. Status words pass, warn and fail on the engine pages are ink, with the colour on the lamp. The live badge letters and the shields colours recolour for every site that embeds them. --grade-b-light, --grade-d-glow, --text-metric and --text-report-grade, which no rendered element used, are retired. No check, weight or verdict changed.',
       evidence: [
         'https://www.designesy.org/contracts/design-system.json',
         'https://www.designesy.org/DESIGN.md',

@@ -312,6 +312,9 @@
 .eg-inst-verdict[data-grade="c"] { --vc-hue: var(--grade-c); }
 .eg-inst-verdict[data-grade="d"] { --vc-hue: var(--grade-d); }
 .eg-inst-verdict[data-grade="f"] { --vc-hue: var(--grade-f); }
+/* C is the scale's neutral grey: its verdict lands without a light, so a
+   middling score never glows brighter than an A. */
+.eg-inst-verdict[data-grade="c"] { box-shadow: none; }
 
 /* 1950ms = 150 in + 1200 hold + 600 decay. */
 .eg-inst:is([data-phase="done"], [data-phase="error"]) > .eg-inst-verdict:is([data-band], [data-grade]) {
@@ -518,8 +521,8 @@
 }
 
 /* A finished run is a confirmed fact, so the LED becomes the check glyph the
-   site uses for one, not a coloured dot: the green it took
-   was grade A's, and orange is only for something happening now. */
+   site uses for one, not a coloured dot: a status colour would read as a
+   grade, and orange is only for something happening now. */
 .eg-inst[data-phase="done"] .eg-dot {
   width: auto;
   height: auto;
@@ -801,10 +804,14 @@
   box-shadow: 0 0 0 1px var(--signal-access), inset 0 1px 0 var(--lv-shine), 0 0 12px -3px var(--lv-pass-glow);
 }
 
+/* A warning is an unfilled Orange ring, so shape tells it from a filled
+   pass or fail, Azure leads, and a filled Orange still only means live. The
+   ring is --lv-warn-b: #F56B00 on dark (6.00:1 at the lowest) and the ember
+   #B04D00 on light (4.54:1 at the lowest). */
 [data-status="WARN"] > .eg-cell-top .eg-lamp,
 .eg-lamp[data-status="WARN"] {
-  background: linear-gradient(180deg, var(--lv-warn-a), var(--lv-warn-b));
-  box-shadow: inset 0 0 0 1px var(--lv-warn-b), inset 0 1px 0 var(--lv-shine);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--lv-warn-b);
 }
 
 [data-status="FAIL"] > .eg-cell-top .eg-lamp,
@@ -813,17 +820,13 @@
   box-shadow: inset 0 0 0 1px var(--lv-fail-b), inset 0 1px 0 var(--lv-shine);
 }
 
-/* Light theme: every other status lamp whose fill is under 3:1 on a light
+/* Light theme: a filled status lamp whose fill is under 3:1 on a light
    surface takes a 1px ring of its own ink, as PASS does above (one hue
-   family per status). Measured on paper, surface, raised and lifted: the
-   WARN fill's top stop #e0a917 is 1.81 to 2.13:1, FAIL's #ef5b5b falls to
-   2.82:1 on lifted, and the SKIP/MANUAL hatch is about 1.5:1. The minicells
-   and the scale marker take no ring: each repeats a figure printed beside it. */
-[data-theme="light"] [data-status="WARN"] > .eg-cell-top .eg-lamp,
-[data-theme="light"] .eg-lamp[data-status="WARN"] {
-  box-shadow: 0 0 0 1px var(--warn-ink), inset 0 0 0 1px var(--lv-warn-b), inset 0 1px 0 var(--lv-shine);
-}
-
+   family per status). Measured on paper, surface, raised and lifted: FAIL's
+   fill clears 3:1 (its top stop #ee3b36 is 3.34:1 at the lowest) and keeps
+   its ring so the filled lamps match; the SKIP/MANUAL hatch is about 1.5:1.
+   The WARN ring needs none: it is already the ember ink. The minicells and the scale marker take no ring:
+   each repeats a figure printed beside it. */
 [data-theme="light"] [data-status="FAIL"] > .eg-cell-top .eg-lamp,
 [data-theme="light"] .eg-lamp[data-status="FAIL"] {
   box-shadow: 0 0 0 1px var(--error-ink), inset 0 0 0 1px var(--lv-fail-b), inset 0 1px 0 var(--lv-shine);
@@ -1148,8 +1151,8 @@ html[data-motion="paused"] .eg-ready-chip {
   box-shadow: none;
 }
 
-/* The zone the score lands in takes its grade's colour: a
-   B is lime, not the brand's Azure, and a D is rose, not C's amber. */
+/* The zone the score lands in takes its grade's colour: A Azure, B Light
+   Azure, C grey, D rose, F red. */
 .eg-scale-zone.is-here[data-grade="a"] { background: var(--grade-a); }
 .eg-scale-zone.is-here[data-grade="b"] { background: var(--grade-b); }
 .eg-scale-zone.is-here[data-grade="c"] { background: var(--grade-c); }
@@ -1896,8 +1899,8 @@ html[data-motion="paused"] .eg-ready-chip {
 }
 
 .eg-diff-row[data-status="WARN"] .eg-lamp {
-  background: linear-gradient(180deg, var(--lv-warn-a), var(--lv-warn-b));
-  box-shadow: inset 0 0 0 1px var(--lv-warn-b);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--lv-warn-b);
   transform: none;
 }
 
@@ -2328,8 +2331,8 @@ html[data-motion="paused"] .eg-ready-chip {
 }
 
 .eg-minicell[data-status="WARN"]::before {
-  background: linear-gradient(180deg, var(--lv-warn-a), var(--lv-warn-b));
-  box-shadow: inset 0 0 0 1px var(--lv-warn-b);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--lv-warn-b);
 }
 
 .eg-minicell[data-status="FAIL"]::before {
@@ -2676,7 +2679,7 @@ button.mt-row {
 }
 
 .mt-cell[data-tone="pass"] { background: linear-gradient(180deg, var(--lv-pass-a), var(--lv-pass-b)); box-shadow: inset 0 1px 0 var(--lv-shine); }
-.mt-cell[data-tone="warn"] { background: linear-gradient(180deg, var(--lv-warn-a), var(--lv-warn-b)); box-shadow: inset 0 0 0 1px var(--lv-warn-b); }
+.mt-cell[data-tone="warn"] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--lv-warn-b); }
 .mt-cell[data-tone="fail"] { background: linear-gradient(180deg, var(--lv-fail-a), var(--lv-fail-b)); box-shadow: inset 0 0 0 1px var(--lv-fail-b); }
 
 .eg-legend .mt-cell {
@@ -2861,11 +2864,10 @@ button.mt-row {
   color: var(--muted);
 }
 
-.eg-row[data-status="FAIL"] .eg-row-status { color: var(--error-ink); }
-.eg-row[data-status="WARN"] .eg-row-status { color: var(--warn-ink); }
-/* One hue family per status: PASS reads in the Azure of its
-   lamp, not the green of a score band (80 and up). */
-.eg-row[data-status="PASS"] .eg-row-status { color: var(--signal-access); }
+/* The words PASS, WARN and FAIL are ink: the status colour sits on the
+   row's lamp, so a pass never reads as a link and colour is never the only
+   cue. SKIP and MANUAL stay --muted. */
+.eg-row:is([data-status="PASS"], [data-status="WARN"], [data-status="FAIL"]) .eg-row-status { color: var(--ink); }
 
 .eg-chev {
   margin-top: 0.3rem;

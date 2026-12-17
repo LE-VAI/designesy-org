@@ -24,10 +24,15 @@
   --lv-pass-a: #36A7FF;
   --lv-pass-b: #0A94FF;
   --lv-pass-glow: rgba(54, 167, 255, 0.55);
-  --lv-warn-a: #f7c948;
-  --lv-warn-b: #d79a06;
-  --lv-fail-a: #ff7f7f;
-  --lv-fail-b: #e0454a;
+  /* Status lamps. Pass is Azure (grade A), fail is grade F's red with one
+     lighter stop, and the warn pair is Activated Orange, which paints a
+     ring (a warning mark is never a filled Orange: that is the live flame).
+     Each light stop is the deep stop raised about 0.048 in OKLCH lightness,
+     the step the Azure pair takes. */
+  --lv-warn-a: #FD823E;
+  --lv-warn-b: #F56B00;
+  --lv-fail-a: #ff5553;
+  --lv-fail-b: #ef4444;
   --lv-hatch: rgba(255, 255, 255, 0.2);
   --lv-head: #36A7FF;
   /* Ink for text ON a --lv-head fill: #010102 in both themes, 8.08:1 on
@@ -49,10 +54,10 @@
   --lv-pass-a: #36A7FF;
   --lv-pass-b: #0A94FF;
   --lv-pass-glow: rgba(1, 106, 187, 0.22);
-  --lv-warn-a: #e0a917;
-  --lv-warn-b: #b07d04;
-  --lv-fail-a: #ef5b5b;
-  --lv-fail-b: #c62828;
+  --lv-warn-a: #F56B00;
+  --lv-warn-b: #B04D00;
+  --lv-fail-a: #ee3b36;
+  --lv-fail-b: #dc2626;
   --lv-hatch: rgba(0, 25, 51, 0.22);
   --lv-head: #0A94FF;
   --lv-head-ink: #010102;

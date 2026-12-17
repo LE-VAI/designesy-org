@@ -67,20 +67,21 @@ export const BADGE_GROUND: Record<BadgeTheme, { ground: string; rim: string; ink
 
 /**
  * The grade letter's colour: the theme's --grade-<g>-ink, the grade's text
- * token. Dark -ink equals the dark base; light -ink is the darker text step.
+ * token. Dark -ink equals the dark base, except C, whose letter is ink; light
+ * -ink is the darker text step.
  */
 export const GRADE_INK: Record<BadgeTheme, Record<string, string>> = {
   dark: {
-    A: '#22c55e',
-    B: '#84cc16',
-    C: '#eab308',
+    A: '#0a94ff',
+    B: '#36a7ff',
+    C: '#f5f5f7',
     D: '#fb7185',
     F: '#ef4444',
   },
   light: {
-    A: '#147839',
-    B: '#497509',
-    C: '#896203',
+    A: '#005aa0',
+    B: '#016abb',
+    C: '#1a1a1e',
     D: '#be1f67',
     F: '#cd2323',
   },

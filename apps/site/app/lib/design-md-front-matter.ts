@@ -80,9 +80,7 @@ const WORDMARK = 'labs/poise/poise.css .wordmark-hero';
     rule the contract names for the role, then each rule in `from` in order
     (other rules on the same element, then the one it inherits from, HEADING
     for an h1 to h4 and BODY for anything else), and weight 400 where no rule
-    sets one. A rule is written `<stylesheet under app/> <selector list>`.
-    .report-hero-value and .report-hero-grade sit on no element any page
-    renders, so they inherit from BODY, as any element outside a heading would. */
+    sets one. A rule is written `<stylesheet under app/> <selector list>`. */
 export const FLUID_TYPE: Readonly<Record<string, { family: Stack; weight: number; leading?: string; from: readonly string[] }>> = {
   title: { family: 'display', weight: 700, leading: 'title', from: [HEADING] },
   lede: { family: 'sans', weight: 400, leading: 'lede', from: [BODY] },
@@ -99,8 +97,6 @@ export const FLUID_TYPE: Readonly<Record<string, { family: Stack; weight: number
   'home-hero': { family: 'display', weight: 700, leading: 'heading', from: [HOME_DISPLAY, HEADING] },
   'home-hero-phone': { family: 'display', weight: 700, leading: 'heading', from: [HOME_DISPLAY, HEADING] },
   'panel-title': { family: 'display', weight: 700, leading: 'figure', from: [] },
-  metric: { family: 'sans', weight: 700, leading: 'body', from: [BODY] },
-  'report-grade': { family: 'sans', weight: 800, leading: 'single', from: [BODY] },
   readout: { family: 'display', weight: 700, leading: 'single', from: [] },
   'console-grade': { family: 'display', weight: 700, leading: 'numeral', from: [] },
   'engine-grade': { family: 'display', weight: 700, leading: 'numeral', from: [] },

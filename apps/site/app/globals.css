@@ -211,16 +211,19 @@
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --duration: 0.6s;
 
-  /* Semantic state colors for verification status */
-  --ok: #4ade80;
-  --error: #f87171;
-  --warn: #facc15;
-  /* Warn as TEXT. --warn is a hue for icons, dots, bars and tints. In the
-     light theme it measures 3.51:1 on --paper, under the 4.5:1 that text
-     needs, so text uses --warn-ink, which the light theme mixes toward --ink
-     (the pattern work.css --cs-warn-ink already used). In the dark theme
-     the two are the same. scripts/check-warn-ink.js holds both themes at
-     4.5:1 and keeps text off the bare hue. */
+  /* Semantic state colors for verification status. Pass follows grade A
+     (Azure), fail follows grade F (one red), and a warning is Activated
+     Orange drawn as a ring: status colour sits on the mark (dot, lamp, rim,
+     bar) and the words pass, warn and fail are ink. No status is yellow or
+     green. */
+  --ok: #0A94FF;
+  --error: #ef4444;
+  --warn: #F56B00;
+  /* Warn as TEXT. --warn is a hue for icons, dots, rings, bars and tints;
+     text uses --warn-ink. In the dark theme the two are the same (6.00:1
+     at the lowest, on --surface-lifted); the light theme mixes it toward
+     --ink. scripts/check-warn-ink.js holds both themes at 4.5:1 and keeps
+     text off the bare hue. */
   --warn-ink: var(--warn);
   /* The same rule for the other status hues, the grade hues and
      --activation: each is a mark colour (icon, dot, bar, arc, tint) and its
@@ -229,7 +232,9 @@
      --paper, --surface, --surface-raised and --surface-lifted in both themes,
      and keeps text off the bare hues. */
   --ok-ink: var(--ok);
-  --error-ink: var(--error);
+  /* #ef4444 is 4.79:1 on --surface-lifted but 4.25:1 on its own 12% tint,
+     so fail text takes 8% of --ink (#ef5252, 4.57:1 on the tint). */
+  --error-ink: color-mix(in srgb, var(--error) 92%, var(--ink));
   /* Tints of the tokens above, named once (contract v0.4.7). Each keeps the
      color-mix() its rules wrote inline, so it follows its source tokens into
      the light theme, where the same mixes resolve against the light values.
@@ -251,26 +256,25 @@
   --surface-selected: color-mix(in srgb, var(--ink) 8%, var(--surface-lifted));
   --surface-raised-hover: color-mix(in srgb, var(--surface-raised) 70%, var(--surface-hover));
 
-  /* Grade scale colors — five-band semantics for score/badge/constellation.
-     A=green, B=lime, C=yellow, D=orange, F=red.
-     Distinct from --ok/--warn/--error (which are verification status, not
-     grade). --ok is #4ade80 (lighter green) while --grade-a is #22c55e
-     (more saturated, grade-display green). Both are intentional. */
-  --grade-a: #22c55e;
-  --grade-b: #84cc16;
-  --grade-c: #eab308;
+  /* Grade scale colors: five bands for score, badge and constellation.
+     The scale reads cool, neutral, warm: A Azure, B Light Azure, C mid grey
+     (--muted's value, with its letter in ink), D rose, F red. Each grade
+     colour is its own --grade-* token, written as a hex. Pass marks share
+     A's colour and fail marks share F's. Lowest ratios on the four dark
+     surfaces: A 5.75, B 6.98, C 6.90, D 6.00, F 4.79. */
+  --grade-a: #0A94FF;
+  --grade-b: #36A7FF;
+  --grade-c: #a0a0a0;
   --grade-d: #FB7185;
   --grade-f: #ef4444;
-  --grade-b-light: #a3e635;  /* lighter lime for constellation text on dark */
   --grade-a-ink: var(--grade-a);
   --grade-b-ink: var(--grade-b);
-  --grade-c-ink: var(--grade-c);
+  --grade-c-ink: var(--ink);
   --grade-d-ink: var(--grade-d);
   --grade-f-ink: var(--grade-f);
-  --grade-d-glow: #FB7185;   /* D is rose: the orange is the brand's flame, not a grade */
-  --signal-pos: #34d399;     /* emerald for positive signal points */
+  --signal-pos: var(--ok);   /* positive signal points take pass's colour */
   --error-text: #fecaca;     /* light red-200 for error text on dark error surfaces */
-  --amber-notice: #c9a227;   /* amber for score-drawer remediation heading */
+  --amber-notice: var(--warn-ink); /* the score drawer's remediation heading */
 
   /* Wordmark shimmer gradient stops — decorative animation, not semantic.
      These 6 colors define the light sweep across the wordmark text. */
@@ -342,8 +346,6 @@
   --text-home-hero: clamp(2.6rem, 1rem + 4.5vw, 4.9rem);        /* 41.6 to 78.4px */
   --text-home-hero-phone: clamp(1.85rem, 1.1rem + 3.4vw, 2.6rem); /* 29.6 to 41.6px */
   --text-panel-title: clamp(1.55rem, 1.3rem + 1vw, 2.1rem);     /* 24.8 to 33.6px */
-  --text-metric: clamp(2rem, 2rem + 0.9vw, 2.75rem);            /* 32 to 44px */
-  --text-report-grade: clamp(3.5rem, 3.5rem + 1.9vw, 5rem);     /* 56 to 80px */
   --text-readout: clamp(2.441rem, 1.5rem + 2.5vw, 3.25rem);     /* 39.06 to 52px */
   --text-console-grade: clamp(2.441rem, 1.25rem + 4.5vw, 3.4rem); /* 39.06 to 54.4px */
   --text-engine-grade: clamp(2.441rem, 2.8rem + 1.5vw, 3.6rem); /* 39.06 to 57.6px */
@@ -699,41 +701,39 @@ read-along {
   --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.08);
   --shadow-lg: 0 24px 80px rgba(0, 0, 0, 0.12);
 
-  /* Semantic state colors keep the same hue, slightly adjusted for light bg.
-     --warn/--grade-c darkened from #ca8a04 (2.94:1 on white, fails WCAG 3:1
-     for non-text UI) to #b07d04 (3.63:1 on white, 3.51:1 on --paper) — grade
-     C badges and warn icons are UI components, not decorative. That clears
-     3:1 for UI but not 4.5:1 for text: text in this hue uses --warn-ink.
-     --ok/--grade-a darkened from #16a34a (3.30:1 on white, fails WCAG 4.5:1
-     for text) to #15803d (5.02:1) — used as text color in score results,
-     report counts, check statuses, and grade letters. */
-  --ok: #15803d;
+  /* Semantic state colors, re-lit. Pass takes grade A's light fill and its
+     letter as text; fail keeps grade F's red. The warning ring is the ember
+     ink #B04D00 (4.54:1 at the lowest, on --surface-lifted), because
+     Activated Orange itself is under 3:1 on light. Ember text on its own
+     12% tint is 3.87:1, so --warn-ink mixes 12% of --ink (#9c4710, 4.55:1
+     on the tint). --error is 4.08:1 as text on --surface-lifted, so error
+     text takes --error-ink (#9e2c29, 6.23:1 at the lowest). */
+  --ok: #016ABB;
   --error: #dc2626;
-  --warn: #b07d04;
-  --warn-ink: color-mix(in oklab, var(--warn) 70%, var(--ink));
-  /* --ok and --error pass on --paper (4.85, 4.67) but not on the lifted
-     plane (4.26, 4.10) or on their own tints, so their text mixes too. */
-  --ok-ink: color-mix(in oklab, var(--ok) 70%, var(--ink));
+  --warn: #B04D00;
+  --warn-ink: color-mix(in oklab, var(--warn) 88%, var(--ink));
+  --ok-ink: var(--grade-a-ink);
   --error-ink: color-mix(in oklab, var(--error) 70%, var(--ink));
 
   /* Grade scale colors. Bases are mark colours (arcs, fills, emblems),
      at least 3:1 on all four light surfaces (WCAG 1.4.11); a grade letter or
-     word uses the --grade-*-ink text token, at least 4.6:1 on all four. D is
-     rose: the orange is the brand's flame. */
-  --grade-a: #15803d;
-  --grade-b: #5D960C;
-  --grade-c: #b07d04;
+     word uses the --grade-*-ink text token, at least 4.5:1 on all four.
+     Azure and Light Azure are under 3:1 on light, so A and B take a deep
+     pair on Azure's hue: A fill #016ABB with letter #005AA0, B fill #058ce2
+     (3.03:1 on --surface-lifted) with letter #016ABB. C is --muted's grey
+     with an ink letter. D is rose: the orange is the brand's flame. */
+  --grade-a: #016ABB;
+  --grade-b: #058ce2;
+  --grade-c: #555560;
   --grade-d: #C9216C;
   --grade-f: #dc2626;
-  --grade-a-ink: #147839;
-  --grade-b-ink: #497509;
-  --grade-c-ink: #896203;
+  --grade-a-ink: #005AA0;
+  --grade-b-ink: #016ABB;
+  --grade-c-ink: #1a1a1e;
   --grade-d-ink: #BE1F67;
   --grade-f-ink: #CD2323;
-  /* Three tokens that are only ever text take their ink token in light. */
-  --grade-b-light: var(--grade-b-ink);
-  --grade-d-glow: #C9216C;
-  --signal-pos: #059669;
+  --signal-pos: var(--ok);
+  /* Two tokens that are only ever text take their ink token in light. */
   --error-text: var(--error-ink);
   --amber-notice: var(--warn-ink);
 
@@ -4363,7 +4363,7 @@ dl.definition-side {
    .row-side holds data, never a control. Lines are 12px mono in --muted, 4px
    apart, the first on the title's first baseline. data-state is pass, warn,
    fail or hold: a 6px LED in the state hue and the label in a tint of it
-   (hold is neutral; brand blue is never a state). .row-side-arrow is left
+   (hold is neutral). .row-side-arrow is left
    empty: CSS draws the arrow at the pane's end, --muted at rest, --ink on
    hover. The three row controls (.row-check, .row-copy-badge, .listen-cell)
    are not side data: they sit at the end of the face, on the title's line.
@@ -4491,7 +4491,7 @@ dl.definition-side {
 
 /* A state chip: the check-cell-status vocabulary (uppercase label, 6px LED
    in the full state hue, the label pulled toward ink so it holds 4.5:1 in
-   both themes, a 28% state border). Hold is neutral. No state is brand blue. */
+   both themes, a 28% state border). Hold is neutral. */
 .row-side-chip {
   --row-chip-hue: var(--muted-dim);
   display: inline-flex;
@@ -5972,9 +5972,9 @@ button.check-cell {
 
 /* HOLD is the pass state, in the same hue the verdict chip above it uses
    (.row-side-chip[data-state="pass"]): text pulled 28% toward ink, a 28%
-   state border, and the green LED. It used to be brand blue, so one state
-   carried two hues on one page (round-3 judges, the keyboard reviews).
-   Brand blue stays for interaction only. */
+   state border, and the pass LED. It once took a second hue, so one state
+   carried two hues on one page (round-3 judges, the keyboard reviews); it
+   now shares the chip's. */
 .check-cell-status.is-hold {
   --check-status-hue: var(--ok);
   color: var(--ok-chip);
@@ -6922,7 +6922,7 @@ html[data-motion="paused"] .lab-card:active {
 }
 
 /* The verdict chip is the row region's state chip (.row-side-chip with
-   data-state pass, warn or fail; never brand blue), so a field check reads
+   data-state pass, warn or fail), so a field check reads
    in the one chip vocabulary the related rows under the card use. */
 
 
@@ -7754,8 +7754,7 @@ a.field-card:active {
 }
 
 /* A state read as a neutral chip, never a brand signal: ink text on a line
-   border. The state grammar is "state chips are never brand blue" — the
-   /work index shows "ready for review" as a neutral ink chip, so a page hero
+   border. The /work index shows "ready for review" as a neutral ink chip, so a page hero
    saying the same thing must too (round-3 judge, 2026-10-04). */
 .status-badge--neutral {
   color: var(--ink);
@@ -8893,7 +8892,7 @@ a.lab-card:focus-visible .lab-card-arrow {
 }
 
 .waitlist-status.is-error {
-  border-color: color-mix(in srgb, var(--grade-f) 45%, transparent);
+  border-color: color-mix(in srgb, var(--error) 45%, transparent);
   color: var(--error-text);
 }
 
@@ -9477,15 +9476,15 @@ a.lab-card:focus-visible .lab-card-arrow {
   font-weight: 600;
 }
 
-.score-metric-tile.is-pass { border-color: color-mix(in srgb, var(--grade-a) 20%, transparent); }
+.score-metric-tile.is-pass { border-color: color-mix(in srgb, var(--ok) 20%, transparent); }
 .score-metric-tile.is-pass .score-metric-val { color: var(--ok-ink); }
 .score-metric-tile.is-pass .score-metric-lbl { color: var(--ok-ink); }
 
-.score-metric-tile.is-fail { border-color: color-mix(in srgb, var(--grade-f) 20%, transparent); }
+.score-metric-tile.is-fail { border-color: color-mix(in srgb, var(--error) 20%, transparent); }
 .score-metric-tile.is-fail .score-metric-val { color: var(--error-ink); }
 .score-metric-tile.is-fail .score-metric-lbl { color: var(--error-ink); }
 
-.score-metric-tile.is-warn { border-color: color-mix(in srgb, var(--grade-c) 20%, transparent); }
+.score-metric-tile.is-warn { border-color: color-mix(in srgb, var(--warn) 20%, transparent); }
 .score-metric-tile.is-warn .score-metric-val { color: var(--warn-ink); }
 .score-metric-tile.is-warn .score-metric-lbl { color: var(--warn-ink); }
 
@@ -10014,17 +10013,17 @@ html[data-motion="paused"] .score-check-group::after {
 }
 
 .score-check-group.is-fail .score-check-group-count {
-  background: color-mix(in srgb, var(--grade-f) 15%, transparent);
+  background: color-mix(in srgb, var(--error) 15%, transparent);
   color: var(--error-ink);
 }
 
 .score-check-group.is-warn .score-check-group-count {
-  background: color-mix(in srgb, var(--grade-c) 15%, transparent);
+  background: color-mix(in srgb, var(--warn) 15%, transparent);
   color: var(--warn-ink);
 }
 
 .score-check-group.is-pass .score-check-group-count {
-  background: color-mix(in srgb, var(--grade-a) 15%, transparent);
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
   color: var(--ok-ink);
 }
 
@@ -10112,11 +10111,10 @@ html[data-motion="paused"] .score-check-group::after {
    points (+3, −5) in the state hue: text, never an edge. */
 .score-signals-card {
   --signals-inset: var(--space-16);
-  /* The state hues as TEXT: emerald and red hold 4.5:1 on the dark panel as
-     they are; on the white panel they are pulled toward ink (the
-     .row-side-chip recipe), since #059669 alone measured 3.6:1 there. */
-  --signals-pos-text: var(--signal-pos);
-  --signals-neg-text: var(--error);
+  /* The state hues as TEXT: each status hue's own text token, which holds
+     4.5:1 on every surface in both themes. */
+  --signals-pos-text: var(--ok-ink);
+  --signals-neg-text: var(--error-ink);
   /* Left-align signals panel — data-dense evidence rows expect left
      alignment, not the hero's center inheritance. */
   text-align: left;
@@ -10128,11 +10126,6 @@ html[data-motion="paused"] .score-check-group::after {
   display: flex;
   flex-direction: column;
   gap: 0;
-}
-
-[data-theme="light"] .score-signals-card {
-  --signals-pos-text: color-mix(in srgb, var(--signal-pos) 70%, var(--ink));
-  --signals-neg-text: color-mix(in srgb, var(--error) 82%, var(--ink));
 }
 
 @media (max-width: 560px) {
@@ -10818,8 +10811,8 @@ html[data-motion="paused"] .score-signal-raw > summary::before {
 }
 
 /* Open, the row is a step lighter than the panel (--surface-raised), the
-   drawer reading as part of the row. Brand blue is not a state, so the old
-   signal border and tint are gone, as is the floating shadow. */
+   drawer reading as part of the row. Opening a row is not a state, so the
+   old signal border and tint are gone, as is the floating shadow. */
 .score-card-item.is-expanded {
   background: var(--surface-raised);
 }
@@ -10878,9 +10871,9 @@ html[data-motion="paused"] .score-signal-raw > summary::before {
   text-transform: uppercase;
 }
 
-.score-card-status-pill.is-pass { background: color-mix(in srgb, var(--grade-a) 15%, transparent); color: var(--ok-ink); border: 1px solid color-mix(in srgb, var(--grade-a) 30%, transparent); }
-.score-card-status-pill.is-fail { background: color-mix(in srgb, var(--grade-f) 15%, transparent); color: var(--error-ink); border: 1px solid color-mix(in srgb, var(--grade-f) 30%, transparent); }
-.score-card-status-pill.is-warn { background: color-mix(in srgb, var(--grade-c) 15%, transparent); color: var(--warn-ink); border: 1px solid color-mix(in srgb, var(--grade-c) 30%, transparent); }
+.score-card-status-pill.is-pass { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok-ink); border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent); }
+.score-card-status-pill.is-fail { background: color-mix(in srgb, var(--error) 15%, transparent); color: var(--error-ink); border: 1px solid color-mix(in srgb, var(--error) 30%, transparent); }
+.score-card-status-pill.is-warn { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn-ink); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); }
 .score-card-status-pill.is-skip { background: var(--surface-soft); color: var(--muted); border: 1px solid var(--line); }
 .score-card-status-pill.is-manual { background: var(--surface-soft); color: var(--muted); border: 1px solid var(--line); }
 
@@ -11003,16 +10996,17 @@ html[data-motion="paused"] .score-signal-raw > summary::before {
 }
 
 /* Remediation guidance — shown only for FAIL/WARN. Visually distinct from the
-   technical finding: amber heading (signal for action, not error), left-border
+   technical finding: a heading in the warn text colour (a call to act, not an
+   error), left-border
    treatment to set the "how to fix" block apart from the "what's wrong" block. */
 .score-drawer-remediation-heading {
   margin-top: var(--space-fine-60);
-  color: var(--amber-notice); /* amber — matches OG grade C/D color, contract-restrained */
+  color: var(--amber-notice); /* the warning's text colour */
 }
 
 .score-drawer-remediation {
   padding-left: var(--space-12);
-  border-left: 2px solid rgba(201, 162, 39, 0.35);
+  border-left: 2px solid var(--warn-rim);
   color: var(--ink);
 }
 
@@ -11789,100 +11783,11 @@ html[data-motion="paused"] .pricing-card::after {
   color: var(--muted);
 }
 
-/* --- Report hero --- */
-
-.report-hero {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-40);
-  padding: var(--space-32) 0;
-  border-bottom: 1px solid var(--line-faint);
-  flex-wrap: wrap;
-}
-
-.report-hero-score {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-8);
-  flex-shrink: 0;
-}
-
-.report-hero-grade {
-  font-size: var(--text-report-grade);
-  font-weight: 800;
-  line-height: var(--leading-single);
-  letter-spacing: -0.04em;
-}
-
-.report-hero-number {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-fine-10);
-}
-
-.report-hero-value {
-  font-size: var(--text-metric);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  font-variant-numeric: proportional-nums;
-}
-
-.report-hero-pct {
-  font-size: var(--text-lead);
-  color: var(--muted);
-  font-weight: 400;
-}
-
-.report-hero-meta {
-  flex: 1;
-  min-width: 0;
-}
-
-.report-hero-url {
-  font-size: var(--text-body);
-  font-weight: 600;
-  color: var(--ink);
-  margin-bottom: var(--space-4);
-  word-break: break-all;
-}
-
-.report-hero-contract {
-  font-size: var(--text-label);
-  color: var(--muted);
-  margin-bottom: var(--space-16);
-}
-
-.report-hero-counts {
-  display: flex;
-  gap: var(--space-12);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-12);
-}
-
-.report-count {
-  font-size: var(--text-label);
-  font-weight: 600;
-  padding: var(--space-4) var(--space-fine-65);
-  border-radius: var(--radius-full);
-  font-variant-numeric: tabular-nums;
-}
-
-.report-count--pass { color: var(--ok-ink); background: color-mix(in srgb, var(--ok) 12%, transparent); }
-.report-count--fail { color: var(--error-ink); background: color-mix(in srgb, var(--error) 12%, transparent); }
-.report-count--warn { color: var(--warn-ink); background: color-mix(in srgb, var(--warn) 12%, transparent); }
-.report-count--skip { color: var(--muted); background: var(--surface-soft); }
-.report-count--manual { color: var(--muted); background: var(--surface-soft); }
+/* --- Report floor note --- */
 
 .report-hero-floor {
   font-size: var(--text-label);
   color: var(--warn-ink);
-  margin-top: var(--space-8);
-}
-
-.report-hero-scored {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
   margin-top: var(--space-8);
 }
 
@@ -12236,13 +12141,6 @@ html[data-motion="paused"] .pricing-card::after {
 /* --- Report responsive --- */
 
 @media (max-width: 720px) {
-  .report-hero {
-    flex-direction: column;
-    gap: var(--space-24);
-    align-items: center;
-    text-align: center;
-  }
-
   .report-cat-nav {
     top: 60px;
   }
@@ -12610,14 +12508,14 @@ select {
 
 .score-delta-chip.is-up {
   color: var(--ok-ink);
-  background: color-mix(in srgb, var(--grade-a) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--grade-a) 28%, transparent);
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ok) 28%, transparent);
 }
 
 .score-delta-chip.is-down {
   color: var(--error-ink);
-  background: color-mix(in srgb, var(--grade-f) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--grade-f) 28%, transparent);
+  background: color-mix(in srgb, var(--error) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--error) 28%, transparent);
 }
 
 .score-sparkline {
@@ -12836,10 +12734,10 @@ select {
 :is(.rs-row, .rs-legend i)[data-tone="fail"] { --tone: var(--error); --tone-ink: var(--error-ink); }
 :is(.rs-row, .rs-legend i)[data-tone="none"] { --tone: var(--line-strong); --tone-ink: var(--muted); }
 
-/* Marks hold 3:1 on the light theme too (WCAG 1.4.11). The light --warn is a
-   status colour (not a grade); as a bar it measured 2.62:1 on a selected
-   row's track and 2.81:1 on the plain track, so the mark takes it mixed
-   toward ink (3.29 and 3.52:1). */
+/* Marks hold 3:1 on the light theme too (WCAG 1.4.11). As a bar the old
+   light --warn measured 2.62:1 on a selected row's track, so the mark takes
+   the warn hue mixed 15% toward ink; with the ember #B04D00 the mix only
+   deepens it. */
 [data-theme="light"] :is(.rs-row, .rs-legend i)[data-tone="warn"] { --tone: color-mix(in srgb, var(--warn) 85%, var(--ink)); }
 
 /* A row: name, bar, score; the count line under the name, never a narrow

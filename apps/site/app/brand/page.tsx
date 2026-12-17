@@ -77,14 +77,14 @@ const SWATCHES = [
     name: 'Azure',
     hex: AZURE,
     label: INK,
-    role: "Authority. The mark's dot, primary actions, selection.",
+    role: "Authority. The mark's dot, primary actions, selection, grade A and a pass.",
     pair: `Ink on Azure ${ratio(INK, AZURE)}:1`,
   },
   {
     name: 'Flame',
     hex: FLAME,
     label: INK,
-    role: 'Azure, inverted: 255 minus each channel. Only for things happening now.',
+    role: 'Azure, inverted: 255 minus each channel. Filled, only for things happening now; as a ring, a warning.',
     pair: `Ink on Flame ${ratio(INK, FLAME)}:1`,
   },
   {
@@ -112,14 +112,15 @@ const SWATCHES = [
 
 // Each grade as text on each ground: the dark theme's grade (where the ink
 // token is the base) on ink, and the light theme's --grade-x-ink on white
-// (globals.css, the light block).
+// (globals.css, the light block). C's letter is ink in both themes, so it
+// keeps the stage's own text colour (no inline colour).
 const GRADES = [
-  { letter: 'A', dark: COLORS.grade_a.value, light: '#147839' },
-  { letter: 'B', dark: COLORS.grade_b.value, light: '#497509' },
-  { letter: 'C', dark: COLORS.grade_c.value, light: '#896203' },
+  { letter: 'A', dark: COLORS.grade_a.value, light: '#005AA0' },
+  { letter: 'B', dark: COLORS.grade_b.value, light: '#016ABB' },
+  { letter: 'C', dark: undefined, light: undefined },
   { letter: 'D', dark: COLORS.grade_d.value, light: '#BE1F67' },
   { letter: 'F', dark: COLORS.grade_f.value, light: '#CD2323' },
-].map((g) => ({ ...g, dark: g.dark.toUpperCase(), light: g.light.toUpperCase() }));
+];
 
 // The data specimen is a real reading: this site's own grade, score and
 // measurement date from its seed row, so it can never go stale. It shows
@@ -148,7 +149,7 @@ const DONTS = [
   { title: 'Recolour the dot', body: 'The dot is Azure, or the flame for something live. Never another colour.' },
   { title: 'Crop the dot', body: 'Any crop or frame includes the whole dot. It reaches past the body on the right.' },
   { title: 'Re-type the name', body: 'The logotype is drawn artwork. Never set “designesy.” in a font.' },
-  { title: 'Use the flame for static things', body: 'Orange means happening now: a score running, a live monitor.' },
+  { title: 'Use the flame for static things', body: 'A filled Orange means happening now: a score running, a live monitor. A warning takes it only as a ring.' },
   { title: 'Stretch, rotate or outline', body: 'Scale the lockup proportionally. No effects, shadows or gradients.' },
   { title: 'Put it on noise', body: 'Place the mark on ink, white, or a calm surface with clear space.' },
 ];
@@ -327,9 +328,10 @@ export default function BrandPage() {
               </li>
             ))}
           </ul>
-          <h3 className="brand-subhead">Grades are a separate data palette</h3>
+          <h3 className="brand-subhead">Grades run from Azure to red</h3>
           <p className="brand-fine">
-            Scores use their own five-colour scale in both themes (dark above, light below), and never borrow Azure or
+            Scores use one five-step scale in both themes (dark above, light below). A and B speak in Azure and Light
+            Azure, C is a neutral grey with an ink letter, and D rose and F red keep the alarm end. A grade never takes
             the flame.
           </p>
           <ul className="brand-grades" role="list">
