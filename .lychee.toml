@@ -42,6 +42,12 @@ exclude_path = [
   # the captured page's markup. "Fixing" them would mean editing a recording,
   # which corrupts the very input the parity test depends on.
   "test/fixtures/parity-page\\.json",
+  # Guardrails drift snapshot (2026-12-16): a verbatim capture of the live
+  # /api/guardrails bundle + /DESIGN.md. Its JSON strings carry escaped newlines
+  # right after URLs (e.g. "\n" inside tokens/agentRules text) which lychee reads
+  # as URLs ending in "/n" or "/ndescription" (404s). Recorded test data, not
+  # links we publish — same reasoning as the parity fixture above.
+  "guardrails-drift\\.json",
   # The offline engine's golden fixture (2026-10-08) records what the Python
   # engine must return for crafted inputs, including URLs built to be wrong:
   # an invalid port, a lookalike host, an unresolvable subdomain. They are
