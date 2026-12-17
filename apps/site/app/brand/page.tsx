@@ -12,6 +12,7 @@ import { Lockup, SmallLockup, Wordmark, MARK_BODY, MARK_DOT } from '../lib/brand
 import { BrandIcon, type BrandIconName } from '../lib/brand-icons';
 import { SEED, LEADERBOARD_LAST_SCORED } from '../leaderboard/seed';
 import { BrandSting } from './brand-sting';
+import { themeHex } from './theme-tokens';
 
 /*
   The public brand page: the Ctrl+I story, the logo, the
@@ -19,8 +20,9 @@ import { BrandSting } from './brand-sting';
   a "Please don't" list and the brand kit.
 
   Every value on the page comes from somewhere the site already keeps:
-  the brand colours from the design system contract (which the contract-drift
-  gate holds to globals.css), the logo from the masters' path data in
+  the brand colours from the design system contract, the light-theme colours
+  and the status and grade colours from globals.css itself (theme-tokens.ts
+  reads both theme blocks at build), the logo from the masters' path data in
   brand-logotype.tsx, the icons from brand-icons.tsx, the data line from this
   site's own score record, and the kit's size and file count from the file
   itself. The contrast ratios are computed here, at build, from those values.
@@ -38,8 +40,8 @@ const DEEP_AZURE = COLORS.signal_deep.value.toUpperCase();
 const INK = COLORS.paper.value.toUpperCase();
 /** --paper-white: the constant white. */
 const WHITE = COLORS.paper_white.value.toUpperCase();
-/** Ember: the light theme's --activation-ink (globals.css, the light block). */
-const EMBER = '#B04D00';
+/** Ember: the light theme's --activation-ink. */
+const EMBER = themeHex('--activation-ink', 'light');
 
 function channels(hex: string): [number, number, number] {
   const h = hex.replace('#', '');
@@ -110,17 +112,30 @@ const SWATCHES = [
   },
 ];
 
-// Each grade as text on each ground: the dark theme's grade (where the ink
-// token is the base) on ink, and the light theme's --grade-x-ink on white
-// (globals.css, the light block). C's letter is ink in both themes, so it
-// keeps the stage's own text colour (no inline colour).
-const GRADES = [
-  { letter: 'A', dark: COLORS.grade_a.value, light: '#005AA0' },
-  { letter: 'B', dark: COLORS.grade_b.value, light: '#016ABB' },
-  { letter: 'C', dark: undefined, light: undefined },
-  { letter: 'D', dark: COLORS.grade_d.value, light: '#BE1F67' },
-  { letter: 'F', dark: COLORS.grade_f.value, light: '#CD2323' },
-];
+// Each grade letter in its theme's text token, --grade-<g>-ink, on that
+// theme's specimen ground: ink for dark, white for light. C's letter is the
+// theme's ink. The ratio printed under each letter is measured on that ground.
+const GRADES = (['A', 'B', 'C', 'D', 'F'] as const).map((letter) => {
+  const token = `--grade-${letter.toLowerCase()}-ink`;
+  const dark = themeHex(token, 'dark');
+  const light = themeHex(token, 'light');
+  return { letter, dark, light, darkRatio: ratio(dark, INK), lightRatio: ratio(light, WHITE) };
+});
+
+// Each result's colour sits on a mark beside an ink word: a pass and a fail
+// fill the dot (the colours of A and F), and a warning takes the flame only as
+// a ring, so it never reads as live. The ratio is the mark against its ground.
+const STATUSES = (
+  [
+    { word: 'Pass', token: '--ok', mark: 'dot' },
+    { word: 'Warn', token: '--warn', mark: 'ring' },
+    { word: 'Fail', token: '--error', mark: 'dot' },
+  ] as const
+).map((s) => {
+  const dark = themeHex(s.token, 'dark');
+  const light = themeHex(s.token, 'light');
+  return { ...s, dark, light, darkRatio: ratio(dark, INK), lightRatio: ratio(light, WHITE) };
+});
 
 // The data specimen is a real reading: this site's own grade, score and
 // measurement date from its seed row, so it can never go stale. It shows
@@ -328,22 +343,51 @@ export default function BrandPage() {
               </li>
             ))}
           </ul>
-          <h3 className="brand-subhead">Grades run from Azure to red</h3>
+          <h3 className="brand-subhead">Status and grades</h3>
           <p className="brand-fine">
-            Scores use one five-step scale in both themes (dark above, light below). A and B speak in Azure and Light
+            A result keeps its word in ink and puts the colour on the mark. A pass is Azure, the colour of grade A, and a
+            fail is red, the colour of grade F. A warning takes the flame only as a ring, so it never reads as live.
+          </p>
+          <ul className="brand-statuses" role="list">
+            {STATUSES.map((s) => (
+              <li className="brand-status" key={s.word}>
+                {(['dark', 'light'] as const).map((theme) => (
+                  <span className={`brand-status-cell brand-stage--${theme}`} key={theme}>
+                    <span
+                      className={`brand-status-mark brand-status-mark--${s.mark}`}
+                      style={{ color: theme === 'dark' ? s.dark : s.light }}
+                      aria-hidden="true"
+                    />
+                    <span className="brand-status-word">
+                      {s.word}
+                      <span className="sr-only">, {theme} theme, mark contrast </span>
+                    </span>
+                    <span className="brand-cell-ratio">{theme === 'dark' ? s.darkRatio : s.lightRatio}:1</span>
+                    <span className="sr-only">. </span>
+                  </span>
+                ))}
+              </li>
+            ))}
+          </ul>
+          <p className="brand-fine">
+            Grades use one five-step scale in both themes (dark above, light below). A and B speak in Azure and Light
             Azure, C is a neutral grey with an ink letter, and D rose and F red keep the alarm end. A grade never takes
-            the flame.
+            the flame. Each figure is measured on its own ground, ink or white.
           </p>
           <ul className="brand-grades" role="list">
             {GRADES.map((g) => (
               <li className="brand-grade" key={g.letter}>
                 <span className="brand-grade-cell brand-stage--dark" style={{ color: g.dark }}>
                   {g.letter}
-                  <span className="sr-only">, dark theme</span>
+                  <span className="sr-only">, dark theme, contrast </span>
+                  <span className="brand-cell-ratio">{g.darkRatio}:1</span>
+                  <span className="sr-only">. </span>
                 </span>
                 <span className="brand-grade-cell brand-stage--light" style={{ color: g.light }}>
                   {g.letter}
-                  <span className="sr-only">, light theme</span>
+                  <span className="sr-only">, light theme, contrast </span>
+                  <span className="brand-cell-ratio">{g.lightRatio}:1</span>
+                  <span className="sr-only">. </span>
                 </span>
               </li>
             ))}

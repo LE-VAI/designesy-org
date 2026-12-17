@@ -9,8 +9,9 @@
    (--brand-ink, --brand-white in page.tsx) because they must not follow the
    theme: a lockup "on ink" is on ink in both themes. Cards keep a neutral
    hairline and no coloured edge; orange appears only where the page
-   shows the flame. Nothing on the page moves at rest; interactive specimens
-   play only on explicit user request. */
+   shows the flame, and as the warning ring in the status specimen.
+   Nothing on the page moves at rest; interactive specimens play only on
+   explicit user request. */
 
 /* --- Hero --- */
 
@@ -205,6 +206,7 @@
 .brand-tiles,
 .brand-type,
 .brand-swatches,
+.brand-statuses,
 .brand-grades,
 .brand-icon-grid,
 .brand-donts {
@@ -337,6 +339,65 @@
   display: block;
   padding-block: var(--space-8);
   forced-color-adjust: none;
+}
+
+/* The measured contrast under a letter or a status word: the label size in
+   mono, on its own line, in the cell's own colour. */
+.brand-cell-ratio {
+  display: block;
+  margin-top: var(--space-2);
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+}
+
+/* Pass, warn and fail: the same two-stage cells as the grades, three wide,
+   with the word in the stage's ink and the colour on the mark. */
+.brand-statuses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+  max-width: 32.5rem;
+  margin-bottom: var(--space-16);
+}
+
+.brand-status {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.brand-status-cell {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-12);
+  forced-color-adjust: none;
+}
+
+.brand-status-word {
+  font-weight: 600;
+  line-height: var(--leading-tight);
+}
+
+.brand-status-mark {
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+}
+
+.brand-status-mark--dot {
+  background: currentColor;
+}
+
+.brand-status-mark--ring {
+  box-shadow: inset 0 0 0 2px currentColor;
 }
 
 /* --- Type --- */
