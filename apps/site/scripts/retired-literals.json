@@ -26,11 +26,32 @@
     {
       "hex": "3358e8",
       "why": "old --signal-light blue; the light tint is now #36A7FF"
-    }
+    },
+    { "hex": "facc15", "why": "old dark warn yellow; a warning is now an Activated Orange ring and no status is yellow" },
+    { "hex": "b07d04", "why": "old light warn and grade C ochre; no status or grade is yellow" },
+    { "hex": "ca8a04", "why": "old light warn, earlier step, and the report app's light warn" },
+    { "hex": "eab308", "why": "old dark grade C yellow; C is now mid grey" },
+    { "hex": "896203", "why": "old light grade C letter; C's letter is now ink" },
+    { "hex": "84cc16", "why": "old dark grade B lime; B is now Light Azure" },
+    { "hex": "a3e635", "why": "old --grade-b-light lime, retired with its token" },
+    { "hex": "5d960c", "why": "old light grade B lime; B is now #058ce2" },
+    { "hex": "497509", "why": "old light grade B letter; B's letter is now #016ABB" },
+    { "hex": "22c55e", "why": "old dark grade A green; A is now Azure" },
+    { "hex": "15803d", "why": "old light pass and grade A green; both now follow Azure" },
+    { "hex": "147839", "why": "old light grade A letter; A's letter is now #005AA0" },
+    { "hex": "4ade80", "why": "old dark pass green; pass now follows grade A, Azure" },
+    { "hex": "16a34a", "why": "old light pass green, earlier step, and the report app's light pass" },
+    { "hex": "34d399", "why": "old dark --signal-pos emerald; positive points now take the pass colour" },
+    { "hex": "059669", "why": "old light --signal-pos emerald" },
+    { "hex": "c9a227", "why": "old --amber-notice; the notice heading now takes the warn text colour" },
+    { "hex": "f7c948", "why": "old dark warn lamp, light stop; the warn lamp is now an Orange ring" },
+    { "hex": "d79a06", "why": "old dark warn lamp, deep stop" },
+    { "hex": "e0a917", "why": "old light warn lamp, light stop" }
   ],
   "rgb": [
     { "label": "rgb(1,51,203)", "rgb": [1, 51, 203], "why": "old signal blue, rgb form" },
-    { "label": "rgb(51,88,232)", "rgb": [51, 88, 232], "why": "old --signal-light blue, rgb form" }
+    { "label": "rgb(51,88,232)", "rgb": [51, 88, 232], "why": "old --signal-light blue, rgb form" },
+    { "label": "rgb(201,162,39)", "rgb": [201, 162, 39], "why": "old --amber-notice, rgb form (the score drawer's remediation edge)" }
   ],
   "selfTest": {
     "mustMatch": [
@@ -38,11 +59,15 @@
       "#8aa0ff", "#EA580C", "#fb923c", "#F97316", "rgb(1,51,203)", "rgba(1, 51, 203, 0.14)",
       "rgb(1 51 203 / .42)", "RGB( 1 , 51 , 203 )",
       "#3358e8", "#3358E8", "#3358e866", "rgb(51,88,232)", "rgba(51, 88, 232, 0.06)", "rgb(51 88 232 / .4)",
-      "RGBA( 51 , 88 , 232 , .5)"
+      "RGBA( 51 , 88 , 232 , .5)",
+      "#facc15", "#B07D04", "#ca8a04", "#EAB308", "#896203", "#84cc16ff", "#a3e635", "#5D960C", "#497509",
+      "#22C55E", "#15803d", "#147839", "#4ade80", "#16a34a", "#34d399", "#059669", "#c9a227", "#f7c948",
+      "#D79A06", "#e0a917", "rgba(201, 162, 39, 0.35)"
     ],
     "mustNotMatch": [
       "#0133cb2", "#0133cbab12", "#0A94FF", "#FFC400", "rgb(1,51,2030)", "rgb(11,51,203)", "#fecc3", "#36A7FF",
-      "#3358e81", "#3358e8ab12", "rgb(51,88,2320)", "rgb(151,88,232)", "rgba(54, 167, 255, 0.06)"
+      "#3358e81", "#3358e8ab12", "rgb(51,88,2320)", "rgb(151,88,232)", "rgba(54, 167, 255, 0.06)",
+      "#F56B00", "#B04D00", "#016ABB", "#058ce2", "#a0a0a0", "#facc151", "rgba(201, 162, 390, 0.35)"
     ]
   }
 }

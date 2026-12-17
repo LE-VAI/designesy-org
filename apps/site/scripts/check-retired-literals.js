@@ -55,6 +55,18 @@ const { buildPatterns, selfTest, matchLine } = require('./lib/retired-literals')
  */
 const ALLOWLIST = [
   {
+    file: 'app/api/score/route.ts',
+    includes: 'Found on designesy.org itself: light --warn #b07d04 as text measured 3.51:1',
+    reason:
+      'A finding the engine records as history: the light warn value designesy.org once painted as text, and the contrast it measured. History states what was, so it keeps the old value.',
+  },
+  {
+    file: 'app/home-inspect.css',
+    includes: 'the old #b07d04 mix was',
+    reason:
+      'A comment recording the value a later colour replaced. The rule itself no longer uses it.',
+  },
+  {
     file: 'app/lib/design-system-contract.ts',
     includes: 'Azure #0A94FF replaces #0133cb as --signal',
     reason:
