@@ -38,8 +38,9 @@
  * Explicit, per file and per line, each with its reason: a fixture that
  * proves a gate fails, an adoption_history line, a changelog line. An entry
  * that no longer matches anything fails the gate, so the list cannot outlive
- * the lines it excuses. It is empty: on the day it landed no package shipped
- * a retired literal.
+ * the lines it excuses. On the day it landed no package shipped a retired
+ * literal; its entries are history lines for the status and grade colours
+ * contract v0.4.10 retired.
  *
  * GUARDING THE GUARD
  * Every run also proves, per package, that a retired literal added to a file
@@ -67,7 +68,29 @@ const { buildPatterns, selfTest, matchLine, loadList } = require(
  * Lines allowed to carry a retired literal. `file` is repo-relative with
  * forward slashes; `includes` must appear on the line itself.
  */
-const ALLOWLIST = [];
+const ALLOWLIST = [
+  {
+    file: 'packages/score/src/engine.ts',
+    includes: 'Found on designesy.org itself: light --warn #b07d04 as text measured 3.51:1',
+    reason:
+      'The engine copy of the site finding: the light warn value designesy.org once painted as text, and the contrast it measured. History keeps the old value.',
+  },
+  {
+    file: 'CHANGELOG.md',
+    includes: '**`--live` is retired** (#22c55e,',
+    reason: 'A changelog line: it records the value a retired token held.',
+  },
+  {
+    file: 'CHANGELOG.md',
+    includes: '`#b07d04` on white at 3.63:1) scored 100 / A; it scores 65 / D.',
+    reason: 'A changelog line: it records a measurement taken on the old light warn value.',
+  },
+  {
+    file: 'CHANGELOG.md',
+    includes: 'On designesy.org the light `--warn` #b07d04 painted status words at 3.51:1',
+    reason: 'A changelog line: it records the old light warn value and the contrast it measured.',
+  },
+];
 
 /**
  * Files outside a package directory that publish with it. server.json and
