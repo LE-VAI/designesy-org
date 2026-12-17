@@ -91,14 +91,19 @@ export function parseCssColor(raw: string): DtcgColor | null {
 }
 
 /**
- * /export/dtcg's color parser: parseCssColor, then the export's older
- * unanchored rgba() match, then black. The contract colors it reads are all
- * hex or rgba(), so the fallbacks do not fire on today's contract.
+ * /export/dtcg's color parser. A contract value may carry its light-theme
+ * variant after a middle dot ("#0A94FF · light: #016ABB"); the export
+ * publishes the default-theme part, the text before the dot. That part is
+ * read with parseCssColor, then the export's older unanchored rgba() match.
+ * A value with neither form throws, so the build fails instead of publishing
+ * black: color.signal.access went out as black while the whole string,
+ * light variant included, was parsed.
  */
 export function parseColorValue(value: string): DtcgColor {
-  const parsed = parseCssColor(value);
+  const part = value.split('·')[0].trim();
+  const parsed = parseCssColor(part);
   if (parsed) return parsed;
-  const m = value.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)/);
+  const m = part.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)/);
   if (m) {
     return {
       colorSpace: 'srgb',
@@ -106,7 +111,7 @@ export function parseColorValue(value: string): DtcgColor {
       alpha: m[4] !== undefined ? parseFloat(m[4]) : 1,
     };
   }
-  return { colorSpace: 'srgb', components: [0, 0, 0], alpha: 1 };
+  throw new Error(`/export/dtcg: contract value "${value}" has no color form`);
 }
 
 // ── CSS custom properties to DTCG ─────────────────────────────────────────────
