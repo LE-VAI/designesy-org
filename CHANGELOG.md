@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**@designesy/cli 0.3.3** (npm), released on its own (`cli-v0.3.3`). It
+depends on `@designesy/score` ^0.9.4, so `designesy score` runs engine 1.5.4
+against contract v0.4.10 with the score package's URL and address guards.
+The commands, options and output formats are those of 0.3.2.
+
 ## [1.13.11] — 2026-12-17
 
 **Release: designesy-mcp 1.13.11 and @designesy/score 0.9.4.** Both
