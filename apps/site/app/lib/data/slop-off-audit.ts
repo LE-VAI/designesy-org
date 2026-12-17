@@ -4,11 +4,13 @@
 // Designesy Drift Radar (d01 to d12, scope universal), and Chromium +
 // axe-core 4.12.1 (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa).
 
-import { CONTRACT_VERSION } from '../design-system-contract';
 import { ENGINE_CHECK_COUNT } from '../check-definitions';
 
 export const SLOP_OFF_AUDIT_DATE = '2026-12-06';
-export const SLOP_OFF_AUDIT_CONTRACT = CONTRACT_VERSION;
+/** The contract the measuring engine shipped: npm @designesy/score 0.9.3
+ *  carries v0.4.6. A measurement keeps the version it was taken with; later
+ *  contract versions changed no check, weight or verdict. */
+export const SLOP_OFF_AUDIT_CONTRACT = 'v0.4.6';
 
 export interface ModelAuditRow {
   key: 'juice' | 'astra' | 'opus' | 'gemini' | 'muse';
@@ -228,7 +230,7 @@ export const SLOP_OFF_EXPORT = {
     url_pattern: 'https://tryjuice.ai/slop-off-pages/{brief.id}-{model.key}.html',
   },
   engines: {
-    score: `@designesy/score@0.9.3 (contract ${CONTRACT_VERSION}, scope=universal, ${ENGINE_CHECK_COUNT} checks)`,
+    score: `@designesy/score@0.9.3 (contract ${SLOP_OFF_AUDIT_CONTRACT}, scope=universal, ${ENGINE_CHECK_COUNT} checks)`,
     drift: 'Designesy Drift Radar (d01 to d12, scope=universal)',
     accessibility: 'axe-core@4.12.1 in Chromium (tags: wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa)',
   },
