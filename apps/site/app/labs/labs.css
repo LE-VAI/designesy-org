@@ -122,14 +122,14 @@
   white-space: nowrap;
 }
 
-/* Lit: live, the one brand-blue mark (the count of published labs). Still:
-   a published lab is a resolved state, not a loop. */
+/* The count of published labs: an ink dot. A published lab is a settled
+   state, not a loop, and Azure is the pass colour, so the dot takes no hue. */
 .labs-rack-led {
   flex: 0 0 auto;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--signal-access);
+  background: var(--ink);
 }
 
 /* A field-check outcome is a state, so its LED takes the state token: pass,

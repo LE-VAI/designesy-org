@@ -12757,6 +12757,14 @@ select {
    deepens it. */
 [data-theme="light"] :is(.rs-row, .rs-legend i)[data-tone="warn"] { --tone: color-mix(in srgb, var(--warn) 85%, var(--ink)); }
 
+/* A warning bar is an unfilled Orange outline, as a warning mark is a ring;
+   pass and fail bars stay filled, and a filled Orange still means live. */
+.rs-row[data-tone="warn"] .rs-bar > i,
+.rs-legend i[data-tone="warn"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--tone);
+}
+
 /* A row: name, bar, score; the count line under the name, never a narrow
    fourth column (7 of 14 wrapped there at 1440 in the first mock). */
 .rs-row {

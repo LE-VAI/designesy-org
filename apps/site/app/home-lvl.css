@@ -629,7 +629,8 @@
 }
 
 .vc-tally i.is-pass { background: linear-gradient(180deg, var(--lv-pass-a), var(--lv-pass-b)); }
-.vc-tally i.is-warn { background: linear-gradient(180deg, var(--lv-warn-a), var(--lv-warn-b)); }
+/* A warning swatch is an unfilled Orange outline; a filled Orange means live. */
+.vc-tally i.is-warn { background: transparent; box-shadow: inset 0 0 0 1.5px var(--lv-warn-b); }
 .vc-tally i.is-fail { background: linear-gradient(180deg, var(--lv-fail-a), var(--lv-fail-b)); }
 .vc-tally i.is-ran { background: color-mix(in srgb, var(--ink) 30%, transparent); }
 .vc-tally i.is-manual {
