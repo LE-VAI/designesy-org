@@ -1,8 +1,8 @@
 // Unified Verification Dashboard — the /score power surface.
 //
-// Fires /api/report (score + drift + readiness in parallel, composite grade)
+// Fires /api/report (score + drift + readiness in parallel, combined score)
 // AND /api/guardrails (6-check emitter + bundle) in parallel — one URL,
-// four engines, one composite grade, one tabbed cockpit.
+// four engines, one combined score, one tabbed cockpit.
 //
 // The report API stores the full score JSON (slop, originality, categoryScores)
 // via `await scoreResp.value.json()` — even though its SubEngineResult type
@@ -23,12 +23,26 @@
 'use client';
 
 import { useState, useRef, useMemo, useEffect } from 'react';
+import { BrandIcon } from '../lib/brand-icons';
 import { CopyPrompt } from '../lib/copy-prompt';
 import { EngineBar } from '../lib/engine/command-bar';
-import { Instrument, type EngineBlock } from '../lib/engine/instrument';
+import { useSegmentIndicator } from '../lib/engine/use-segment-indicator';
+import { Instrument, GradeScale, type EngineBlock } from '../lib/engine/instrument';
 import { toOutcomes, type Phase, type RegistryView } from '../lib/engine/types';
 import { CONTRACT_VERSION } from '../lib/design-system-contract';
 import { ENGINE_CHECK_COUNT } from '../lib/check-definitions';
+import { ReviewPrompt } from '../lib/review-prompt';
+import { bringIntoView } from '../lib/engine/bring-into-view';
+import {
+  readEvidence,
+  categoryLabel,
+  fmtScore,
+  statusCount,
+  STATUS_LABEL,
+  STATUS_GROUP,
+  RUN_UNREACHABLE,
+  runStopped,
+} from './verdict';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -167,14 +181,8 @@ function normalizeInput(input: string): string {
   return clean;
 }
 
-function fmtPct(value: number | null | undefined): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return '—';
-  const rounded = Math.round(value * 10) / 10;
-  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
-}
-
 function verdictLine(
-  composite: number,
+  combined: number,
   totalPass: number,
   totalFail: number,
   totalWarn: number,
@@ -184,9 +192,9 @@ function verdictLine(
     return 'Strong conformance. The design holds to its contract across all four engines.';
   }
   if (totalFail > 0) {
-    return `${totalFail} contract ${totalFail === 1 ? 'violation' : 'violations'} across 4 engines.`;
+    return `${totalFail} failed ${totalFail === 1 ? 'check' : 'checks'} across 4 engines.`;
   }
-  return 'Partial conformance. It clears the floor, with warnings left to resolve.';
+  return `No failed checks across 4 engines. ${statusCount('WARN', totalWarn)}.`;
 }
 
 // ── History (lightweight localStorage, separate namespace from score-form) ───
@@ -296,16 +304,10 @@ function EngineTile({
   const ok = result?.ok && typeof result.score === 'number';
   const score = ok ? result.score! : 0;
   const grade = ok ? result.grade || 'F' : '—';
-  const fill = !ok
-    ? 'var(--muted-dim)'
-    : score >= 90
-      ? 'var(--ok)'
-      : score >= 70
-        ? 'var(--warn)'
-        : 'var(--error)';
-  const pass = result?.pass || 0;
   const warn = result?.warn || 0;
   const fail = result?.fail || 0;
+  // What needs attention, as the category lines say it; "All passed" if nothing.
+  const attention = [fail ? statusCount('FAIL', fail) : '', warn ? statusCount('WARN', warn) : ''].filter(Boolean).join(' · ') || 'All passed';
 
   return (
     <button
@@ -314,23 +316,27 @@ function EngineTile({
       onClick={onClick}
       aria-selected={active}
       role="tab"
-      aria-label={`${label} ${checkCount}: ${ok ? `grade ${grade}, ${score} out of 100, ${pass} pass, ${warn} warn, ${fail} fail` : 'not yet run'}`}
+      data-grade={ok ? grade.toLowerCase() : undefined}
+      // Named by what it shows (WCAG 2.5.3, Label in Name): an aria-label that
+      // read "grade D, 67.9 out of 100" beside the tile's "D 67.9/100" fails
+      // axe-core 4.14 once a run lands. Chrome puts a space between the
+      // tile's flex items, so the name reads "Contract score (45) D 67.9/100
+      // 7 failed · 18 need work".
     >
-      <span className="score-engine-tile-top" style={{ background: ok ? fill : 'var(--line)' }} />
       <span className="score-engine-tile-head">
         <span className="score-engine-tile-label">{label}</span>
         <span className="score-engine-tile-count">{checkCount}</span>
       </span>
       {ok ? (
         <>
-          <span className="score-engine-tile-grade" style={{ color: fill }}>
-            {grade}<span className="score-engine-tile-score"> · {score}</span>
+          <span className="score-engine-tile-grade">
+            {grade}
+            <span className="score-engine-tile-score">
+              {` ${fmtScore(score)}`}
+              <small>/100</small>
+            </span>
           </span>
-          <span className="score-engine-tile-pwf">
-            <b className="is-pass">{pass}</b>p{' · '}
-            <b className="is-warn">{warn}</b>w{' · '}
-            <b className="is-fail">{fail}</b>f
-          </span>
+          <span className="score-engine-tile-pwf">{attention}</span>
         </>
       ) : (
         <span className="score-engine-tile-grade is-empty">
@@ -369,6 +375,15 @@ export function VerifyForm({
   const [delta, setDelta] = useState<number | null>(null);
   const [activeBundleTab, setActiveBundleTab] = useState('tokens');
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
+  // The status filter and the guardrails bundle tabs are segmented strips;
+  // the pill behind the selected one is measured as on the score form.
+  const filterSegmentedRef = useRef<HTMLDivElement>(null);
+  const bundleTabsRef = useRef<HTMLDivElement>(null);
+  // The URL of the last run, for "Try again" on a failure.
+  const lastTarget = useRef('');
+  // The failure notice under the URL bar, and its reason, which takes focus.
+  const noticeRef = useRef<HTMLDivElement>(null);
+  const noticeMsgRef = useRef<HTMLParagraphElement>(null);
 
   // Load history on mount (client-only, SSR-safe).
   useEffect(() => {
@@ -399,11 +414,49 @@ export function VerifyForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // A failed run is said where the visitor is looking. The notice sits under
+  // the URL bar; under the instrument it was 1,100px below the fold on a
+  // phone (live audit 2026-10-11, V04; R19 of 2026-10-10). It comes into view
+  // (smoothly unless reduced motion is asked for) and its reason takes focus,
+  // so a keyboard or screen-reader visitor lands on it; the instrument's
+  // polite line still announces the stop with the same reason.
+  // Focus moves only while it is still in the form or on the page body: a
+  // visitor who went elsewhere (the palette, the menu) is left there.
+  useEffect(() => {
+    if (status !== 'error') return;
+    const active = document.activeElement;
+    const stillHere = !active || active === document.body || !!active.closest('.score-form');
+    if (!stillHere) return;
+    // Moves the page only when the notice is not wholly on screen under the
+    // sticky bar: on a wide screen, or a phone opened on a shared link, it
+    // already is, and the page stays where it was.
+    const land = () => {
+      const el = noticeRef.current;
+      if (!el) return;
+      const clear = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const r = el.getBoundingClientRect();
+      if (r.top >= clear - 1 && r.bottom <= window.innerHeight) return;
+      bringIntoView(el);
+    };
+    const frame = requestAnimationFrame(() => {
+      land();
+      noticeMsgRef.current?.focus({ preventScroll: true });
+    });
+    // A run's start brings the instrument into view on a phone; a scroll still
+    // moving can carry the notice past the top, so look once more after it.
+    const settle = window.setTimeout(land, 700);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(settle);
+    };
+  }, [status]);
+
   async function runVerify(targetUrl: string) {
     if (status === 'loading') return;
     if (!targetUrl) return;
 
     setStatus('loading');
+    lastTarget.current = targetUrl;
     setReportResult(null);
     setGuardrailsResult(null);
     setExpandedId(null);
@@ -430,24 +483,27 @@ export function VerifyForm({
     let report: ReportResponse | null = null;
     let guardrails: GuardrailsResponse | null = null;
 
+    // A request that never connected, or an answer that is not the engine's
+    // JSON (a server error page), is said in plain words (verdict.ts); an
+    // engine's own reason, when it gives one, is kept as it is.
     if (reportResp.status === 'fulfilled') {
       try {
         report = (await reportResp.value.json()) as ReportResponse;
       } catch {
-        report = { ok: false, error: 'Report engine returned invalid JSON' };
+        report = { ok: false, error: runStopped(reportResp.value.status) };
       }
     } else {
-      report = { ok: false, error: 'Report engine network error' };
+      report = { ok: false, error: RUN_UNREACHABLE };
     }
 
     if (guardrailsResp.status === 'fulfilled') {
       try {
         guardrails = (await guardrailsResp.value.json()) as GuardrailsResponse;
       } catch {
-        guardrails = { ok: false, error: 'Guardrails engine returned invalid JSON' };
+        guardrails = { ok: false, error: runStopped(guardrailsResp.value.status) };
       }
     } else {
-      guardrails = { ok: false, error: 'Guardrails engine network error' };
+      guardrails = { ok: false, error: RUN_UNREACHABLE };
     }
 
     // Both failed, or the page itself could not be read → error state. An
@@ -465,7 +521,7 @@ export function VerifyForm({
     setReportResult(report);
     setGuardrailsResult(guardrails);
 
-    // Save to history using the composite score (or guardrails score if
+    // Save to history using the combined score (or guardrails score if
     // report failed but guardrails succeeded).
     const compositeScore = report?.ok
       ? report.compositeScore
@@ -500,6 +556,9 @@ export function VerifyForm({
     if (activeEngine === 'guardrails') return guardrailsResult?.checks || [];
     return [];
   }, [activeEngine, reportResult, guardrailsResult]);
+
+  useSegmentIndicator(filterSegmentedRef, filterStatus, activeChecks);
+  useSegmentIndicator(bundleTabsRef, activeBundleTab, guardrailsResult);
 
   const filteredChecks = useMemo(() => {
     return activeChecks
@@ -578,24 +637,30 @@ export function VerifyForm({
     if (reportResult?.ok) {
       lines.push(
         ``,
-        `## Composite Score`,
-        `Grade: ${reportResult.compositeGrade} (${fmtPct(reportResult.compositeScore)}%)`,
-        `Formula: score×0.5 + drift×0.3 + readiness×0.2`,
-        `Totals: ${reportResult.totalPass || 0} pass · ${reportResult.totalWarn || 0} warn · ${reportResult.totalFail || 0} fail · ${reportResult.totalManual || 0} manual · ${reportResult.totalSkip || 0} N/A of ${reportResult.totalChecks || 0}`,
+        `## Combined score`,
+        `Grade: ${reportResult.compositeGrade}, ${typeof reportResult.compositeScore === 'number' ? fmtScore(reportResult.compositeScore) : '–'} /100`,
+        `Formula: contract score × 0.5 + drift × 0.3 + readiness × 0.2`,
+        `Totals: ${[
+          statusCount('PASS', reportResult.totalPass || 0),
+          statusCount('WARN', reportResult.totalWarn || 0),
+          statusCount('FAIL', reportResult.totalFail || 0),
+          statusCount('MANUAL', reportResult.totalManual || 0),
+          statusCount('SKIP', reportResult.totalSkip || 0),
+        ].join(' · ')}, of ${reportResult.totalChecks || 0} checks`,
       );
     }
     const engines: [string, SubEngineResult | null | undefined][] = [
-      [`Score (${ENGINE_CHECK_COUNT}-check)`, reportResult?.score],
-      ['Drift (12-check)', reportResult?.drift],
-      ['Readiness (10-check)', reportResult?.readiness],
-      ['Guardrails (6-check)', guardrailsResult],
+      [`Contract score (${ENGINE_CHECK_COUNT} checks)`, reportResult?.score],
+      ['Drift (12 checks)', reportResult?.drift],
+      ['Readiness (10 checks)', reportResult?.readiness],
+      ['Guardrails (6 checks)', guardrailsResult],
     ];
     for (const [label, res] of engines) {
       if (res?.ok && typeof res.score === 'number') {
         lines.push(
           ``,
           `## ${label}`,
-          `Grade: ${res.grade} · ${res.score}/100 — ${res.pass || 0}p · ${res.warn || 0}w · ${res.fail || 0}f`,
+          `Grade: ${res.grade}, ${fmtScore(res.score)} /100 · ${statusCount('PASS', res.pass || 0)} · ${statusCount('WARN', res.warn || 0)} · ${statusCount('FAIL', res.fail || 0)}`,
         );
       }
     }
@@ -663,6 +728,12 @@ export function VerifyForm({
   // The instrument: four engines' registries as cells, lit by this run.
   const phase: Phase =
     status === 'loading' ? 'running' : status === 'ok' ? 'done' : status === 'error' ? 'error' : 'idle';
+  // Why a run stopped: drawn in the notice card, and read by the instrument's
+  // live line, which already announces the stop.
+  const failure =
+    reportResult?.error ||
+    guardrailsResult?.error ||
+    'All engines failed. Check that the URL is correct and publicly accessible.';
   const outcomes = toOutcomes([
     ...(reportResult?.score?.checks ?? []),
     ...(reportResult?.drift?.checks ?? []),
@@ -711,26 +782,60 @@ export function VerifyForm({
   return (
     <div className="score-form eg-bench eg-dash">
       <EngineBar
-        fields={[{ value: url, onChange: setUrl, label: 'Site URL to verify', placeholder: 'Any public URL, like stripe.com' }]}
+        fields={[{ value: url, onChange: setUrl, label: 'Site URL to verify', placeholder: 'Any URL, like stripe.com' }]}
         onSubmit={() => runVerify(normalizeInput(url))}
         busy={status === 'loading'}
         go="Run all four"
         goBusy="Running"
+        buoyant
+        hideArrow
+        starters={['stripe.com', 'linear.app', 'designesy.org']}
         note="No login. The four engines fire in parallel and each fetches the page itself."
       />
+
+      {/* Error state, directly under the URL bar at every width. Not a live
+          region: the instrument's live line, mounted since the page loaded,
+          announces the stop with this reason, so a role here would read the
+          failure twice (WCAG 4.1.3). Its reason takes focus (the effect
+          above), which reads it to a screen reader where focus lands. */}
+      {status === 'error' && (
+        <div className="score-error-card" ref={noticeRef}>
+          <span className="score-error-icon" aria-hidden="true">
+            {/* v2.1 error: its point a neutral hub dot, the colour from .score-error-icon. */}
+            <BrandIcon name="error" size={20} />
+          </span>
+          <div className="score-error-body">
+            <div>
+              <p className="score-error-title">No result</p>
+              <p className="score-error-msg" tabIndex={-1} ref={noticeMsgRef}>
+                {failure}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="score-action-btn score-error-retry"
+              onClick={() => void runVerify(lastTarget.current || normalizeInput(url))}
+              data-cuelume-press="tick"
+            >
+              Try again
+            </button>
+          </div>
+        </div>
+      )}
 
       <Instrument
         name="Four engines"
         registry={view}
         face="engines"
         engines={liveBlocks}
+        ignite
         phase={phase}
         target={(status === 'loading' ? normalizeInput(url) : scoredUrl).replace(/^https?:\/\//i, '').replace(/\/$/, '')}
         outcomes={outcomes}
         verdict={
           status === 'ok' && reportResult?.ok && typeof reportResult.compositeScore === 'number'
             ? {
-                score: Math.round(reportResult.compositeScore),
+                score: reportResult.compositeScore,
                 grade: reportResult.compositeGrade || 'F',
                 pass: reportResult.totalPass || 0,
                 warn: reportResult.totalWarn || 0,
@@ -756,54 +861,55 @@ export function VerifyForm({
             <p>{reportResult?.error || guardrailsResult?.error || 'Check the URL and run it again.'}</p>
           </>
         }
+        errorText={failure}
         scoring="four engines in parallel · guardrails reports apart"
+        verdictLabel="Combined score"
+        verdictNote="Contract, drift and readiness together; guardrails reports beside it."
         restNote="Run a URL and all four engines light at once. Point at any cell to read the check behind it."
-        restCard={
-          <div className="eg-ref">
-            <span className="eg-label">What the composite weighs</span>
-            <dl className="eg-ref-rows">
-              <div><dt>Contract score</dt><dd>50%</dd></div>
-              <div><dt>Drift radar</dt><dd>30%</dd></div>
-              <div><dt>AI readiness</dt><dd>20%</dd></div>
-              <div><dt>Guardrails</dt><dd>reports on its own</dd></div>
-            </dl>
-          </div>
+        restSide={
+          <>
+            <span className="eg-label">Ready to verify</span>
+            <p className="eg-ready-title">
+              Enter any public URL above or pick a live site to light all {view.checks.length} checks across four engines.
+            </p>
+            <GradeScale />
+            <div className="eg-ready-starters" role="group" aria-label="Sample sites to score">
+              {(['stripe.com', 'linear.app', 'designesy.org'] as const).map((host) => (
+                <button
+                  key={host}
+                  type="button"
+                  className="eg-ready-chip"
+                  disabled={status === 'loading'}
+                  onClick={() => {
+                    setUrl(host);
+                    void runVerify(normalizeInput(host));
+                  }}
+                  data-cuelume-hover="tick"
+                  data-cuelume-press="tick"
+                >
+                  <span className="sr-only">Score </span>
+                  {host}
+                </button>
+              ))}
+            </div>
+            <div className="eg-ref">
+              <span className="eg-label">What the combined score weighs</span>
+              <dl className="eg-ref-rows">
+                <div><dt>Contract score</dt><dd>50%</dd></div>
+                <div><dt>Drift radar</dt><dd>30%</dd></div>
+                <div><dt>AI readiness</dt><dd>20%</dd></div>
+                <div><dt>Guardrails</dt><dd>reports on its own</dd></div>
+              </dl>
+            </div>
+          </>
         }
         onOpen={openCheck}
       />
 
-      {/* Error state */}
-      {status === 'error' && (
-        <div className="score-error-card">
-          <span className="score-error-icon">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-          </span>
-          <div>
-            <p className="score-error-title">Verification Notice</p>
-            <p className="score-error-msg">
-              {reportResult?.error ||
-                guardrailsResult?.error ||
-                'All engines failed. Check that the URL is correct and publicly accessible.'}
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* OK state — the unified dashboard */}
       {status === 'ok' && (reportResult?.ok || guardrailsResult?.ok) && (
         <div className="score-results">
-          {/* Composite hero card — grade dial, composite score, formula, totals */}
+          {/* Combined score card: grade, combined score, formula, totals */}
           {reportResult?.ok &&
             typeof reportResult.compositeScore === 'number' && (
               <div
@@ -823,7 +929,7 @@ export function VerifyForm({
                   {delta !== null && delta !== 0 && (
                     <span
                       className={`score-delta-chip ${delta > 0 ? 'is-up' : 'is-down'}`}
-                      title="Change against your previous composite score for this site"
+                      title="Change against your previous combined score for this site"
                     >
                       {delta > 0 ? '▲' : '▼'} {delta > 0 ? '+' : ''}
                       {delta} since your last run
@@ -915,7 +1021,7 @@ export function VerifyForm({
                       <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                     </svg>
-                    {copied ? 'Receipt Copied!' : 'Copy Receipt'}
+                    {copied ? 'Receipt copied' : 'Copy receipt'}
                   </button>
                   <a
                     href={`/report?url=${encodeURIComponent(scoredUrl)}`}
@@ -933,25 +1039,13 @@ export function VerifyForm({
                     disabled={!shareUrl}
                     title="Copy the shareable link"
                   >
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                    </svg>
+                    <BrandIcon name="share" size={14} />
                     {linkCopied ? 'Link copied!' : 'Copy link'}
                   </button>
                   {shareUrl && (
                     <a
                       href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
-                        `Designesy composite: Grade ${reportResult.compositeGrade} (${fmtPct(reportResult.compositeScore)}%) for ${scoredUrl}`,
+                        `Designesy combined score: Grade ${reportResult.compositeGrade}, ${fmtScore(reportResult.compositeScore)} /100 for ${scoredUrl}`,
                       )}&url=${encodeURIComponent(shareUrl)}`}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -983,8 +1077,8 @@ export function VerifyForm({
             aria-label="Verification engines"
           >
             <EngineTile
-              label="Score"
-              checkCount="(40)"
+              label="Contract score"
+              checkCount={`(${ENGINE_CHECK_COUNT})`}
               result={reportResult?.score || null}
               active={activeEngine === 'score'}
               onClick={() => {
@@ -1102,26 +1196,34 @@ export function VerifyForm({
                       </span>
                     </p>
                     <ul className="score-signals-list">
-                      {scoreData.slop.findings.map((f) => (
-                        <li
-                          key={f.id}
-                          className="score-signal-row is-slop"
-                        >
-                          <span className="score-signal-points is-neg">
-                            −{f.deduction}
-                          </span>
-                          <span className="score-signal-body">
-                            <span className="score-signal-label">
-                              {f.label}
-                            </span>
-                            {f.evidence && f.evidence.length > 0 && (
-                              <span className="score-signal-evidence">
-                                {f.evidence.slice(0, 3).join(' · ')}
-                              </span>
-                            )}
-                          </span>
-                        </li>
-                      ))}
+                      {scoreData.slop.findings.map((f) => {
+                        // As on the score form: names and values read as they
+                        // are; a declaration block from minified CSS is said
+                        // in words, the block itself one disclosure away.
+                        const ev = readEvidence((f.evidence || []).slice(0, 3));
+                        return (
+                          <li key={f.id} className="score-signal-row is-slop">
+                            <span className="score-signal-points is-neg">−{f.deduction}</span>
+                            <div className="score-signal-body">
+                              <span className="score-signal-label">{f.label}</span>
+                              {ev.plain.length > 0 && (
+                                <span className="score-signal-evidence">{ev.plain.join(' · ')}</span>
+                              )}
+                              {ev.raw.length > 0 && (
+                                <>
+                                  <span className="score-signal-evidence">{ev.summary}</span>
+                                  <details className="score-signal-raw">
+                                    <summary>{ev.raw.length === 1 ? 'Show the CSS rule' : `Show the ${ev.raw.length} CSS rules`}</summary>
+                                    {ev.raw.map((block, i) => (
+                                      <code key={i} className="score-signal-code">{block}</code>
+                                    ))}
+                                  </details>
+                                </>
+                              )}
+                            </div>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
                 )}
@@ -1137,6 +1239,7 @@ export function VerifyForm({
               <div className="score-controls-card">
                 <div
                   className="score-filter-segmented"
+                  ref={bundleTabsRef}
                   role="tablist"
                   aria-label="Guardrails bundle sections"
                 >
@@ -1161,23 +1264,27 @@ export function VerifyForm({
 
           {/* Filter + search controls */}
           <div className="score-controls-card">
-            <div className="score-filter-segmented">
+            <div
+              className="score-filter-segmented"
+              ref={filterSegmentedRef}
+              role="group"
+              aria-label="Filter checks by status"
+            >
               <button
                 type="button"
                 className={`score-filter-tab ${filterStatus === 'ALL' ? 'is-active' : ''}`}
                 onClick={() => setFilterStatus('ALL')}
+                aria-pressed={filterStatus === 'ALL'}
               >
-                All{' '}
-                <span className="score-tab-count">
-                  {activeChecks.length}
-                </span>
+                All <span className="score-tab-count">{activeChecks.length}</span>
               </button>
               <button
                 type="button"
                 className={`score-filter-tab is-pass ${filterStatus === 'PASS' ? 'is-active' : ''}`}
                 onClick={() => setFilterStatus('PASS')}
+                aria-pressed={filterStatus === 'PASS'}
               >
-                Pass{' '}
+                {`${STATUS_LABEL.PASS} `}
                 <span className="score-tab-count">
                   {activeChecks.filter((c) => c.status === 'PASS').length}
                 </span>
@@ -1187,8 +1294,9 @@ export function VerifyForm({
                   type="button"
                   className={`score-filter-tab is-fail ${filterStatus === 'FAIL' ? 'is-active' : ''}`}
                   onClick={() => setFilterStatus('FAIL')}
+                  aria-pressed={filterStatus === 'FAIL'}
                 >
-                  Fail{' '}
+                  {`${STATUS_LABEL.FAIL} `}
                   <span className="score-tab-count">
                     {activeChecks.filter((c) => c.status === 'FAIL').length}
                   </span>
@@ -1199,8 +1307,9 @@ export function VerifyForm({
                   type="button"
                   className={`score-filter-tab is-warn ${filterStatus === 'WARN' ? 'is-active' : ''}`}
                   onClick={() => setFilterStatus('WARN')}
+                  aria-pressed={filterStatus === 'WARN'}
                 >
-                  Warn{' '}
+                  {`${STATUS_LABEL.WARN} `}
                   <span className="score-tab-count">
                     {activeChecks.filter((c) => c.status === 'WARN').length}
                   </span>
@@ -1211,8 +1320,9 @@ export function VerifyForm({
                   type="button"
                   className={`score-filter-tab is-manual ${filterStatus === 'MANUAL' ? 'is-active' : ''}`}
                   onClick={() => setFilterStatus('MANUAL')}
+                  aria-pressed={filterStatus === 'MANUAL'}
                 >
-                  Manual{' '}
+                  {`${STATUS_LABEL.MANUAL} `}
                   <span className="score-tab-count">
                     {activeChecks.filter((c) => c.status === 'MANUAL').length}
                   </span>
@@ -1223,8 +1333,9 @@ export function VerifyForm({
                   type="button"
                   className={`score-filter-tab is-skip ${filterStatus === 'SKIP' ? 'is-active' : ''}`}
                   onClick={() => setFilterStatus('SKIP')}
+                  aria-pressed={filterStatus === 'SKIP'}
                 >
-                  N/A{' '}
+                  {`${STATUS_LABEL.SKIP} `}
                   <span className="score-tab-count">
                     {activeChecks.filter((c) => c.status === 'SKIP').length}
                   </span>
@@ -1267,6 +1378,10 @@ export function VerifyForm({
               each group collapsible. FAIL expanded by default; PASS collapsed.
               This mirrors Lighthouse's Passed/Failed/Manual/NA bucketing. */}
           <div className="score-cards-feed">
+            {/* The list's own heading, so each card's title (an h3) sits one
+                level under it on every page that shows a result: on the
+                platform pages an auto-run put h4 titles straight under the h1. */}
+            <h2 className="sr-only">Checks</h2>
             {filteredChecks.length === 0 ? (
               <div className="score-empty-feed">
                 <p className="score-empty-title">No matching checks</p>
@@ -1305,29 +1420,21 @@ export function VerifyForm({
                         aria-hidden="true"
                       />
                       <span className="score-check-group-label">
-                        {group.status === 'PASS' ? 'Passing' :
-                         group.status === 'FAIL' ? 'Failing' :
-                         group.status === 'WARN' ? 'Warnings' :
-                         group.status === 'MANUAL' ? 'Manual checks' : 'Not applicable'}
+                        {STATUS_GROUP[group.status]}
                       </span>
                       <span className="score-check-group-count">
                         {group.checks.length}
                       </span>
-                      <svg
+                      {/* v2.1 chevron (drawn pointing right): right when collapsed, down when open. */}
+                      <BrandIcon
+                        name="chevron"
+                        size={14}
                         className="score-check-group-chevron"
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
                         style={{
-                          transform: collapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
+                          transform: collapsed ? 'rotate(0deg)' : 'rotate(90deg)',
                           transition: 'transform 0.2s var(--ease-out)',
                         }}
-                      >
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
+                      />
                     </button>
                     {!collapsed && (
                       <div
@@ -1336,80 +1443,75 @@ export function VerifyForm({
                       >
                         {group.checks.map((check, idx) => {
                           const isExpanded = expandedId === check.id;
+                          // A disclosure, as in score-form.tsx: the title is the
+                          // button, named by the title alone, with aria-expanded
+                          // and the drawer it controls; the whole row opens it.
+                          const cardId = `vf-${check.id}`;
                           return (
                             <div
                               key={check.id}
-                              id={`vf-${check.id}`}
+                              id={cardId}
                               className={`score-card-item ${isExpanded ? 'is-expanded' : ''}`}
-                              onClick={() =>
-                                setExpandedId(isExpanded ? null : check.id)
-                              }
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === ' ') {
-                                  e.preventDefault();
-                                  setExpandedId(isExpanded ? null : check.id);
-                                }
-                              }}
-                              role="button"
-                              tabIndex={0}
                               style={{ animationDelay: `${Math.min(idx * 40, 600)}ms` }}
                             >
                               <div className="score-card-main">
-                                <div className="score-card-badge-group">
+                                <div className="score-card-badge-group" id={`${cardId}-meta`}>
                                   <span
                                     className={`score-card-status-pill is-${check.status.toLowerCase()}`}
                                   >
-                                    {check.status === 'MANUAL' ? 'Manual' :
-                                     check.status === 'SKIP' ? 'N/A' :
-                                     check.status}
+                                    {STATUS_LABEL[check.status] || check.status}
                                   </span>
                                   <span className="score-card-id">{check.id}</span>
                                   {check.category && (
                                     <span className="score-card-cat">
-                                      {check.category}
+                                      {categoryLabel(check.category)}
                                     </span>
                                   )}
                                 </div>
-                                <h4 className="score-card-title">{check.item}</h4>
+                                <h3 className="score-card-title">
+                                  <button
+                                    type="button"
+                                    className="score-card-toggle"
+                                    aria-expanded={isExpanded}
+                                    aria-controls={`${cardId}-body`}
+                                    aria-describedby={`${cardId}-meta`}
+                                    onClick={() => setExpandedId(isExpanded ? null : check.id)}
+                                  >
+                                    {check.item}
+                                  </button>
+                                </h3>
                               </div>
 
-                              <span className="score-card-right">
-                                <svg
-                                  width="14"
-                                  height="14"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
+                              <span className="score-card-right" aria-hidden="true">
+                                {/* v2.1 chevron (drawn pointing right): down, up when expanded. */}
+                                <BrandIcon
+                                  name="chevron"
+                                  size={14}
                                   style={{
-                                    transform: isExpanded ? 'rotate(180deg)' : 'none',
+                                    transform: isExpanded ? 'rotate(270deg)' : 'rotate(90deg)',
                                     transition: 'transform 0.2s',
                                   }}
-                                >
-                                  <polyline points="6 9 12 15 18 9" />
-                                </svg>
+                                />
                               </span>
 
-                              {isExpanded && (
-                                <div className="score-card-drawer">
-                                  <p className="score-drawer-heading">
-                                    Technical Finding
-                                  </p>
-                                  <p className="score-drawer-detail">{check.detail}</p>
-                                  {check.remediation &&
-                                    (check.status === 'FAIL' ||
-                                      check.status === 'WARN') && (
-                                      <>
-                                        <p className="score-drawer-heading score-drawer-remediation-heading">
-                                          How to fix this
-                                        </p>
-                                        <p className="score-drawer-detail score-drawer-remediation">
-                                          {check.remediation}
-                                        </p>
-                                      </>
-                                    )}
-                                </div>
-                              )}
+                              <div className="score-card-drawer" id={`${cardId}-body`} hidden={!isExpanded}>
+                                <p className="score-drawer-heading">
+                                  Technical finding
+                                </p>
+                                <p className="score-drawer-detail">{check.detail}</p>
+                                {check.remediation &&
+                                  (check.status === 'FAIL' ||
+                                    check.status === 'WARN') && (
+                                    <>
+                                      <p className="score-drawer-heading score-drawer-remediation-heading">
+                                        How to fix this
+                                      </p>
+                                      <p className="score-drawer-detail score-drawer-remediation">
+                                        {check.remediation}
+                                      </p>
+                                    </>
+                                  )}
+                              </div>
                             </div>
                           );
                         })}
@@ -1425,7 +1527,7 @@ export function VerifyForm({
           <p className="score-note">
             {activeChecks.length} {activeEngine} checks ·{' '}
             {activeEngineResult?.ok
-              ? `${activeEngineResult.grade}/${activeEngineResult.score}`
+              ? `${activeEngineResult.grade} ${fmtScore(activeEngineResult.score ?? 0)} /100`
               : 'engine failed'}{' '}
             · Designesy design system contract {CONTRACT_VERSION}
             {scoreData?.a11yFloorApplied && (
@@ -1443,6 +1545,9 @@ export function VerifyForm({
               </span>
             )}
           </p>
+
+          {/* The one quiet line after a free result: a person can go further. */}
+          <ReviewPrompt />
         </div>
       )}
 
@@ -1483,7 +1588,7 @@ export function VerifyForm({
                     {truncateUrl(entry.url)}
                   </span>
                   <span className="score-history-meta">
-                    {fmtPct(entry.score)}% · {relativeTime(entry.scoredAt)}
+                    {fmtScore(entry.score)} /100 · {relativeTime(entry.scoredAt)}
                   </span>
                 </div>
                 <button

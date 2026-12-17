@@ -1,5 +1,5 @@
 /**
- * Designesy design system contract v0.4.2: machine + human source.
+ * Designesy design system contract v0.4.10: machine + human source.
  * Values must match the live site token foundation in globals.css :root.
  * When CSS and this file disagree, the live styles win until revised.
  * v0.1.1 adopts Lab One · Poise interaction rules (adopted 2026-07-12).
@@ -20,6 +20,37 @@
  *   and the accessibility tokens the WCAG 2.2 AA pass introduced. It adds
  *   public tokens and rewords the reduced-motion tiering; no check was
  *   removed and no value was silently changed.
+ * v0.4.3 is the text-contrast pass (2026-10-09): every status, grade and
+ *   activation hue gains a text token, --<hue>-ink, that meets 4.5:1 on every
+ *   surface in both themes, and the light --muted-dim tier darkens to clear
+ *   the raised and lifted planes. Hues stay for marks and tints; no check,
+ *   weight or verdict changed.
+ * v0.4.4 is the identity v1 colour system (2026-10-11).
+ * v0.4.5 is the type pass (2026-10-12): Atkinson Hyperlegible Mono replaces
+ *   Geist Mono as the mono face, and the six type-scale
+ *   tokens (--text-label to --text-h1, a Major Third on a 16px root) join
+ *   :root and this contract. No check, weight or verdict changed.
+ * v0.4.6 adds verification check v46 (2026-10-13, engine 1.4.0): type sizes
+ *   come from the scale the :root type tokens declare. Fluid clamp() type is
+ *   accepted as written; static sizes between steps and sizes under the
+ *   smallest token WARN. No weight or existing verdict changed.
+ * v0.4.7 declares what the site ships (2026-10-15): eleven color-mix() tints,
+ *   the xs and full radii, every fluid type size as a named clamp() and every
+ *   line height as a named leading join :root and this contract, and the
+ *   rules read them; --live, which nothing declared or read, is retired.
+ *   Some rules move: the copied button's edge onto --signal-rim, and five
+ *   3px corners onto --radius-sm. No check, weight or verdict changed.
+ * v0.4.8 updates light surfaces to studio mineral (#F7F7F5, #F2F2EE, #ECECE8)
+ *   and sets --muted-dim to #848790 dark / #62626C light (2026-12-05).
+ * v0.4.9 restores the Obsidian dark ground ladder (--paper #010102,
+ *   --surface #0a0a0c, --surface-raised #121216, --surface-lifted #16161b)
+ *   while retaining --muted-dim #848790 dark and the light studio mineral
+ *   surfaces (2026-12-14). No check, weight or verdict changed.
+ * v0.4.10 recolours status and grades to identity v1 (2026-12-16): pass is
+ *   Azure with grade A, a warning is an Activated Orange ring, fail is grade
+ *   F's red, and C is mid grey; no status or grade is yellow, lime or green.
+ *   Four tokens no rendered element used are retired. No check, weight or
+ *   verdict changed.
  */
 
 import {
@@ -33,13 +64,13 @@ import {
 
 export const designSystemContract = {
   id: 'designesy.design-system',
-  version: '0.4.2',
+  version: '0.4.10',
   status: 'public',
   name: 'Designesy design system',
   public_url: 'https://www.designesy.org/contracts/design-system',
   full_contract_url: 'https://www.designesy.org/contracts#design-system-contract',
   machine_url: 'https://www.designesy.org/contracts/design-system.json',
-  updated: '2026-10-04',
+  updated: '2026-12-14',
   schema_hints: {
     colors: 'primitive + semantic color roles',
     typography: 'type rules and stacks',
@@ -222,144 +253,259 @@ export const designSystemContract = {
     muted: { token: '--muted', value: '#a0a0a0', role: 'Secondary text' },
     muted_dim: {
       token: '--muted-dim',
-      value: '#7d7d7d',
-      role: 'Tertiary / meta text',
+      value: '#848790',
+      role: 'Tertiary / meta text: clears 4.5:1 on paper, surface and raised in dark (on lifted planes the dim tier rides --muted); light #62626C clears 4.5:1 on all four light surfaces',
     },
-    paper: { token: '--paper', value: '#010102', role: 'Page background' },
-    surface: { token: '--surface', value: '#0a0a0c', role: 'Card / panel base' },
+    paper: { token: '--paper', value: '#010102', role: 'Page background (light: #F7F7F5 studio mineral)' },
+    surface: { token: '--surface', value: '#0a0a0c', role: 'Card / panel base (light: #ffffff)' },
     surface_raised: {
       token: '--surface-raised',
       value: '#121216',
-      role: 'Elevated surface',
+      role: 'Elevated surface (light: #F2F2EE)',
     },
     surface_lifted: {
       token: '--surface-lifted',
       value: '#16161b',
-      role: 'Lifted / hover panel',
+      role: 'Lifted / hover panel (light: #ECECE8)',
     },
     signal: {
       token: '--signal',
-      value: '#0133cb',
+      value: '#0A94FF',
       role: 'Brand accent (internal token name; public products avoid this vocabulary)',
     },
     signal_light: {
       token: '--signal-light',
-      value: '#3358e8',
+      value: '#36A7FF',
       role: 'Accent hover / focus lift',
     },
     activation: {
       token: '--activation',
-      value: '#fecc34',
-      role: 'Activation highlight (reserved)',
+      value: '#F56B00',
+      role: 'Activated Orange, the exact RGB inverse of --signal: live moments (a scan running, the live monitor, the activated mark), filled. A warning takes the same hue as --warn, drawn as a ring and never filled. Selection is blue',
+    },
+    activation_ink: {
+      token: '--activation-ink',
+      value: 'var(--activation)',
+      role: 'Activation used as text: --activation on dark (6.94:1 on paper, 6.00:1 on lifted); on light #B04D00 (5.20:1 on paper, 4.56:1 on lifted). Light --activation itself (#F56B00, 3.01:1 on white) is for fills only',
     },
     signal_access: {
       token: '--signal-access',
-      value: '#5d7bff',
-      role: 'Accessible signal (AA contrast on dark surfaces)',
+      value: '#0A94FF · light: #016ABB',
+      role: 'Accessible signal: text, links and focus. Dark is Azure itself (5.75:1 or more on every dark surface); light is Deep Azure #016ABB (4.71 to 5.55:1 on the four light surfaces)',
     },
     signal_text: {
       token: '--signal-text',
       value: 'var(--signal-access)',
-      role: 'Signal used as text: --signal-access on dark (>= 4.93:1 on every surface), --signal on light (8.69:1 on paper). --signal itself is a fill; as dark-mode text it measured 2.0-2.3:1',
+      role: 'Signal used as text: --signal-access in both themes. --signal itself is a fill; on light it is 3.14:1 on white and never text',
     },
     paper_on_signal: {
       token: '--paper-on-signal',
-      value: '#ffffff',
-      role: 'Text on signal fill',
+      value: '#010102',
+      role: 'Text on an Azure fill, and only that: ink, 6.65:1 on Azure. White on Azure is 3.14:1 and is not used',
+    },
+    paper_white: {
+      token: '--paper-white',
+      value: '#FFFFFF',
+      role: 'The constant white, the same in both themes: the dark increase-contrast ink, text on red fills (5.56:1 on #ca2323), shimmer and shine highlights',
+    },
+    signal_deep: {
+      token: '--signal-deep',
+      value: '#016ABB',
+      role: 'Deep Azure: Azure\'s own 251° hue, darker. Links, focus and selected states on light surfaces (4.71 to 5.55:1 on all four). Never a button fill',
+    },
+    signal_teal: {
+      token: '--signal-teal',
+      value: '#2CEBCA',
+      role: 'Gradient end only (Azure to Teal, on black or white). Never a standalone colour, never behind body text, never paired with the activation colour',
+    },
+    action: {
+      token: '--action',
+      value: 'var(--signal) · light: #0A94FF',
+      role: 'Primary action fill: Azure in both themes',
+    },
+    on_action: {
+      token: '--on-action',
+      value: '#010102',
+      role: 'Primary action label: ink on --action, 6.65:1 in both themes',
+    },
+    action_pressed: {
+      token: '--action-pressed',
+      value: '#087ED9',
+      role: 'Primary action pressed fill, and the light-theme hover: --on-action on it is 4.96:1',
     },
     ok: {
       token: '--ok',
-      value: '#4ade80',
-      role: 'Verification status: pass',
+      value: '#0A94FF',
+      role: 'Verification status: pass, the colour of grade A (light #016ABB, grade A\'s light fill). Status colour sits on the mark (dot, lamp, rim, bar); the words pass, warn and fail are ink',
+    },
+    ok_ink: {
+      token: '--ok-ink',
+      value: 'var(--ok)',
+      role: 'Pass status used as text: --ok on dark (6.65:1 on paper, 5.75:1 on lifted); on light, grade A\'s letter #005AA0 (6.59:1 on paper, 5.97:1 on lifted). Light --ok itself (#016ABB, 4.69:1 on lifted) is for icons, dots, bars and tints',
     },
     warn: {
       token: '--warn',
-      value: '#facc15',
-      role: 'Verification status: warn',
+      value: '#F56B00',
+      role: 'Verification status: warn, drawn as an unfilled ring (Activated Orange; a filled Orange means live). Light #B04D00, the ember ink (4.54:1 on lifted), because Activated Orange is under 3:1 on light',
+    },
+    warn_ink: {
+      token: '--warn-ink',
+      value: 'var(--warn)',
+      role: 'Warn used as text: --warn on dark (6.94:1 on paper, 6.00:1 on lifted); on light, --warn mixed 88% with --ink in oklab (#9c4710, 5.89:1 on paper, 5.34:1 on lifted, 4.55:1 on its own 12% tint)',
     },
     error: {
       token: '--error',
-      value: '#f87171',
-      role: 'Verification status: fail',
+      value: '#ef4444',
+      role: 'Verification status: fail, the red of grade F in both themes (light #dc2626)',
+    },
+    error_ink: {
+      token: '--error-ink',
+      value: 'color-mix(in srgb, var(--error) 92%, var(--ink))',
+      role: 'Fail status used as text: on dark, --error with 8% of --ink (#ef5252, 5.96:1 on paper, 5.15:1 on lifted, 4.57:1 on its own 12% tint); on light, --error mixed 70% toward --ink in oklab (#9e2c29, 6.88:1 on paper, 6.23:1 on lifted). Light --error itself (#dc2626, 4.08:1 on lifted) is for icons, dots, bars and tints, never text',
     },
     grade_a: {
       token: '--grade-a',
-      value: '#22c55e',
-      role: 'Grade scale A (≥90%): score emblem, constellation, badge. Distinct from --ok (#4ade80, verification status)',
+      value: '#0A94FF',
+      role: 'Grade scale A (≥90%): Azure. Score emblem, constellation, badge; pass marks share it. Light #016ABB (4.69:1 on lifted), because Azure is under 3:1 on light',
     },
     grade_b: {
       token: '--grade-b',
-      value: '#84cc16',
-      role: 'Grade scale B (≥80%): lime, score emblem arc',
+      value: '#36A7FF',
+      role: 'Grade scale B (≥80%): Light Azure, score emblem arc. Light #058ce2 (3.03:1 on lifted)',
     },
     grade_c: {
       token: '--grade-c',
-      value: '#eab308',
-      role: 'Grade scale C (≥70%): yellow, score emblem arc',
+      value: '#a0a0a0',
+      role: 'Grade scale C (≥70%): mid grey, the value of --muted, score emblem arc; its letter is ink. Light #555560 (6.21:1 on lifted)',
     },
     grade_d: {
       token: '--grade-d',
-      value: '#fb923c',
-      role: 'Grade scale D (≥60%): orange, score emblem arc',
+      value: '#FB7185',
+      role: 'Grade scale D (≥60%): rose, score emblem arc (light #C9216C). Off orange, which is the brand\'s activation colour',
     },
     grade_f: {
       token: '--grade-f',
       value: '#ef4444',
       role: 'Grade scale F (<60%): red, score emblem arc',
     },
-    grade_b_light: {
-      token: '--grade-b-light',
-      value: '#a3e635',
-      role: 'Lighter lime for constellation text on dark surfaces',
+    grade_a_ink: {
+      token: '--grade-a-ink',
+      value: 'var(--grade-a)',
+      role: 'Grade A used as text: --grade-a on dark (6.65:1 on paper, 5.75:1 on lifted); light #005AA0 (6.59:1 on paper, 5.97:1 on lifted). Light --grade-a itself (#016ABB) is for arcs, borders and tints',
     },
-    grade_d_glow: {
-      token: '--grade-d-glow',
-      value: '#f97316',
-      role: 'Orange-600 glow variant for D-grade emblem and hero proof: distinct from --grade-d (#fb923c, the arc color)',
+    grade_b_ink: {
+      token: '--grade-b-ink',
+      value: 'var(--grade-b)',
+      role: 'Grade B used as text: --grade-b on dark (8.08:1 on paper, 6.98:1 on lifted); light #016ABB (5.18:1 on paper, 4.69:1 on lifted), 0.059 from A\'s letter in OKLab. Light --grade-b itself (#058ce2, 3.03:1 on lifted) is for arcs, borders and tints',
+    },
+    grade_c_ink: {
+      token: '--grade-c-ink',
+      value: 'var(--ink)',
+      role: 'Grade C used as text: ink in both themes (dark 19.16:1 on paper, light #1a1a1e 14.65:1 on lifted). The C letter sits beside its grey fill, never on it',
+    },
+    grade_d_ink: {
+      token: '--grade-d-ink',
+      value: 'var(--grade-d)',
+      role: 'Grade D used as text: --grade-d on dark (7.75:1 on paper, 6.70:1 on lifted); light #BE1F67 (5.47:1 on paper, 4.95:1 on lifted). Light --grade-d itself (#C9216C, 4.53:1 on lifted) is for arcs, borders and tints',
+    },
+    grade_f_ink: {
+      token: '--grade-f-ink',
+      value: 'var(--grade-f)',
+      role: 'Grade F used as text: --grade-f on dark (5.54:1 on paper, 4.79:1 on lifted); light #CD2323 (5.07:1 on paper, 4.59:1 on lifted). Light --grade-f itself (#dc2626, 4.08:1 on lifted) is for arcs, borders and tints',
     },
     signal_pos: {
       token: '--signal-pos',
-      value: '#34d399',
-      role: 'Emerald for positive signal points in score breakdown',
+      value: 'var(--ok)',
+      role: 'Positive signal points in the score breakdown: the pass colour in both themes',
     },
-    live: {
-      token: '--live',
-      value: '#22c55e',
-      role: '"is-live" status dot indicator (same value as --grade-a)',
+    ok_chip: {
+      token: '--ok-chip',
+      value: 'color-mix(in srgb, var(--ok) 72%, var(--ink))',
+      role: 'Pass and hold chip text, held to 4.5:1 on the chip (dark #4caffd, light #08548f)',
+    },
+    warn_chip: {
+      token: '--warn-chip',
+      value: 'color-mix(in srgb, var(--warn) 70%, var(--ink))',
+      role: 'Warn chip text (dark #f5944a, light #833e09)',
+    },
+    error_chip: {
+      token: '--error-chip',
+      value: 'color-mix(in srgb, var(--error) 82%, var(--ink))',
+      role: 'Fail chip text (dark #f06464, light #b92425)',
+    },
+    ok_rim: {
+      token: '--ok-rim',
+      value: 'color-mix(in srgb, var(--ok) 28%, var(--line))',
+      role: 'Pass chip edge',
+    },
+    warn_rim: {
+      token: '--warn-rim',
+      value: 'color-mix(in srgb, var(--warn) 28%, var(--line))',
+      role: 'Warn chip edge',
+    },
+    error_rim: {
+      token: '--error-rim',
+      value: 'color-mix(in srgb, var(--error) 28%, var(--line))',
+      role: 'Fail chip edge',
+    },
+    signal_wash: {
+      token: '--signal-wash',
+      value: 'color-mix(in srgb, var(--signal) 8%, var(--surface))',
+      role: 'Featured surface: an Azure wash on --surface',
+    },
+    signal_wash_raised: {
+      token: '--signal-wash-raised',
+      value: 'color-mix(in srgb, var(--signal) 8%, var(--surface-raised))',
+      role: 'The same wash on a raised surface (the copied state)',
+    },
+    signal_rim: {
+      token: '--signal-rim',
+      value: 'color-mix(in srgb, var(--signal-access) 45%, var(--line))',
+      role: 'Featured and copied edge',
+    },
+    surface_selected: {
+      token: '--surface-selected',
+      value: 'color-mix(in srgb, var(--ink) 8%, var(--surface-lifted))',
+      role: 'The selected tile in a segmented control (dark)',
+    },
+    surface_raised_hover: {
+      token: '--surface-raised-hover',
+      value: 'color-mix(in srgb, var(--surface-raised) 70%, var(--surface-hover))',
+      role: 'Hover on a raised cell',
     },
     error_text: {
       token: '--error-text',
       value: '#fecaca',
-      role: 'Light red-200 for error text on dark error surfaces',
+      role: 'Light red-200 for error text on dark error surfaces (14.42:1 on paper); light value is --error-ink (#9e2c29, 7.13:1 on paper)',
     },
     amber_notice: {
       token: '--amber-notice',
-      value: '#c9a227',
-      role: 'Amber for score-drawer remediation heading: contract-restrained',
+      value: 'var(--warn-ink)',
+      role: 'The score drawer\'s remediation heading: the warn text colour in both themes (dark #F56B00, 6.94:1 on paper; light #9c4710, 5.89:1 on paper)',
     },
     shimmer_1: {
       token: '--shimmer-1',
-      value: '#f4f6ff',
+      value: '#f1f7ff',
       role: 'Wordmark shimmer gradient stop 1: decorative animation',
     },
     shimmer_2: {
       token: '--shimmer-2',
-      value: '#e8ecff',
+      value: '#e1effe',
       role: 'Wordmark shimmer gradient stop 2: decorative animation',
     },
     shimmer_3: {
       token: '--shimmer-3',
-      value: '#5b78f0',
+      value: '#0286e9',
       role: 'Wordmark shimmer gradient stop 3: decorative animation',
     },
     shimmer_4: {
       token: '--shimmer-4',
-      value: '#9eb0ff',
+      value: '#7cbafd',
       role: 'Wordmark shimmer gradient stop 4: decorative animation',
     },
     shimmer_5: {
       token: '--shimmer-5',
-      value: '#dce4ff',
+      value: '#d3e7fe',
       role: 'Wordmark shimmer gradient stop 5: decorative animation',
     },
   },
@@ -391,7 +537,7 @@ export const designSystemContract = {
     },
     signal_dim: {
       token: '--signal-dim',
-      value: 'rgba(1, 51, 203, 0.14)',
+      value: 'rgba(10, 148, 255, 0.14) · light: rgba(10, 148, 255, 0.08)',
       role: 'Accent wash / badge fill',
     },
     surface_gradient: {
@@ -411,13 +557,13 @@ export const designSystemContract = {
     },
     signal_glow: {
       token: '--signal-glow',
-      value: '0 0 60px rgba(51,88,232,0.18), 0 0 24px rgba(51,88,232,0.28)',
+      value: '0 0 60px rgba(54,167,255,0.18), 0 0 24px rgba(54,167,255,0.28)',
       role: 'Accent glow (border and focus only, never a button fill; v22)',
     },
     signal_gradient: {
       token: '--signal-gradient',
-      value: 'linear-gradient(135deg, var(--signal-light), #6b8aff 130%)',
-      role: 'Accent gradient (borders/focus only)',
+      value: 'linear-gradient(135deg, #0A94FF 0%, #0A94FF 35%, #2CEBCA 100%)',
+      role: 'Signature gradient, Azure to Teal, on black or white grounds only; one per view; never behind body text (borders and focus, never a button fill)',
     },
     /* Ambient-field family — deliberately separate from the signal family.
        The field paints thousands of dots across the whole viewport, so when it
@@ -430,17 +576,17 @@ export const designSystemContract = {
        is the loudest element on near-white. */
     field_dot_1: {
       token: '--field-dot-1',
-      value: '#0133cb · light: #4a6ad4',
+      value: '#0A94FF · light: #4FA9F5',
       role: 'Ambient field dot: primary hue',
     },
     field_dot_2: {
       token: '--field-dot-2',
-      value: '#3358e8 · light: #7b93e0',
+      value: '#36A7FF · light: #86C3F7',
       role: 'Ambient field dot: secondary hue',
     },
     field_dot_3: {
       token: '--field-dot-3',
-      value: '#5d7bff · light: #a3b4ea',
+      value: '#7CC4FF · light: #B5DAFA',
       role: 'Ambient field dot: tertiary hue (bright variant derived from it)',
     },
     field_alpha: {
@@ -514,12 +660,12 @@ export const designSystemContract = {
     },
     rim: {
       token: '--rim',
-      value: 'linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.05) 38%, rgb(255 255 255 / 0.03)) · light: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(10 20 60 / 0.08) 40%, rgb(10 20 60 / 0.11))',
+      value: 'linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.05) 38%, rgb(255 255 255 / 0.03)) · light: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(0 25 51 / 0.08) 40%, rgb(0 25 51 / 0.11))',
       role: 'The 1px top-lit edge on every tier-1+ surface, painted on a masked ::before',
     },
     rim_hot: {
       token: '--rim-hot',
-      value: 'linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.08) 38%, rgb(255 255 255 / 0.05)) · light: linear-gradient(180deg, rgb(255 255 255 / 1), rgb(10 20 60 / 0.12) 40%, rgb(10 20 60 / 0.16))',
+      value: 'linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.08) 38%, rgb(255 255 255 / 0.05)) · light: linear-gradient(180deg, rgb(255 255 255 / 1), rgb(0 25 51 / 0.12) 40%, rgb(0 25 51 / 0.16))',
       role: 'Rim on hover and focus-visible, on a second pre-rendered layer whose opacity crossfades',
     },
     specular: {
@@ -529,27 +675,27 @@ export const designSystemContract = {
     },
     elev_1: {
       token: '--elev-1',
-      value: '0 1px 1px rgb(0 0 0 / 0.3), 0 2px 4px rgb(0 0 0 / 0.22) · light: rgb(20 32 90) at 0.06 / 0.05',
+      value: '0 1px 1px rgb(0 0 0 / 0.3), 0 2px 4px rgb(0 0 0 / 0.22) · light: rgb(1 40 76) at 0.06 / 0.05',
       role: 'Elevation 1: reading cards. Every x offset is 0 (one light, straight down)',
     },
     elev_2: {
       token: '--elev-2',
-      value: '0 1px 1px rgb(0 0 0 / 0.28), 0 4px 8px -2px rgb(0 0 0 / 0.3), 0 12px 24px -8px rgb(0 0 0 / 0.36) · light: rgb(20 32 90) at 0.06 / 0.07 / 0.09',
+      value: '0 1px 1px rgb(0 0 0 / 0.28), 0 4px 8px -2px rgb(0 0 0 / 0.3), 0 12px 24px -8px rgb(0 0 0 / 0.36) · light: rgb(1 40 76) at 0.06 / 0.07 / 0.09',
       role: 'Elevation 2: instruments and paired panels',
     },
     elev_3: {
       token: '--elev-3',
-      value: '0 2px 2px rgb(0 0 0 / 0.26), 0 8px 16px -4px rgb(0 0 0 / 0.32), 0 24px 48px -12px rgb(0 0 0 / 0.42), 0 48px 96px -32px rgb(0 0 0 / 0.55) · light: rgb(20 32 90) at 0.05 / 0.07 / 0.1 / 0.14',
+      value: '0 2px 2px rgb(0 0 0 / 0.26), 0 8px 16px -4px rgb(0 0 0 / 0.32), 0 24px 48px -12px rgb(0 0 0 / 0.42), 0 48px 96px -32px rgb(0 0 0 / 0.55) · light: rgb(1 40 76) at 0.05 / 0.07 / 0.1 / 0.14',
       role: 'Elevation 3: floating controls and objects (command slab, popovers, verdict HUD)',
     },
     elev_4: {
       token: '--elev-4',
-      value: '0 2px 4px rgb(0 0 0 / 0.3), 0 16px 32px -8px rgb(0 0 0 / 0.4), 0 40px 80px -16px rgb(0 0 0 / 0.5), 0 80px 140px -40px rgb(0 0 0 / 0.6) · light: rgb(20 32 90) at 0.06 / 0.1 / 0.14 / 0.18',
+      value: '0 2px 4px rgb(0 0 0 / 0.3), 0 16px 32px -8px rgb(0 0 0 / 0.4), 0 40px 80px -16px rgb(0 0 0 / 0.5), 0 80px 140px -40px rgb(0 0 0 / 0.6) · light: rgb(1 40 76) at 0.06 / 0.1 / 0.14 / 0.18',
       role: 'Elevation 4: transient overlays only (find palette, mobile drawer)',
     },
     floor_pool: {
       token: '--floor-pool',
-      value: 'radial-gradient(closest-side, oklch(0.55 0.2 265 / 0.16), transparent) · light: radial-gradient(closest-side, rgb(20 32 90 / 0.2), transparent)',
+      value: 'radial-gradient(closest-side, oklch(0.55 0.2 251 / 0.16), transparent) · light: radial-gradient(closest-side, rgb(1 40 76 / 0.2), transparent)',
       role: 'Floor under a standing object, one per viewport. Luminous in dark mode, where a dark pool cannot be seen; a navy shadow in light mode',
     },
     glow_signal: {
@@ -583,44 +729,49 @@ export const designSystemContract = {
         value: 'var(--mat-instrument)',
         role: 'Deprecated alias of --mat-instrument (no rule paints with it); kept so older references resolve to the opaque instrument body, not the old translucent fill',
       },
-      lv_glass_ring: { token: '--lv-glass-ring', value: 'rgba(255, 255, 255, 0.09) · light: rgba(10, 20, 60, 0.09)', role: 'Instrument outer ring' },
+      lv_glass_ring: { token: '--lv-glass-ring', value: 'rgba(255, 255, 255, 0.09) · light: rgba(0, 25, 51, 0.09)', role: 'Instrument outer ring' },
       lv_glass_edge: { token: '--lv-glass-edge', value: 'rgba(255, 255, 255, 0.07) · light: rgba(255, 255, 255, 0.9)', role: 'Instrument inner top edge' },
       lv_glass_shadow: {
         token: '--lv-glass-shadow',
-        value: '0 44px 110px -44px rgba(0, 0, 0, 0.85), 0 14px 36px -16px rgba(0, 0, 0, 0.55) · light: 0 36px 80px -36px rgba(20, 32, 90, 0.28), 0 10px 26px -14px rgba(20, 32, 90, 0.16)',
+        value: '0 44px 110px -44px rgba(0, 0, 0, 0.85), 0 14px 36px -16px rgba(0, 0, 0, 0.55) · light: 0 36px 80px -36px rgba(1, 40, 76, 0.28), 0 10px 26px -14px rgba(1, 40, 76, 0.16)',
         role: 'Instrument drop shadow',
       },
       lv_sheen: { token: '--lv-sheen', value: 'rgba(255, 255, 255, 0.3) · light: rgba(255, 255, 255, 0.95)', role: 'The single specular sheen line on an instrument' },
-      lv_well: { token: '--lv-well', value: 'rgba(255, 255, 255, 0.035) · light: rgba(10, 20, 60, 0.035)', role: 'Recessed well fill (inputs, tracks)' },
-      lv_well_line: { token: '--lv-well-line', value: 'rgba(255, 255, 255, 0.1) · light: rgba(10, 20, 60, 0.1)', role: 'Recessed well outline' },
-      lv_pass_a: { token: '--lv-pass-a', value: '#5b7cff · light: #3a63f5', role: 'Pass fill, light stop' },
-      lv_pass_b: { token: '--lv-pass-b', value: '#2c50ec · light: #0133cb', role: 'Pass fill, deep stop' },
-      lv_pass_glow: { token: '--lv-pass-glow', value: 'rgba(70, 105, 255, 0.55) · light: rgba(1, 51, 203, 0.22)', role: 'Pass glow' },
-      lv_warn_a: { token: '--lv-warn-a', value: '#f7c948 · light: #e0a917', role: 'Warn fill, light stop' },
-      lv_warn_b: { token: '--lv-warn-b', value: '#d79a06 · light: #b07d04', role: 'Warn fill, deep stop' },
-      lv_fail_a: { token: '--lv-fail-a', value: '#ff7f7f · light: #ef5b5b', role: 'Fail fill, light stop' },
-      lv_fail_b: { token: '--lv-fail-b', value: '#e0454a · light: #c62828', role: 'Fail fill, deep stop' },
-      lv_hatch: { token: '--lv-hatch', value: 'rgba(255, 255, 255, 0.2) · light: rgba(10, 20, 60, 0.22)', role: 'Hatching for skipped or person-checked cells: the drawing convention for a different material' },
-      lv_head: { token: '--lv-head', value: '#8aa0ff · light: #0133cb', role: 'Inspection highlight: the element outline and tag fill in the inspection demo' },
+      lv_well: { token: '--lv-well', value: 'rgba(255, 255, 255, 0.035) · light: rgba(0, 25, 51, 0.035)', role: 'Recessed well fill (inputs, tracks)' },
+      lv_well_line: { token: '--lv-well-line', value: 'rgba(255, 255, 255, 0.1) · light: rgba(0, 25, 51, 0.1)', role: 'Recessed well outline' },
+      lv_pass_a: { token: '--lv-pass-a', value: '#36A7FF', role: 'Pass fill, light stop (both themes)' },
+      lv_pass_b: { token: '--lv-pass-b', value: '#0A94FF', role: 'Pass fill, deep stop (both themes); ink on the gradient 6.65 to 8.08:1' },
+      lv_pass_glow: { token: '--lv-pass-glow', value: 'rgba(54, 167, 255, 0.55) · light: rgba(1, 106, 187, 0.22)', role: 'Pass glow' },
+      lv_warn_a: { token: '--lv-warn-a', value: '#FD823E · light: #F56B00', role: 'Warn, light stop of the Activated Orange pair (the warn lamp itself is a ring in the deep stop)' },
+      lv_warn_b: { token: '--lv-warn-b', value: '#F56B00 · light: #B04D00', role: 'Warn ring and deep stop' },
+      lv_fail_a: { token: '--lv-fail-a', value: '#ff5553 · light: #ee3b36', role: 'Fail fill, light stop' },
+      lv_fail_b: { token: '--lv-fail-b', value: '#ef4444 · light: #dc2626', role: 'Fail fill, deep stop: grade F\'s red' },
+      lv_hatch: { token: '--lv-hatch', value: 'rgba(255, 255, 255, 0.2) · light: rgba(0, 25, 51, 0.22)', role: 'Hatching for skipped or person-checked cells: the drawing convention for a different material' },
+      lv_head: { token: '--lv-head', value: '#36A7FF · light: #0A94FF', role: 'Inspection highlight: the element outline and tag fill in the inspection demo' },
       lv_head_ink: {
         token: '--lv-head-ink',
-        value: '#010102 · light: var(--paper-on-signal)',
-        role: 'Text on a --lv-head fill (8.5:1 dark; white on #0133cb is 8.99:1 light)',
+        value: '#010102',
+        role: 'Text on a --lv-head fill: 8.08:1 on the dark head, 6.65:1 on the light head',
       },
       lv_ink_accent: { token: '--lv-ink-accent', value: 'var(--signal-access)', role: 'Accent text on an instrument' },
       lv_shine: {
         token: '--lv-shine',
-        value: 'color-mix(in srgb, var(--paper-on-signal) 34%, transparent)',
+        value: 'color-mix(in srgb, var(--paper-white) 34%, transparent)',
         role: 'The one specular highlight on lit cells',
       },
       lv_shine_soft: {
         token: '--lv-shine-soft',
-        value: 'color-mix(in srgb, var(--paper-on-signal) 26%, transparent)',
+        value: 'color-mix(in srgb, var(--paper-white) 26%, transparent)',
         role: 'Softer specular highlight on lit cells',
       },
     },
   },
   rounded: {
+    xs: {
+      token: '--radius-xs',
+      value: '2px',
+      role: 'Micro marks: legend swatches, track segments, the reticle',
+    },
     default: { token: '--radius', value: '6px', role: 'Default corner radius' },
     sm: {
       token: '--radius-sm',
@@ -647,6 +798,11 @@ export const designSystemContract = {
       token: '--radius-xl',
       value: '16px',
       role: 'Hero / modal / flagship surfaces',
+    },
+    full: {
+      token: '--radius-full',
+      value: '9999px',
+      role: 'Pills and fully round ends',
     },
   },
   layout: {
@@ -882,7 +1038,7 @@ export const designSystemContract = {
       },
       focus_ring: {
         token: '--focus-ring',
-        value: 'var(--signal-light)',
+        value: 'var(--signal-access)',
         role: 'Keyboard focus indicator color',
       },
     },
@@ -938,7 +1094,7 @@ export const designSystemContract = {
       'Selection: ::selection styled with a token color (never default browser blue)',
       'user-select: none on UI chrome (buttons, labels, meta); body text stays selectable',
       '16px input floor on mobile: inputs never below 16px to avoid iOS auto-zoom',
-      'Three faces, no decorative display fonts: Fraunces for headlines, Schibsted Grotesk for interface and reading, Geist Mono for data (amended from the v0.1.3 system-stack rule)',
+      'Three faces, no decorative display fonts: Fraunces for headlines, Schibsted Grotesk for interface and reading, Atkinson Hyperlegible Mono for data (amended from the v0.1.3 system-stack rule; the mono face changed in v0.4.5)',
     ],
     verified_against: 'Live CSS audit (48,755 bytes): font smoothing, line-heights, letter-spacing, text-wrap, tabular-nums, ::selection, user-select, rem scale, font-synthesis, text-underline-position, text-decoration-skip-ink, logical inline properties all parsed',
     verification: [
@@ -974,17 +1130,297 @@ export const designSystemContract = {
         token: '--mono',
         value:
           "var(--font-mono), ui-monospace, 'SF Mono', 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace",
-        role: 'Mono stack for check IDs, score readouts, token names: Geist Mono, self-hosted via next/font (--font-mono). Unchanged by the 2026-09-16 body-face swap: S1 names the sans only, and a monospace is the correct choice for numeric readouts regardless of the body face.',
+        role: "Mono stack for labels, URLs, timestamps, score units, check IDs and token names: Atkinson Hyperlegible Mono, self-hosted at build time via next/font (--font-mono). The Braille Institute's low-vision face (SIL OFL 1.1): every confusable pair (0/O, 1/l/I, 5/S, 8/B) is drawn distinct, which is what a host, a check ID or a score needs, since none can be guessed from context. Replaced Geist Mono in v0.4.5 (2026-10-12). Its advance is 0.632em (Geist Mono 0.6em), so tight mono surfaces were re-fitted for the 5.3% wider run.",
       },
     },
     body: '16px / 1.55, Schibsted Grotesk (system sans fallback for other scripts)',
     headings: 'Fraunces Variable, weight 700, line-height 1.08, letter-spacing -0.02em',
-    hero_wordmark: 'clamp(3.2rem, 9vw, 5.5rem), weight 800, tracking -0.04em',
+    hero_wordmark: 'clamp(3.2rem, 3.2rem + 2.5vw, 5.5rem) (--text-wordmark-hero), weight 800, tracking -0.04em',
     eyebrows:
-      '0.72 to 0.75rem, weight 600, uppercase, letter-spacing 0.18em, muted-dim',
+      '--text-label (0.8rem), weight 600, uppercase, letter-spacing 0.18em, muted-dim',
     lede: '1.1 to 1.5rem, weight 500, ink: one clear claim',
-    supporting_note: '0.85 to 0.95rem, muted, max-width ~520 to 580px',
-    rule: 'Hybrid system: Fraunces serif for headlines (authority), Schibsted Grotesk for interface and reading (precision), Geist Mono for data (systems). Three faces and no more; no single-sans: the 2026 anti-pattern.',
+    supporting_note: '--text-body (1rem), muted, max-width ~520 to 580px',
+    rule: 'Hybrid system: Fraunces serif for headlines (authority), Schibsted Grotesk for interface and reading (precision), Atkinson Hyperlegible Mono for data (systems). Three faces and no more; no single-sans: the 2026 anti-pattern.',
+    scale: {
+      rule: 'Major Third (x1.25) on a 16px root, no two adjacent steps closer than 25%: each step is 1.25 times the one below, 1.25^n rem rounded to three decimals. Text sizes come from these six tokens; below --text-lead, hierarchy comes from weight and colour, not more sizes. --text-label is the floor for all text, mono uppercase included. Display titles keep their fluid clamp() sizes. A fixed-size graphic whose words also reach assistive technology (the live badge, the role="img" instrument drawings) is exempt from the floor.',
+      label: {
+        token: '--text-label',
+        value: '0.8rem',
+        role: 'Labels, meta, captions and mono uppercase (12.8px, tracked 0.06 to 0.08em). The floor: no text is smaller.',
+      },
+      body: {
+        token: '--text-body',
+        value: '1rem',
+        role: 'Reading and interface text (16px), and the floor for reading text.',
+      },
+      lead: {
+        token: '--text-lead',
+        value: '1.25rem',
+        role: 'Lead paragraphs, card titles and secondary readouts (20px).',
+      },
+      h3: {
+        token: '--text-h3',
+        value: '1.563rem',
+        role: 'Third-level headings (25px).',
+      },
+      h2: {
+        token: '--text-h2',
+        value: '1.953rem',
+        role: 'Second-level headings (31.25px).',
+      },
+      h1: {
+        token: '--text-h1',
+        value: '2.441rem',
+        role: 'The in-content h1 floor (39px). Page titles use the display clamp, Fraunces 700.',
+      },
+    },
+    // Fluid sizes as shipped (v0.4.7): each role's token holds the exact
+    // clamp() its rules use, with the two ends it reaches (narrow and wide,
+    // at a 16px root) and the rules that read it.
+    fluid: {
+      title: {
+        token: '--text-title',
+        value: 'clamp(2rem, 1.45rem + 2.9vw, 4.25rem)',
+        role: 'Page titles',
+        narrow: '32px',
+        wide: '68px',
+        selectors: ['globals.css .surface-title', 'engine.css .eg-title'],
+      },
+      lede: {
+        token: '--text-lede',
+        value: 'clamp(1.05rem, 1rem + 0.3vw, 1.2rem)',
+        role: 'Page ledes and the home hero\'s sub-line',
+        narrow: '16.8px',
+        wide: '19.2px',
+        selectors: ['globals.css .surface-lede', 'home.css .home .hero-sub'],
+      },
+      thesis: {
+        token: '--text-thesis',
+        value: 'clamp(1.06rem, 1rem + 0.35vw, 1.24rem)',
+        role: 'The engine page\'s thesis line',
+        narrow: '16.96px',
+        wide: '19.84px',
+        selectors: ['engine.css .eg-thesis'],
+      },
+      sub: {
+        token: '--text-sub',
+        value: 'clamp(1rem, 1rem + 0.1vw, 1.1rem)',
+        role: 'The hero sub-line',
+        narrow: '16px',
+        wide: '17.6px',
+        selectors: ['home.css .hero-sub'],
+      },
+      card_title: {
+        token: '--text-card-title',
+        value: 'clamp(1.3rem, 1.15rem + 0.75vw, 1.55rem)',
+        role: 'Lab card titles',
+        narrow: '20.8px',
+        wide: '24.8px',
+        selectors: ['globals.css .lab-card-title'],
+      },
+      run_title: {
+        token: '--text-run-title',
+        value: 'clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem)',
+        role: 'The empty-run title on the score page',
+        narrow: '20px',
+        wide: '24px',
+        selectors: ['globals.css .score-empty-run-title'],
+      },
+      section: {
+        token: '--text-section',
+        value: 'clamp(1.875rem, 1.875rem + 1.1vw, 2.75rem)',
+        role: 'Section titles',
+        narrow: '30px',
+        wide: '44px',
+        selectors: ['home.css .section-title'],
+      },
+      home_section: {
+        token: '--text-home-section',
+        value: 'clamp(2rem, 1.45rem + 1.9vw, 3.1rem)',
+        role: 'Home section headings',
+        narrow: '32px',
+        wide: '49.6px',
+        selectors: ['home.css .home .home-title--section'],
+      },
+      statement: {
+        token: '--text-statement',
+        value: 'clamp(2.5rem, 1.5rem + 3.6vw, 4.5rem)',
+        role: 'The home statement heading',
+        narrow: '40px',
+        wide: '72px',
+        selectors: ['home.css .home .home-title--statement'],
+      },
+      compact: {
+        token: '--text-compact',
+        value: 'clamp(1.6rem, 1.3rem + 1vw, 2.1rem)',
+        role: 'Compact home headings and the featured card title',
+        narrow: '25.6px',
+        wide: '33.6px',
+        selectors: ['home.css .home .home-title--compact', 'home.css .home .field-card.is-featured .field-card-title'],
+      },
+      hero: {
+        token: '--text-hero',
+        value: 'clamp(2.35rem, 2.35rem + 3.2vw, 4.9rem)',
+        role: 'The hero display',
+        narrow: '37.6px',
+        wide: '78.4px',
+        selectors: ['home.css .hero-display'],
+      },
+      hero_phone: {
+        token: '--text-hero-phone',
+        value: 'clamp(1.75rem, 1.4rem + 2.4vw, 3.2rem)',
+        role: 'The hero display on phones',
+        narrow: '28px',
+        wide: '51.2px',
+        selectors: ['home.css .hero-display (phone media query)'],
+      },
+      home_hero: {
+        token: '--text-home-hero',
+        value: 'clamp(2.6rem, 1rem + 4.5vw, 4.9rem)',
+        role: 'The home hero display',
+        narrow: '41.6px',
+        wide: '78.4px',
+        selectors: ['home.css .home .hero-display'],
+      },
+      home_hero_phone: {
+        token: '--text-home-hero-phone',
+        value: 'clamp(1.85rem, 1.1rem + 3.4vw, 2.6rem)',
+        role: 'The home hero display at 560px and narrower',
+        narrow: '29.6px',
+        wide: '41.6px',
+        selectors: ['home-lvl.css .home .hero-display (max-width 560px)'],
+      },
+      panel_title: {
+        token: '--text-panel-title',
+        value: 'clamp(1.55rem, 1.3rem + 1vw, 2.1rem)',
+        role: 'Instrument panel headings',
+        narrow: '24.8px',
+        wide: '33.6px',
+        selectors: ['engine.css .eg-h2'],
+      },
+      readout: {
+        token: '--text-readout',
+        value: 'clamp(2.441rem, 1.5rem + 2.5vw, 3.25rem)',
+        role: 'The grade numeral on the readout scale',
+        narrow: '39.06px',
+        wide: '52px',
+        selectors: ['globals.css .rs-readout'],
+      },
+      console_grade: {
+        token: '--text-console-grade',
+        value: 'clamp(2.441rem, 1.25rem + 4.5vw, 3.4rem)',
+        role: 'The grade in the home verify console',
+        narrow: '39.06px',
+        wide: '54.4px',
+        selectors: ['home-lvl.css .vc-grade'],
+      },
+      engine_grade: {
+        token: '--text-engine-grade',
+        value: 'clamp(2.441rem, 2.8rem + 1.5vw, 3.6rem)',
+        role: 'The grade in the score instrument',
+        narrow: '39.06px',
+        wide: '57.6px',
+        selectors: ['engine.css .eg-grade'],
+      },
+      figure: {
+        token: '--text-figure',
+        value: 'clamp(2.5rem, 2.1rem + 0.6vw, 3rem)',
+        role: 'Key figures on contract pages',
+        narrow: '40px',
+        wide: '48px',
+        selectors: ['contracts.css .kv-figure-num'],
+      },
+      fidelity: {
+        token: '--text-fidelity',
+        value: 'clamp(1.5rem, min(1.6rem + 9cqi, 18.519cqi - 0.556rem), 4.25rem)',
+        role: 'The contract fidelity numeral, sized to its container',
+        narrow: '24px',
+        wide: '68px',
+        selectors: ['score/contract/contract.css .cf-num'],
+      },
+      fidelity_null: {
+        token: '--text-fidelity-null',
+        value: 'clamp(1.5rem, 1.2rem + 3cqi, 2.1rem)',
+        role: 'The contract readout when there is no score',
+        narrow: '24px',
+        wide: '33.6px',
+        selectors: ['score/contract/contract.css .cf-null'],
+      },
+      stat: {
+        token: '--text-stat',
+        value: 'clamp(0.9375rem, 4.6cqi, 1.625rem)',
+        role: 'Data stats, sized to their container',
+        narrow: '15px',
+        wide: '26px',
+        selectors: ['data.css .dx-stats dd'],
+      },
+      stat_solo: {
+        token: '--text-stat-solo',
+        value: 'clamp(1.5rem, 5vw, 1.625rem)',
+        role: 'A data stat with no unit line',
+        narrow: '24px',
+        wide: '26px',
+        selectors: ['data.css .dx-stats:not(:has(dd small)) dd', 'data.css .dx-stats-rail dd'],
+      },
+      orb_title: {
+        token: '--text-orb-title',
+        value: 'clamp(2.25rem, 2rem + 1.4vw, 3.5rem)',
+        role: 'The Orb lab\'s hero title',
+        narrow: '36px',
+        wide: '56px',
+        selectors: ['labs/poise/orb/orb.css .orb-hero-title'],
+      },
+      wordmark: {
+        token: '--text-wordmark',
+        value: 'clamp(2.4rem, 2.4rem + 1.8vw, 3.8rem)',
+        role: 'The Poise lab wordmark',
+        narrow: '38.4px',
+        wide: '60.8px',
+        selectors: ['labs/poise/poise.css .poise-wordmark'],
+      },
+      wordmark_demo: {
+        token: '--text-wordmark-demo',
+        value: 'clamp(1.8rem, 1.8rem + 1.3vw, 2.8rem)',
+        role: 'The Poise wordmark in a demo cell',
+        narrow: '28.8px',
+        wide: '44.8px',
+        selectors: ['globals.css .demo-cell .poise-wordmark'],
+      },
+      wordmark_hero: {
+        token: '--text-wordmark-hero',
+        value: 'clamp(3.2rem, 3.2rem + 2.5vw, 5.5rem)',
+        role: 'The Poise lab\'s hero wordmark',
+        narrow: '51.2px',
+        wide: '88px',
+        selectors: ['labs/poise/poise.css .wordmark-hero'],
+      },
+    },
+    // Line heights as shipped (v0.4.7): a bare ratio per role. heading and
+    // body are the values `headings` and `body` above state in prose.
+    leading: {
+      numeral: { token: '--leading-numeral', value: '0.9', role: 'Grade and score numerals, set solid' },
+      single: { token: '--leading-single', value: '1', role: 'Single-line interface text: triggers, icon glyphs, compact buttons' },
+      title: { token: '--leading-title', value: '1.02', role: 'Page titles and the hero display, set nearly solid' },
+      display: { token: '--leading-display', value: '1.06', role: 'The hero display on phones' },
+      heading: { token: '--leading-heading', value: '1.08', role: 'Headings' },
+      figure: { token: '--leading-figure', value: '1.1', role: 'Short display figures: index names and instrument tile grades' },
+      step: { token: '--leading-step', value: '1.12', role: 'Step titles in the home inspect sequence' },
+      segment: { token: '--leading-segment', value: '1.15', role: 'Options in a segmented control' },
+      tight: { token: '--leading-tight', value: '1.2', role: 'Navigation links, tallies and action buttons that can wrap' },
+      snug: { token: '--leading-snug', value: '1.25', role: 'Short titles on empty states' },
+      compact: { token: '--leading-compact', value: '1.3', role: 'Short headings in lists and prompt cards' },
+      card: { token: '--leading-card', value: '1.35', role: 'Card titles and small section headings' },
+      cell_title: { token: '--leading-cell-title', value: '1.38', role: 'Titles in result cells' },
+      lede: { token: '--leading-lede', value: '1.4', role: 'Ledes and keyboard hints' },
+      cell_meta: { token: '--leading-cell-meta', value: '1.42', role: 'Meta lines in result cells and the verdict line' },
+      meta: { token: '--leading-meta', value: '1.45', role: 'Secondary text: descriptions, row meta, side details' },
+      prose: { token: '--leading-prose', value: '1.5', role: 'Definitions and checklists' },
+      body: { token: '--leading-body', value: '1.55', role: 'Body text' },
+      note: { token: '--leading-note', value: '1.6', role: 'Supporting notes and principle paragraphs' },
+      reading: { token: '--leading-reading', value: '1.65', role: 'Long-form paragraphs on the brand, data and engine pages' },
+      figure_tight: { token: '--leading-figure-tight', value: '1.05', role: 'Prices, type specimens and the empty contract readout' },
+      fidelity: { token: '--leading-fidelity', value: '0.92', role: 'The contract fidelity numeral' },
+    },
     cadence_adopted: 'v0.1.3: font smoothing on root, rem-based scale, line-height by role, tracking by size, measure cap, text-wrap balance+pretty, tabular numbers, ::selection with --signal, user-select on UI chrome, 16px input floor',
     font_synthesis: 'none set on :root: prevents fake browser weights (fixed 2026-07-15)',
     text_underline_position: 'from-font set on :root: aligns underlines to font metrics (fixed 2026-07-15)',
@@ -1335,6 +1771,87 @@ export const designSystemContract = {
       evidence: [
         'https://www.designesy.org/contracts/design-system.json',
         'https://www.designesy.org/contracts/a11y.json',
+        'https://www.designesy.org/changelog',
+      ],
+    },
+    {
+      version: '0.4.3',
+      date: '2026-10-09',
+      summary:
+        'Text-contrast pass. A rendered sweep of every public page in both themes found 230 text elements under WCAG AA in the light theme and 11 in the dark, nearly all a colour meant for marks used as text. Every status, grade and activation hue now has a text token, --<hue>-ink: equal to the hue in the dark theme and mixed toward --ink in oklab in the light theme (--warn-ink, --ok-ink, --error-ink, --grade-a-ink to --grade-f-ink, --activation-ink), each at least 4.5:1 on paper, surface, raised and lifted. Light --muted-dim moves from #70707a to #686872. Hues stay for dots, bars, borders and tints. No check, weight or verdict changed.',
+      evidence: [
+        'https://www.designesy.org/contracts/design-system.json',
+        'https://www.designesy.org/changelog',
+      ],
+    },
+    {
+      version: '0.4.4',
+      date: '2026-10-11',
+      summary:
+        'Identity v1 colour system. Azure #0A94FF replaces #0133cb as --signal; light text, links, focus and selected states take Deep Azure #016ABB (--signal-access, --signal-deep); text on an Azure fill is ink #010102 (--paper-on-signal, 6.65:1); --paper-white #FFFFFF is the constant white for the increase-contrast ink, text on red fills and highlights. Activated Orange #F56B00 replaces #fecc34 (light text #B04D00). New tokens: --signal-deep, --signal-teal, --action, --on-action, --action-pressed, --paper-white. Grade D moves to rose (#FB7185 dark, #C9216C light; light text #BE1F67); the light grade text tokens are measured values, each at least 4.6:1 on paper, surface, raised and lifted. The instrument pass gradient and inspection head move to the Azure family. Shimmer stops, glows and light navy shadows move to Azure\'s 251 degree hue. No check, weight or verdict changed.',
+      evidence: [
+        'https://www.designesy.org/contracts/design-system.json',
+      ],
+    },
+    {
+      version: '0.4.5',
+      date: '2026-10-12',
+      summary:
+        "Type pass. Atkinson Hyperlegible Mono, the Braille Institute's low-vision face (SIL OFL 1.1), replaces Geist Mono as the mono face (--font-mono) for labels, URLs, timestamps, score units and code: every confusable pair (0/O, 1/l/I, 5/S, 8/B) is drawn distinct. Its advance is 0.632em against 0.6em, so tight mono surfaces were re-fitted. The type scale enters :root and the contract as six tokens on a Major Third (x1.25) over a 16px root, no two adjacent steps closer than 25%: --text-label 0.8rem (the floor for all text, mono uppercase included), --text-body 1rem, --text-lead 1.25rem, --text-h3 1.563rem, --text-h2 1.953rem, --text-h1 2.441rem. The eyebrow and supporting-note entries now name the label and body steps the site already sets. No check, weight or verdict changed.",
+      evidence: [
+        'https://www.designesy.org/contracts/design-system.json',
+        'https://www.designesy.org/brand',
+      ],
+    },
+    {
+      version: '0.4.6',
+      date: '2026-10-13',
+      summary:
+        "Verification check v46, type sizes come from the scale (engine 1.4.0). v16 asks for rem but cannot tell a rem on the type scale from one between steps; v46 reads the scale from the page's own :root type tokens (their values plus their median ratio) and judges every static rem or px font-size against it: off the scale when it sits more than 2.5% from every step, under the floor when it is smaller than the smallest type token. Deliberate fluid type, a clamp(), min() or max() that moves with a viewport or container unit, is accepted as written, and only its lower bound is held to the floor. WARN only. The registry grows from 44 to 45 checks, 42 of them scored. No weight or existing verdict changed.",
+      evidence: [
+        'https://www.designesy.org/contracts/design-system.json',
+        'https://www.designesy.org/methodology',
+      ],
+    },
+    {
+      version: '0.4.7',
+      date: '2026-10-15',
+      summary:
+        'The contract declares what the site ships. Eleven color-mix() tints of contract tokens join :root and the colors: the chip text (--ok-chip, --warn-chip, --error-chip), the chip edges (--ok-rim, --warn-rim, --error-rim), the Azure washes and their edge (--signal-wash, --signal-wash-raised, --signal-rim) and two surface states (--surface-selected, --surface-raised-hover). Each keeps the mix its rules wrote, so it follows its source tokens in both themes. The radius scale gains xs (2px) and full (9999px). Every fluid type size becomes a --text-<role> token holding the exact clamp() it ships (typography.fluid, 29 roles), and every line height a --leading-<role> ratio (typography.leading, 22 roles); the 16px line of the 12.8px label step stays a length, the same ratio as the 1.25 leading. The rules read the tokens, and nothing on screen moves but two: the copied button\'s edge reads --signal-rim (45% instead of 40%, and Deep Azure in the light theme), and the status badge, the score card category, the report check status, the mini cell mark and the matrix cell read --radius-sm (4px, were 3px). The hero_wordmark prose now states the clamp the site ships. --live is retired: no stylesheet declared or read it. No check, weight or verdict changed.',
+      evidence: [
+        'https://www.designesy.org/contracts/design-system.json',
+        'https://www.designesy.org/DESIGN.md',
+      ],
+    },
+    {
+      version: '0.4.8',
+      date: '2026-12-05',
+      summary:
+        'Surface ladder and atmosphere pass. Dark surfaces lift off dead black onto a 4-step architectural charcoal ladder (--paper #07080B, --surface #0E1015, --surface-raised #14171F, --surface-lifted #181B22, with --muted-dim #848790 holding WCAG AA on paper, surface and raised). Light surfaces warm to studio mineral (--paper #F7F7F5, --surface #ffffff, --surface-raised #F2F2EE, --surface-lifted #ECECE8, with --muted-dim #62626C clearing 4.5:1 on all four surfaces). The 56px technical wireframe grid and body noise overlay give way to a single wide-radius directional OKLCH ambient light plane and quiet architectural border-x viewport rails. No check, weight or verdict changed.',
+      evidence: [
+        'https://www.designesy.org/contracts/design-system.json',
+        'https://www.designesy.org/DESIGN.md',
+      ],
+    },
+    {
+      version: '0.4.9',
+      date: '2026-12-14',
+      summary:
+        'Obsidian dark ground restoration and motion subtraction. Dark surfaces return to the Obsidian ladder (--paper #010102, --surface #0a0a0c, --surface-raised #121216, --surface-lifted #16161b) while keeping dark --muted-dim #848790 (clearing 4.5:1 across all four dark planes) and the light studio mineral ladder (#F7F7F5 to #ECECE8). The fixed radial hero wash and matching topbar wash are removed so pages sit cleanly on the base ground. Secondary micro-effects (primary hover outer halo, button pseudo-element ring and sweep, nav link underline pseudo-element, card tap shake, and bouncy check scale) are removed or quieted to a 0.95 entry. No check, weight or verdict changed.',
+      evidence: [
+        'https://www.designesy.org/contracts/design-system.json',
+        'https://www.designesy.org/DESIGN.md',
+        'https://www.designesy.org/changelog',
+      ],
+    },
+    {
+      version: '0.4.10',
+      date: '2026-12-16',
+      summary:
+        'Status and grade colours follow identity v1, and no status or grade is yellow, lime or green. Pass takes Azure #0A94FF with grade A (light #016ABB, text #005AA0); a warning is an Activated Orange #F56B00 ring, the ember #B04D00 on light, and a filled Orange still means live; fail is grade F\'s red #ef4444 in dark. Grades run A Azure, B Light Azure #36A7FF (light #058ce2), C mid grey with an ink letter, D rose and F red. Status words pass, warn and fail on the engine pages are ink, with the colour on the lamp. The live badge letters and the shields colours recolour for every site that embeds them. --grade-b-light, --grade-d-glow, --text-metric and --text-report-grade, which no rendered element used, are retired. No check, weight or verdict changed.',
+      evidence: [
+        'https://www.designesy.org/contracts/design-system.json',
+        'https://www.designesy.org/DESIGN.md',
         'https://www.designesy.org/changelog',
       ],
     },

@@ -5,7 +5,15 @@ import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
 import { pageMeta } from '../lib/site-meta';
 import { AgentActions } from '../lib/agent-actions';
-import { ENGINE_CHECK_COUNT } from '../lib/check-definitions';
+import { ENGINE_CHECK_COUNT, ENGINE_SCORED_CHECK_COUNT } from '../lib/check-definitions';
+import {
+  REVIEW_CHECKOUT_URL,
+  REVIEW_CTA_LABEL,
+  REVIEW_DISCLOSURE,
+  REVIEW_OFFER_PATH,
+  REVIEW_PRICE,
+} from '../lib/review-offer';
+import { TIERS } from './tiers';
 
 // ISR — static content that revalidates hourly
 export const revalidate = 3600;
@@ -13,65 +21,12 @@ export const revalidate = 3600;
 export const metadata: Metadata = pageMeta({
   title: 'Pricing',
   description:
-    'Designesy pricing: open core stays free, CI gate and score API included. Continuity adds scheduled scans, drift alerts, and score history at $29 a month for 5 sites. Enterprise runs private scoring on your own infrastructure.',
+    'Designesy pricing: open core stays free, CI gate and score API included. Continuity, on a waitlist today, will add scheduled scans, drift alerts, and score history at $29 a month for 5 sites. Enterprise runs private scoring on your own infrastructure.',
   path: '/pricing',
   ogTitle: 'Pricing · Designesy',
   ogDescription:
-    'Open core free forever, CI gate included. Continuity at $29 a month for 5 sites: scheduled scans and drift alerts. Enterprise for private, on-prem scoring.',
+    'Open core free forever, CI gate included. Continuity, on a waitlist today: $29 a month for 5 sites, with scheduled scans and drift alerts. Enterprise for private, on-prem scoring.',
 });
-
-const TIERS = [
-  {
-    name: 'Open',
-    price: 'Free',
-    suffix: 'forever',
-    sub: `Score any URL with the full ${ENGINE_CHECK_COUNT}-check engine, drift radar, AI readiness, DTCG validation, and gate your CI on the result.`,
-    bullets: [
-      `${ENGINE_CHECK_COUNT}-check score on any URL`,
-      'CI gate (GitHub Action or CLI) + public score API, no key',
-      'Your own DESIGN.md or tokens as the contract (coming)',
-      '12-check drift radar',
-      '10-check AI readiness score',
-      'DTCG token file validation',
-      'Score history (5 most recent, local)',
-      'Embeddable SVG badge + receipt export',
-    ],
-    cta: { label: 'Start scoring', href: '/score' },
-    primary: true,
-  },
-  {
-    name: 'Continuity',
-    price: '$29',
-    suffix: '/ month',
-    sub: 'Watches your sites over time: scheduled scans, email drift alerts, score history, baseline snapshots. 5 sites.',
-    bullets: [
-      'Everything in Open',
-      'Scheduled scans (daily or weekly)',
-      'Email drift alerts when a score changes',
-      'Score history + trend charts (30-day)',
-      'Baseline snapshots for comparison',
-      'Multi-site dashboard (5 sites)',
-    ],
-    cta: { label: 'Join Continuity waitlist', href: '/continuity' },
-    primary: false,
-  },
-  {
-    name: 'Enterprise',
-    price: 'Custom',
-    suffix: '',
-    sub: 'Private scoring on your own infrastructure: a private contract instance, SSO, audit trail, on-prem. For teams shipping with agents at scale.',
-    bullets: [
-      'Everything in Continuity',
-      'Private and staging URLs scored on your infrastructure',
-      'Private contract instance (on-prem or VPC)',
-      'SSO/SAML + audit trail',
-      'Unlimited sites + 1-year history',
-      'On-prem scoring engine + dedicated CSM + SLA',
-    ],
-    cta: { label: 'Contact us', href: 'mailto:hello@designesy.org' },
-    primary: false,
-  },
-];
 
 export default function PricingPage() {
   return (
@@ -79,15 +34,15 @@ export default function PricingPage() {
       <Topbar scrolled />
       <main id="main-content" data-pagefind-body className="surface-page">
         <section className="surface-header fade-up">
-          <p className="surface-eyebrow">Pricing</p>
           <h1 className="surface-title" data-scramble>
             Open core stays free.
           </h1>
           <p className="surface-lede">
             Score any site against the contract for free, forever, and gate your
-            CI on it. Continuity adds scheduled scans, drift alerts, and score
-            history at $29 a month for 5 sites. Enterprise runs the engine on your
-            own infrastructure.
+            CI on it. Continuity, on a waitlist today, will add scheduled scans,
+            drift alerts, and score history at $29 a month for 5 sites. Enterprise runs the engine on your
+            own infrastructure. A Designesy Review puts a person on your store
+            or app flow, one time, for {REVIEW_PRICE}.
           </p>
           <p className="surface-note">
             No credit card to start. The free tier is the whole score engine.
@@ -150,23 +105,104 @@ export default function PricingPage() {
           </div>
         </section>
 
+        {/* The one-time Review sits under the recurring tiers as a card of
+            its own, so the row above stays a like-for-like ladder of plans.
+            It is the tier card's anatomy laid on the firewall's face/side
+            split (pricing.css): name, price and one line in the face, ending
+            on the 7-line, with the call to action under them; what the buyer
+            receives as key rows behind the divider. Its button takes the
+            secondary recipe: Open keeps the page's one filled primary. The
+            disclosure follows the card whole, as the offer requires wherever
+            the Review is described. */}
+        <section
+          className="doctrine-section fade-up fade-up-delay-2"
+          aria-labelledby="pricing-review-name"
+        >
+          <div className="pricing-review definition-split">
+            <div className="definition-face">
+              <div className="pricing-card-head">
+                <h2 className="pricing-card-name" id="pricing-review-name">
+                  Designesy Review
+                </h2>
+                <div className="pricing-card-price">
+                  <span className="pricing-card-price-value" data-tabular>
+                    {REVIEW_PRICE}
+                  </span>
+                  <span className="pricing-card-price-suffix">one-time</span>
+                </div>
+                <p className="pricing-card-sub">
+                  A person reviews your store or app flow and hands you a
+                  prioritized fix list for the barriers your shoppers hit.
+                </p>
+              </div>
+              <div className="pricing-review-actions">
+                <a
+                  href={REVIEW_CHECKOUT_URL}
+                  className="pricing-cta-link"
+                  data-cuelume-press="tick"
+                >
+                  {REVIEW_CTA_LABEL}
+                </a>
+                <Link
+                  href={REVIEW_OFFER_PATH}
+                  className="text-link"
+                  data-cuelume-hover="tick"
+                >
+                  See what a Review covers
+                </Link>
+              </div>
+            </div>
+            <dl className="definition-side">
+              <div>
+                <dt>Score</dt>
+                <dd>{ENGINE_CHECK_COUNT} checks ({ENGINE_SCORED_CHECK_COUNT} automated), each failure named</dd>
+              </div>
+              <div>
+                <dt>Review</dt>
+                <dd>8 dimensions, a verdict and its evidence</dd>
+              </div>
+              <div>
+                <dt>Spot-check</dt>
+                <dd>Manual, WCAG 2.2 AA</dd>
+              </div>
+              <div>
+                <dt>Verdict</dt>
+                <dd>Fix list, P0 to P2</dd>
+              </div>
+              <div>
+                <dt>Re-score</dt>
+                <dd>1, within 30 days</dd>
+              </div>
+              <div>
+                <dt>Delivery</dt>
+                <dd>5 business days</dd>
+              </div>
+            </dl>
+          </div>
+          <p className="surface-note pricing-review-note">{REVIEW_DISCLOSURE}</p>
+        </section>
+
         {/* The firewall is one reading card in two panes (pricing.css, on
             the shared face/side split): the statement in the face, ending
             on the 7-line, and what is not for sale as key rows behind the
-            divider. Its eyebrow names it; no resting stripe. */}
-        <section className="doctrine-section fade-up fade-up-delay-2">
+            divider. Its eyebrow names it; no resting stripe. The offer page
+            links here by its id. */}
+        <section
+          className="doctrine-section fade-up fade-up-delay-2"
+          id="independence-firewall"
+        >
           <div className="pricing-firewall definition-split">
             <div className="definition-face">
               <p className="pricing-firewall-label">Independence firewall</p>
               <p className="pricing-firewall-text">
                 <strong>
-                  Designesy does not accept payment for scores, methodology
-                  changes, or leaderboard placement.
+                  Designesy does not accept payment for scores or methodology
+                  changes.
                 </strong>{' '}
                 Every score is computed by the same deterministic {ENGINE_CHECK_COUNT}-check engine
                 against the same published contract. Enterprise customers pay for
-                private scoring on their own infrastructure, never for public
-                leaderboard placement. If a scored site is also an
+                private scoring on their own infrastructure, never for a public
+                score. If a scored site is also an
                 enterprise customer, their public score is computed identically to
                 any non-customer&rsquo;s score.
               </p>
@@ -178,10 +214,6 @@ export default function PricingPage() {
               </div>
               <div>
                 <dt>Methodology</dt>
-                <dd>Not for sale</dd>
-              </div>
-              <div>
-                <dt>Placement</dt>
                 <dd>Not for sale</dd>
               </div>
             </dl>
@@ -211,9 +243,9 @@ export default function PricingPage() {
               </summary>
               <p className="pricing-faq-a">
                 No hard cap. The free tier scores any URL with the full {ENGINE_CHECK_COUNT}-check
-                engine and keeps your last 5 scores in your browser. Continuity
-                adds scheduled scans, server-side history, and email drift
-                alerts.
+                engine and keeps your last 5 scores in your browser. Continuity,
+                once it opens, adds scheduled scans, server-side history, and
+                email drift alerts.
               </p>
             </details>
             <details className="pricing-faq-item">
@@ -225,8 +257,8 @@ export default function PricingPage() {
                 DTCG tokens in place of the Designesy contract. Continuity
                 watches your contract over time with scheduled scans, drift
                 alerts, and history. Enterprise runs a private contract instance
-                on your own infrastructure (on-prem or VPC) with SSO and an
-                audit trail.
+                on your own infrastructure (on-prem or VPC) with an audit
+                trail.
               </p>
             </details>
             <details className="pricing-faq-item">
@@ -269,7 +301,7 @@ export default function PricingPage() {
             difference is monitoring, history, and infrastructure.
           </div>
           {/* The table sits in one rimmed reading surface, the FAQ's. */}
-          <div className="pricing-compare-wrap">
+          <div className="pricing-compare-wrap" data-scroll-region="Feature comparison">
             <table className="pricing-compare">
               <thead>
                 <tr>
@@ -359,7 +391,7 @@ export default function PricingPage() {
                   <td><span className="pricing-compare-check">✓</span></td>
                 </tr>
                 <tr>
-                  <td>SSO/SAML + audit trail</td>
+                  <td>Audit trail</td>
                   <td><span className="pricing-compare-dash" aria-hidden="true">–</span><span className="sr-only">Not included</span></td>
                   <td><span className="pricing-compare-dash" aria-hidden="true">–</span><span className="sr-only">Not included</span></td>
                   <td><span className="pricing-compare-check">✓</span></td>

@@ -9,15 +9,16 @@ import { SensesMenu } from './senses-menu';
 import { StudioGlyph, STUDIO_HREF, STUDIO_LABEL } from './director-dock';
 import { lockScroll, scrollLocked } from './scroll-lock';
 import { pushLayer } from './overlay-stack';
+import { Lockup } from './brand-logotype';
 
-// Primary nav — 5 items. Score + Leaderboard pair as the public verification
-// surface; Contract, Kits, Docs cover the developer/designer path.
+// Primary nav — 4 items. Score is the public verification surface; Contract,
+// Kits, Docs cover the developer/designer path. (Leaderboard was the fifth until
+// the public leaderboard was withdrawn, decided 2026-10-23.)
 // Secondary routes (Learn, Open, Labs, Review, Badge, Work, Graph, Continuity,
 // Privacy) live in the footer.
 // See: razegrowth.com SaaS navigation architecture guide.
 const NAV_ROUTES = [
   { href: '/score', label: 'Score' },
-  { href: '/leaderboard', label: 'Leaderboard' },
   { href: '/contracts', label: 'Contract' },
   { href: '/kits', label: 'Kits' },
   { href: '/docs', label: 'Docs' },
@@ -25,7 +26,7 @@ const NAV_ROUTES = [
 
 // The phone menu's second tier. On a phone these pages were reachable only
 // through the footer's moving rails. Three groups of at most six, each under a
-// short label, below the five primary rows and styled as the lower tier: the
+// short label, below the primary rows and styled as the lower tier: the
 // shape NN/g's menu research and Baymard's (~10 options at one level) point to.
 // Labels are the pages' own titles.
 const MORE_GROUPS = [
@@ -48,8 +49,6 @@ const MORE_GROUPS = [
       { href: '/methodology', label: 'Methodology' },
       { href: '/benchmarks', label: 'Benchmarks' },
       { href: '/specs', label: 'Specs' },
-      { href: '/frameworks', label: 'Frameworks' },
-      { href: '/state-of-compliance', label: 'State of compliance' },
       { href: '/changelog', label: 'Changelog' },
     ],
   },
@@ -72,16 +71,26 @@ function isActiveRoute(pathname: string, href: string) {
   return pathname.startsWith(`${href}/`);
 }
 
+function normalizePathname(raw: string | null): string {
+  if (!raw || raw === '/index') return '/';
+  return raw;
+}
+
 /**
  * Shared topbar — wordmark, primary routes, sense toggles, scroll progress.
  * Scrolled state uses restrained frost for chrome.
  */
 export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
-  const pathname = usePathname() || '/';
+  // ISR revalidation of the root route can hand usePathname() '/index' on the
+  // server while the browser reads '/', which mismatches the homepage CTA and
+  // wordmark aria-current during hydration. Normalize both to '/'.
+  const pathname = normalizePathname(usePathname());
   const [isScrolled, setIsScrolled] = useState(scrolled);
   const [deepScrolled, setDeepScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const scrolledRef = useRef(scrolled);
+  const deepRef = useRef(false);
+  const progressRef = useRef<HTMLSpanElement | null>(null);
   const activeRef = useRef<HTMLAnchorElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const barRef = useRef<HTMLElement | null>(null);
@@ -97,27 +106,54 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
+    // Compositor-driven progress bar via CSS scroll() timeline when supported;
+    // JS fallback updates the element's transform directly via ref (zero React
+    // re-renders on scroll). React state only fires when crossing the 40px /
+    // 320px chrome thresholds (at most 2–3 renders across a full page scroll).
+    const hasScrollTimeline =
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('animation-timeline: scroll()');
+    let rafId = 0;
+
+    const flush = () => {
+      rafId = 0;
       // Skip state updates while a modal layer (the palette, the phone menu)
       // holds the scroll lock, so the bar does not re-render under it.
       if (scrollLocked()) return;
 
-      setIsScrolled(y > 40 || scrolled);
-      setDeepScrolled(y > 320);
+      const y = window.scrollY;
+      const nextScrolled = y > 40 || scrolled;
+      const nextDeep = y > 320;
+      if (nextScrolled !== scrolledRef.current) {
+        scrolledRef.current = nextScrolled;
+        setIsScrolled(nextScrolled);
+      }
+      if (nextDeep !== deepRef.current) {
+        deepRef.current = nextDeep;
+        setDeepScrolled(nextDeep);
+      }
       // (The search trigger no longer grows on scroll: it animated width and
       // padding, a layout animation that said nothing about search. It is
       // icon-only below 1024px and labelled from 1024px, always.)
 
-      const doc = document.documentElement;
-      const max = Math.max(doc.scrollHeight - window.innerHeight, 1);
-      setProgress(Math.min(Math.max(y / max, 0), 1));
+      if (!hasScrollTimeline && progressRef.current) {
+        const doc = document.documentElement;
+        const max = Math.max(doc.scrollHeight - window.innerHeight, 1);
+        const ratio = Math.min(Math.max(y / max, 0), 1);
+        progressRef.current.style.transform = `scaleX(${ratio})`;
+      }
     };
 
-    onScroll();
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(flush);
+    };
+
+    flush();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
@@ -246,11 +282,12 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
             data-cuelume-press="tick"
             aria-current={pathname === '/' ? 'page' : undefined}
           >
-            {/* The site's own mark (favicon and share-card construction): a
-                contract square holding the signal dot. Decorative; the
-                wordmark text names the link. */}
-            <span className="wordmark-mark" aria-hidden="true"><i /></span>
-            <span className="wordmark-type">designesy<span className="dot">.</span></span>
+            {/* The logotype (identity v1): the mark and the word as one
+                outlined lockup, the small master at the header's 24px.
+                The artwork is decorative; the hidden text names the
+                link. */}
+            <Lockup className="wordmark-lockup" small />
+            <span className="sr-only">designesy</span>
           </Link>
           <div className="topbar-right">
             <nav className="nav-links" aria-label="Primary">
@@ -273,9 +310,9 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
             </nav>
             <CommandPalette />
             <SensesMenu />
-            {/* One primary action, verb-first. Hidden on /score itself, where
-                the form is the page. */}
-            {!pathname.startsWith('/score') && (
+            {/* One primary action, verb-first. Hidden on / (where the hero command
+                bar is the unmistakable primary CTA) and /score (where the form is the page). */}
+            {pathname !== '/' && !pathname.startsWith('/score') && (
               <Link
                 href="/score"
                 className="topbar-cta"
@@ -304,8 +341,8 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
           {/* Progress runs along the capsule's own lower edge. */}
           <div className="scroll-progress" aria-hidden="true">
             <span
+              ref={progressRef}
               className="scroll-progress-fill"
-              style={{ transform: `scaleX(${progress})` }}
             />
           </div>
         </div>

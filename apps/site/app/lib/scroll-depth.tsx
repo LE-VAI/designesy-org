@@ -25,6 +25,10 @@ export function ScrollDepth() {
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) return;
+    // Only bind if a consumer of --scroll-y / --scroll-velocity actually exists
+    // on the page; otherwise updating custom properties on :root every rAF
+    // causes unnecessary root style invalidation on every scroll frame.
+    if (!document.querySelector('.hero-seam-mark')) return;
 
     let ticking = false;
     let lastY = window.scrollY;

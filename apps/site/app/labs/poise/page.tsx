@@ -15,6 +15,7 @@ import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { designReviewKit } from '../../lib/kits/design-review';
 import { labs } from '../../lib/labs';
 import { AdoptedTally } from '../adopted-tally';
+import { ORB_PARAM_COUNT_CAP } from './orb/orb-params';
 
 export const metadata: Metadata = pageMeta({
   title: 'Poise',
@@ -76,7 +77,7 @@ const PROVENANCE = [
 const FIELD_CHECK = { holds: 6, openTensions: 4, reviewed: '2026-07-12' };
 
 /** A field-check outcome as a state: a clean pass, a pass with notes (warn),
- *  or anything else (fail). Never the brand blue. */
+ *  or anything else (fail). */
 function verdictState(outcome: string): 'pass' | 'warn' | 'fail' {
   if (outcome === 'pass') return 'pass';
   return outcome.startsWith('pass') ? 'warn' : 'fail';
@@ -382,7 +383,7 @@ export default function PoiseLabPage() {
         </section>
 
         <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Experiments in this lab</h2>
+          <h2 className="doctrine-heading">A third-party experiment, hosted here</h2>
           <div className="row-stack" role="list" style={{ marginBottom: '1.5rem' }}>
             <div role="listitem">
               <Link
@@ -393,14 +394,15 @@ export default function PoiseLabPage() {
               >
                 <span className="row-index">01</span>
                 <span className="row-body">
-                  <span className="row-title">Orb · WebGL2 in Designesy blue</span>
+                  <span className="row-title">Orb · a third-party experiment</span>
                   <span className="row-meta">
-                    Six parameters, one-line embed · painted from Martin
-                    Štrba&rsquo;s editor at postgeneric.com
+                    {ORB_PARAM_COUNT_CAP} parameters and an embed to copy · a shader by Martin
+                    Štrba (postgeneric.com), painted in Designesy blue. Outside
+                    the rules and field check of Poise.
                   </span>
                 </span>
                 <span className="row-side">
-                  <span className="row-side-line">WebGL2 · 32KB shader</span>
+                  <span className="row-side-line">WebGL2 shader</span>
                   <span className="row-side-line">/labs/poise/orb</span>
                   <span className="row-side-arrow" aria-hidden="true" />
                 </span>

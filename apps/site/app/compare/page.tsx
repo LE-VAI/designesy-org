@@ -25,7 +25,7 @@ export const metadata: Metadata = pageMeta({
   // the one every caller already uses.
   title: 'Compare',
   description:
-    'Compare two design systems from live URLs: diff tokens added, removed, renamed, value-changed, scale drift, contrast drift, and structure delta. The only URL-scoped design-token diff engine. 8 emission checks plus score delta on both sites.',
+    'Compare two design systems from live URLs: diff tokens added, removed, renamed, value-changed, scale drift, contrast drift, and structure delta, token by token. 8 emission checks plus score delta on both sites.',
   path: '/compare',
 
   machineSibling: '/contracts/compare.json',
@@ -74,7 +74,7 @@ export default async function ComparePage({ searchParams }: { searchParams?: Pro
         <EngineNext
           items={[
             { title: 'Watch one of them', desc: 'Monitor re-runs the drift checks on a site and flags tokens that change between runs.', route: '/monitor', carry: true },
-            { title: 'Score one of them', desc: `The ${ENGINE_CHECK_COUNT}-check contract score, drift and AI readiness on one URL, with one composite grade.`, route: '/score', carry: true },
+            { title: 'Score one of them', desc: `The ${ENGINE_CHECK_COUNT}-check contract score, drift and AI readiness on one URL, with one combined score.`, route: '/score', carry: true },
             { title: 'Freeze the one you trust', desc: "Guardrails turns a site's tokens into a build contract for AI coding agents.", route: '/guardrails', carry: true },
           ]}
         />

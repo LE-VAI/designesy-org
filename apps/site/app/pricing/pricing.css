@@ -46,7 +46,7 @@
 
 .pricing-card-name {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--signal-text);
@@ -55,30 +55,45 @@
 .pricing-card-price {
   display: flex;
   align-items: baseline;
-  gap: var(--space-fine-15);
-  line-height: 1.05;
+  /* 6px between the figure and its unit: at the old 0.15rem "Free" and
+     "forever" read as one word once the figure took the display face. */
+  gap: var(--space-6);
+  line-height: var(--leading-figure-tight);
 }
 
+/* The price speaks in the site's figure voice: the display face at 700 with
+   the optical size and softness the case-study readouts use (work.css,
+   .cs-readout-text) and the score readout's tracking, on the h1 step. It was
+   the interface sans on the h2 step, the one figure on the site set as a
+   card title, under a page title that is the display face saying a price. */
 .pricing-card-price-value {
-  font-size: 1.85rem;
+  font-family: var(--display);
+  font-variation-settings: 'opsz' 32, 'SOFT' 40;
+  font-size: var(--text-h1);
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
 .pricing-card-price-suffix {
-  font-size: 0.95rem;
+  font-size: var(--text-label);
   font-weight: 500;
   color: var(--muted);
-  letter-spacing: -0.01em;
+  letter-spacing: 0.03em;
 }
 
+/* The sentence that says what the tier is. It was on the label step, the
+   smallest text in the card, over a list set at the body size; it takes the
+   body size, in the reading grey so the list under it still leads in ink.
+   The 66ch cap holds its measure where the tiers stack and a card is the
+   page's width (under 860px). */
 .pricing-card-sub {
-  font-size: 0.85rem;
+  max-width: 66ch;
+  font-size: var(--text-body);
   color: var(--muted);
   text-wrap: pretty;
-  line-height: 1.5;
+  line-height: var(--leading-prose);
 }
 
 /* The header reads as one group and the list as the next: price to sub-line
@@ -99,9 +114,9 @@
 }
 
 .pricing-card-bullets li {
-  font-size: 0.875rem;
+  font-size: var(--text-body);
   color: var(--ink);
-  line-height: 1.5;
+  line-height: var(--leading-prose);
   text-wrap: pretty;
   padding-inline-start: var(--space-16);
   position: relative;
@@ -132,9 +147,9 @@
   border-radius: var(--radius-sm);
   background: var(--signal);
   color: var(--paper-on-signal);
-  font-size: 0.86rem;
+  font-size: var(--text-body);
   font-weight: 600;
-  letter-spacing: -0.005em;
+  letter-spacing: 0;
   text-decoration: none;
   transition:
     background var(--duration-fast) var(--ease-out),
@@ -152,7 +167,7 @@
 }
 
 .pricing-cta-link:focus-visible {
-  outline: 2px solid var(--signal-light);
+  outline: 2px solid var(--signal-access);
   outline-offset: 2px;
 }
 
@@ -160,14 +175,16 @@
    featured tier keeps the fill, Continuity is a secondary (raised surface and
    a rim) and the Enterprise mailto a tertiary (text and an arrow). Three
    identical filled buttons on one row is the stock pricing table. */
-.pricing-card:not(.pricing-card--primary) .pricing-cta-link {
+.pricing-card:not(.pricing-card--primary) .pricing-cta-link,
+.pricing-review .pricing-cta-link {
   background: var(--surface-raised);
   color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--line-strong), var(--specular);
 }
 
 @media (hover: hover) {
-  .pricing-card:not(.pricing-card--primary) .pricing-cta-link:hover {
+  .pricing-card:not(.pricing-card--primary) .pricing-cta-link:hover,
+  .pricing-review .pricing-cta-link:hover {
     background: var(--surface-lifted);
   }
 }
@@ -209,10 +226,10 @@ html[data-motion="paused"] .pricing-card .pricing-cta-link[href^="mailto:"]::aft
 /* The closing note under the comparison. (The desk paragraph that restated
    the lede between the header and the tiers is gone.) */
 .pricing-desk-note {
-  font-size: 0.875rem;
+  font-size: var(--text-body);
   color: var(--muted);
   text-wrap: pretty;
-  line-height: 1.55;
+  line-height: var(--leading-body);
 }
 
 .pricing-desk-note a {
@@ -272,10 +289,10 @@ html[data-motion="paused"] .pricing-card .pricing-cta-link[href^="mailto:"]::aft
   justify-content: space-between;
   gap: var(--space-16);
   padding: var(--space-16) var(--space-fine-115);
-  font-size: 0.95rem;
+  font-size: var(--text-body);
   font-weight: 600;
   color: var(--ink);
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   user-select: none;
   transition: background var(--duration-fast) var(--ease-out);
 }
@@ -304,7 +321,7 @@ html[data-motion="paused"] .pricing-card .pricing-cta-link[href^="mailto:"]::aft
 }
 
 .pricing-faq-q:focus-visible {
-  outline: 2px solid var(--signal-light);
+  outline: 2px solid var(--signal-access);
   outline-offset: -2px;
 }
 
@@ -336,9 +353,9 @@ html[data-motion="paused"] .pricing-faq-q::after {
 
 .pricing-faq-a {
   padding: 0 var(--space-fine-115) var(--space-fine-110);
-  font-size: 0.9rem;
+  font-size: var(--text-body);
   color: var(--muted);
-  line-height: 1.6;
+  line-height: var(--leading-note);
   text-wrap: pretty;
   /* The site's prose measure, in place of a 580px cap. */
   max-width: 66ch;
@@ -346,7 +363,7 @@ html[data-motion="paused"] .pricing-faq-q::after {
 
 @media (max-width: 720px) {
   .pricing-card-price-value {
-    font-size: 1.65rem;
+    font-size: var(--text-h2);
   }
 }
 
@@ -403,7 +420,7 @@ html[data-motion="paused"] .pricing-faq-q::after {
 .pricing-compare {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: var(--text-body);
 }
 
 /* The head row a step up from the surface it sits on. */
@@ -461,7 +478,7 @@ html[data-motion="paused"] .pricing-faq-q::after {
 
 @media (max-width: 720px) {
   .pricing-compare {
-    font-size: 0.8rem;
+    font-size: var(--text-body);
   }
   .pricing-compare th,
   .pricing-compare td {
@@ -471,7 +488,7 @@ html[data-motion="paused"] .pricing-faq-q::after {
 
 @media (max-width: 480px) {
   .pricing-compare {
-    font-size: 0.75rem;
+    font-size: var(--text-body);
   }
   .pricing-compare th,
   .pricing-compare td {
@@ -482,7 +499,7 @@ html[data-motion="paused"] .pricing-faq-q::after {
 @media (max-width: 560px) {
   .pricing-faq-q {
     padding: var(--space-fine-85) var(--space-16);
-    font-size: 0.9rem;
+    font-size: var(--text-body);
   }
   .pricing-faq-a {
     padding: 0 var(--space-16) var(--space-16);
@@ -500,7 +517,8 @@ html[data-motion="paused"] .pricing-faq-q::after {
    the material system reserves for state), and its paragraph ended at x 747
    in a 1180px box. Now it takes the tiers' and FAQ's reading recipe, and
    the mono eyebrow alone names it. */
-.pricing-firewall {
+.pricing-firewall,
+.pricing-review {
   position: relative;
   margin: 0;
   border-radius: var(--radius);
@@ -508,7 +526,8 @@ html[data-motion="paused"] .pricing-faq-q::after {
   box-shadow: var(--elev-1);
 }
 
-.pricing-firewall::before {
+.pricing-firewall::before,
+.pricing-review::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -522,17 +541,19 @@ html[data-motion="paused"] .pricing-faq-q::after {
   pointer-events: none;
 }
 
-.pricing-firewall .definition-face {
+.pricing-firewall .definition-face,
+.pricing-review .definition-face {
   padding: var(--space-24) var(--space-28);
 }
 
-.pricing-firewall .definition-side {
+.pricing-firewall .definition-side,
+.pricing-review .definition-side {
   padding: var(--space-24) var(--space-28);
 }
 
 .pricing-firewall-label {
   margin: 0 0 var(--space-12);
-  font: 700 0.7rem/1rem var(--mono);
+  font: 700 var(--text-label)/1rem var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--signal-text);
@@ -541,8 +562,8 @@ html[data-motion="paused"] .pricing-faq-q::after {
 .pricing-firewall-text {
   max-width: 66ch;
   margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.6;
+  font-size: var(--text-body);
+  line-height: var(--leading-note);
   color: var(--muted);
   text-wrap: pretty;
 }
@@ -554,13 +575,16 @@ html[data-motion="paused"] .pricing-faq-q::after {
 
 @media (max-width: 560px) {
   .pricing-firewall .definition-face,
-  .pricing-firewall .definition-side {
+  .pricing-firewall .definition-side,
+  .pricing-review .definition-face,
+  .pricing-review .definition-side {
     padding: var(--space-20);
   }
 }
 
 @media (prefers-contrast: more) {
   .pricing-firewall::before,
+  .pricing-review::before,
   .pricing-compare-wrap::before {
     background: var(--line-strong);
   }
@@ -568,8 +592,40 @@ html[data-motion="paused"] .pricing-faq-q::after {
 
 @media (forced-colors: active) {
   .pricing-firewall,
+  .pricing-review,
   .pricing-compare-wrap {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
+
+  .pricing-compare-wrap:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+}
+
+/* The Designesy Review, the one-time offer under the tiers (and the terms
+   card on /pricing/review, which imports this sheet). It shares the
+   firewall's reading card and face/side split above, and the tier card's
+   head inside its face: the name is the card's heading, so the <h2> takes
+   the tier name's mono caps and gives back the heading defaults (weight,
+   leading) that the tier cards' <span> never had. The call to action sits
+   the card's 24px row gap under the head, the tier cards' step. */
+.pricing-review .pricing-card-name {
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.pricing-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-20);
+  margin-top: var(--space-24);
+}
+
+/* The disclosure under the card, on the prose measure, one step below it. */
+.pricing-review-note {
+  max-width: 66ch;
+  margin-top: var(--space-16);
 }

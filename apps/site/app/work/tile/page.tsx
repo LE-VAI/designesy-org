@@ -18,7 +18,7 @@ export const metadata: Metadata = pageMeta({
   path: '/work/tile',
   ogTitle: 'Tile · case study',
   ogDescription:
-    'One story, many tiles, shared spine. Shipped, published, reviewed: 617 views on X, the breakout format.',
+    'One story, many tiles, shared spine. Shipped, published, reviewed: 617 views on X (24 h, 2026-07-13).',
   twitterDescription: 'Tile case study · designesy.org/work/tile',
   type: 'article',
 });
@@ -64,19 +64,19 @@ const DIMENSIONS = [
     num: '05',
     title: 'System coherence',
     observation:
-      'Visual system aligns with VAI brand: dark default, VAI yellow accent #FFC400. Designesy activation yellow #FECC34 is deliberately suppressed in the VAI surface. The tool follows the same deployment pattern as Continuity.',
+      'Visual system aligns with VAI brand: dark default, VAI yellow accent #FFC400. The Designesy colours are deliberately kept out of the VAI surface. The tool follows the same deployment pattern as Continuity.',
     judgment:
-      'Coherent within the VAI surface. The Designesy graduation path is documented: Lab feel on LE-VAI, then contract, then series production for Designesy public surfaces.',
+      'Coherent within the VAI surface. The Designesy graduation path is documented: first as a VAI tool, then contract, then series production for Designesy public surfaces.',
     action: 'Keep the VAI/Designesy separation explicit. When Tile graduates to Designesy /labs, switch from VAI yellow to Designesy tokens.',
   },
   {
     num: '06',
     title: 'Durability',
     observation:
-      'Full BRIEF documents intent, feel, parts, ratios, spine, export, and graduation path. STATUS.md tracks publication state. HOST.md records the live URL, repo, and OG image. The tool is self-contained and will not break from dependency drift.',
+      'A full brief documents intent, feel, parts, ratios, spine, export, and graduation path. A status log tracks publication state. A hosting note records the live URL, repo, and OG image. The tool is self-contained and will not break from dependency drift.',
     judgment:
       'Durable as a shipped artifact. Documentation is complete enough for another builder to remix or maintain.',
-    action: 'Keep BRIEF and STATUS synchronized. When the tool changes, update both.',
+    action: 'Keep the brief and the status log synchronized. When the tool changes, update both.',
   },
   {
     num: '07',
@@ -102,8 +102,8 @@ const FINDINGS = [
   'Purpose is sharp: compose a series grid that stays related without template energy',
   'Zero-dependency deployment: single index.html, no framework, no CDN',
   'Human-language labels lead in place of grammar jargon',
-  'Full documentation: BRIEF, STATUS, HOST, from intent through hosting',
-  'Publication format: one word + screen recording = 617 views (breakout)',
+  'Full documentation: a brief, a status log and a hosting note',
+  'Published on X: 617 views (24 h, 2026-07-13)',
   'Designesy graduation path documented and gated',
   'Built on the VAI surface; graduating to Designesy requires token reconciliation',
   'No machine export yet; tile.json would make the tool machine-consumable',
@@ -126,7 +126,7 @@ const INPUTS: Input[] = [
   {
     title: 'Audience and context',
     meta: 'Public builders and creators on X',
-    side: ['@levainbey'],
+    side: ["Founder's account on X"],
   },
   {
     title: 'Governing rules',
@@ -188,10 +188,10 @@ export default function TileCaseStudyPage() {
             Kit One.
           </p>
           <div className="lab-meta fade-up fade-up-delay-1">
-            <span className="status-badge">Pass with notes</span>
+            <span className="status-badge status-badge--warn">Pass with notes</span>
             <span className="lab-meta-item">Kit · Design Review</span>
             <span className="lab-meta-item">Artifact · le-vai.github.io/tile</span>
-            <span className="lab-meta-item">Date · 2026-07-13</span>
+            <span className="lab-meta-item">Reviewed · 2026-07-13</span>
           </div>
           <AgentActions mdPath="/work/tile.md" label="the tile case study" />
         </section>
@@ -216,7 +216,7 @@ export default function TileCaseStudyPage() {
           <ViewsReadout
             label="Engagement for Tile on X, 2026-07-13: views in the first 24 hours against the 20 to 60 view noise floor"
             date="2026-07-13"
-            lamp="live"
+            lamp="none"
             posts={[
               { label: 'Root post', views: 617 },
               { label: 'Try-it reply', views: 61 },

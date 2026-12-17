@@ -44,7 +44,7 @@ const DIMENSIONS = [
     num: '03',
     title: 'Context',
     observation:
-      'Deployed on GitHub Pages. X audience (1,891 followers, building-in-public) rewards shipped product demos over narrative content. The context is a feed rather than a reading surface.',
+      'Deployed on GitHub Pages and shared on X. The context is a feed rather than a reading surface, so the work has to land as a demo before it reads as an essay.',
     judgment: 'Channel-format mismatch. The artifact is sound; the distribution channel was wrong for this format.',
     action: 'Match format to channel. Keep the hosted URL as a profile reference.',
   },
@@ -60,7 +60,7 @@ const DIMENSIONS = [
     num: '05',
     title: 'System coherence',
     observation:
-      'VAI yellow #FFC400 as the field, black rounded cards, VAI wordmark only. Designesy activation yellow #FECC34 is deliberately suppressed. Deployment pattern matches Tile.',
+      'VAI yellow #FFC400 as the field, black rounded cards, VAI wordmark only. The Designesy colours are deliberately kept out. Deployment pattern matches Tile.',
     judgment: 'Coherent within the VAI surface. The yellow-field mode is a distinct address within the doctrine.',
     action: 'Retain as a VAI-specific surface option. Do not import into Designesy.',
   },
@@ -68,9 +68,9 @@ const DIMENSIONS = [
     num: '06',
     title: 'Durability',
     observation:
-      'Full documentation: ARTICLE_DRAFT, VISUAL_BRIEF, STATUS, build scripts, host, preview, renders. Article locked. Hosting live. Publication receipt recorded.',
+      'Full documentation: the article and its drafts, a visual brief, a status log, build scripts, previews and renders. The article is final and hosted.',
     judgment: 'Durable as a reference artifact.',
-    action: 'Retain at the hosted URL. Update STATUS if the narrative is revised.',
+    action: 'Retain at the hosted URL. Update the status log if the narrative is revised.',
   },
   {
     num: '07',
@@ -95,7 +95,7 @@ const FINDINGS = [
   'Channel-format mismatch: long-form narrative does not communicate in a scroll feed',
   'Artifact is durable as a reference; distribution channel was the constraint',
   'Yellow-field VAI surface mode is coherent and retained',
-  'Full documentation preserved: ARTICLE_DRAFT, VISUAL_BRIEF, STATUS, build scripts',
+  'Full documentation preserved: the article and its drafts, visual brief, status log, build scripts',
   'Single engagement data point: the pattern is consistent, but the sample is too small to be statistically robust',
 ];
 
@@ -115,7 +115,7 @@ const INPUTS: Input[] = [
   {
     title: 'Audience and context',
     meta: 'Public builders on X, in a feed context',
-    side: ['@levainbey · 1,891 followers'],
+    side: ["Founder's account on X"],
   },
   {
     title: 'Governing rules',
@@ -176,10 +176,10 @@ export default function ContinuityCaseStudyPage() {
             revision published 2026-07-12. Outcome: channel-format mismatch.
           </p>
           <div className="lab-meta fade-up fade-up-delay-1">
-            <span className="status-badge">Needs revision</span>
+            <span className="status-badge status-badge--warn">Needs revision</span>
             <span className="lab-meta-item">Kit · Design Review</span>
             <span className="lab-meta-item">Artifact · le-vai.github.io/continuity</span>
-            <span className="lab-meta-item">Date · 2026-07-12</span>
+            <span className="lab-meta-item">Reviewed · 2026-07-12</span>
           </div>
           <AgentActions mdPath="/work/continuity.md" label="the continuity case study" />
         </section>

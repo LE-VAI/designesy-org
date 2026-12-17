@@ -45,7 +45,44 @@ sources → principles → contracts → tools → systems → better designed w
 - The build holds the line: `scripts/check-voice.js` fails a page that gains
   em dashes or pivots beyond `scripts/voice-baseline.json`, and
   `scripts/check-jsx-glue.js` fails a sentence that wraps so JSX glues two
-  words together (add `{' '}` at the boundary).
+  words together, and a space that can drop out of an accessible name. Keep
+  the space inside a text run: wrap one word earlier, or write it into the
+  neighbouring text or string (`Fixes <span>`, `` {` ${value}`} ``). In
+  inline content, a `{' '}` (or a lone space between two children) beside
+  text can be dropped from a name computed from content: links, buttons,
+  summaries, headings, table headers and cells, a label's control. In a
+  flex or grid container Chrome keeps it, and the gate flags it there too.
+  Between two host elements (`<span>`, `<b>`) it is safe; a component that
+  returns text, such as a number in a fragment, counts as text.
+
+## Contract Versions
+
+- A published contract version names one content. A change to a value, role
+  or rule in `apps/site/app/lib/design-system-contract.ts` ships with a raised
+  `version` and an `adoption_history` entry for it, in the same pull request.
+- The build holds the line: `scripts/check-contract-lock.js` hashes the
+  contract's normative content and fails when the hash moves while `version`
+  stays put. `scripts/design-system-contract.lock.json` records the pair.
+- After a bump, refresh the lock from `apps/site`:
+  `npm run update-contract-lock`. The refresh refuses to record a new hash
+  under the old version, so the fix for a failing lock is always a bump.
+- What the hash covers, and the metadata it leaves out (dates, history,
+  provenance, addresses, the engine's check registry), is listed with reasons
+  at the top of the gate.
+
+## Global Stylesheet
+
+- `apps/site/app/globals.css` does not block first paint in production. The
+  root layout inlines the rules the pages use and loads the whole sheet after
+  paint; `apps/site/scripts/critical-css.mjs` explains how and why.
+- Which rules are inlined is listed in `apps/site/app/critical-css.manifest.json`
+  (rule keys, never bodies, so a changed body ships as written).
+- The build holds the line: `scripts/check-critical-css.mjs` fails when a page
+  uses a global rule the list lacks. After changing markup or selectors, build,
+  then refresh from `apps/site`: `npm run update-critical-css`.
+- Deleting rules needs no refresh: a listed rule that no longer exists is
+  skipped, and a full refresh (`--update --base <url> --hydrated`, with
+  `next start` running) drops it from the list.
 
 ## Workflow Expectation
 

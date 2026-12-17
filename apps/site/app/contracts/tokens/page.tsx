@@ -13,9 +13,9 @@ import '../contracts.css';
 export const metadata: Metadata = pageMeta({
   title: 'Tokens contract',
   description:
-    'Designesy tokens contract v0.1.0: W3C DTCG 2025.10 token-format conformance. Color-space rules, custom types, validation criteria. Live export passes 10/10 checks.',
+    `Designesy tokens contract v${tokensContract.version}: W3C DTCG 2025.10 token-format conformance. Color-space rules, custom types, validation criteria. Live export scores 100.`,
   path: '/contracts/tokens',
-  ogTitle: 'Tokens contract · v0.1.0',
+  ogTitle: `Tokens contract · v${tokensContract.version}`,
   ogDescription:
     'Token-format conformance for W3C DTCG 2025.10. OKLCH mandatory, custom types via $extensions. Machine export available.',
   twitterDescription: 'Designesy tokens contract · designesy.org/contracts/tokens',
@@ -37,7 +37,7 @@ export default function TokensContractPage() {
           <p className="surface-lede">{c.purpose}</p>
           <p className="surface-note">
             Version {c.version} · {c.status} ·{' '}
-            <Link href={c.machine_url}>machine export</Link>
+            <a href={c.machine_url}>machine export</a>
           </p>
           <AgentActions mdPath="/contracts/tokens.md" label="the tokens contract" />
         </section>
@@ -67,8 +67,8 @@ export default function TokensContractPage() {
           <div className="definition">
             <p className="definition-label">Required token properties</p>
             <p>
-              <strong>$value</strong> (required) · <strong>$type</strong> (required, direct or inherited) ·{' '}
-              <strong>$description</strong> (recommended on semantic) · <strong>$extensions</strong> (optional, namespaced)
+              <strong>$value</strong> (required) · <strong>$type</strong> (required, direct or
+              inherited) · <strong>$description</strong> (recommended on semantic) · <strong>$extensions</strong> (optional, namespaced)
             </p>
           </div>
           <div className="definition">
@@ -78,8 +78,8 @@ export default function TokensContractPage() {
           <div className="definition">
             <p className="definition-label">Custom Designesy types</p>
             <p>
-              <strong>spring</strong> (via $extensions.designesy.spring) ·{' '}
-              <strong>sound</strong> (via $extensions.designesy.sound)
+              <strong>spring</strong> (via $extensions.designesy.spring) · <strong>sound</strong> (via
+              $extensions.designesy.sound)
             </p>
           </div>
           <div className="definition">
@@ -119,9 +119,11 @@ export default function TokensContractPage() {
 
         <div className="status-note">
           Sibling contract to the design system {CONTRACT_VERSION}. Machine export at{' '}
-          <Link href="/contracts/tokens.json">/contracts/tokens.json</Link>. The
-          live DTCG export (<Link href="/export/dtcg">/export/dtcg</Link>) passes
-          all 10 conformance checks (verified 2026-08-09).
+          <a href="/contracts/tokens.json">/contracts/tokens.json</a>. The
+          live DTCG export (<Link href="/export/dtcg">/export/dtcg</Link>) scores
+          100, grade A, on the 10 conformance checks: 9 pass, and t07 does not
+          apply because the export declares no custom types (designesy_tokens_score,
+          2026-10-11).
         </div>
       </main>
       <Footer />

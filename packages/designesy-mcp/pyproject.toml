@@ -1,11 +1,11 @@
 [build-system]
-requires = ["hatchling>=1.21"]
+requires = ["hatchling>=1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
 name = "designesy-mcp"
-version = "1.12.2"
-description = "Read-only stdio MCP server exposing designesy.org's design-intelligence infrastructure — 17 tools for design-system contracts, verification scoring, drift detection, AI readiness, token validation, accessibility, motion, and composite reports."
+version = "1.13.10"
+description = "Design quality gate for AI-generated UI: score any URL on 45 deterministic checks, A–F grade."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -49,14 +49,14 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=9.2.0"]
 
 [project.urls]
 Homepage = "https://www.designesy.org"
 Documentation = "https://www.designesy.org/contracts/skill"
 Repository = "https://github.com/LE-VAI/designesy-org"
 "Bug Tracker" = "https://github.com/LE-VAI/designesy-org/issues"
-"MCP Registry" = "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LE-VAI%2Fdesignesy-org"
+"MCP Registry" = "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.LE-VAI%2Fdesignesy-org/versions/latest"
 "Agent Install" = "https://pypi.org/project/designesy-mcp/#quick-start-one-command"
 "Changelog" = "https://github.com/LE-VAI/designesy-org/releases"
 

@@ -102,27 +102,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.95,
     },
     {
-      url: `${BASE}/leaderboard`,
-      lastModified: NOW,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${BASE}/state-of-compliance`,
-      lastModified: NOW,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
       url: `${BASE}/maturity`,
       lastModified: NOW,
       changeFrequency: 'monthly',
-      priority: 0.85,
-    },
-    {
-      url: `${BASE}/frameworks`,
-      lastModified: NOW,
-      changeFrequency: 'weekly',
       priority: 0.85,
     },
     {
@@ -154,6 +136,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: NOW,
       changeFrequency: 'weekly',
       priority: 0.85,
+    },
+    {
+      url: `${BASE}/benchmarks/slop-off`,
+      lastModified: NOW,
+      changeFrequency: 'monthly',
+      priority: 0.85,
+    },
+    {
+      url: `${BASE}/benchmarks/slop-off.json`,
+      lastModified: NOW,
+      changeFrequency: 'monthly',
+      priority: 0.7,
     },
     {
       url: `${BASE}/specs`,
@@ -210,10 +204,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.75,
     },
     {
+      url: `${BASE}/learn/the-pause-button-that-emptied-our-pages`,
+      lastModified: NOW,
+      changeFrequency: 'monthly',
+      priority: 0.75,
+    },
+    {
       url: `${BASE}/privacy`,
       lastModified: NOW,
       changeFrequency: 'monthly',
       priority: 0.55,
+    },
+    {
+      url: `${BASE}/brand`,
+      lastModified: NOW,
+      changeFrequency: 'monthly',
+      priority: 0.6,
     },
     {
       url: `${BASE}/continuity`,
@@ -492,12 +498,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
-      url: `${BASE}/work/lovable-dev`,
-      lastModified: NOW,
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
       url: `${BASE}/acoustic-tokens`,
       lastModified: NOW,
       changeFrequency: 'monthly',
@@ -552,40 +552,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.85,
     },
     {
+      url: `${BASE}/pricing/review`,
+      lastModified: NOW,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
       url: `${BASE}/badge`,
       lastModified: NOW,
       changeFrequency: 'monthly',
       priority: 0.7,
-    },
-    {
-      url: `${BASE}/blog`,
-      lastModified: NOW,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${BASE}/blog/scoring-30-sites`,
-      lastModified: NOW,
-      changeFrequency: 'monthly',
-      priority: 0.75,
-    },
-    {
-      url: `${BASE}/blog/scoring-11-fintech`,
-      lastModified: NOW,
-      changeFrequency: 'monthly',
-      priority: 0.75,
-    },
-    {
-      url: `${BASE}/blog/scoring-16-devtools`,
-      lastModified: NOW,
-      changeFrequency: 'monthly',
-      priority: 0.75,
-    },
-    {
-      url: `${BASE}/blog/scoring-57-synthesis`,
-      lastModified: NOW,
-      changeFrequency: 'monthly',
-      priority: 0.75,
     },
     {
       url: `${BASE}/export/dtcg`,
@@ -601,6 +577,30 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${BASE}/DESIGN.md`,
+      lastModified: NOW,
+      changeFrequency: 'monthly',
+      priority: 0.65,
+    },
+    {
+      url: `${BASE}/openapi.json`,
+      lastModified: NOW,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: `${BASE}/skills/verify/SKILL.md`,
+      lastModified: NOW,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: `${BASE}/plugins/designesy/plugin.json`,
+      lastModified: NOW,
+      changeFrequency: 'monthly',
+      priority: 0.65,
+    },
+    {
+      url: `${BASE}/plugins/designesy/mcp.json`,
       lastModified: NOW,
       changeFrequency: 'monthly',
       priority: 0.65,

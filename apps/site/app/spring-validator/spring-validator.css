@@ -43,9 +43,9 @@
 
 .sv-eyebrow {
   margin: 0;
-  font-size: 0.7rem;
+  font-size: var(--text-label);
   font-weight: 600;
-  line-height: 1.35;
+  line-height: var(--leading-card);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted-dim);
@@ -93,7 +93,7 @@
   border-radius: 0;
   background: var(--surface);
   color: var(--muted);
-  font: 500 0.75rem/1.2 var(--sans);
+  font: 500 var(--text-label)/1.2 var(--sans);
   text-align: center;
   cursor: pointer;
   transition: transform 160ms var(--ease-out);
@@ -240,10 +240,16 @@
   padding: var(--space-8) var(--space-20);
 }
 
+/* The face wraps: a preset name that does not fit beside the title takes
+   the next row whole, under the mark, instead of an ellipsis. */
+.sv-bar-face {
+  flex-wrap: wrap;
+}
+
 .sv-bar-state {
   flex-wrap: wrap;
   border-top: 1px solid var(--line-faint);
-  font: 500 0.72rem/1.35 var(--mono);
+  font: 500 var(--text-label)/1.35 var(--mono);
   color: var(--muted);
 }
 
@@ -266,7 +272,8 @@
 
 .sv-title {
   margin: 0;
-  font: 600 0.82rem/1.2 var(--sans);
+  margin-inline-end: auto;
+  font: 600 var(--text-label)/1.2 var(--sans);
   letter-spacing: 0;
   color: var(--ink);
   white-space: nowrap;
@@ -274,12 +281,11 @@
 
 .sv-bar-pill {
   min-width: 0;
-  margin-inline-start: auto;
   padding: 0.38rem 0.85rem;
   border-radius: var(--radius-sm);
   background: var(--surface-soft);
   box-shadow: inset 0 0 0 1px var(--line-faint);
-  font: 500 0.74rem/1 var(--mono);
+  font: 500 var(--text-label)/1 var(--mono);
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -342,15 +348,15 @@
 }
 
 .sv-answer-word {
-  font: 600 1.5rem/1.15 var(--sans);
-  letter-spacing: -0.015em;
+  font: 600 var(--text-h3)/1.15 var(--sans);
+  letter-spacing: -0.02em;
   color: var(--sv-hue);
 }
 
 .sv-answer-reason {
   margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.45;
+  font-size: var(--text-body);
+  line-height: var(--leading-meta);
   color: var(--muted);
   text-wrap: pretty;
 }
@@ -455,7 +461,7 @@ html[data-motion="paused"] .sv-answer-glow {
   align-items: center;
   gap: var(--space-6);
   min-height: var(--space-44);
-  font-size: 0.75rem;
+  font-size: var(--text-label);
   color: var(--muted);
   cursor: pointer;
 }
@@ -528,7 +534,7 @@ html[data-motion="paused"] .sv-answer-glow {
 /* Labels sit on a halo of the face's own material (paint-order: stroke), so
    a grid line or the fallback curve never cuts through a glyph. */
 .sv-chart-label {
-  font: 500 11px/1 var(--mono);
+  font: 500 var(--text-label)/1 var(--mono);
   fill: var(--muted);
   paint-order: stroke;
   stroke: var(--surface-raised);
@@ -549,13 +555,13 @@ html[data-motion="paused"] .sv-answer-glow {
 
 .sv-note {
   max-width: 62ch;
-  font-size: 0.8rem;
-  line-height: 1.55;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
   color: var(--muted);
 }
 
 .sv-note code {
-  font-size: 0.75rem;
+  font-size: var(--text-label);
 }
 
 /* --- Side: parameters over readouts, on one module --- */
@@ -607,13 +613,13 @@ html[data-motion="paused"] .sv-answer-glow {
 }
 
 .sv-param-label {
-  font-size: 0.8rem;
+  font-size: var(--text-label);
   font-weight: 500;
   color: var(--muted);
 }
 
 .sv-param-value {
-  font-size: 0.85rem;
+  font-size: var(--text-body);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -621,7 +627,7 @@ html[data-motion="paused"] .sv-answer-glow {
 }
 
 .sv-param-unit {
-  font-size: 0.7rem;
+  font-size: var(--text-label);
   font-weight: 500;
   color: var(--muted-dim);
 }
@@ -638,8 +644,8 @@ html[data-motion="paused"] .sv-answer-glow {
 }
 
 .sv-metric-label {
-  font-size: 0.65rem;
-  line-height: 1.35;
+  font-size: var(--text-label);
+  line-height: var(--leading-card);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted-dim);
@@ -654,7 +660,7 @@ html[data-motion="paused"] .sv-answer-glow {
 
 .sv-metric-value {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--text-body);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -662,7 +668,7 @@ html[data-motion="paused"] .sv-answer-glow {
 
 .sv-metric-hint {
   margin: 0;
-  font-size: 0.7rem;
+  font-size: var(--text-label);
   color: var(--muted-dim);
 }
 
@@ -675,7 +681,7 @@ html[data-motion="paused"] .sv-answer-glow {
 
 .sv-metric-hint[data-tone="warn"] {
   font-weight: 600;
-  color: color-mix(in srgb, var(--warn) 70%, var(--ink));
+  color: var(--warn-chip);
 }
 
 .sv-metric-hint[data-tone="fail"] {
@@ -695,7 +701,7 @@ html[data-motion="paused"] .sv-answer-glow {
 
 .sv-checklist-title {
   margin: 0 0 var(--space-12);
-  font: 600 0.9rem/1.3 var(--sans);
+  font: 600 var(--text-body)/1.3 var(--sans);
   letter-spacing: 0;
   color: var(--ink);
 }
@@ -707,7 +713,7 @@ html[data-motion="paused"] .sv-answer-glow {
    group opens on a hairline, 16px under the last row of the first. */
 .sv-checks-head {
   margin: 0 0 var(--space-10);
-  font: 600 0.7rem/1.35 var(--sans);
+  font: 600 var(--text-label)/1.35 var(--sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -715,7 +721,7 @@ html[data-motion="paused"] .sv-answer-glow {
 
 .sv-checks-scope {
   font-weight: 500;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
   text-transform: none;
 }
 
@@ -750,9 +756,9 @@ html[data-motion="paused"] .sv-answer-glow {
   margin-top: 0.1rem;
   border-radius: var(--radius-sm);
   box-shadow: inset 0 0 0 1px currentColor;
-  font-size: 0.7rem;
+  font-size: var(--text-label);
   font-weight: 700;
-  color: color-mix(in srgb, var(--warn) 70%, var(--ink));
+  color: var(--warn-chip);
 }
 
 .sv-check-item[data-state="pass"] .sv-check-mark {
@@ -763,7 +769,7 @@ html[data-motion="paused"] .sv-answer-glow {
    verdict shows (it was amber beside a red verdict: one result, three
    hues). The token holds 4.5:1 on reading material in both themes. */
 .sv-checklist[data-verdict="violation"] .sv-check-item[data-state="fail"] .sv-check-mark {
-  color: var(--error);
+  color: var(--error-ink);
 }
 
 /* Not applicable: a neutral hold mark and a quieter label. It carries no
@@ -778,14 +784,14 @@ html[data-motion="paused"] .sv-answer-glow {
 }
 
 .sv-check-label {
-  font-size: 0.8rem;
+  font-size: var(--text-label);
   font-weight: 500;
   color: var(--ink);
 }
 
 .sv-check-detail {
   margin-top: 0.15rem;
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   color: var(--muted-dim);
 }
 
@@ -809,7 +815,7 @@ html[data-motion="paused"] .sv-answer-glow {
   min-height: 2.5rem;
   padding: var(--space-6) var(--space-16);
   border-bottom: 1px solid var(--line-faint);
-  font: 500 0.72rem/1.35 var(--mono);
+  font: 500 var(--text-label)/1.35 var(--mono);
   color: var(--muted);
 }
 
@@ -820,7 +826,7 @@ html[data-motion="paused"] .sv-answer-glow {
   border: 0;
   background: none;
   color: var(--ink);
-  font: 0.75rem/1.6 var(--mono);
+  font: var(--text-label)/1.6 var(--mono);
   tab-size: 2;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -836,12 +842,12 @@ html[data-motion="paused"] .sv-answer-glow {
 }
 
 .sv-cta .button {
-  font-size: 0.85rem;
+  font-size: var(--text-body);
 }
 
 .sv-cta-note {
   margin-inline-start: auto;
-  font-size: 0.75rem;
+  font-size: var(--text-body);
   color: var(--muted-dim);
 }
 

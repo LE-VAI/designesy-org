@@ -189,7 +189,7 @@ const MONITOR = build(
   'monitor',
   monitorContract,
   {
-    m01: 'Watch registered',
+    m01: 'History supplied',
     m02: 'Run on time',
     m03: 'Against the baseline',
     m04: 'Three-run trend',
@@ -198,7 +198,7 @@ const MONITOR = build(
     m07: 'Drop threshold',
     m08: 'Token set stable',
     m09: 'Contract version',
-    m10: 'Alert delivered',
+    m10: 'Alert email',
   },
   {
     m01: 'watch', m02: 'watch', m10: 'watch',
@@ -206,7 +206,7 @@ const MONITOR = build(
     m05: 'change', m06: 'change', m08: 'change', m09: 'change',
   },
   [
-    { id: 'watch', label: 'The watch', hint: 'The monitor is registered, running, and can reach you.' },
+    { id: 'watch', label: 'The watch', hint: 'Earlier runs to compare against and a run on time. Alerts come back with the run.' },
     { id: 'trend', label: 'The trend', hint: 'Where the score is heading across runs.' },
     { id: 'change', label: 'What changed', hint: 'Checks, tokens and contract since the last run.' },
   ],
@@ -245,7 +245,7 @@ const REPORT = build(
     rp02: 'Contract score ran',
     rp03: 'Drift radar ran',
     rp04: 'Readiness ran',
-    rp05: 'Composite computed',
+    rp05: 'Combined score computed',
     rp06: 'Grade derived',
     rp07: 'Checks collected',
     rp08: 'Grades agree',
@@ -256,11 +256,11 @@ const REPORT = build(
   },
   [
     { id: 'run', label: 'Engines', hint: 'The URL, then three engines in parallel.' },
-    { id: 'synth', label: 'Synthesis', hint: 'The composite, its grade, and a coherence check.' },
+    { id: 'synth', label: 'Synthesis', hint: 'The combined score, its grade, and a coherence check.' },
   ],
 );
 
-// ── Score: the 42-check contract, by category ──────────────────────────────
+// ── Score: the contract checks, by category ─────────────────────────────────
 function scoreRegistry(): EngineRegistry {
   const order: string[] = [];
   for (const c of CHECKS) if (!order.includes(c.category)) order.push(c.category);

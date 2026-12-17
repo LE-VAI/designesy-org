@@ -37,6 +37,11 @@
   --ctl-h: var(--space-56);
   --ctl-t: var(--duration-fast) var(--ease-out);
   --ctl-t-quick: var(--duration-quick) var(--ease-out);
+  /* Every use below falls back to --signal-access: the segmented control
+     and the "more" disclosure also render outside a bar (the findings
+     filter), where this scope does not reach and the focus ring vanished.
+     scripts/check-focus-rings.js holds every focus rule to a root token or
+     a fallback. */
   --ctl-focus: var(--signal-access);
   --ctl-warn: var(--lv-warn-a);
 }
@@ -240,16 +245,34 @@
 
 .eg-bar-field:focus-within {
   box-shadow:
-    inset 0 0 0 1px var(--ctl-focus),
-    0 0 0 3px color-mix(in srgb, var(--ctl-focus) 22%, transparent);
-  color: var(--ctl-focus);
+    inset 0 0 0 1px var(--ctl-focus, var(--signal-access)),
+    0 0 0 3px color-mix(in srgb, var(--ctl-focus, var(--signal-access)) 22%, transparent);
+  color: var(--ctl-focus, var(--signal-access));
 }
 
 .eg-bar-field[data-invalid] {
   box-shadow:
     inset 0 0 0 1px var(--ctl-warn),
     0 0 0 3px color-mix(in srgb, var(--ctl-warn) 18%, transparent);
-  color: var(--ctl-warn);
+  color: var(--warn-ink);
+}
+
+/* Invalid and focused shows both states. The warn shadow above keeps saying
+   the field was refused; focus adds a 2px outline in the focus colour, 3px
+   out, so it starts where the warn halo ends and encloses it.
+   An outline, not a third box-shadow: the focus ring and the invalid style
+   were both box-shadow at one specificity, so the later rule erased the
+   earlier, and focusing a refused field changed no pixel at all (WCAG
+   2.4.7) on every engine form. Neither of those rules sets outline, so no
+   source order can cancel focus again, and an outline survives forced
+   colours, where box-shadow is dropped. The ring is a 2px perimeter of the
+   focus colour, the area WCAG 2.4.13 asks of a focus indicator. With the
+   orange warn halo its lowest contrast on a refused field measures 4.42:1 on
+   the dark theme and 4.21:1 on the light.
+   scripts/check-focus-visibility.js holds it in pixels. */
+.eg-bar-field[data-invalid]:focus-within {
+  outline: 2px solid var(--ctl-focus, var(--signal-access));
+  outline-offset: 3px;
 }
 
 /* A textarea well (the M3 converter): the text area fills the well. */
@@ -268,7 +291,7 @@
 
 .eg-bar-tag {
   flex: 0 0 auto;
-  font: 500 0.6875rem/1 var(--mono);
+  font: 500 var(--text-label)/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted-dim);
@@ -281,7 +304,7 @@
   gap: var(--space-8);
   min-height: 2.75rem;
   list-style: none;
-  font: 500 0.8125rem/1.25rem var(--sans);
+  font: 500 var(--text-label)/1.25rem var(--sans);
   color: var(--muted);
   cursor: pointer;
 }
@@ -305,7 +328,7 @@
 }
 
 .eg-more > summary small {
-  font: 500 0.6875rem/1 var(--mono);
+  font: 500 var(--text-label)/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted-dim);
@@ -318,7 +341,7 @@
 }
 
 .eg-more > summary:focus-visible {
-  outline: 2px solid var(--ctl-focus);
+  outline: 2px solid var(--ctl-focus, var(--signal-access));
   outline-offset: 2px;
   border-radius: var(--radius-sm);
   box-shadow: none;
@@ -344,7 +367,7 @@
   height: var(--space-22);
   border-radius: var(--radius-sm);
   box-shadow: inset 0 0 0 1px currentColor;
-  font: 600 0.72rem/1 var(--mono);
+  font: 600 var(--text-label)/1 var(--mono);
 }
 
 .eg-bar-input {
@@ -355,9 +378,9 @@
   border: 0;
   background: transparent;
   color: var(--ink);
-  font: 400 1rem/1.5 var(--sans);
+  font: 400 var(--text-body)/1.5 var(--sans);
   letter-spacing: -0.005em;
-  caret-color: var(--ctl-focus);
+  caret-color: var(--ctl-focus, var(--signal-access));
   text-overflow: ellipsis;
 }
 
@@ -390,11 +413,10 @@
   border-radius: var(--ctl-r-in);
   background: linear-gradient(180deg, var(--signal-light), var(--signal));
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--paper-on-signal) 24%, transparent),
-    0 1px 2px color-mix(in srgb, var(--paper) 45%, transparent),
-    0 10px 24px -14px var(--signal-light);
+    inset 0 1px 0 color-mix(in srgb, var(--paper-white) 26%, transparent),
+    0 1px 2px color-mix(in srgb, var(--paper) 45%, transparent);
   color: var(--paper-on-signal);
-  font: 600 0.94rem/1.25 var(--sans);
+  font: 600 var(--text-body)/1.25 var(--sans);
   letter-spacing: -0.005em;
   cursor: pointer;
   /* The press is the key's one motion; its hover light and brightness
@@ -425,11 +447,10 @@
 
 @media (hover: hover) and (pointer: fine) {
   .eg-bar-go:hover:not([aria-busy="true"]) {
-    filter: brightness(1.08);
+    filter: brightness(1.06);
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--paper-on-signal) 30%, transparent),
-      0 1px 2px color-mix(in srgb, var(--paper) 45%, transparent),
-      0 14px 30px -14px var(--signal-light);
+      inset 0 1px 0 color-mix(in srgb, var(--paper-white) 32%, transparent),
+      0 1px 3px color-mix(in srgb, var(--paper) 50%, transparent);
   }
   .eg-bar-go:hover .eg-go-glyph {
     transform: translateX(var(--space-2));
@@ -444,12 +465,38 @@
   cursor: progress;
 }
 
+/* Light theme: a primary action takes an edge on light, so the run key
+   stays anchored on a light slab. Presence only, not a contrast boundary
+   (it composites to about 1.7:1); the ink label is what identifies the key. */
+[data-theme="light"] .eg-bar-go {
+  box-shadow:
+    inset 0 0 0 1px rgb(1 106 187 / 0.35),
+    inset 0 1px 0 color-mix(in srgb, var(--paper-white) 26%, transparent),
+    0 1px 2px color-mix(in srgb, var(--paper) 45%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="light"] .eg-bar-go:hover:not([aria-busy="true"]) {
+    box-shadow:
+      inset 0 0 0 1px rgb(1 106 187 / 0.35),
+      inset 0 1px 0 color-mix(in srgb, var(--paper-white) 32%, transparent),
+      0 1px 3px color-mix(in srgb, var(--paper) 50%, transparent);
+  }
+}
+
 .eg-bar-go:focus-visible {
-  outline: 2px solid var(--ctl-focus);
+  outline: 2px solid var(--ctl-focus, var(--signal-access));
   outline-offset: 2px;
   border-radius: var(--ctl-r-in);
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--paper-on-signal) 24%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--paper-white) 24%, transparent),
+    0 1px 2px color-mix(in srgb, var(--paper) 45%, transparent);
+}
+
+[data-theme="light"] .eg-bar-go:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px rgb(1 106 187 / 0.35),
+    inset 0 1px 0 color-mix(in srgb, var(--paper-white) 24%, transparent),
     0 1px 2px color-mix(in srgb, var(--paper) 45%, transparent);
 }
 
@@ -486,7 +533,7 @@
   display: grid;
   min-width: 0;
   margin: 0;
-  font: 400 0.8125rem/1.25rem var(--sans);
+  font: 400 var(--text-label)/1.25rem var(--sans);
   color: var(--muted);
   text-wrap: pretty;
 }
@@ -520,7 +567,7 @@
 }
 
 .eg-bar-status b {
-  font: 500 0.78rem/1.25rem var(--mono);
+  font: 500 var(--text-label)/1.25rem var(--mono);
   color: var(--ink);
 }
 
@@ -533,7 +580,7 @@
   width: var(--space-16);
   height: var(--space-16);
   margin-top: var(--space-2);
-  color: var(--ctl-warn);
+  color: var(--warn-ink);
 }
 
 /* Below the choices the status line reads as the slab's status bar: a
@@ -561,7 +608,7 @@
 
 .eg-seg-label {
   grid-area: label;
-  font: 500 0.6875rem/1rem var(--mono);
+  font: 500 var(--text-label)/1rem var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted-dim);
@@ -594,7 +641,7 @@
   left: var(--space-2);
   width: calc((100% - 2 * var(--space-2)) / var(--seg-n));
   border-radius: calc(var(--radius-md) - var(--space-2));
-  background: color-mix(in srgb, var(--ink) 8%, var(--surface-lifted));
+  background: var(--surface-selected);
   box-shadow:
     0 0 0 1px var(--line),
     inset 0 1px 0 var(--lv-glass-edge),
@@ -615,7 +662,7 @@
   border-radius: calc(var(--radius-md) - var(--space-2));
   background: transparent;
   color: var(--muted);
-  font: 500 0.8125rem/1 var(--sans);
+  font: 500 var(--text-body)/1 var(--sans);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -631,7 +678,7 @@
 }
 
 .eg-seg-opt:focus-visible {
-  outline: 2px solid var(--ctl-focus);
+  outline: 2px solid var(--ctl-focus, var(--signal-access));
   outline-offset: 0;
   border-radius: calc(var(--radius-md) - var(--space-2));
   box-shadow: none;
@@ -644,15 +691,14 @@
 .eg-seg-hint {
   grid-area: hint;
   margin: 0;
-  font: 400 0.8125rem/1.25rem var(--sans);
+  font: 400 var(--text-label)/1.25rem var(--sans);
   color: var(--muted);
   text-wrap: pretty;
 }
 
 /* --- The slab's own width decides the layout ----------------------------- */
 
-/* Phone widths: the key goes under the wells, full width, and the choices
-   take the row they share with their label. */
+/* Phone widths: the key goes under the wells, full width. */
 @container ctl (width < 30rem) {
   .eg-bar-line {
     flex-direction: column;
@@ -663,13 +709,37 @@
   .eg-seg-track {
     justify-self: stretch;
   }
+  /* The choices sit beside their label where the track's own width fits
+     there, and take the row under it where not, so the three equal
+     segments get the slab's width. As a grid with the label always beside
+     them, a one-word choice wider than its segment ("Standard", "Universal",
+     "Contract") was cut at viewport widths 280 to 397 on the home page and
+     /drift: it cannot wrap, and the segment hides what overflows. No width
+     here describes the copy. Below about 317 three equal segments still
+     cannot hold "Standard". The bridge's head lays its choice out itself,
+     below. */
+  .eg-seg:not(.m3-head .eg-seg) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .eg-seg:not(.m3-head .eg-seg) > .eg-seg-label {
+    flex: 0 0 auto;
+  }
+  .eg-seg:not(.m3-head .eg-seg) > .eg-seg-track {
+    flex: 1 1 max-content;
+    min-width: 0;
+  }
+  .eg-seg:not(.m3-head .eg-seg) > .eg-seg-hint {
+    flex: 0 0 100%;
+  }
   /* A choice that does not fit wraps to a second line inside its segment
      instead of losing its end to an ellipsis (/m3-bridge at 320: "CSS cust…"). */
   .eg-seg-opt {
-    padding: var(--space-4) var(--space-8);
+    padding: var(--space-4);
     white-space: normal;
     text-wrap: balance;
-    line-height: 1.15;
+    line-height: var(--leading-segment);
     text-overflow: clip;
   }
   .eg-more-body {
@@ -742,7 +812,7 @@
 }
 
 .eg-seg-hint code {
-  font: 500 0.78rem/1 var(--mono);
+  font: 500 var(--text-label)/1 var(--mono);
   color: var(--ink);
 }
 
@@ -758,11 +828,23 @@
   padding: var(--space-14) var(--ctl-inset);
   border-radius: inherit;
   /* 16 px, the input floor: below it iOS zooms the page on focus. */
-  font: 400 1rem/1.6 var(--mono);
+  font: 400 var(--text-body)/1.6 var(--mono);
   white-space: pre;
   overflow-wrap: normal;
   overflow-x: auto;
   resize: vertical;
+}
+
+/* The well's 1px focus ring is an inset shadow, so it paints under the
+   textarea that fills the well. The textarea does not wrap and scrolls, so on
+   a narrow well the glyphs of a clipped line (and a classic scrollbar, where
+   there is one) sat on the ring's bottom or top edge, and only the 22% halo
+   read there. The textarea's own painting stops 2px inside the well, so the
+   ring and the well's edge are never covered. Its box, its padding and its
+   text position do not change. (A ring drawn above the text on ::after was
+   tried: on dark it measured 2.88:1 over the glyphs.) */
+.eg-bar-field.is-area > .m3-textarea {
+  clip-path: inset(2px round max(0px, calc(var(--ctl-r-in) - 2px)));
 }
 
 .m3-go {
@@ -888,7 +970,8 @@ html[data-motion="paused"] .eg-go-spin {
   .eg-seg-track {
     border: 1px solid CanvasText;
   }
-  .eg-bar-field:focus-within {
+  .eg-bar-field:focus-within,
+  .eg-bar-field[data-invalid]:focus-within {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
@@ -899,5 +982,342 @@ html[data-motion="paused"] .eg-go-spin {
   .eg-seg-opt[aria-checked="true"] {
     forced-color-adjust: none;
     color: HighlightText;
+  }
+}
+
+/* ==========================================================================
+   Buoyant hero command bar (.eg-bar.is-buoyant)
+   Flattens the 3-tier box-in-box widget into one elevated 16px glass surface
+   with a concentric inner Score key (10px radius) and a slim secondary rail
+   (1-click starter chips + quiet compact Scope toggle) below on open canvas.
+   ========================================================================== */
+
+.eg-bar.is-buoyant {
+  --ctl-pad: var(--space-8);
+  --ctl-r: var(--radius-xl);
+  --ctl-r-in: calc(var(--ctl-r) - var(--ctl-pad));
+  gap: var(--space-12);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  isolation: auto;
+}
+
+.eg-bar.is-buoyant::before,
+.eg-bar.is-buoyant::after {
+  display: none;
+}
+
+.eg-bar.is-buoyant .eg-bar-line {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--space-10);
+  padding: var(--ctl-pad);
+  border-radius: var(--ctl-r);
+  background: var(--glass-regular);
+  -webkit-backdrop-filter: var(--glass-filter-regular);
+  backdrop-filter: var(--glass-filter-regular);
+  box-shadow: var(--specular), var(--elev-3);
+  overflow: visible;
+  isolation: isolate;
+}
+
+/* Masked 1px top-lit rim on the buoyant command bar */
+.eg-bar.is-buoyant > :first-child::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--rim-hot);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: var(--rim-rest);
+  transition: opacity var(--mat-t-out);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eg-bar.is-buoyant .eg-bar-line:hover::before {
+    opacity: 1;
+    transition: opacity var(--mat-t-in);
+  }
+}
+
+/* No nested box-in-box well border at rest; on focus-within the field draws
+   its own symmetric 4-sided 2px outline clear of the glass rim and run key. */
+.eg-bar.is-buoyant .eg-bar-field {
+  min-height: 2.75rem;
+  padding-inline: var(--space-14) var(--space-8);
+  border-radius: var(--ctl-r-in);
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eg-bar.is-buoyant .eg-bar-field:hover {
+    box-shadow: none;
+    color: var(--ink);
+  }
+}
+
+.eg-bar.is-buoyant .eg-bar-field:focus-within {
+  position: relative;
+  z-index: 2;
+  outline: 2px solid var(--ctl-focus, var(--signal-access));
+  outline-offset: 2px;
+  box-shadow: none;
+  color: var(--ctl-focus, var(--signal-access));
+}
+
+.eg-bar.is-buoyant .eg-bar-field[data-invalid] {
+  box-shadow:
+    inset 0 0 0 1px var(--ctl-warn),
+    0 0 0 3px color-mix(in srgb, var(--ctl-warn) 18%, transparent);
+  color: var(--warn-ink);
+}
+
+.eg-bar.is-buoyant .eg-bar-field[data-invalid]:focus-within {
+  position: relative;
+  z-index: 2;
+  outline: 2px solid var(--ctl-focus, var(--signal-access));
+  outline-offset: 3px;
+  box-shadow:
+    inset 0 0 0 1px var(--ctl-warn, var(--lv-warn-a)),
+    0 0 0 3px color-mix(in srgb, var(--ctl-warn, var(--lv-warn-a)) 18%, transparent);
+}
+
+/* Concentric inner Score CTA flush inside the right edge, zero blue glow */
+.eg-bar.is-buoyant .eg-bar-go {
+  min-height: 2.75rem;
+  padding-inline: var(--space-20);
+  border-radius: var(--ctl-r-in);
+}
+
+.eg-bar.is-buoyant .eg-bar-go:focus-visible {
+  position: relative;
+  z-index: 2;
+}
+
+/* Open secondary rail below the command bar — flush with both outer edges of .eg-bar-line */
+.eg-bar.is-buoyant .eg-bar-foot {
+  gap: var(--space-8);
+  padding: 0;
+}
+
+.eg-bar.is-buoyant .eg-bar-foot > * + .eg-bar-status {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.eg-bar-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-8);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.eg-starters {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.eg-starters-label {
+  font: 500 var(--text-label)/1 var(--mono);
+  color: var(--muted-dim);
+  margin-right: var(--space-2);
+}
+
+.eg-starter-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--line-faint);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  color: var(--muted);
+  font: 500 var(--text-label)/1.2 var(--mono);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--duration-quick) var(--ease-out),
+    border-color var(--duration-quick) var(--ease-out),
+    background-color var(--duration-quick) var(--ease-out),
+    transform var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eg-starter-chip:hover:not(:disabled) {
+    color: var(--ink);
+    border-color: var(--line);
+    background: var(--surface-raised);
+  }
+}
+
+.eg-starter-chip:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.eg-starter-chip[aria-pressed="true"] {
+  color: var(--signal-access);
+  border-color: var(--signal-rim);
+  background: color-mix(in srgb, var(--signal) 10%, var(--surface));
+}
+
+.eg-starter-chip:focus-visible {
+  position: relative;
+  z-index: 2;
+  outline: 2px solid var(--ctl-focus, var(--signal-access));
+  outline-offset: 2px;
+}
+
+/* Compact quiet Scope segmented toggle on the secondary rail */
+.eg-seg.is-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+.eg-seg.is-compact .eg-seg-label {
+  letter-spacing: 0.06em;
+}
+
+.eg-seg.is-compact .eg-seg-track {
+  padding: var(--space-2);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line-faint);
+}
+
+.eg-seg.is-compact .eg-seg-thumb {
+  border-radius: var(--radius-full);
+  box-shadow:
+    0 0 0 1px var(--line-faint),
+    inset 0 1px 0 var(--lv-glass-edge);
+}
+
+.eg-seg.is-compact .eg-seg-opt {
+  min-height: 1.75rem;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-full);
+  font: 500 var(--text-label)/1.15 var(--sans);
+}
+
+.eg-seg.is-compact .eg-seg-opt:focus-visible {
+  border-radius: var(--radius-full);
+}
+
+/* Mobile 390x844: keep the buoyant bar single-row so VerifyConsole peeks above the fold */
+@container ctl (width < 30rem) {
+  .eg-bar.is-buoyant .eg-bar-line {
+    flex-direction: row;
+    padding: var(--space-8);
+    gap: var(--space-10);
+  }
+  .eg-bar.is-buoyant .eg-bar-field {
+    flex: 1 1 0;
+    padding-inline: var(--space-10) var(--space-4);
+    gap: var(--space-8);
+  }
+  .eg-bar.is-buoyant .eg-bar-go {
+    padding-inline: var(--space-14);
+  }
+  .eg-bar.is-buoyant .eg-bar-rail {
+    gap: var(--space-8) var(--space-10);
+  }
+  .eg-bar.is-buoyant .eg-starters {
+    flex-wrap: wrap;
+    max-width: 100%;
+    overflow: visible;
+    gap: var(--space-8);
+  }
+  .eg-bar.is-buoyant .eg-starters-label {
+    display: none;
+  }
+  .eg-bar.is-buoyant .eg-seg.is-compact {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    margin-inline-start: 0;
+  }
+  .eg-bar.is-buoyant .eg-seg.is-compact .eg-seg-track {
+    flex: 0 0 auto;
+    justify-self: start;
+  }
+  .eg-bar.is-buoyant .eg-seg.is-compact .eg-seg-opt {
+    padding: var(--space-5) var(--space-8);
+    white-space: nowrap;
+  }
+}
+
+@media (pointer: coarse) {
+  .eg-starter-chip {
+    min-height: 2.75rem;
+    padding-inline: var(--space-8);
+  }
+  .eg-seg.is-compact .eg-seg-opt {
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eg-bar.is-buoyant .eg-bar-line,
+  .eg-bar.is-buoyant > :first-child::before,
+  .eg-starter-chip {
+    transition: none;
+  }
+}
+
+html[data-motion="paused"] .eg-bar.is-buoyant .eg-bar-line,
+html[data-motion="paused"] .eg-bar.is-buoyant > :first-child::before,
+html[data-motion="paused"] .eg-starter-chip {
+  transition: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .eg-bar.is-buoyant .eg-bar-line {
+    background: var(--mat-float);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .eg-bar.is-buoyant > :first-child::before {
+    background: var(--line-strong);
+    opacity: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .eg-bar.is-buoyant {
+    border: 0;
+  }
+  .eg-bar.is-buoyant .eg-bar-line {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .eg-bar.is-buoyant .eg-bar-field {
+    border: 0;
+  }
+  .eg-starter-chip {
+    border: 1px solid CanvasText;
   }
 }

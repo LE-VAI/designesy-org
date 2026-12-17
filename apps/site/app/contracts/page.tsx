@@ -7,7 +7,7 @@ import { Footer } from '../lib/footer';
 import { CheckGrid } from '../lib/check-grid';
 import { checkItemsFromStrings } from '../lib/check-items';
 import { DemoCell, DemoGrid } from '../lib/demo-cell';
-import { EasingDemo } from './easing-demo';
+import { EasingDemo, type EasingCurve } from './easing-demo';
 import { ReadingProgress } from '../lib/reading-progress';
 import { pageMeta } from '../lib/site-meta';
 import { AgentActions } from '../lib/agent-actions';
@@ -217,11 +217,11 @@ const PRIMITIVE_COLORS = [
   { token: '--surface', value: '#0a0a0c', role: 'Card / panel base' },
   { token: '--surface-raised', value: '#121216', role: 'Elevated surface' },
   { token: '--surface-lifted', value: '#16161b', role: 'Lifted / hover panel' },
-  { token: '--signal', value: '#0133cb', role: 'Brand signal accent' },
-  { token: '--signal-light', value: '#3358e8', role: 'Signal hover / focus lift' },
-  { token: '--signal-access', value: '#5d7bff', role: 'Accessible signal (AA on dark)' },
-  { token: '--paper-on-signal', value: '#ffffff', role: 'Text on signal fill' },
-  { token: '--activation', value: '#fecc34', role: 'Activation highlight (reserved)' },
+  { token: '--signal', value: '#0A94FF', role: 'Brand signal accent' },
+  { token: '--signal-light', value: '#36A7FF', role: 'Signal hover / focus lift' },
+  { token: '--signal-access', value: '#0A94FF · light: #016ABB', role: 'Accessible signal (AA on dark)' },
+  { token: '--paper-on-signal', value: '#010102', role: 'Text on signal fill' },
+  { token: '--activation', value: '#F56B00', role: 'Activation highlight (reserved)' },
 ];
 
 const PRIMITIVE_SURFACES = [
@@ -230,7 +230,7 @@ const PRIMITIVE_SURFACES = [
   { token: '--line', value: 'rgba(255, 255, 255, 0.12)', role: 'Default border' },
   { token: '--line-strong', value: 'rgba(255, 255, 255, 0.22)', role: 'Emphasized border' },
   { token: '--line-faint', value: 'rgba(255, 255, 255, 0.06)', role: 'Subtle divider' },
-  { token: '--signal-dim', value: 'rgba(1, 51, 203, 0.14)', role: 'Signal wash / badge fill' },
+  { token: '--signal-dim', value: 'rgba(10, 148, 255, 0.14)', role: 'Signal wash / badge fill' },
 ];
 
 // The radius rows are the contract module's: the four published steps and the
@@ -257,6 +257,24 @@ const PRIMITIVE_SHAPE_MOTION = [
   { token: '--ease-out', value: 'cubic-bezier(0.23, 1, 0.32, 1)', role: 'Exit / settle' },
   { token: '--ease-in-out', value: 'cubic-bezier(0.77, 0, 0.175, 1)', role: 'Symmetric motion' },
   { token: '--ease-drawer', value: 'cubic-bezier(0.32, 0.72, 0, 1)', role: 'Drawer / panel slide' },
+];
+
+// The four timing functions as the contract publishes them, parsed for the
+// Easing curves demo, which plots each one. A value that is not a
+// cubic-bezier of four numbers fails the build here, where the contract and
+// the plot would otherwise part ways unseen.
+const bezierOf = (value: string): EasingCurve['bezier'] => {
+  const nums = /^cubic-bezier\(([^)]+)\)$/.exec(value)?.[1].split(',').map((n) => Number(n.trim()));
+  if (!nums || nums.length !== 4 || nums.some((n) => Number.isNaN(n))) {
+    throw new Error(`contracts: not a cubic-bezier of four numbers: ${value}`);
+  }
+  return [nums[0], nums[1], nums[2], nums[3]];
+};
+const EASING_CURVES: EasingCurve[] = [
+  { ease: 'default', token: ds.motion.ease.token, bezier: bezierOf(ds.motion.ease.value) },
+  { ease: 'out', token: ds.motion.ease_out.token, bezier: bezierOf(ds.motion.ease_out.value) },
+  { ease: 'in-out', token: ds.motion.ease_in_out.token, bezier: bezierOf(ds.motion.ease_in_out.value) },
+  { ease: 'drawer', token: ds.motion.ease_drawer.token, bezier: bezierOf(ds.motion.ease_drawer.value) },
 ];
 
 // The material system, read from the contract module (dark values; the
@@ -294,10 +312,11 @@ const TYPOGRAPHY_RULES = [
   'Body: Schibsted Grotesk (--sans), 16 to 17px fluid, line-height 1.55; the system sans covers other scripts',
   'Headings h1 to h4: Fraunces (--display), weight 700, line-height 1.08, letter-spacing -0.02em; section headings and subheads set in --sans at weight 600',
   'Hero wordmark: clamp(3.2rem, 9vw, 5.5rem), weight 800, tracking -0.04em',
-  'Eyebrows: 0.72 to 0.75rem, weight 600, uppercase, letter-spacing 0.18em, muted-dim',
+  'Eyebrows: --text-label (0.8rem), weight 600, uppercase, letter-spacing 0.18em, muted-dim',
   'Lede: 1.1 to 1.5rem, weight 500, ink (one clear claim in a single paragraph)',
-  'Supporting note: 0.85 to 0.95rem, muted, max-width ~520 to 580px',
-  'Three faces and no more: Fraunces for headlines, Schibsted Grotesk for interface and reading, Geist Mono for data and token names',
+  'Supporting note: --text-body (1rem), muted, max-width ~520 to 580px',
+  'Three faces and no more: Fraunces for headlines, Schibsted Grotesk for interface and reading, Atkinson Hyperlegible Mono for data and token names',
+  'Type scale: a Major Third (x1.25) on a 16px root, no two adjacent steps closer than 25%: --text-label 0.8rem (the floor for all text, mono uppercase included), --text-body 1rem, --text-lead 1.25rem, --text-h3 1.563rem, --text-h2 1.953rem, --text-h1 2.441rem; display titles keep their clamp() sizes',
 ];
 
 // Section 06, as the stylesheet ships it: the material system (design spec
@@ -500,7 +519,6 @@ export default function ContractsPage() {
 
       <main id="main-content" data-pagefind-body className="surface-page">
         <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Operating rules</p>
           <h1 className="surface-title" data-scramble>Contracts</h1>
           <p className="surface-lede">
             Design contracts turn principles into reusable operating rules for
@@ -522,13 +540,13 @@ export default function ContractsPage() {
             >
               Contract home
             </Link>
-            <Link
+            <a
               className="button ghost"
               href="/contracts/design-system.json"
               data-cuelume-press
             >
               Machine export
-            </Link>
+            </a>
           </div>
           <AgentActions mdPath="/contracts.md" label="the contracts index" />
         </section>
@@ -632,9 +650,9 @@ export default function ContractsPage() {
             </Link>
             {' · '}
             Machine export ·{' '}
-            <Link href="/contracts/design-system.json">
+            <a href="/contracts/design-system.json">
               /contracts/design-system.json
-            </Link>
+            </a>
             {' · '}
             Public review ·{' '}
             <Link href="/review/designesy-org">/review/designesy-org</Link>
@@ -713,19 +731,19 @@ export default function ContractsPage() {
                   <span className="demo-swatch-name">--muted-dim</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: '#0133cb' }} />
+                  <div className="demo-swatch-chip" style={{ background: '#0A94FF' }} />
                   <span className="demo-swatch-name">--signal</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: '#3358e8' }} />
+                  <div className="demo-swatch-chip" style={{ background: '#36A7FF' }} />
                   <span className="demo-swatch-name">--signal-light</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: '#5d7bff' }} />
+                  <div className="demo-swatch-chip" style={{ background: '#0A94FF' }} />
                   <span className="demo-swatch-name">--signal-access</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: '#fecc34' }} />
+                  <div className="demo-swatch-chip" style={{ background: '#F56B00' }} />
                   <span className="demo-swatch-name">--activation</span>
                 </div>
               </div>
@@ -761,7 +779,7 @@ export default function ContractsPage() {
                   <span className="demo-swatch-name">--hover</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: 'rgba(1,51,203,0.14)' }} />
+                  <div className="demo-swatch-chip" style={{ background: 'rgba(10,148,255,0.14)' }} />
                   <span className="demo-swatch-name">--signal-dim</span>
                 </div>
               </div>
@@ -922,7 +940,7 @@ export default function ContractsPage() {
               label="Easing curves"
               note={<>Four timing functions. Watch the dot travel: same distance, different feel.</>}
             >
-              <EasingDemo />
+              <EasingDemo curves={EASING_CURVES} />
             </DemoCell>
           </DemoGrid>
         </section>
@@ -1031,9 +1049,9 @@ export default function ContractsPage() {
           <Link href="/contracts/design-system">/contracts/design-system</Link>
           {' · '}
           Machine export:{' '}
-          <Link href="/contracts/design-system.json">
+          <a href="/contracts/design-system.json">
             /contracts/design-system.json
-          </Link>
+          </a>
           . When the human page and the live styles disagree, the live styles are
           authoritative until the contract is revised. Human and machine surfaces
           stay synchronized.

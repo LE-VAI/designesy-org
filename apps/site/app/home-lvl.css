@@ -22,8 +22,7 @@
   --vc-loop: 12s;
   --vc-delay: 0s;
   /* The console face's inner inset: where CATEGORY, the rows and the side
-     pane's content start. Declared on the page, not the window, so the cohort
-     strip under the console sets its text on the same x (144.1 at 1440). */
+     pane's content start. Declared on the page, not the window. */
   --vc-face-x: 1.35rem;
 }
 
@@ -106,43 +105,26 @@
   }
 }
 
-.home .home-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0 0 1.35rem;
-  padding: 0.42rem 0.8rem 0.42rem 0.62rem;
-  border-radius: 999px;
-  background: var(--lv-well);
-  box-shadow: inset 0 0 0 1px var(--lv-well-line);
-  font: 500 0.78rem/1 var(--sans);
-  color: var(--muted);
-  letter-spacing: 0;
-  text-transform: none;
+
+/* The premise and the claim. Both lines keep the ink; the weight carries
+   the hierarchy, so "AI makes execution free." reads as the setup and
+   "We make execution provable." as the answer. At 700 the premise was the
+   heaviest thing on the page, and it is not ours. */
+.home .hero-display-line.is-premise {
+  font-weight: 450;
 }
 
-.home .home-kicker b {
-  color: var(--ink);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
 
-.home-kicker-live {
-  position: relative;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--live);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 20%, transparent);
-}
-
-/* The claim's measure, on the claim (it used to cap the whole copy column,
-   form included). It grows in step with the headline's size (home.css): 58rem
-   up to a 1440px viewport, then +0.4287px per pixel (0.034 x 928/73.6) to
-   77.6rem, so the measure stays 12.61em wide at every size and the claim
-   breaks to the same three lines at 1440, 1920 and 2560. */
+/* The claim is a couplet: one sentence per line at every width from 721px.
+   The old 12.61em measure was sized for the rotating word, and once the
+   word stopped rotating it broke the static claim into a staircase that
+   left "provable." alone on a third line. The measure is now the second
+   line's own width ("We make execution provable." sets 13.86em in
+   Fraunces 700 at opsz 32) plus room, so it scales with the type, and the
+   size is capped at 7cqi of the hero (home.css) so that width always fits
+   the column: 49px at 768, 73.6px at 1440, 98.4px at 2560. */
 .home .home-hero .hero-title {
-  max-width: clamp(58rem, 58rem + (100vw - 1440px) * 0.4287, 77.6rem);
+  max-width: min(100%, 14.2em);
   margin-bottom: 1.4rem;
 }
 
@@ -151,19 +133,18 @@
   display: inline-block;
 }
 
-/* The claim's underline: drawn when the console's verdict lands, withdrawn
-   with it. Same duration and delay as the console clock (VC_TIMING), so the
-   two never drift; the hero pauses as one unit off screen. It runs under the
-   descenders: at -0.02em the bar crossed the "p" (descender 0.23em below the
-   baseline, the bar 0.15-0.2em) and left a blob at the word's left end. At
-   -0.17em its top clears the descender by 2px at 390, 5px at 1440. */
+/* The claim's underline: draws in once on the verdict beat and locks lit.
+   Same duration and delay as the console clock (VC_TIMING), so the two never
+   drift; the hero pauses as one unit off screen. Runs under the descenders at
+   -0.17em so its top clears the "p" at every width. */
 .hero-proof-line {
+  background: color-mix(in oklab, var(--ink) 16%, transparent);
   position: absolute;
   left: 0.02em;
   right: 0.02em;
   bottom: -0.17em;
   height: max(3px, 0.05em);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   overflow: hidden;
   pointer-events: none;
 }
@@ -175,14 +156,14 @@
   border-radius: inherit;
   background: linear-gradient(90deg, var(--lv-pass-b), var(--lv-pass-a));
   transform: translateX(0);
-  animation: vc-underline var(--vc-loop) linear var(--vc-delay) infinite both;
+  animation: vc-underline var(--vc-loop) linear var(--vc-delay) 1 both;
 }
 
 .home .home-hero .hero-sub {
   max-width: 46rem;
   margin: 0 0 1.75rem;
-  font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
-  line-height: 1.55;
+  font-size: var(--text-lead);
+  line-height: var(--leading-body);
   color: var(--muted);
 }
 
@@ -243,7 +224,7 @@
   position: relative;
   border-radius: var(--radius-xl);
   background: var(--mat-instrument);
-  box-shadow: var(--elev-2);
+  box-shadow: var(--specular), var(--elev-2);
 }
 
 /* The rim: a 1px top-lit edge on a masked layer, plus the hairline of light
@@ -298,20 +279,18 @@
   pointer-events: none;
 }
 
-/* Every moving part runs on the loop: same duration, same delay. */
+/* Every moving part runs once on the 3.6 s schedule and locks at 100%. */
 .vc-cell::before,
-.vc-log,
 .vc-log-list,
 .vc-num-strip,
 .vc-row-strip,
 .vc-running,
 .vc-verdict,
 .vc-glow,
-.vc-tally,
 .vc-meter i {
   animation-duration: var(--vc-loop);
   animation-delay: var(--vc-delay);
-  animation-iteration-count: infinite;
+  animation-iteration-count: 1;
   animation-fill-mode: both;
   animation-timing-function: linear;
 }
@@ -333,7 +312,7 @@
   height: 2.9rem;
   padding: 0 1rem;
   border-bottom: 1px solid var(--line-faint);
-  font: 500 0.78rem/1 var(--sans);
+  font: 500 var(--text-label)/1 var(--sans);
   color: var(--muted);
 }
 
@@ -368,7 +347,7 @@
   border-radius: var(--radius-md);
   background: var(--lv-well);
   box-shadow: inset 0 0 0 1px var(--line-faint);
-  font: 500 0.74rem/1 var(--mono);
+  font: 500 var(--text-label)/1 var(--mono);
   color: var(--muted);
 }
 
@@ -377,16 +356,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font: 500 0.72rem/1 var(--mono);
+  font: 500 var(--text-label)/1 var(--mono);
 }
 
-.vc-live {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--live);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 18%, transparent);
-}
 
 /* --- Body --- */
 
@@ -403,10 +375,10 @@
 
 .vc-grid-head,
 .vc-label {
-  font: 500 0.66rem/1 var(--mono);
+  font: 500 var(--text-label)/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted-dim);
+  color: var(--muted);
 }
 
 .vc-grid-head {
@@ -431,7 +403,7 @@
 }
 
 .vc-row-label {
-  font: 500 0.74rem/1 var(--mono);
+  font: 500 var(--text-label)/1 var(--mono);
   color: var(--muted);
 }
 
@@ -464,7 +436,9 @@
 
 .vc-cell.is-warn::before {
   background: linear-gradient(180deg, var(--lv-warn-a), var(--lv-warn-b));
-  box-shadow: inset 0 1px 0 var(--lv-shine);
+  box-shadow:
+    inset 0 1px 0 var(--lv-shine),
+    0 0 12px -4px color-mix(in srgb, var(--lv-warn-a) 55%, transparent);
 }
 
 .vc-cell.is-fail::before {
@@ -489,7 +463,7 @@
   justify-self: end;
   height: var(--vc-dlh);
   overflow: hidden;
-  font: 500 0.72rem/1 var(--mono);
+  font: 500 var(--text-label)/1 var(--mono);
   color: var(--muted-dim);
   font-variant-numeric: tabular-nums;
 }
@@ -551,9 +525,9 @@
 }
 
 .vc-progress {
-  font: 500 1.2rem/1.25 var(--sans);
+  font: 500 var(--text-lead)/1.25 var(--sans);
   color: var(--ink);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 /* A number that rolls: one line of a strip of every value it takes. */
@@ -606,21 +580,22 @@
 .vc-grade {
   font-family: var(--display);
   font-weight: 700;
-  font-size: 3.4rem;
-  line-height: 0.9;
+  /* Fluid: --text-h1 on phones, rising to 3.4rem from about 765px wide. */
+  font-size: var(--text-console-grade);
+  line-height: var(--leading-numeral);
   letter-spacing: -0.02em;
   color: var(--ink);
 }
 
 .vc-score {
-  font: 500 1.5rem/1 var(--mono);
+  font: 500 var(--text-h3)/1 var(--mono);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
 .vc-score small {
   margin-left: 0.1em;
-  font-size: 0.6em;
+  font-size: var(--text-body);
   color: var(--muted);
 }
 
@@ -632,9 +607,8 @@
   padding: 0.85rem 0;
   border-block: 1px solid var(--line-faint);
   list-style: none;
-  font: 400 0.78rem/1.25 var(--sans);
+  font: 400 var(--text-label)/1.25 var(--sans);
   color: var(--muted);
-  animation-name: vc-gate;
 }
 
 .vc-tally li {
@@ -683,7 +657,6 @@
   container-type: inline-size;
   -webkit-mask-image: linear-gradient(180deg, transparent 0, var(--ink) 42%);
   mask-image: linear-gradient(180deg, transparent 0, var(--ink) 42%);
-  animation-name: vc-gate;
 }
 
 .vc-log-list {
@@ -697,12 +670,12 @@
 
 .vc-log-line {
   display: grid;
-  /* 2.4rem and 0.6rem at the full 0.72rem size, as before. */
+  /* The id column and gap in em, so they track the label size (12.8px, the floor). */
   grid-template-columns: 3.3333em minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.8333em;
   height: var(--vc-lh);
-  font: 400 clamp(0.6rem, 100cqi / 34, 0.72rem)/1 var(--mono);
+  font: 400 var(--text-label)/1 var(--mono);
   color: var(--muted);
 }
 
@@ -718,14 +691,14 @@
 
 .vc-log-status {
   font-weight: 500;
-  font-size: 0.9167em; /* 0.66rem at full size; scales with its line */
+  font-size: 1em; /* the line's own size: the 12.8px floor */
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .vc-log-line.is-pass .vc-log-status { color: var(--lv-ink-accent); }
-.vc-log-line.is-warn .vc-log-status { color: var(--warn); }
-.vc-log-line.is-fail .vc-log-status { color: var(--error); }
+.vc-log-line.is-warn .vc-log-status { color: var(--warn-ink); }
+.vc-log-line.is-fail .vc-log-status { color: var(--error-ink); }
 .vc-log-line.is-manual .vc-log-status,
 .vc-log-line.is-ran .vc-log-status { color: var(--muted); }
 
@@ -745,18 +718,70 @@
 .vc-caption {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.4rem 1.5rem;
+  gap: 0.6rem 1.5rem;
   margin-top: var(--space-24);
   padding-inline: 0;
-  font: 400 0.8rem/1.45 var(--sans);
+  font: 400 var(--text-body)/1.45 var(--sans);
   color: var(--muted);
+}
+
+.vc-caption-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
 }
 
 .vc-caption-meta {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--text-label);
   color: var(--muted-dim);
+}
+
+/* Keyboard-accessible 44px replay control outside role="img". */
+.vc-replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 var(--text-label)/1 var(--mono);
+  cursor: pointer;
+  transition: border-color var(--duration-quick) var(--ease-out),
+    background var(--duration-quick) var(--ease-out),
+    transform var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .vc-replay:hover {
+    border-color: var(--signal-access);
+    background: var(--surface-raised);
+  }
+}
+
+.vc-replay:active {
+  transform: scale(0.97);
+}
+
+.vc-replay:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+.vc-replay-ico {
+  flex: none;
+  width: 0.5rem;
+  height: 0.625rem;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
 /* --- The 7-line through the console --------------------------------------
@@ -802,24 +827,68 @@
   }
 }
 
-/* --- Rest state: reduced motion shows the verdict, still ----------------
-   Tier 1: everything that moves stops, and the verdict light is removed, not
-   frozen. Paused (the site's motion toggle) freezes each frame in place, so
-   the light goes too: a frozen glow would be coloured light with no state. */
+/* --- Rest state: reduced motion and Pause jump straight to the landed frame -
+   A negative delay past the 3.6 s duration lands every one-shot animation at
+   100% (verdict lit, cells lit, underline filled, glow off). Explicit
+   html[data-motion="paused"] selectors keep v45 and check-motion-pause clean.
+   Pressing "Replay the run" temporarily sets data-vc-replay="on" on the hero
+   so the explicit demo can play even under calm motion settings. */
 @media (prefers-reduced-motion: reduce) {
-  .vc *,
-  .vc *::before,
-  .vc *::after,
+  .vc-cell::before,
+  .vc-log-list,
+  .vc-num-strip,
+  .vc-row-strip,
+  .vc-running,
+  .vc-verdict,
+  .vc-meter i,
   .hero-proof-line i {
-    animation: none !important;
+    animation-delay: -10s;
   }
   .vc-glow {
     display: none;
   }
 }
 
+html[data-motion="paused"] .vc-cell::before,
+html[data-motion="paused"] .vc-log-list,
+html[data-motion="paused"] .vc-num-strip,
+html[data-motion="paused"] .vc-row-strip,
+html[data-motion="paused"] .vc-running,
+html[data-motion="paused"] .vc-verdict,
+html[data-motion="paused"] .vc-meter i,
+html[data-motion="paused"] .hero-proof-line i {
+  animation-delay: -10s;
+}
+
 html[data-motion="paused"] .vc-glow {
   display: none;
+}
+
+/* Explicit user-requested replay ("Replay the run"): restarts only the console
+   and headline underline together, overriding calm rest while playing. */
+.home-hero[data-vc-replay="on"] .vc-cell::before,
+.home-hero[data-vc-replay="on"] .vc-log-list,
+.home-hero[data-vc-replay="on"] .vc-num-strip,
+.home-hero[data-vc-replay="on"] .vc-row-strip,
+.home-hero[data-vc-replay="on"] .vc-running,
+.home-hero[data-vc-replay="on"] .vc-verdict,
+.home-hero[data-vc-replay="on"] .vc-glow,
+.home-hero[data-vc-replay="on"] .vc-meter i,
+.home-hero[data-vc-replay="on"] .hero-proof-line i {
+  animation-delay: 0s !important;
+  animation-play-state: running !important;
+}
+
+.home-hero.is-vc-restarting .vc-cell::before,
+.home-hero.is-vc-restarting .vc-log-list,
+.home-hero.is-vc-restarting .vc-num-strip,
+.home-hero.is-vc-restarting .vc-row-strip,
+.home-hero.is-vc-restarting .vc-running,
+.home-hero.is-vc-restarting .vc-verdict,
+.home-hero.is-vc-restarting .vc-glow,
+.home-hero.is-vc-restarting .vc-meter i,
+.home-hero.is-vc-restarting .hero-proof-line i {
+  animation: none !important;
 }
 
 /* --- Material floors ----------------------------------------------------- */
@@ -861,27 +930,25 @@ html[data-motion="paused"] .vc-glow {
   .vc-log { grid-column: 2; grid-row: 1 / span 2; }
   /* The log's room shrinks to a half pane (287px at 641) and then a phone's
      full pane (329px at 390), so the id column closes to the ids' own three
-     characters and the gaps to half an em: 1.99 + 1 + 2.49 + 25.66 =
-     31.14em, /32. Full labels at 10.3px on a 390 phone. */
+     characters and the gaps to half an em. The size holds at the 12.8px floor
+     rather than shrinking to fit; the longest labels ellipsize instead. */
   .vc-log-line {
     grid-template-columns: 3ch minmax(0, 1fr) auto;
     gap: 0.5em;
-    font-size: clamp(0.6rem, 100cqi / 32, 0.72rem);
+    font-size: var(--text-label);
   }
 }
 
-/* Where even that would fall under the 0.6rem floor (a log under 19.2rem:
-   the half pane from 641 to about 680, phones under about 367), the id goes
-   and the label and its status keep the line: 0.5 + 2.49 + 25.66 = 28.65em,
-   /29.5. Below a 283px log (a 320 phone) the floor binds and the longest
-   labels ellipsize. */
-@container (width < 19.2rem) {
+/* In a log under 25rem (tablets, the half pane and phones) the id goes, so the
+   label and its status keep the line at the 12.8px floor; only the
+   longest labels ellipsize, on the narrowest phones. */
+@container (width < 25rem) {
   .vc-log-id {
     display: none;
   }
   .vc-log-line {
     grid-template-columns: minmax(0, 1fr) auto;
-    font-size: clamp(0.6rem, 100cqi / 29.5, 0.72rem);
+    font-size: var(--text-label);
   }
 }
 
@@ -903,182 +970,23 @@ html[data-motion="paused"] .vc-glow {
   .vc-bar-url { justify-self: end; }
   .vc-grid { padding: 1rem var(--vc-face-x) 1.1rem; }
   .vc-row {
-    grid-template-columns: 5.6rem minmax(0, 1fr) 1rem;
+    grid-template-columns: 6.9rem minmax(0, 1fr) 1rem;   /* "accessibility" at the 12.8px floor */
     gap: 0.5rem;
   }
-  .vc-row-label { font-size: 0.66rem; }
+  .vc-row-label { font-size: var(--text-label); }
   .vc-side {
     grid-template-columns: minmax(0, 1fr);
     padding: 1rem var(--vc-face-x) 1.1rem;
   }
   .vc-state, .vc-tally, .vc-log { grid-column: 1; grid-row: auto; }
-  .vc-grade { font-size: 2.8rem; }
-}
-
-/* --- Cohort strip: the week's other results, one quiet line -------------
-   A tier-1 reading surface (read, not commanded): opaque --mat-reading, the
-   top-lit rim on a masked layer and --elev-1, at the reading radius. It was a
-   transparent box with a 6% inset ring, a wireframe under a solid instrument.
-   Its text starts on the console face's inset (--vc-face-x), so the label
-   lands on CATEGORY's x. */
-
-.hero-cohort {
-  position: relative;
-  z-index: 1;
-  isolation: isolate;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  /* 1.25rem between the three parts, 1rem between results: with the inset
-     on the face's 1.35rem, the strip still holds one line at 1440. */
-  gap: 0.75rem 1.25rem;
-  margin-top: 1.5rem;
-  padding: 0.9rem var(--vc-face-x);
-  border-radius: var(--radius-md);
-  background: var(--mat-reading);
-  box-shadow: var(--elev-1);
-  font: 400 0.8rem/1.3 var(--sans);
-  color: var(--muted);
-}
-
-.hero-cohort::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  padding: 1px;
-  border-radius: inherit;
-  background: var(--rim);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-
-@media (prefers-contrast: more) {
-  .hero-cohort::before {
-    background: var(--line-strong);
-  }
-}
-
-@media (forced-colors: active) {
-  .hero-cohort {
-    border: 1px solid CanvasText;
-  }
-  .hero-cohort::before {
-    display: none;
-  }
-}
-
-.hero-cohort-label b {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.hero-cohort-list {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hero-cohort-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .hero-cohort-link:hover .hero-cohort-name {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-}
-
-.hero-cohort-score,
-.hero-cohort-low span[data-tabular] {
-  font-family: var(--mono);
-  font-size: 0.76rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.hero-cohort-low {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.hero-cohort-grade {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.3rem;
-  height: 1.3rem;
-  padding-inline: 0.3rem;
-  border-radius: var(--radius-sm);
-  font: 600 0.7rem/1 var(--mono);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px currentColor;
-}
-
-.hero-cohort-grade.is-a { color: var(--grade-a); }
-.hero-cohort-grade.is-b { color: var(--grade-b); }
-.hero-cohort-grade.is-c { color: var(--grade-c); }
-.hero-cohort-grade.is-d { color: var(--grade-d); }
-.hero-cohort-grade.is-f { color: var(--grade-f); }
-
-.hero-cohort-more {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 1.5rem; /* WCAG 2.5.8: a standalone link, not one inside a sentence */
-  margin-left: auto;
-  font-size: 0.8rem;
-}
-
-/* A phone's hero: the cohort is a list on one set of columns, name | score
-   | grade, one entry per row, and "Lowest" is a row of its own on the same
-   columns. Flex-wrapped it broke 1-1-2 with nothing aligned (judged at 390,
-   2026-10-03). Each row is the link's own 44px touch box, ruled off from
-   the next by a hairline, so the pitch is the target, not target plus gap.
-   Scores start on one x, so their decimals line up ("44.9%" included). */
-@container g12 (width < 40rem) {
-  .hero-cohort-list {
-    flex: 1 1 100%;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: 0 0.75rem;
-  }
-  .hero-cohort-list > li {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    align-items: center;
-    gap: normal; /* a subgrid's normal gap is the list's */
-    box-sizing: content-box; /* the hairline adds to the 44px, as on links */
-    min-height: 44px;
-  }
-  .hero-cohort-list > li + li {
-    border-top: 1px solid var(--line-faint);
-  }
-  .hero-cohort-link {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    gap: normal;
-  }
 }
 
 /* ==========================================================================
-   Contract health: cell meters (contract-health-rack.tsx). Twenty cells a
-   meter, five points a cell; the leftover points show as one dimmer cell.
-   Where scroll-driven animation exists, meters fill cell by cell as the rack
-   scrolls in; everywhere else they are simply full.
+   This site, by category: cell meters (contract-health-rack.tsx). Twenty
+   cells a meter, five points a cell; the leftover points show as one dimmer
+   cell. Where scroll-driven animation exists, meters fill cell by cell as the
+   rack scrolls in and are full once it is wholly on screen; everywhere else
+   they are simply full.
    ========================================================================== */
 
 .hm {
@@ -1090,7 +998,7 @@ html[data-motion="paused"] .vc-glow {
      meter narrower than its twenty cells draws them narrower (see .hm-meter). */
   --hm-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' preserveAspectRatio='none' width='12' height='12'%3E%3Crect width='9' height='12' rx='2.25'/%3E%3C/svg%3E");
   display: grid;
-  gap: 0.7rem;
+  gap: 0.55rem;
   /* In the health panel's flex column (home.css) the rack takes the height
      left under the head, and spare height goes between the meters, never
      below the last one: the rack spans the panel, which spans the cells'
@@ -1104,13 +1012,13 @@ html[data-motion="paused"] .vc-glow {
 
 .hm-row {
   display: grid;
-  grid-template-columns: 5.6rem minmax(0, 1fr) 2rem;
+  grid-template-columns: 7rem minmax(0, 1fr) 2.4rem;
   align-items: center;
   gap: 0.9rem;
 }
 
 .hm-label {
-  font: 500 0.78rem/1 var(--mono);
+  font: 500 var(--text-label)/1 var(--mono);
   color: var(--muted);
   transition: color var(--duration-fast) var(--ease-out);
 }
@@ -1174,7 +1082,7 @@ html[data-motion="paused"] .vc-glow {
 
 .hm-value {
   justify-self: end;
-  font: 500 0.82rem/1 var(--mono);
+  font: 500 var(--text-label)/1 var(--mono);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -1184,10 +1092,10 @@ html[data-motion="paused"] .vc-glow {
     view-timeline-name: --hm;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .hm-fill {
+    html:not([data-motion="paused"]) .hm-fill {
       animation: hm-fill linear both;
       animation-timeline: --hm;
-      animation-range: entry calc(15% + var(--hm-i) * 3%) cover calc(42% + var(--hm-i) * 3%);
+      animation-range: entry min(45%, calc(15% + var(--hm-i) * 3%)) entry 100%;
       animation-timing-function: steps(var(--hm-lit), end);
     }
   }
@@ -1203,7 +1111,7 @@ html[data-motion="paused"] .vc-glow {
     --hm-step: calc(var(--hm-cw) + var(--hm-gap));
   }
   .hm-row {
-    grid-template-columns: 4.8rem minmax(0, 1fr) 1.8rem;
+    grid-template-columns: 6.8rem minmax(0, 1fr) 2.2rem;
     gap: 0.6rem;
   }
 }
@@ -1213,35 +1121,13 @@ html[data-motion="paused"] .vc-glow {
   .hm-fill { background: Highlight; }
 }
 
-/* --- Field cards: an icon tile names what each thing is ------------------ */
-.field-card-icon {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--radius-md);
+/* What the rack leaves out, and the run it came from: small print under the
+   meters, in the panel's unit colour. */
+.home-health-note {
+  margin: var(--space-12) 0 0;
+  font-size: var(--text-label);
+  line-height: 1.45;
   color: var(--muted);
-  background: var(--lv-well);
-  box-shadow: inset 0 0 0 1px var(--lv-well-line);
-  transition:
-    color var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
-}
-
-.field-card.is-featured .field-card-icon,
-.field-card:focus-visible .field-card-icon {
-  color: var(--paper-on-signal);
-  background: linear-gradient(180deg, var(--lv-pass-a), var(--lv-pass-b));
-  box-shadow: inset 0 1px 0 var(--lv-shine-soft), 0 6px 16px -8px var(--lv-pass-glow);
-}
-
-@media (hover: hover) {
-  .field-card:hover .field-card-icon {
-    color: var(--paper-on-signal);
-    background: linear-gradient(180deg, var(--lv-pass-a), var(--lv-pass-b));
-    box-shadow: inset 0 1px 0 var(--lv-shine-soft), 0 6px 16px -8px var(--lv-pass-glow);
-  }
 }
 
 /* --- The static headline wraps like text ---------------------------------
@@ -1256,23 +1142,23 @@ html[data-motion="paused"] .vc-glow {
 }
 
 @media (max-width: 560px) {
+  .home .home-hero {
+    padding-block: var(--space-24) var(--home-rhythm);
+  }
+  .home .home-hero .hero-title {
+    margin-bottom: var(--space-12);
+  }
+  .home .home-hero .hero-sub {
+    margin-bottom: var(--space-16);
+    font-size: var(--text-body);
+  }
   .home .hero-display {
-    font-size: clamp(1.85rem, 1.1rem + 3.4vw, 2.6rem);
-    line-height: 1.08;
+    font-size: var(--text-home-hero-phone);
+    line-height: var(--leading-heading);
   }
   .home .hero-display-line {
     text-wrap: balance;
   }
-  .home .home-kicker {
-    font-size: 0.72rem;
-  }
 }
 
-/* Narrow phones: the kicker keeps to one line (at line-height 1 in a round
-   capsule, two lines looked pinched). The clause that goes, "rescored
-   weekly", is also the console's caption just below. */
-@media (max-width: 480px) {
-  .home-kicker-more {
-    display: none;
-  }
-}
+

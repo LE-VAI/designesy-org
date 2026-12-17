@@ -2,9 +2,8 @@
 //
 // Adapts zeroheight's maturity model pattern (zeroheight.com/maturity):
 // 6 independent axes, 4 stages each, interactive questionnaire, shareable
-// visual result (radar chart). Functions as a lead-gen trust asset —
-// completion produces a scored result and a CTA to "Verify your compliance
-// with Designesy."
+// visual result (a stage matrix). Completion produces a scored result, a
+// result link to copy, and a link to /score.
 //
 // Designesy's 6 axes (mapped to the actual contract categories):
 //   1. Token Discipline       — tokens (9%) + spec (4%)
@@ -37,7 +36,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = pageMeta({
   title: 'Design Compliance Maturity',
   description:
-    'Chart your design system across six compliance axes. A 24-question self-assessment (~6 minutes) with a shareable radar result. Adapted from the zeroheight maturity model pattern, tuned to design contract compliance.',
+    'Chart your design system across six compliance axes. A 24-question self-assessment (~6 minutes) that fills a stage matrix and ends in a shareable result link. Adapted from the zeroheight maturity model pattern, tuned to design contract compliance.',
   path: '/maturity',
   ogTitle: 'Design Compliance Maturity · Designesy',
   ogDescription:
@@ -82,7 +81,7 @@ export default function MaturityPage() {
           items={[
             { title: 'Score the live site', desc: `The ${ENGINE_CHECK_COUNT}-check engine turns self-perception into a measured grade.`, route: '/score' },
             { title: 'Read the contract the axes map to', desc: `The ${CONTRACT_VERSION} design system contract and its 14 weighted categories.`, route: '/contracts/design-system' },
-            { title: 'See where others land', desc: 'The public leaderboard, scored by the same engine and dated.', route: '/leaderboard' },
+            { title: 'Read how a score is made', desc: 'Every check, its weight and the math behind the grade.', route: '/methodology' },
           ]}
         />
       </main>

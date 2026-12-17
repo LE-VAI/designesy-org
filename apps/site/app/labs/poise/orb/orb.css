@@ -1,14 +1,7 @@
 /* ── Orb lab — /labs/poise/orb ──────────────────────────────────────────────
  *
- * Restrained lab page. One authored moment: the orb itself (mark-settle on
- * first paint). Everything else is restful. Per the AnySearch-researcher
- * brief, the reference vocabulary is Vercel + Rauno Freiberg + GenCircuitLab
- * — massive whitespace, gallery-like emptiness, dark first, no animated
- * chrome, the lab page strips controls to six sliders and one copy button.
- *
- * Per the standing-order memory (2026-08-09 aesthetic audit): no scan-beams,
- * no signal-sweeps, no generic-tech-trope decoration. ONE authored moment per
- * composition, not scattered identical entrances. Character-led motion.
+ * A restrained lab page with one authored entrance, the orb itself; everything
+ * else on the surface stays still.
  */
 
 /* ── Page ───────────────────────────────────────────────────────────────── */
@@ -30,18 +23,18 @@
 }
 
 .orb-hero-title {
-  font-size: clamp(2.25rem, 2rem + 1.4vw, 3.5rem);
+  font-size: var(--text-orb-title);
   font-weight: 500;
-  letter-spacing: -0.018em;
-  line-height: 1.08;
+  letter-spacing: -0.02em;
+  line-height: var(--leading-heading);
   margin: 0 0 var(--space-20);
   color: var(--ink);
   /* No gradient, no animated reveal — per the lab's restraint doctrine */
 }
 
 .orb-hero-lede {
-  font-size: clamp(1rem, 0.95rem + 0.2vw, 1.15rem);
-  line-height: 1.55;
+  font-size: var(--text-lead);
+  line-height: var(--leading-body);
   color: var(--muted);
   margin: 0;
   max-width: 56ch;
@@ -77,14 +70,6 @@
   border-radius: var(--radius-lg);
   background: var(--paper);
   overflow: hidden;
-  /* Subtle radial anchor — keeps the orb from floating in pure void */
-  background-image:
-    radial-gradient(
-      ellipse 60% 50% at 50% 48%,
-      rgba(51, 88, 232, 0.06) 0%,
-      rgba(51, 88, 232, 0.02) 40%,
-      transparent 70%
-    );
 }
 
 .orb-canvas {
@@ -99,7 +84,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-24);
-  font-size: 0.85rem;
+  font-size: var(--text-body);
   color: var(--muted);
   text-align: center;
   max-width: 32ch;
@@ -125,7 +110,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  font-size: 0.85rem;
+  font-size: var(--text-label);
   color: var(--ink);
   font-weight: 500;
   letter-spacing: 0;
@@ -133,16 +118,16 @@
 
 .orb-param-value {
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: var(--text-label);
   color: var(--muted-dim);
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum';
 }
 
 .orb-param-hint {
-  font-size: 0.78rem;
+  font-size: var(--text-label);
   color: var(--muted-dim);
-  line-height: 1.45;
+  line-height: var(--leading-meta);
 }
 
 .orb-param input[type='range'] {
@@ -212,8 +197,13 @@
   transform: scale(0.97);
 }
 
+/* Focus: the house ring round the whole slider, with the thumb's halo kept
+   as a second cue. The halo alone (35% of the signal) measured 1.6:1 on the
+   page, under the 3:1 a focus indicator needs, and it marked only the
+   thumb. */
 .orb-param input[type='range']:focus-visible {
-  outline: none;
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
   box-shadow: none;
 }
 
@@ -244,11 +234,11 @@
 
 .orb-button-primary,
 .orb-button-ghost {
-  font-size: 0.85rem;
+  font-size: var(--text-body);
   font-weight: 500;
   letter-spacing: 0;
   padding: var(--space-10) var(--space-18);
-  border-radius: 999px; /* 100px pill — Vercel-ism per the brief */
+  border-radius: var(--radius-full); /* 100px pill — Vercel-ism per the brief */
   cursor: pointer;
   transition: transform 160ms var(--ease-out), background-color 200ms var(--ease),
     border-color 200ms var(--ease);
@@ -259,7 +249,7 @@
 
 .orb-button-primary {
   background: var(--signal);
-  color: var(--ink);
+  color: var(--paper-on-signal);
 }
 
 @media (hover: hover) {
@@ -272,9 +262,11 @@
   transform: scale(0.97);
 }
 
+/* The house ring, 2px out, so page shows between it and the signal fill. The
+   40% halo it replaces measured 1.45:1 dark and 1.82:1 light. */
 .orb-button-primary:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(51, 88, 232, 0.4);
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
 }
 
 .orb-button-ghost {
@@ -295,10 +287,12 @@
   transform: scale(0.97);
 }
 
+/* The house ring (the 40% halo measured 1.77:1 dark); the edge takes the
+   same signal. */
 .orb-button-ghost:focus-visible {
-  outline: none;
-  border-color: var(--signal-light);
-  box-shadow: 0 0 0 3px rgba(51, 88, 232, 0.4);
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+  border-color: var(--signal-access);
 }
 
 /* ── Attribution footer (TASL pattern, dropwire reference) ─────────────── */
@@ -310,9 +304,9 @@
 }
 
 .orb-attr p {
-  font-size: 0.78rem;
+  font-size: var(--text-label);
   color: var(--muted-dim);
-  line-height: 1.5;
+  line-height: var(--leading-prose);
   margin: 0;
   font-family: var(--mono);
 }
@@ -331,19 +325,26 @@
   }
 }
 
+/* These links sit inside running text, a period flush after the last one, so
+   focus is the house highlight for inline links (globals.css, after
+   :focus-visible): the box fills with the access signal, the text turns to
+   paper, and a transparent outline is left for forced colours. The 40% halo
+   it replaces measured 1.44:1 dark, 1.81:1 light. */
 .orb-attr-link:focus-visible {
-  outline: none;
-  color: var(--ink);
-  border-bottom-color: var(--signal-light);
-  box-shadow: 0 0 0 2px rgba(51, 88, 232, 0.4);
-  border-radius: 2px;
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  background-color: var(--signal-access);
+  color: var(--paper);
+  border-bottom-color: transparent;
+  border-radius: var(--radius-xs);
+  box-shadow: none;
 }
 
 /* ── Mark-settle entrance (the ONE authored moment) ────────────────────── */
 
 @media (prefers-reduced-motion: no-preference) {
   .orb-canvas-wrap {
-    animation: orb-mark-settle 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: orb-mark-settle var(--duration) var(--ease-out) both;
   }
 }
 
@@ -353,9 +354,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* The shader itself honours prefers-reduced-motion via its matchMedia hook
-     (Strba's verbatim code). We additionally collapse the entrance to zero
-     duration so the page renders complete, not half-revealed. */
+  /* The shader loop stops for reduced motion and for Pause in the lab's own code.
+     Here the entrance is dropped so the page renders whole. */
   .orb-canvas-wrap {
     animation: none !important;
   }

@@ -54,13 +54,13 @@ const SCAN_ROOTS = [path.join(APP, 'app'), path.join(APP, 'scripts')];
 /** Read the scored-check count (excludes MANUAL) from the registry. */
 function readScoredCheckCount() {
   const src = fs.readFileSync(REGISTRY, 'utf8');
-  const xIds = new Set(src.match(/\{ id: 'x\d+'/g) || []);
+  // Manual checks are the entries typed 'manual' (v02, v04, v21 today). An
+  // earlier version subtracted the x-prefixed ids instead, which are automated
+  // checks; it agreed only because both sets happened to hold three entries.
+  // This mirrors ENGINE_SCORED_CHECK_COUNT (CHECKS filtered to type 'auto').
+  const manual = (src.match(/type: 'manual'/g) || []).length;
   const total = readEngineCheckCount();
-  // The three x01-x03 checks are the MANUAL/browser-only additions on this
-  // registry. Deriving "total minus manual" here mirrors
-  // ENGINE_SCORED_CHECK_COUNT; if the manual set changes, the gate compares the
-  // wrong pair and fails loudly rather than passing quietly.
-  return total === null ? null : total - xIds.size;
+  return total === null ? null : total - manual;
 }
 
 function readEngineCheckCount() {
@@ -84,8 +84,7 @@ const SKIP_DIRS = new Set(['node_modules', '.next', '.git', 'public']);
  *
  * A changelog that says "Engine expanded from 36 to 40 checks" is a dated
  * record of what was true then; rewriting it to 42 would make the history
- * false. Same for the /blog scoring write-ups, which describe a specific
- * scoring run against a 40-check contract at the time.
+ * false.
  *
  * This is a real distinction with a real cost if lost: the receipt is the
  * product's premise, and a receipt that gets edited to match today's number is
@@ -94,11 +93,9 @@ const SKIP_DIRS = new Set(['node_modules', '.next', '.git', 'public']);
  */
 const HISTORICAL_ALLOWLIST = [
   /^app[\\/]changelog[\\/]page\.tsx$/,
-  /^app[\\/]blog[\\/].*$/,
-  /^app[\\/]state-of-compliance[\\/]page\.tsx$/,  // comment documenting its own CHECKS array
   /^scripts[\\/]prose-lint\.js$/,                // quotes the bug it was built to catch
   /^app[\\/]leaderboard[\\/]seed\.ts$/,          // dated re-score provenance header
-  /^app[\\/]api[\\/]leaderboard/,                // dated batch provenance
+  /^scripts[\\/]check-jsx-glue\.js$/,            // quotes the bugs it was built to catch
 ];
 
 function* walk(dir) {
@@ -123,8 +120,12 @@ function* walk(dir) {
  * Find `<N> checks` / `<N> verification` claims where the claim is a LITERAL
  * number. Skips template-literal interpolations (`${...} checks`) by requiring
  * a digit immediately before the word.
+ *
+ * A legal citation ("EU AI Act Art 50 check") puts a number before "check"
+ * that counts nothing. It sat outside the near-the-registry window until the
+ * registry reached 44, six from 50, and then read as a stale total.
  */
-const CLAIM_RE = /\b(\d{1,3})[\s-]+(?:automated[\s-]+)?(?:checks?|verification)\b/gi;
+const CLAIM_RE = /(?<!\bArt(?:icle)?\.?\s{1,3})\b(\d{1,3})[\s-]+(?:automated[\s-]+)?(?:checks?|verification)\b/gi;
 
 function main() {
   const asJson = process.argv.includes('--json');

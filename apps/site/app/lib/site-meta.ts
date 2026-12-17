@@ -1,12 +1,34 @@
 import type { Metadata } from 'next';
+import { ENGINE_CHECK_COUNT } from './check-definitions';
 
 /** Canonical public host — apex 308s to www. */
 export const SITE_BASE = 'https://www.designesy.org';
 
 export const SITE_NAME = 'Designesy';
 
-export const SITE_DEFAULT_DESCRIPTION =
-  'Design intelligence infrastructure for a humane creative civilization. Canonical public source for portable design judgment: contracts, kits, labs, and field checks people and agents can fetch, run, and cite.';
+/**
+ * The confirmed one-liner, the line server.json and
+ * the MCP Server Card publish. The check count is the engine's own constant, so
+ * the line cannot fall behind the registry; the static copies (server.json,
+ * package descriptions, READMEs) are held to the same count by
+ * scripts/check-readme-facts.js.
+ */
+export const LISTING_LINE = `Design quality gate for AI-generated UI: score any URL on ${ENGINE_CHECK_COUNT} deterministic checks, A–F grade.`;
+
+/**
+ * The one address the site publishes for people to write to: the footer,
+ * security.txt, agent.json and the JSON-LD use it too. Every mailto that asks a
+ * person to get in touch (a question about the Review, a question about a
+ * score) reads it from here, so a change of address is one edit.
+ */
+export const SITE_CONTACT_EMAIL = 'hello@designesy.org';
+
+/** A mailto link to SITE_CONTACT_EMAIL with its subject filled in. */
+export function contactMailto(subject: string): string {
+  return `mailto:${SITE_CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`;
+}
+
+export const SITE_DEFAULT_DESCRIPTION = LISTING_LINE;
 
 /**
  * Build consistent page metadata: title, description, canonical, OG, Twitter.
@@ -25,7 +47,7 @@ export const SITE_DEFAULT_DESCRIPTION =
  */
 const MARKDOWN_ROUTES = new Set([
   '',  // the homepage: public path '/', markdown twin at /index.md
-  'docs', 'methodology', 'kits', 'open', 'benchmarks', 'leaderboard',
+  'docs', 'methodology', 'kits', 'open', 'benchmarks', 'benchmarks/slop-off',
   'contracts',
   'contracts/design-system', 'contracts/a11y', 'contracts/motion',
   'contracts/drift', 'contracts/readiness', 'contracts/guardrails',
@@ -33,7 +55,6 @@ const MARKDOWN_ROUTES = new Set([
   'contracts/tokens', 'labs/poise', 'labs/takt', 'labs/cadence',
   'labs/acoustics',
   'docs/mcp',
-  'state-of-compliance',
   'changelog',
   'work/compile',
   'work/continuity',
@@ -41,13 +62,14 @@ const MARKDOWN_ROUTES = new Set([
   'learn/what-is-design-verification',
   'learn/why-we-built-a-public-design-score',
   'learn/design-verification-vs-linting-vs-visual-regression',
+  'learn/the-pause-button-that-emptied-our-pages',
   'review',
   'pricing',
+  'pricing/review',
   'graph',
   'labs',
   'maturity',
   'continuity',
-  'frameworks',
   'work',
   'learn',
   'acoustic-tokens',
@@ -56,6 +78,7 @@ const MARKDOWN_ROUTES = new Set([
   'm3-bridge',
   'open/handoff',
   'privacy',
+  'brand',
   'review/acoustics',
   'review/cadence',
   'review/designesy-org',
@@ -68,7 +91,6 @@ const MARKDOWN_ROUTES = new Set([
   'score/v0',
   'spring-validator',
   'work/designesy-org',
-  'work/lovable-dev',
   'work/tile',
 ]);
 

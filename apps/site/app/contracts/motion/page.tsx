@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { motionContract } from '../../lib/motion-contract';
@@ -13,9 +12,9 @@ import '../contracts.css';
 export const metadata: Metadata = pageMeta({
   title: 'Motion contract',
   description:
-    'Designesy motion contract v0.1.0: Lottie spec v1.0.1 JSON Schema + Designesy §16 Ten Non-Negotiable Motion Standards. Reduced-motion, format conformance, 10 verification checks.',
+    `Designesy motion contract v${motionContract.version}: Lottie spec v1.0.1 JSON Schema + Designesy §16 Ten Non-Negotiable Motion Standards. Reduced-motion, format conformance, 10 verification checks.`,
   path: '/contracts/motion',
-  ogTitle: 'Motion contract · v0.1.0',
+  ogTitle: `Motion contract · v${motionContract.version}`,
   ogDescription:
     'Lottie v1.0.1 JSON Schema validation + Designesy §16 block-on-sight list. Reduced-motion via markers/slots. Machine export available.',
   twitterDescription: 'Designesy motion contract · designesy.org/contracts/motion',
@@ -37,7 +36,7 @@ export default function MotionContractPage() {
           <p className="surface-lede">{c.purpose}</p>
           <p className="surface-note">
             Version {c.version} · {c.status} ·{' '}
-            <Link href={c.machine_url}>machine export</Link>
+            <a href={c.machine_url}>machine export</a>
           </p>
           <AgentActions mdPath="/contracts/motion.md" label="the motion contract" />
         </section>
@@ -106,7 +105,7 @@ export default function MotionContractPage() {
 
         <div className="status-note">
           Sibling contract to the design system {CONTRACT_VERSION}. Machine export at{' '}
-          <Link href="/contracts/motion.json">/contracts/motion.json</Link>.
+          <a href="/contracts/motion.json">/contracts/motion.json</a>.
         </div>
       </main>
       <Footer />

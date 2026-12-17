@@ -20,8 +20,11 @@ import { pushLayer } from './overlay-stack';
  * the target is the full row and a voice user can say the name they see.
  *
  * aria-pressed rather than role="switch" keeps these on the contract's toggle
- * pattern: v04 traces the sound control by aria-pressed plus the data-audio
- * attribute, and v38 reads aria-pressed as a selection control, not a command.
+ * pattern, and v38 reads aria-pressed as a selection control, not a command.
+ * The Sound row carries data-sound-toggle, which the browser audit's v04
+ * looks for before any name: it opens this panel with the trigger, clicks
+ * the row and reads its aria-pressed. By name alone, a visible pressed control
+ * that mentions sound, such as a checklist row on /contracts, would come first.
  *
  * The tile at the right of each row is the state: lit when the sense is on,
  * with a glyph that changes shape rather than swapping characters.
@@ -33,6 +36,7 @@ function Row({
   hint,
   on,
   onToggle,
+  sound,
   children,
 }: {
   name: string;
@@ -40,6 +44,7 @@ function Row({
   hint: string;
   on: boolean;
   onToggle: (e: MouseEvent<HTMLButtonElement>) => void;
+  sound?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
@@ -48,16 +53,18 @@ function Row({
       type="button"
       className={`senses-row senses-row--${name}`}
       aria-pressed={on}
-      aria-labelledby={`${id}-l`}
       aria-describedby={`${id}-h`}
       onClick={onToggle}
       data-cuelume-hover="whisper"
+      data-sound-toggle={sound ? '' : undefined}
     >
+      {/* Named by its content, the label; the hint is its description. An
+          aria-labelledby of the label alone failed axe-core 4.14's Label in
+          Name check, which reads the hint as part of the visible text. Hidden
+          from the name, the hint is still read through aria-describedby. */}
       <span className="senses-row-text">
-        <span className="senses-row-label" id={`${id}-l`}>
-          {label}
-        </span>
-        <span className="senses-row-hint" id={`${id}-h`}>
+        <span className="senses-row-label">{label}</span>{' '}
+        <span className="senses-row-hint" id={`${id}-h`} aria-hidden="true">
           {hint}
         </span>
       </span>
@@ -135,7 +142,8 @@ export function SensesMenu() {
   const theme = useTheme();
 
   // Whether closing hands focus back to the trigger: yes for Escape; no for a
-  // press elsewhere (the reader went there) or the trigger itself (it has it).
+  // press elsewhere or focus moving out (the reader went there) or the
+  // trigger itself (it has it).
   const restoreRef = useRef(false);
   const close = useCallback((returnFocus: boolean) => {
     restoreRef.current = returnFocus;
@@ -159,8 +167,25 @@ export function SensesMenu() {
       if (!layer.isTop()) return;
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) close(false);
     };
+    // Focus leaving for the page closes the panel, as a press away does. Left
+    // open, it floated over whatever took focus next: its shadow held a
+    // focused field's top edge at 2.01:1 and covered a path link (WCAG 2.4.11).
+    // Trigger to panel and row to row stay inside the root, so they never
+    // close it. A null relatedTarget (the window losing focus, a press on
+    // nothing focusable) is left to the pointer rule. Only from the top: a
+    // palette opening over this takes focus into itself, which is not focus
+    // leaving for the page. Focus is not pulled back: it went where the
+    // reader sent it.
+    const onFocusOut = (e: FocusEvent) => {
+      if (!layer.isTop()) return;
+      const to = e.relatedTarget as Node | null;
+      if (to && rootRef.current && !rootRef.current.contains(to)) close(false);
+    };
+    const root = rootRef.current;
+    root?.addEventListener('focusout', onFocusOut);
     document.addEventListener('pointerdown', onPointer);
     return () => {
+      root?.removeEventListener('focusout', onFocusOut);
       document.removeEventListener('pointerdown', onPointer);
       layer.release({ restoreFocus: restoreRef.current });
       restoreRef.current = false;
@@ -205,6 +230,7 @@ export function SensesMenu() {
           hint={sound.enabled ? 'Soft cues on press and toggle' : 'Muted'}
           on={sound.enabled}
           onToggle={sound.toggle}
+          sound
         >
           <SoundGlyph />
         </Row>

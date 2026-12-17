@@ -4,12 +4,12 @@
 // Why: the score response is wrapped in unstable_cache with a 24h TTL and the
 // 'score' tag (see apps/site/app/api/score/route.ts). When the scoring logic
 // changes (new checks, new dimensions like the originality lift), every URL
-// scored in the prior 24h — including the leaderboard cohort primed by the
-// weekly cron — keeps serving the OLD shape until the tag is purged. Vercel
+// scored in the prior 24h keeps serving the OLD shape until the tag is
+// purged. Vercel
 // has no dashboard button for this; the only programmatic path is
 // revalidateTag(). This route is that manual trigger.
 //
-// Security: same CRON_SECRET bearer check as /api/cron/rescore. The secret is a
+// Security: a CRON_SECRET bearer check, as on the other /api/admin routes. The secret is a
 // server-only env var; without it the endpoint returns 401 and never touches
 // the cache. Purging is safe and idempotent — the cache simply rebuilds on the
 // next request.
@@ -26,7 +26,12 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
   }
 
-  revalidateTag('score');
+  // Next 16 requires a second argument. `{ expire: 0 }` is the documented
+  // equivalent of the one-argument form this route used on 15.x: the entry is
+  // expired now and the next request blocks on a fresh compute, which is what a
+  // manual purge is for. `'max'` would serve the stale entry while it
+  // revalidated, and a purge after a scoring change must not.
+  revalidateTag('score', { expire: 0 });
 
   return Response.json({
     ok: true,

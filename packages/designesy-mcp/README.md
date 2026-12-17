@@ -5,7 +5,7 @@
 [![PyPI version](https://img.shields.io/pypi/v/designesy-mcp.svg)](https://pypi.org/project/designesy-mcp/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![MCP](https://img.shields.io/badge/MCP-2025.06.18-purple.svg)](https://modelcontextprotocol.io)
+[![MCP](https://img.shields.io/badge/MCP-stdio_server-purple.svg)](https://modelcontextprotocol.io)
 
 **One-click install:**
 
@@ -14,7 +14,7 @@
 [![Install in Cursor](https://img.shields.io/badge/Cursor-Install-000000?style=flat-square&logo=cursor&logoColor=white)](cursor://anysphere.cursor-deeplink/mcp/install?name=designesy&config=%7B%22designesy%22%3A%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22designesy-mcp%22%5D%7D%7D)
 [![Install Remote (HTTP)](https://img.shields.io/badge/Remote-Streamable_HTTP-FF6B35?style=flat-square&logo=vercel&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=designesy&config=%7B%22designesy%22%3A%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fwww.designesy.org%2Fapi%2Fmcp%22%7D%7D)
 
-A **read-only stdio MCP server** exposing [designesy.org](https://www.designesy.org)'s design-intelligence infrastructure as native agent tools.
+Design quality gate for AI-generated UI: score any URL on 45 deterministic checks, A–F grade. This package is the **stdio MCP server** that exposes [designesy.org](https://www.designesy.org)'s tools to agents. Every tool is read-only (see [Safety](#safety)).
 
 Zero external dependencies. Pure Python stdlib. Implements the [Model Context Protocol](https://modelcontextprotocol.io) JSON-RPC 2.0 over stdio.
 
@@ -83,31 +83,31 @@ The server exposes 17 tools, all fetched live from `https://www.designesy.org/`:
 ### Read-only discovery
 | Tool | What it does |
 |---|---|
-| `designesy_catalog` | Get the 23-package catalog (versions, URLs, statuses) from `/open.json` |
-| `designesy_contract` | Get the full design-system contract (tokens, motion, acoustic, takt, cadence, typography, components, verification, open tensions) — or a filtered section. The version travels in the response, so none is pinned here |
-| `designesy_design_review` | Get the Design Review kit (8 dimensions, agent prompt, output format, verification checklist) |
-| `designesy_skill_md` | Get the agent-skill-format export (SKILL.md) with behavioral rules, tokens, anti-patterns |
-| `designesy_agent_json` | Get the agent discovery document (`.well-known/agent.json`) — identity, authority, ingest protocol |
-| `designesy_llms_txt` | Get the short agent brief (`/llms.txt`) |
-| `designesy_llms_full_txt` | Get the full agent brief (`/llms-full.txt`) with ingest protocol, all packages, paste-ready prompt |
+| `designesy_catalog` | Get the package catalog (versions, URLs, statuses) from `/open.json` |
+| `designesy_contract` | Get the full design-system contract (tokens, motion, acoustic, takt, cadence, typography, components, verification, open tensions), or pass `sections` (a list of top-level keys) to get only those parts plus `id` and `version`. The full contract is on the order of 100 KB. An unknown key returns the list of valid keys. The version travels in the response, so none is pinned here |
+| `designesy_design_review` | Get the Design Review rubric (8 dimensions, output format, verification checklist) as reference data. The kit's copy-ready prompt stays on the kit page, linked from the result |
+| `designesy_skill_md` | Get the agent-skill-format export (SKILL.md) with behavioral rules, tokens, anti-patterns, as reference data with the markdown in `content` |
+| `designesy_agent_json` | Get the agent discovery document (`.well-known/agent.json`) as reference data: identity, authority, discovery endpoints, packages. Its ingest steps stay in the published file |
+| `designesy_llms_txt` | Get the short brief (`/llms.txt`) as reference data. Its ingest steps stay in the published file |
+| `designesy_llms_full_txt` | Get the full brief (`/llms-full.txt`) as reference data: authority, all packages, standing rules. Its ingest protocol and paste-ready agent prompt stay in the published file |
 
 ### Executable verification
 | Tool | What it does |
 |---|---|
-| `designesy_score` | Run the 42-check contract verification against a live URL. Fetches HTML + CSS, parses `:root` custom properties, returns PASS/FAIL/WARN/SKIP per check with an overall score, letter grade, and per-category breakdown. Supports 4 emission formats: `designesy` (default), `canonical` (review-findings.json schema), `review` (jakubkrehel markdown), `google` (@google/design.md JSON). |
+| `designesy_score` | Run the 45-check contract verification against a live URL through the engine at `https://www.designesy.org/api/score`. Returns an overall score, a letter grade, and the check results (PASS/FAIL/WARN/SKIP/MANUAL). `format` selects the output: `designesy` (default) returns this tool's JSON (`url`, `contract_version`, `summary`, `tokens_extracted`, `checks`, `note`); `canonical` (review-findings.json schema) and `google` (@google/design.md JSON) return the engine's JSON unchanged; `review` returns the engine's markdown report unchanged (coverage by category, a findings table of the FAIL and WARN checks, and a verdict). `scope` (`contract` or `universal`) sets the scoring scope; omit it and the engine picks `contract` for designesy.org and `universal` for every other site. If the network fails before the request reaches the engine (no DNS, no route, a refused connection), `designesy` falls back to the offline engine: 27 of the 45 checks run locally, each mirroring the live engine's verdict on the same page and scope, and the result adds `engine` (kind `offline`, the engine version it mirrors, the checks it did not run) and `scope`. Any other failure is the result, and nothing is scored offline: an engine that answers with an error (a refused URL, a rate limit, a page it could not reach), a call that fails after the request was sent (a reset, a timeout), or a designesy.org certificate that fails verification. The other three formats return an error. |
 | `designesy_tokens_score` | Validate a design token file against the W3C Design Tokens Community Group (DTCG) 2025.10 format. 10 checks (t01–t10). |
 | `designesy_a11y_score` | Get the WCAG 2.2 AA accessibility verification framework (11 checks, a01–a11) + a Playwright/axe-core script template for local execution. |
-| `designesy_motion_score` | Validate a Lottie animation file against Lottie spec v1.0.1 + the Designesy 10 Non-Negotiable Motion Standards. 10 checks (m01–m10). |
+| `designesy_motion_score` | Validate a Lottie animation file against the motion contract's 10 checks (m01–m10), drawn from Lottie spec v1.0.1 and the Designesy 10 Non-Negotiable Motion Standards, each verdict under its own check's name. Checks a file cannot settle (full schema validation, layout-property and keyboard-initiated motion) return SKIP with the reason. |
 
 ### Executable engines (new in v1.10.0)
 | Tool | What it does |
 |---|---|
 | `designesy_drift_score` | 12-check AI-drift radar — detects token fabrication, within-session drift, between-session amnesia, and silent breaking changes. |
 | `designesy_readiness_score` | 10-check AI readiness probe — tests for DTCG tokens, llms.txt, agent.json, MCP endpoint, DESIGN.md, sitemap, robots, OG meta. |
-| `designesy_guardrails` | Generate a frozen build-contract bundle: DTCG tokens, Stylelint config, AGENTS.md rules, component contract, anti-patterns, DESIGN.md. |
-| `designesy_monitor_score` | Continuous drift governance — 10 monitor checks with history deltas, trend slope, and email alerts via Resend. |
+| `designesy_guardrails` | Generate a frozen build-contract bundle: DTCG tokens, Stylelint config, AGENTS.md rules, component contract, anti-patterns, DESIGN.md. The full bundle runs from about 7 KB to about 530 KB of JSON; `parts` (for example `["designMd"]`) returns only the files named. |
+| `designesy_monitor_score` | Continuous drift governance — 10 monitor checks with history deltas and trend slope; alerts come back in the result. |
 | `designesy_compare` | Diff two design systems from live URLs — 8-dimension structured diff (added, removed, renamed, value-changed, scale, contrast, structure, score). |
-| `designesy_report` | Composite synthesis — fires score + drift + readiness in parallel, computes weighted composite grade. The most shareable surface. |
+| `designesy_report` | Composite synthesis — fires score + drift + readiness in parallel, computes weighted composite grade. The most shareable surface. The full result runs to about 75 to 100 KB of JSON; `detail: "summary"` keeps the composite, each engine's score and grade, the totals and only the checks that did not PASS. |
 
 ## Resources (7)
 
@@ -123,16 +123,16 @@ The server also exposes 7 MCP resources (read-only URIs):
 | `designesy://llms` | Short agent brief (text) |
 | `designesy://llms-full` | Full agent brief (text) |
 
-## The 42-check verification engine
+## The 45-check verification engine
 
-`designesy_score` runs 42 deterministic checks across 14 weighted categories:
+`designesy_score` runs 45 deterministic checks across 14 weighted categories:
 
 | Category | Weight | What it measures |
 |---|---|---|
 | cadence | 18 | Typography rhythm — line-height, font-synthesis, text-underline-position, skip-ink |
-| accessibility | 15 | WCAG 2.2 primitives — reduced-motion, forced-colors, AI disclosure, focus-visible |
+| accessibility | 15 | WCAG 2.2 primitives — reduced-motion, forced-colors, AI disclosure, focus-visible, status colors used as text in every theme |
 | semantic | 12 | Token architecture — `:root` custom properties, no raw hex, semantic naming |
-| motion | 10 | Motion hygiene — duration tokens, easing tokens, reduced-motion blocks |
+| motion | 10 | Motion hygiene — duration tokens, easing tokens, reduced-motion blocks, content that stays visible when motion is paused |
 | tokens | 9 | DTCG 2025.10 conformance — `$type`, `$value`, `$description`, colorSpace |
 | takt | 8 | Timing discipline — transition bands, animation hierarchy |
 | copywriting | 8 | UX copy — button verb phrases, no trailing periods, descriptive link text, no ALL CAPS |
@@ -144,7 +144,7 @@ The server also exposes 7 MCP resources (read-only URIs):
 | security | 5 | Security headers — CSP, X-Content-Type-Options, referrer policy |
 | spec | 4 | Spec conformance — `lang` attr, `charset`, doctype |
 
-No LLM. No roast. The same engine scores [designesy.org](https://www.designesy.org) itself, in public: its current score is on the [leaderboard](https://www.designesy.org/leaderboard).
+No LLM. No roast. The same engine scores [designesy.org](https://www.designesy.org) itself, in public: anyone can [score designesy.org now](https://www.designesy.org/score/report?url=designesy.org).
 
 ## Standards positioning
 
@@ -156,13 +156,13 @@ The W3C Design Tokens Community Group published the spec's **first stable versio
 
 ### Motion tokens — the spec's blind spot
 
-The DTCG 2025.10 spec leaves motion tokens as a **second-class citizen** — there is no standard for motion token structure, reduced-motion markers, or animation accessibility. The [2026 State of Design Systems field report](https://www.thestackstories.com/blog/state-of-design-systems-2026-field-report) confirms this is the remaining friction point.
+The DTCG 2025.10 spec leaves motion tokens as a **second-class citizen** — there is no standard for motion token structure, reduced-motion markers, or animation accessibility. The [2026 State of Design Systems field report](https://web.archive.org/web/20261031104328/https://www.thestackstories.com/blog/state-of-design-systems-2026-field-report) (archived copy of 2026-10-31) names motion tokens among the remaining friction points, as something the spec "still treats as a second-class citizen".
 
-`designesy_motion_score` fills this gap. It validates Lottie files against the Lottie spec v1.0.1 AND the Designesy §16 Ten Non-Negotiable Motion Standards — the only validator that checks both structural well-formedness and accessibility (reduced-motion markers, no deprecated versions). It is the verification layer for the spec's known blind spot.
+`designesy_motion_score` fills this gap. It validates Lottie files against the Lottie spec v1.0.1 AND the Designesy §16 Ten Non-Negotiable Motion Standards, so one call checks both structural well-formedness and accessibility (reduced-motion markers, no deprecated versions). It is the verification layer for the spec's known blind spot.
 
 ### Contract vs. opinion
 
-No competitor does contract-based deterministic scoring. Lighthouse is weighted heuristics. axe-core is rule violations. securityheaders.com is a single dimension. Designesy's 42-check contract-bound 0-100 score across 7 dimensions (tokens, motion, accessibility, cadence, takt, typography, copywriting) has no direct analog.
+Lighthouse weights audits into category scores. axe-core reports rule violations. securityheaders.com grades one dimension. Designesy scores a page 0-100 against a published contract: 45 checks across 14 weighted categories, each rule and weight public.
 
 ## Caching
 
@@ -170,7 +170,17 @@ All responses are cached with a 5-minute TTL. The server only fetches public, ma
 
 ## Safety
 
-**Read-only.** This server never writes anywhere. It does not execute code, mutate files, or access credentials.
+**Read-only.** Every tool only reads: the document tools fetch designesy.org exports, and the scoring tools fetch the URLs you pass, directly or through designesy.org's engines. `designesy_monitor_score` sends no email: its `email` argument is deprecated and ignored, and the server does not forward it. The server writes no local files and reads no credentials.
+
+**Certificates are verified.** A site whose TLS certificate fails verification, designesy.org included, returns a tool error that names the reason. To read such a site anyway, set `DESIGNESY_INSECURE_TLS=1` in the server's environment: a URL you pass (never one on designesy.org) whose certificate fails verification is then read without it, and the result carries `tls_verified: false`.
+
+**No browser unless you name one.** `designesy_score`'s offline engine measures overflow (v02) and Core Web Vitals (v21) by opening the page in a new tab of a Chrome DevTools endpoint, and closing it after; it never uses a tab it did not open. It does so only when `DESIGNESY_CDP_URL` names that endpoint (for example `http://127.0.0.1:9222`); otherwise both checks read MANUAL.
+
+**Reads stop at 16 MiB.** The server stops reading each body it fetches for itself once the body passes 16 MiB: the page and stylesheets the offline engine scores, a token or Lottie file you pass by URL, a designesy.org document, and the DevTools endpoint's answer. A larger page, file or document fails the tool, or the resource read, with an error that names the limit. `designesy_design_review` reads the contract only for its version number, so a larger contract leaves the review naming the latest published contract. A larger stylesheet is left out, and a larger DevTools answer leaves v02 and v21 MANUAL. A gzip or deflate body is held to 16 MiB both as sent and decoded. A page's stylesheets share one 16 MiB budget, and a compressed sheet counts what it decodes to, not its bytes as sent. On these reads a redirect's body is not read. When designesy.org's score engine answers `designesy_score` with an error, its error body is held to 16 MiB too, and past that the error names the limit. Other replies from designesy.org's engines are not held to this limit.
+
+**A page or stylesheet read ends at 8 seconds.** When the offline engine scores a page, it waits at most 8 seconds for the page, from the request to the end of the body, redirects included, and at most 8 seconds for each stylesheet. A page not read by then fails the tool with an error that names the deadline, and a stylesheet not read by then is left out. A token or Lottie file you pass by URL, a designesy.org document and the DevTools endpoint's answer have no such deadline: each wait in their reads has a timeout of its own (15 seconds, and 2 for the DevTools endpoint). A read of a page, a stylesheet, a token or Lottie file or a designesy.org document follows up to 5 redirects of status 301, 302, 303, 307 or 308, on every Python the package supports: on Python 3.10, whose urllib follows no 308, the server has a 308 followed as a 307 is.
+
+Every tool declares a `title` and the MCP annotation hints (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`), matching the hosted endpoint at `https://www.designesy.org/api/mcp`. Every tool is marked `readOnlyHint: true`.
 
 ## Provenance
 
@@ -192,10 +202,9 @@ MIT
 - [Homepage](https://www.designesy.org)
 - [Agent Install](https://pypi.org/project/designesy-mcp/#quick-start-one-command) — one-command `uvx designesy-mcp`
 - [Repository](https://github.com/LE-VAI/designesy-org)
-- [MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.LE-VAI%2Fdesignesy-org)
+- [MCP Registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.LE-VAI%2Fdesignesy-org/versions/latest)
 - [Changelog](https://github.com/LE-VAI/designesy-org/releases)
 - [Design-system contract](https://www.designesy.org/contracts/design-system.json)
-- [Leaderboard](https://www.designesy.org/leaderboard) — 30-site public cohort, A–F histogram, weekly re-score
-- [Score badge](https://www.designesy.org/badge) — embeddable SVG badge for A/B-graded sites
-- [Live score API](https://www.designesy.org/api/score?url=designesy.org) — JSON, no key, no login
+- [Score badge](https://www.designesy.org/badge) — live SVG badge with a site's cached grade, score and scoring date
+- [Score API](https://www.designesy.org/specs) — `POST /api/score` with a JSON body, no key, no login (request example on the specs page)
 - [Methodology](https://www.designesy.org/methodology)

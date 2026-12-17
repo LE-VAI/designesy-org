@@ -1,7 +1,7 @@
 {
   "name": "@designesy/cli",
-  "version": "0.3.0",
-  "description": "Unified CLI for Designesy design verification — dispatches to tokens (DTCG validation) and score (42-check engine) subcommands.",
+  "version": "0.3.2",
+  "description": "Unified CLI for Designesy design verification — dispatches to tokens (DTCG validation) and score (45-check engine) subcommands.",
   "license": "MIT",
   "author": "Designesy <hello@designesy.org>",
   "homepage": "https://www.designesy.org",
@@ -46,8 +46,8 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
-    "@designesy/tokens": "^0.2.2",
-    "@designesy/score": "^0.5.0"
+    "@designesy/tokens": "^0.3.0",
+    "@designesy/score": "^0.9.2"
   },
   "devDependencies": {
     "@types/node": "^26.6.1",
@@ -57,5 +57,10 @@
     "build": "tsc -p tsconfig.json",
     "prepublishOnly": "npm run build",
     "test": "node --test test/cli.test.js"
+  },
+  "overrides": {
+    "@google/design.md": {
+      "zod": "^4.6.7"
+    }
   }
 }

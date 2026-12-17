@@ -5,11 +5,20 @@ import { ENGINE_CHECK_COUNT } from './check-definitions';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { lockScroll } from './scroll-lock';
+import { BrandIcon } from './brand-icons';
 import { pushLayer, yieldToModal } from './overlay-stack';
 import { useRouter } from 'next/navigation';
 import { CONTRACT_VERSION } from '../lib/design-system-contract';
+import { readinessContract } from './readiness-contract';
+import { guardrailsContract } from './guardrails-contract';
+import { driftContract } from './drift-contract';
+import { monitorContract } from './monitor-contract';
+import { compareContract } from './compare-contract';
+import { reportContract } from './report-contract';
 import { useTheme } from './use-theme';
 import { useMotionPreference } from './use-motion-pref';
+import { tidyExcerpt } from './excerpt';
+import { isNonPageHref } from './route-link';
 
 /**
  * Command palette (Cmd+K / Ctrl+K, or "/").
@@ -73,14 +82,11 @@ const INDEX: SearchItem[] = [
   { title: 'Drift radar', href: '/drift', group: 'Verify', keywords: 'drift ai generated ui token fabrication value variance off contract patterns compiled css failure modes deterministic radar', meta: '12-check drift' },
   { title: 'AI Readiness score', href: '/readiness', group: 'Verify', keywords: 'ai readiness machine readable tokens llms.txt agent.json mcp endpoint design.md sitemap robots.txt social meta maturity axis', meta: '10-check readiness' },
   { title: 'Guardrails', href: '/guardrails', group: 'Verify', keywords: 'guardrails frozen build contract coding agents emit generate dtcg tokens stylelint config agents.md component contract anti-patterns design.md lint enforce', meta: '5-check emitter' },
-  { title: 'Drift monitor', href: '/monitor', group: 'Verify', keywords: 'monitor drift over time continuous governance watch cadence re-score snapshot baseline delta trend email alert regression', meta: '10-check monitor' },
+  { title: 'Drift monitor', href: '/monitor', group: 'Verify', keywords: 'monitor drift over time continuous governance watch cadence re-score snapshot baseline delta trend alert regression', meta: '10-check monitor' },
   { title: 'Compare design systems', href: '/compare', group: 'Verify', keywords: 'compare diff two design systems urls side by side tokens added removed renamed value changed scale structure contrast drift score delta', meta: '8-check diff' },
   { title: 'Design-intelligence report', href: '/report', group: 'Verify', keywords: 'report design intelligence synthesis composite score drift readiness unified one grade holistic assessment capstone', meta: 'synthesis capstone' },
-  { title: 'Leaderboard', href: '/leaderboard', group: 'Verify', keywords: 'ranking cohort scores sites top', meta: 'cohort ranking' },
-  { title: 'Framework evaluations', href: '/frameworks', group: 'Verify', keywords: 'framework evaluation article per site breakdown category score grade dedicated page deep dive', meta: '30 evaluations' },
-  { title: 'State of Design Compliance', href: '/state-of-compliance', group: 'Verify', keywords: 'annual report compliance cohort material 3 framework rankings independence', meta: 'annual report' },
-  { title: 'Benchmarks', href: '/benchmarks', group: 'Verify', keywords: 'compare benchmark baseline cohort', meta: '' },
-  { title: 'Maturity self-assessment', href: '/maturity', group: 'Verify', keywords: 'maturity self-assessment quiz questionnaire radar chart axes stages compliance token motion accessibility platform verification', meta: '24 questions' },
+  { title: 'Benchmarks', href: '/benchmarks', group: 'Verify', keywords: 'compare benchmark baseline', meta: '' },
+  { title: 'Maturity self-assessment', href: '/maturity', group: 'Verify', keywords: 'maturity self-assessment quiz questionnaire stage matrix axes stages compliance token motion accessibility platform verification', meta: '24 questions' },
   { title: 'Methodology', href: '/methodology', group: 'Verify', keywords: 'how scoring works weights checks rubric', meta: 'how it works' },
   { title: 'Contract changelog', href: '/changelog', group: 'Verify', keywords: 'changelog history version dimension tokens motion cadence accessibility takt poise acoustics copywriting identity security verification adopted added modified', meta: 'by dimension' },
   { title: 'M3 → DTCG bridge', href: '/m3-bridge', group: 'Verify', keywords: 'm3 material design 3 dtcg w3c token bridge converter dsp archived google design.md material-foundation', meta: 'token format bridge' },
@@ -92,12 +98,12 @@ const INDEX: SearchItem[] = [
   { title: 'Tokens', href: '/contracts/tokens', group: 'Contract', keywords: 'color spacing type dtcg values', meta: 'W3C DTCG' },
   { title: 'Motion', href: '/contracts/motion', group: 'Contract', keywords: 'animation duration easing spring reduced', meta: '' },
   { title: 'Accessibility', href: '/contracts/a11y', group: 'Contract', keywords: 'wcag axe contrast screen reader', meta: 'WCAG 2.2 AA' },
-  { title: 'Drift', href: '/contracts/drift', group: 'Contract', keywords: 'ai drift token fabrication variance off contract', meta: 'v0.1.0' },
-  { title: 'AI Readiness', href: '/contracts/readiness', group: 'Contract', keywords: 'ai readiness machine readable llms.txt agent.json mcp maturity', meta: 'v0.1.0' },
-  { title: 'Guardrails', href: '/contracts/guardrails', group: 'Contract', keywords: 'guardrails build contract emit dtcg stylelint agents.md lint', meta: 'v0.1.0' },
-  { title: 'Monitor', href: '/contracts/monitor', group: 'Contract', keywords: 'monitor drift continuous governance watch cadence snapshot delta trend alert', meta: 'v0.1.0' },
-  { title: 'Compare', href: '/contracts/compare', group: 'Contract', keywords: 'compare diff design systems tokens added removed renamed contrast drift score delta', meta: 'v0.1.0' },
-  { title: 'Report', href: '/contracts/report', group: 'Contract', keywords: 'report synthesis composite score drift readiness unified grade holistic', meta: 'v0.1.0' },
+  { title: 'Drift', href: '/contracts/drift', group: 'Contract', keywords: 'ai drift token fabrication variance off contract', meta: `v${driftContract.version}` },
+  { title: 'AI Readiness', href: '/contracts/readiness', group: 'Contract', keywords: 'ai readiness machine readable llms.txt agent.json mcp maturity', meta: `v${readinessContract.version}` },
+  { title: 'Guardrails', href: '/contracts/guardrails', group: 'Contract', keywords: 'guardrails build contract emit dtcg stylelint agents.md lint', meta: `v${guardrailsContract.version}` },
+  { title: 'Monitor', href: '/contracts/monitor', group: 'Contract', keywords: 'monitor drift continuous governance watch cadence snapshot delta trend alert', meta: `v${monitorContract.version}` },
+  { title: 'Compare', href: '/contracts/compare', group: 'Contract', keywords: 'compare diff design systems tokens added removed renamed contrast drift score delta', meta: `v${compareContract.version}` },
+  { title: 'Report', href: '/contracts/report', group: 'Contract', keywords: 'report synthesis composite score drift readiness unified grade holistic', meta: `v${reportContract.version}` },
   { title: 'Components contract', href: '/contracts/components', group: 'Contract', keywords: 'components states tokens bindings accessibility obligations machine readable button input', meta: 'component states' },
   { title: 'Acoustic tokens', href: '/acoustic-tokens', group: 'Contract', keywords: 'sound cues audio cue', meta: '19 cues' },
   // Learn
@@ -105,15 +111,8 @@ const INDEX: SearchItem[] = [
   { title: 'Learn', href: '/learn', group: 'Learn', keywords: 'tutorials guides education', meta: '' },
   { title: 'What is design verification?', href: '/learn/what-is-design-verification', group: 'Learn', keywords: 'definition explainer automated evaluation live site published contract', meta: 'Article' },
   { title: 'Design verification vs linting vs visual regression', href: '/learn/design-verification-vs-linting-vs-visual-regression', group: 'Learn', keywords: 'lint linting stylelint visual regression snapshot baseline diff token drift comparison', meta: 'Article' },
+  { title: 'The pause button that emptied our pages', href: '/learn/the-pause-button-that-emptied-our-pages', group: 'Learn', keywords: 'case study pause animations motion toggle wcag 2.2.2 reduced motion fade in invisible', meta: 'Article' },
   { title: 'Why we built a public design score', href: '/learn/why-we-built-a-public-design-score', group: 'Learn', keywords: 'public score honesty transparency same checks same thresholds', meta: 'Article' },
-  // Blog: each of these routes redirects to its post on dev.to, so none is
-  // prerendered as a page and Pagefind cannot index them; this list is how
-  // Find reaches them.
-  { title: 'Blog', href: '/blog', group: 'Learn', keywords: 'blog posts field reports findings articles dev.to', meta: 'on dev.to' },
-  { title: "Fintech sites that can't pass a design contract", href: '/blog/scoring-11-fintech', group: 'Learn', keywords: 'blog fintech finance banking payments money klarna robinhood scoring 11 sites field report', meta: 'Blog, on dev.to' },
-  { title: 'Dev tools score worse than the design awards', href: '/blog/scoring-16-devtools', group: 'Learn', keywords: 'blog dev tools developer tools devtools scoring 16 more sites field report', meta: 'Blog, on dev.to' },
-  { title: 'We scored 30 real websites', href: '/blog/scoring-30-sites', group: 'Learn', keywords: 'blog scoring 30 sites websites cohort field report', meta: 'Blog, on dev.to' },
-  { title: 'We scored 57 sites. None passed.', href: '/blog/scoring-57-synthesis', group: 'Learn', keywords: 'blog scoring 57 sites synthesis cohort none passed field report', meta: 'Blog, on dev.to' },
   { title: 'Open', href: '/open', group: 'Learn', keywords: 'portable intelligence index feed open.json', meta: 'open.json' },
   { title: 'Open handoff', href: '/open/handoff', group: 'Learn', keywords: 'handoff agent ingest', meta: '' },
   { title: 'Graph', href: '/graph', group: 'Learn', keywords: 'relationships map nodes', meta: '' },
@@ -147,11 +146,11 @@ const INDEX: SearchItem[] = [
   { title: 'Continuity case study', href: '/work/continuity', group: 'Company', keywords: 'continuity case study work artifact live', meta: 'case study' },
   { title: 'Compile case study', href: '/work/compile', group: 'Company', keywords: 'compile principle compiler plain language contracts case study work', meta: 'case study' },
   { title: 'Tile case study', href: '/work/tile', group: 'Company', keywords: 'tile interactive series composer case study work', meta: 'case study' },
-  { title: 'lovable.dev case study', href: '/work/lovable-dev', group: 'Company', keywords: 'lovable A on arrival ai built site snapshot case study work', meta: 'case study' },
   { title: 'designesy.org case study', href: '/work/designesy-org', group: 'Company', keywords: 'self score D to A before after publisher case study work', meta: 'case study' },
   { title: 'Pricing', href: '/pricing', group: 'Company', keywords: 'cost price how much plans continuity free subscribe upgrade tiers', meta: '' },
+  { title: 'Designesy Review', href: '/pricing/review', group: 'Company', keywords: 'full review human audit accessibility wcag store ecommerce shop fix list one-time cost price how much buy order', meta: 'one-time' },
   { title: 'Continuity', href: '/continuity', group: 'Company', keywords: 'history drift waitlist judgment current monitoring alerts scheduled scans recurring paid subscription cost price how much', meta: 'waitlist' },
-  { title: 'Badge', href: '/badge', group: 'Company', keywords: 'verified badge embed svg', meta: '' },
+  { title: 'Badge', href: '/badge', group: 'Company', keywords: 'scored by designesy live badge embed svg grade', meta: '' },
   { title: 'Privacy', href: '/privacy', group: 'Company', keywords: 'data policy', meta: '' },
 ];
 
@@ -244,19 +243,27 @@ function loadPagefind(): Promise<PagefindApi | null> {
     // CACHE-BUSTING: pagefind.js and pagefind-worker.js are served with
     // cache-control: immutable, so browsers hold stale copies from prior
     // deployments that carried an older CSP. We bust the cache two ways:
-    //   1. The postbuild script patches pagefind.js to append ?v=<BUILD_ID>
-    //      to the internal Worker URL string.
-    //   2. We append ?v=<BUILD_ID> to the import() URL so the browser fetches
-    //      a fresh pagefind.js (which has the patched Worker URL inside it).
-    // The BUILD_ID comes from .next/BUILD_ID at build time; we read it from
-    // a tiny JSON pointer file written by the postbuild script.
+    //   1. The postbuild script appends ?v=<index id> to the worker and
+    //      engine addresses inside pagefind.js and pagefind-worker.js.
+    //   2. We append ?v=<index id> to the import() URL so the browser fetches
+    //      a fresh pagefind.js (which has the patched addresses inside it).
+    // The index id is a hash of the Pagefind files as served, so it changes
+    // whenever they do (scripts/lib/pagefind-index-id.js; .next/BUILD_ID
+    // stays the same from build to build when a deployment id is set). We
+    // read it from a tiny JSON pointer file the postbuild script writes; its
+    // key is still buildId.
     const PAGEFIND_DIR = '/_next/static/chunks/app/pagefind';
     pagefindPromise = fetch(`${PAGEFIND_DIR}/pagefind-version.json`, { cache: 'no-store' })
       .then((r) => r.ok ? r.json() : null)
-      .then((v: { buildId?: string } | null) => v?.buildId ?? 'noversion')
-      .catch(() => 'noversion')
+      .then((v: { buildId?: string } | null) => v?.buildId ?? null)
+      .catch(() => null)
       .then((version) => {
-        const pagefindUrl = `${PAGEFIND_DIR}/pagefind.js?v=${version}`;
+        // Without the version file there is no id to ask for, and a copy kept
+        // under one fixed address could be from any earlier build. An address
+        // no other page load uses makes the browser fetch this build's
+        // pagefind.js, whose worker and engine addresses carry this build's id.
+        const v = version ?? `noversion-${Date.now().toString(36)}`;
+        const pagefindUrl = `${PAGEFIND_DIR}/pagefind.js?v=${v}`;
         return import(/* webpackIgnore: true */ /* turbopackIgnore: true */ pagefindUrl);
       })
       .then(async (mod) => {
@@ -357,8 +364,8 @@ function cleanHref(url: string): string {
 /** Derive a display group from the href so hit rows keep the visual grouping. */
 function groupForHref(href: string): SearchItem['group'] {
   if (!href) return 'Company';
-  if (href.startsWith('/score') || href.startsWith('/leaderboard') || href.startsWith('/state-of-compliance') || href.startsWith('/benchmarks')
-    || href.startsWith('/methodology') || href.startsWith('/specs') || href.startsWith('/maturity') || href.startsWith('/frameworks')
+  if (href.startsWith('/score') || href.startsWith('/benchmarks')
+    || href.startsWith('/methodology') || href.startsWith('/specs') || href.startsWith('/maturity')
     || href.startsWith('/changelog') || href.startsWith('/m3-bridge') || href.startsWith('/spring-validator')) return 'Verify';
   if (href.startsWith('/contracts') || href.startsWith('/acoustic-tokens')) return 'Contract';
   if (href.startsWith('/docs') || href.startsWith('/learn') || href.startsWith('/open') || href.startsWith('/graph')) return 'Learn';
@@ -487,56 +494,25 @@ type Row = {
 type Group = { name: string; rows: Row[] };
 
 function Icon({ kind }: { kind: RowIcon }) {
-  const common = {
-    width: 16,
-    height: 16,
-    viewBox: '0 0 16 16',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.5,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    'aria-hidden': true,
-  };
   switch (kind) {
     case 'score':
-      return (
-        <svg {...common}>
-          <rect x="2.5" y="2.5" width="11" height="11" rx="2.5" />
-          <path d="M5.2 8.2l1.9 1.9 3.8-4.2" />
-        </svg>
-      );
+      // Icon family v2: the gauge, its dot the active grade.
+      return <BrandIcon name="score" size={16} />;
     case 'theme':
-      return (
-        <svg {...common}>
-          <path d="M13 9.6A5.5 5.5 0 1 1 6.4 3a4.3 4.3 0 0 0 6.6 6.6z" />
-        </svg>
-      );
+      // v2.1: the moon, its dot the active choice.
+      return <BrandIcon name="theme" size={16} />;
     case 'motion':
-      return (
-        <svg {...common}>
-          <path d="M1.5 8c1.1-2.4 2.2-2.4 3.3 0s2.2 2.4 3.3 0 2.2-2.4 3.3 0 2.2 2.4 3.1 0" />
-        </svg>
-      );
+      // v2.1: an easing curve, its dot the landing.
+      return <BrandIcon name="motion" size={16} />;
     case 'mention':
-      return (
-        <svg {...common}>
-          <path d="M3 4.5h10M3 8h10M3 11.5h6" />
-        </svg>
-      );
+      // v2.1: lines of text, its dot the match.
+      return <BrandIcon name="mention" size={16} />;
     case 'machine':
-      return (
-        <svg {...common}>
-          <path d="M6 3.5C4.5 3.5 4.5 5 4.5 6S3.5 8 3 8c.5 0 1.5 1 1.5 2s0 2.5 1.5 2.5M10 3.5c1.5 0 1.5 1.5 1.5 2.5s1 2 1.5 2c-.5 0-1.5 1-1.5 2s0 2.5-1.5 2.5" />
-        </svg>
-      );
+      // v2.1: braces around a dot, the machine reading.
+      return <BrandIcon name="machine" size={16} />;
     default:
-      return (
-        <svg {...common}>
-          <path d="M4 2.5h5.2L12 5.3v8.2H4z" />
-          <path d="M9 2.7V5.5h2.8" />
-        </svg>
-      );
+      // A page: icon family v2, docs.
+      return <BrandIcon name="docs" size={16} />;
   }
 }
 
@@ -658,13 +634,9 @@ export function CommandPalette() {
           if (!href || seen.has(href)) continue;
           seen.add(href);
           const title = d.meta?.title?.trim() || titleFromHref(href);
-          const meta = d.excerpt
-            ? d.excerpt
-                .replace(/<(?!\/?mark>)[^>]+>/g, '')
-                .replace(/\s+/g, ' ')
-                .trim()
-                .slice(0, 110)
-            : '';
+          // One clean line: whole words, the match early and intact, no stray
+          // quote or bracket at the cuts, an ellipsis where it is mid-sentence.
+          const meta = d.excerpt ? tidyExcerpt(d.excerpt) : '';
           rows.push({ title, href, group: groupForHref(href), keywords: '', meta });
         }
       }
@@ -718,7 +690,10 @@ export function CommandPalette() {
   const go = useCallback(
     (href: string) => {
       close();
-      router.push(href);
+      // An endpoint or a file (MCP server, open.json, llms.txt) is loaded as
+      // itself: the router would fetch it as a page first (a 405 on /api/mcp).
+      if (isNonPageHref(href)) window.location.assign(href);
+      else router.push(href);
     },
     [close, router]
   );
@@ -1005,20 +980,21 @@ export function CommandPalette() {
         ref={triggerRef}
         type="button"
         className="cmdk-trigger"
-        // The accessible name is the visible label (WCAG 2.5.3, Label in
-        // Name): "Open search (Ctrl+K)" did not contain "Find", so a voice
-        // user saying what they see missed it. Kept as aria-label because the
-        // label is hidden below 1024px; the shortcut lives in aria-keyshortcuts.
-        aria-label="Find"
+        // The accessible name comes from the visible label, "Find" (WCAG 2.5.3,
+        // Label in Name): "Open search (Ctrl+K)" did not contain "Find", so a
+        // voice user saying what they see missed it. It is not an aria-label:
+        // the Ctrl K keycap is visible text too, and axe's
+        // label-content-name-mismatch (on by default from axe-core 4.14) fails
+        // an aria-label of "Find" beside it. Named from content, the icon and
+        // the aria-hidden keycap drop out and the name is "Find" at every
+        // width; below 1024px the label is visually hidden, not removed
+        // (globals.css). The shortcut lives in aria-keyshortcuts.
         aria-keyshortcuts="Control+K Meta+K"
         onClick={openPalette}
         data-cuelume-hover="tick"
         data-cuelume-press="tick"
       >
-        <svg className="cmdk-trigger-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <line x1="21" y1="21" x2="16.5" y2="16.5" />
-        </svg>
+        <BrandIcon name="search" size={15} className="cmdk-trigger-icon" />
         <span className="cmdk-trigger-label">Find</span>
         <kbd className="cmdk-trigger-kbd" aria-hidden="true">
           <span className="cmdk-kbd-mod">{modLabel}</span>K
@@ -1059,10 +1035,7 @@ export function CommandPalette() {
               }}
             >
               <div className="cmdk-input-row">
-                <svg className="cmdk-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <line x1="21" y1="21" x2="16.5" y2="16.5" />
-                </svg>
+                <BrandIcon name="search" size={16} className="cmdk-input-icon" />
                 <input
                   ref={inputRef}
                   type="text"

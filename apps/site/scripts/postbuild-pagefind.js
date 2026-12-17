@@ -26,6 +26,8 @@
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { separateWords } = require('./lib/word-boundaries');
+const { pagefindIndexId, stampIndexId, PLACEHOLDER } = require('./lib/pagefind-index-id');
 
 const ROOT = path.resolve(__dirname, '..'); // package root (apps/site), not scripts/
 const SITE_DIR = path.join(ROOT, '.next');
@@ -44,6 +46,7 @@ const STAGE_DIR = path.join(ROOT, '.next', 'search-stage');
 const INTERNAL_PATTERNS = [
   /^_not-found\.html$/i,
   /^_error\.html$/i,
+  /^_global-error\.html$/i,
   /^(404|500)\.html$/i,
   // Metadata-route handlers (only relevant if glob is widened beyond *.html)
   /^(icon|apple-icon|favicon|opengraph-image|twitter-image|sitemap|robots|manifest)\./i,
@@ -60,6 +63,35 @@ const JSON_ENDPOINTS = [
   { route: '/open.json', title: 'open.json' },
   { route: '/.well-known/agent.json', title: 'agent.json' },
   { route: '/contracts/design-system.json', title: 'design-system.json' },
+];
+
+// The addresses of the two files that the scripts Find loads ask for with no
+// hash in the name and no query (the worker script and the engine), each
+// exactly as Pagefind 1.5.2 and 1.6.0 write it (read from the emitted files
+// and from pagefind_web_js/lib in Pagefind's source: search_wrapper.ts for
+// the worker, coupled_search.ts for the engine). main() appends ?v=<index id>
+// inside the closing backtick.
+//
+//   pagefind.js         starts the worker at `${basePath}pagefind-worker.js`,
+//                       and loads the engine itself when no worker starts, or
+//                       when the worker's init fails or takes more than five
+//                       seconds
+//   pagefind-worker.js  loads the engine
+//
+// The engine address is one template for every engine file the build writes:
+// `language` is the indexed language's code from pagefind-entry.json ("en"
+// gives wasm.en.pagefind) or "unknown" (wasm.unknown.pagefind).
+//
+// Each string must occur exactly once in its file. If a later Pagefind writes
+// one of these addresses another way, that string is not replaced, an ERROR
+// line says so in the build log, and check-search-coverage.js fails the
+// build. A later Pagefind that keeps a string and also builds a second engine
+// address with no .pagefind before a quote or a "?" passes both (see Not
+// checked in check-search-coverage.js).
+const ADDRESS_PATCHES = [
+  { file: 'pagefind.js', what: 'worker address', find: '`${basePath}pagefind-worker.js`' },
+  { file: 'pagefind.js', what: 'engine address', find: '`${this.basePath}wasm.${language}.pagefind`' },
+  { file: 'pagefind-worker.js', what: 'engine address', find: '`${this.basePath}wasm.${language}.pagefind`' },
 ];
 
 /** Walk a directory tree, returning every file path relative to root. */
@@ -91,7 +123,7 @@ function buildStageIndex() {
   fs.mkdirSync(STAGE_DIR, { recursive: true });
 
   const files = walkFiles(srcDir);
-  let copied = 0, skipped = 0;
+  let copied = 0, skipped = 0, separated = 0;
   for (const rel of files) {
     // Only stage HTML documents (skip .txt/.json/.png route-handler outputs).
     if (!rel.endsWith('.html')) continue;
@@ -117,10 +149,17 @@ function buildStageIndex() {
 
     const dest = path.join(STAGE_DIR, routeRel);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(path.join(srcDir, rel), dest);
+    // Pagefind reads text across inline elements, table cells and dt/dd as one
+    // run, and React writes no whitespace between elements: "Score it again"
+    // and "Visit" became "againVisit". The staged copy gets one space wherever
+    // a word meets a word across tags (scripts/lib/word-boundaries.js); the
+    // page served to readers is untouched.
+    const { html, inserted } = separateWords(fs.readFileSync(path.join(srcDir, rel), 'utf8'));
+    fs.writeFileSync(dest, html);
+    separated += inserted;
     copied++;
   }
-  console.log(`[postbuild-pagefind] staged ${copied} route HTML(s) to ${path.relative(ROOT, STAGE_DIR)} (${skipped} internal skipped)`);
+  console.log(`[postbuild-pagefind] staged ${copied} route HTML(s) to ${path.relative(ROOT, STAGE_DIR)} (${skipped} internal skipped; ${separated} word boundaries separated)`);
 
   // Also stage the public JSON endpoints as searchable HTML wrappers, so their
   // keys and values reach Find. Pagefind only indexes HTML, so each body is
@@ -152,9 +191,11 @@ function buildStageIndex() {
     // same language index as the pages; without it Pagefind files it under an
     // "unknown" index that searches from English pages never load.
     const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    // Inside a double-quoted attribute a quote must be escaped too.
+    const escAttr = (s) => esc(s).replace(/"/g, '&quot;');
     const wrapper =
       `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title></head>` +
-      `<body data-pagefind-body data-pagefind-meta="href:${esc(route)}"><h1>${esc(title)}</h1>` +
+      `<body data-pagefind-body data-pagefind-meta="href:${escAttr(route)}"><h1>${esc(title)}</h1>` +
       `<pre>${esc(jsonContent)}</pre></body></html>`;
 
     // Staged under endpoints/ with a .json.html name: if the meta were ever
@@ -195,6 +236,10 @@ function main() {
 
   console.log(`[postbuild-pagefind] indexing ${path.relative(ROOT, STAGE_DIR)} -> ${path.relative(ROOT, OUT_DIR)}`);
   try {
+    // Start from an empty output directory, so the index id is a hash of this
+    // run's files alone and no fragment or shard of an earlier run is left
+    // to ship.
+    fs.rmSync(OUT_DIR, { recursive: true, force: true });
     execFileSync(process.execPath, [pagefindEntry, ...args], { stdio: 'inherit' });
     // Sanity: report how many fragments were written so a silent empty index is
     // visible in the build log rather than discovered as 404s in the browser.
@@ -223,34 +268,53 @@ function main() {
       console.warn(`[postbuild-pagefind] could not measure page_count against the route count: ${e.message}`);
     }
 
-    // Patch pagefind.js to append a cache-busting query param to the Worker
-    // URL and all WASM shard fetches. Pagefind constructs the Worker URL as
-    // `${basePath}pagefind-worker.js` — without a cache-buster, the browser
-    // serves a stale cached Worker from a prior deployment that carried an
-    // older CSP. We append ?v=<hash> where <hash> is derived from the build
-    // ID so every new deployment gets a unique cache-buster.
-    const BUILD_ID = (() => {
+    // Give the worker script and the WebAssembly engine an address that
+    // changes whenever the index does. Both keep their names from build to
+    // build and are served under /_next/static, which a browser may keep for a
+    // year (Cache-Control: public, max-age=31536000, immutable). With no
+    // query, a returning browser runs the worker and the engine it kept from an
+    // older build against this build's index. A kept worker carried an older
+    // deployment's CSP, which is why its address got a query first. A kept
+    // engine from Pagefind 1.5.2 cannot read an index written by 1.6.0, and
+    // Find loses its full-text rows. The index files need no query: each is
+    // named by a hash, and Pagefind fetches pagefind-entry.json, which leads
+    // to them, with a timestamp. The query is ?v=<index id>, on every address
+    // in ADDRESS_PATCHES. The id is a hash of the files as the site serves
+    // them: each address is patched with a fixed placeholder, the files are
+    // hashed, and the id is written where the placeholder was
+    // (lib/pagefind-index-id.js says how, and why .next/BUILD_ID cannot
+    // serve: with a deployment id set, Next writes the same build id on every
+    // build).
+    const versioned = [];
+    for (const { file, what, find } of ADDRESS_PATCHES) {
       try {
-        return fs.readFileSync(path.join(SITE_DIR, 'BUILD_ID'), 'utf8').trim();
-      } catch {
-        return String(Date.now());
+        const filePath = path.join(OUT_DIR, file);
+        const parts = fs.readFileSync(filePath, 'utf8').split(find);
+        if (parts.length !== 2) {
+          console.error(`[postbuild-pagefind] ERROR ${file}: expected the ${what} ${find} exactly once, found it ${parts.length - 1} time(s). Nothing was replaced, so this address has no index id.`);
+          continue;
+        }
+        fs.writeFileSync(filePath, parts.join(`${find.slice(0, -1)}?v=${PLACEHOLDER}\``));
+        versioned.push(`${file} ${what}`);
+      } catch (e) {
+        console.error(`[postbuild-pagefind] ERROR could not give the ${what} in ${file} an index id: ${e.message}`);
       }
-    })();
+    }
+    const INDEX_ID = pagefindIndexId(OUT_DIR);
     try {
-      const pfJsPath = path.join(OUT_DIR, 'pagefind.js');
-      let pfJs = fs.readFileSync(pfJsPath, 'utf8');
-      pfJs = pfJs.replace(
-        'pagefind-worker.js',
-        `pagefind-worker.js?v=${BUILD_ID}`
-      );
-      fs.writeFileSync(pfJsPath, pfJs);
-      console.log(`[postbuild-pagefind] patched pagefind.js with worker cache-buster ?v=${BUILD_ID}`);
+      stampIndexId(OUT_DIR, INDEX_ID);
     } catch (e) {
-      console.warn(`[postbuild-pagefind] could not patch pagefind.js: ${e.message}`);
+      console.error(`[postbuild-pagefind] ERROR could not write the index id into the patched addresses: ${e.message}`);
+    }
+    if (versioned.length === ADDRESS_PATCHES.length) {
+      console.log(`[postbuild-pagefind] ${versioned.length} address(es) now end ?v=${INDEX_ID}: ${versioned.join(', ')}`);
+    } else {
+      console.error(`[postbuild-pagefind] ERROR only ${versioned.length} of ${ADDRESS_PATCHES.length} address(es) end ?v=${INDEX_ID}. A returning browser would run a worker or an engine kept from an older build; check-search-coverage.js, the next build step, fails the build on it.`);
     }
 
     // Write a version pointer file so the client can append the same
-    // cache-buster to the import() URL for pagefind.js itself. Without this,
+    // cache-buster to the import() URL for pagefind.js itself. Its key stays
+    // buildId, which the palette reads, and it holds the index id. Without this,
     // the browser serves a stale cached pagefind.js from a prior deploy that
     // carried an older CSP — the Worker cache-buster inside pagefind.js
     // would never be reached because the old pagefind.js (without the patch)
@@ -258,11 +322,32 @@ function main() {
     try {
       fs.writeFileSync(
         path.join(OUT_DIR, 'pagefind-version.json'),
-        JSON.stringify({ buildId: BUILD_ID })
+        JSON.stringify({ buildId: INDEX_ID })
       );
-      console.log(`[postbuild-pagefind] wrote pagefind-version.json (buildId: ${BUILD_ID})`);
+      console.log(`[postbuild-pagefind] wrote pagefind-version.json (buildId: ${INDEX_ID})`);
     } catch (e) {
       console.warn(`[postbuild-pagefind] could not write pagefind-version.json: ${e.message}`);
+    }
+
+    // Deployment-adapter layout. Vercel builds Next >= 16.2 with its adapter,
+    // which copies .next/static into .next/output/static when `next build`
+    // finishes, before this step runs, and deploys that copy. The index written
+    // above would never ship: /_next/static/chunks/app/pagefind/pagefind.js
+    // would answer 404 and Find would fall back to the curated INDEX, with no
+    // error anywhere. The adapter's static directory mirrors the URL path, so
+    // the index is added there too. check-search-coverage.js fails the build if
+    // that copy is missing. Without an adapter there is no .next/output and
+    // nothing happens.
+    try {
+      const adapterStatic = path.join(SITE_DIR, 'output', 'static');
+      if (fs.existsSync(adapterStatic)) {
+        const dest = path.join(adapterStatic, '_next', 'static', 'chunks', 'app', 'pagefind');
+        fs.rmSync(dest, { recursive: true, force: true });
+        fs.cpSync(OUT_DIR, dest, { recursive: true });
+        console.log(`[postbuild-pagefind] adapter output present: copied the index to ${path.relative(ROOT, dest)}`);
+      }
+    } catch (e) {
+      console.error(`[postbuild-pagefind] could not copy the index into the adapter output: ${e.message}`);
     }
   } catch (err) {
     // A Pagefind failure must not break the deploy — search degrades to the

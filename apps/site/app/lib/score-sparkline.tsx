@@ -9,13 +9,15 @@
   - Hand-rolled SVG, zero deps (verification-tool bundle discipline).
   - Fixed viewBox, scales to the data's min/max with padding so a flat
     history doesn't render a line pinned to an edge.
-  - Color follows the LATEST score's threshold band (ok/warn/error), not a
-    gradient — one hue, one story.
+  - Color follows the LATEST score's grade (its --grade-* token, on the grade
+    bands in score/verdict.ts), not a gradient: one hue, one story.
   - role="img" + aria-label per the 2026 chart-a11y contract; the numeric
     history lives in the adjacent "Recent scores" list (linked-table
     pattern — the list IS the accessible table for this chart).
   - Reduced motion: CSS disables the draw-on animation (globals.css).
 */
+
+import { GRADE_BANDS } from '../score/verdict';
 
 export type ScoreSparklineProps = {
   /** Scores oldest → newest. */
@@ -50,7 +52,8 @@ export function ScoreSparkline({
   const coords = points.map((v, i) => `${(pad + i * step).toFixed(1)},${y(v).toFixed(1)}`);
 
   const latest = points[points.length - 1];
-  const stroke = latest >= 90 ? 'var(--ok)' : latest >= 70 ? 'var(--warn)' : 'var(--error)';
+  const band = [...GRADE_BANDS].reverse().find((b) => latest >= b.from) ?? GRADE_BANDS[0];
+  const stroke = `var(--grade-${band.grade.toLowerCase()})`;
 
   return (
     <svg

@@ -1,12 +1,17 @@
 import { designSystemContract } from '../../lib/design-system-contract';
+import { CATEGORY_WEIGHTS, ENGINE_CHECK_COUNT } from '../../lib/check-definitions';
+// The $schema and the color form are shared with designesy_guardrails' token
+// file (app/lib/dtcg.ts), so the two DTCG files this site emits agree.
+import { DTCG_SCHEMA_URL, parseColorValue, parseCssColor, parseDimension, parseShadow, splitTopLevel } from '../../lib/dtcg';
 
 export const dynamic = 'force-static';
 
 // /export/dtcg — W3C Design Tokens Format Module 2025.10
 // Serializes the FULL designesy contract token surface into DTCG
 // $value/$type/$description structure with structured color values
-// (colorSpace + components, not bare hex). Custom types (spring, sound)
-// are declared via $extensions.designesy per the DTCG extension point.
+// (colorSpace + components, not bare hex). Every token uses one of the 13
+// DTCG 2025.10 types. Springs and sound cues have no DTCG type, so they live
+// in $extensions.designesy (the DTCG extension point), not as tokens.
 // This is the machine-readable export for agents and build tools that
 // consume design tokens.
 //
@@ -19,6 +24,40 @@ export const dynamic = 'force-static';
 // enforced by scripts/check-contract-drift.js at build time.
 //
 // Self-referential conformance: this export passes designesy_tokens_score at 100%.
+//
+// EVERY $value IS A DTCG VALUE (since 1.13.8). The export used to copy some
+// contract values verbatim, and they were CSS, not DTCG (measured 2026-10-10):
+// seven $values held var() (the three interaction state colors, such as
+// focus_ring = var(--signal-light), and the four font stacks), the five radii
+// were "6px" strings where 2025.10 defines a dimension as { value, unit }, and
+// each shadow held a CSS color string and lengths such as "0". A consumer that
+// reads the format could resolve none of them. Now:
+//   - a var() naming a token this file exports is the DTCG alias to it,
+//     {group.token} (focus_ring is {color.signal.light}, display is
+//     {fontFamily.serif});
+//   - a font stack is the array of its family names, its var(--font-*) being
+//     the family next/font loads under that variable;
+//   - dimensions, shadow lengths included, are { value, unit } objects, and
+//     shadow colors are structured colors.
+// A value with no DTCG form throws while the file is generated, so the build
+// fails rather than ship CSS in a $value. scripts/check-mcp-accuracy.js
+// (export-dtcg) holds the file to this and to the server's own validator.
+
+/**
+ * The families app/layout.tsx loads with next/font, by the CSS variable each
+ * is exposed as. The contract's font stacks start with these variables and
+ * name the face in each stack's role; GET checks the role names this family
+ * and this variable, so the map cannot drift from the contract unnoticed.
+ */
+const NEXT_FONT_FAMILIES: Readonly<Record<string, string>> = {
+  '--font-sans': 'Schibsted Grotesk',
+  '--font-display': 'Fraunces',
+  '--font-mono': 'Atkinson Hyperlegible Mono',
+};
+
+/** A value that is exactly one var() with no fallback. */
+const VAR = /^var\(\s*(--[\w-]+)\s*\)$/;
+
 export function GET() {
   const c = designSystemContract;
   const colors = c.colors as Record<string, { token: string; value: string; role: string }>;
@@ -28,9 +67,9 @@ export function GET() {
   const interaction = c.interaction as Record<string, unknown>;
   const typography = c.typography as Record<string, unknown>;
 
-  // ── Color value parser ──────────────────────────────────────────────────
-  // Converts hex (#rrggbb), #rgb, and rgba() strings to DTCG structured
-  // color format.
+  // ── Color values ────────────────────────────────────────────────────────
+  // parseColorValue (app/lib/dtcg.ts) converts hex (#rrggbb), #rgb and rgba()
+  // strings to the DTCG structured color.
   //
   // COMPONENTS IS AN ARRAY, NOT AN OBJECT. DTCG 2025.10 defines a color as
   // { colorSpace, components: [...] } and the validator enforces it: the
@@ -41,54 +80,11 @@ export function GET() {
   // That mattered beyond the score: any DTCG-compliant consumer other than our
   // own validator would have rejected these colors too, so the export was not
   // actually interoperable with the format it claimed.
-  function parseColorValue(value: string): { colorSpace: string; components: number[]; alpha: number } {
-    // Handle #rrggbb
-    const hexMatch = value.match(/^#([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/);
-    if (hexMatch) {
-      return {
-        colorSpace: 'srgb',
-        components: [
-          parseInt(hexMatch[1], 16) / 255,
-          parseInt(hexMatch[2], 16) / 255,
-          parseInt(hexMatch[3], 16) / 255,
-        ],
-        alpha: 1,
-      };
-    }
-    // Handle #rgb (short)
-    const hexShortMatch = value.match(/^#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])$/);
-    if (hexShortMatch) {
-      return {
-        colorSpace: 'srgb',
-        components: [
-          parseInt(hexShortMatch[1] + hexShortMatch[1], 16) / 255,
-          parseInt(hexShortMatch[2] + hexShortMatch[2], 16) / 255,
-          parseInt(hexShortMatch[3] + hexShortMatch[3], 16) / 255,
-        ],
-        alpha: 1,
-      };
-    }
-    // Handle rgba(r, g, b, a)
-    const rgbaMatch = value.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)/);
-    if (rgbaMatch) {
-      return {
-        colorSpace: 'srgb',
-        components: [
-          parseFloat(rgbaMatch[1]) / 255,
-          parseFloat(rgbaMatch[2]) / 255,
-          parseFloat(rgbaMatch[3]) / 255,
-        ],
-        alpha: rgbaMatch[4] !== undefined ? parseFloat(rgbaMatch[4]) : 1,
-      };
-    }
-    // Fallback: return as-is in a minimal structure (should not happen for valid colors)
-    return { colorSpace: 'srgb', components: [0, 0, 0], alpha: 1 };
-  }
 
   // ── Build DTCG document ─────────────────────────────────────────────────
   const dtcg: Record<string, unknown> = {
-    $schema: 'https://www.designtokens.org/schemas/2025.10/format.json',
-    $description: `Designesy design system contract v${c.version}: W3C DTCG 2025.10 format. Custom types (spring, sound) declared via $extensions.designesy.`,
+    $schema: DTCG_SCHEMA_URL,
+    $description: `Designesy design system contract v${c.version}: W3C DTCG 2025.10 format. Springs, sound cues and other Designesy data without a DTCG type are in $extensions.designesy.`,
     // $version is NOT a DTCG 2025.10 property. Verified against the shipped
     // schema: its root permits exactly $schema, $type, $description,
     // $extensions, $extends, $deprecated, $root — with additionalProperties:
@@ -124,6 +120,11 @@ export function GET() {
     error: { group: 'status', name: 'error' },
   };
 
+  // CSS custom property (--signal-light) -> the DTCG alias to the token this
+  // file exports for it ({color.signal.light}), so a contract value that is a
+  // var() is written as a reference.
+  const aliasOf = new Map<string, string>();
+
   for (const [key, spec] of Object.entries(colors)) {
     const mapping = colorMap[key];
     if (!mapping) continue;
@@ -133,74 +134,64 @@ export function GET() {
       $type: 'color',
       $description: spec.role,
     };
+    aliasOf.set(spec.token, `{color.${mapping.group}.${mapping.name}}`);
   }
 
   // Border + surface-depth tokens from surfaces_and_lines (colors only —
   // gradient/glow tokens are effect values, not DTCG color tokens).
   const borderGroup: Record<string, { $value: unknown; $type: string; $description: string }> = {};
   const surfaceGroup: Record<string, { $value: unknown; $type: string; $description: string }> = {};
+  const surfacePlaces: Record<string, [typeof borderGroup, string, string]> = {
+    line: [borderGroup, 'border', 'subtle'],
+    line_strong: [borderGroup, 'border', 'strong'],
+    line_faint: [borderGroup, 'border', 'faint'],
+    signal_dim: [surfaceGroup, 'surface_effects', 'wash'],
+    surface_soft: [surfaceGroup, 'surface_effects', 'soft'],
+    surface_hover: [surfaceGroup, 'surface_effects', 'hover'],
+  };
   for (const [key, spec] of Object.entries(surfaces)) {
-    if (key === 'line') borderGroup.subtle = { $value: parseColorValue(spec.value), $type: 'color', $description: spec.role };
-    if (key === 'line_strong') borderGroup.strong = { $value: parseColorValue(spec.value), $type: 'color', $description: spec.role };
-    if (key === 'line_faint') borderGroup.faint = { $value: parseColorValue(spec.value), $type: 'color', $description: spec.role };
-    if (key === 'signal_dim') surfaceGroup.wash = { $value: parseColorValue(spec.value), $type: 'color', $description: spec.role };
-    if (key === 'surface_soft') surfaceGroup.soft = { $value: parseColorValue(spec.value), $type: 'color', $description: spec.role };
-    if (key === 'surface_hover') surfaceGroup.hover = { $value: parseColorValue(spec.value), $type: 'color', $description: spec.role };
+    const place = surfacePlaces[key];
+    if (!place) continue;
+    const [group, groupName, name] = place;
+    group[name] = { $value: parseColorValue(spec.value), $type: 'color', $description: spec.role };
+    aliasOf.set(spec.token, `{color.${groupName}.${name}}`);
   }
   if (Object.keys(borderGroup).length > 0) colorGroup.border = borderGroup;
   if (Object.keys(surfaceGroup).length > 0) colorGroup.surface_effects = surfaceGroup;
 
-  // Radius tokens (dimension type)
-  const radiusGroup: Record<string, { $value: string; $type: string; $description?: string }> = {};
+  /** A contract length as a DTCG dimension; anything else stops the build. */
+  const dimension = (where: string, value: string) => {
+    const d = parseDimension(value);
+    if (!d) throw new Error(`/export/dtcg: ${where} is ${JSON.stringify(value)}, which has no DTCG dimension form ({ value, unit: px | rem }).`);
+    return d;
+  };
+
+  // Radius tokens (dimension type): { value, unit }, not the CSS string.
+  const radiusGroup: Record<string, { $value: unknown; $type: string; $description?: string }> = {};
   for (const [key, spec] of Object.entries(rounded)) {
-    if (key === 'default') radiusGroup.default = { $value: spec.value, $type: 'dimension', $description: spec.role };
-    else radiusGroup[key] = { $value: spec.value, $type: 'dimension', $description: spec.role };
+    radiusGroup[key] = { $value: dimension(`radius.${key}`, spec.value), $type: 'dimension', $description: spec.role };
   }
   if (Object.keys(radiusGroup).length > 0) dtcg.radius = radiusGroup;
 
   // Shadow tokens
-  // ── Shadow value parser ─────────────────────────────────────────────────
-  // "0 1px 3px rgba(0, 0, 0, 0.4)" -> the DTCG composite form.
-  //
   // DTCG 2025.10 defines a shadow as an object (or array of objects) with
-  // color / offsetX / offsetY / blur / spread. A CSS shorthand string failed
-  // t16 on all three shadows ("shadow[0] must be an object"). Like the colour
-  // fix, this is an INTEROP defect and not just a score: a spec-compliant
-  // consumer could not read these shadows at all.
-  //
-  // spread is absent from the source shorthand, so it is emitted as 0 — the
-  // spec requires the FIELD to exist, and 0 is the CSS default when omitted.
-  function parseShadowValue(value: string): {
-    color: string;
-    offsetX: string;
-    offsetY: string;
-    blur: string;
-    spread: string;
-  } | null {
-    const m = value
-      .trim()
-      .match(/^(-?[\d.]+[a-z%]*)\s+(-?[\d.]+[a-z%]*)\s+(-?[\d.]+[a-z%]*)(?:\s+(-?[\d.]+[a-z%]*))?\s+(.+)$/i);
-    if (!m) return null;
-    return {
-      offsetX: m[1],
-      offsetY: m[2],
-      blur: m[3],
-      // If a 4th length is present it is spread, otherwise spread defaults to 0.
-      spread: m[4] ?? '0',
-      color: m[5].trim(),
-    };
-  }
-
+  // color / offsetX / offsetY / blur / spread, where color is a color and the
+  // four lengths are dimensions. A CSS shorthand string failed t16 on all
+  // three shadows ("shadow[0] must be an object"); until 1.13.8 the object
+  // still held the CSS color string and lengths such as "0" and "1px". The
+  // shorthand is read by the parser designesy_guardrails uses (app/lib/
+  // dtcg.ts), which returns the color and the four lengths in their DTCG form;
+  // spread is absent from it, so it is 0, the CSS default.
   const shadowGroup: Record<string, { $value: unknown; $type: string }> = {};
   for (const [key, spec] of Object.entries(shadows)) {
-    const parsed = parseShadowValue(spec.value);
-    // Fall back to the raw string rather than emit a malformed object: a
-    // partially-built shadow is worse than an obviously-unparsed one.
-    shadowGroup[key] = { $value: parsed ?? spec.value, $type: 'shadow' };
+    const parsed = parseShadow(spec.value);
+    if (!parsed) throw new Error(`/export/dtcg: shadow.${key} is ${JSON.stringify(spec.value)}, which does not parse as one CSS shadow.`);
+    shadowGroup[key] = { $value: parsed, $type: 'shadow' };
   }
   if (Object.keys(shadowGroup).length > 0) dtcg.shadow = shadowGroup;
 
   // Motion tokens (durations + easings + springs)
+  const springExtension: Record<string, { response_s: number; damping: number; description?: string }> = {};
   const motion = c.motion as Record<string, { token?: string; value?: string; role?: string } | unknown>;
   if (motion) {
     // $value is string OR number[] (cubicBezier is an array of four numbers);
@@ -227,33 +218,16 @@ export function GET() {
         $description?: string;
         $extensions?: unknown;
       }> = {};
-    const springGroup: Record<string, {
-        $value: string | number[] | { value: number; unit: 'ms' | 's' };
-        $type: string;
-        $description?: string;
-        $extensions?: unknown;
-      }> = {};
     for (const [key, raw] of Object.entries(motion)) {
       if (typeof raw !== 'object' || raw === null) continue;
       const spec = raw as { token?: string; value?: string; role?: string };
       if (key === 'springs') {
-        // Custom $type: spring via $extensions.designesy — DTCG has no spring type.
+        // DTCG 2025.10 has no spring type. Springs used to be emitted as tokens
+        // typed 'string' (a common extension, not a DTCG type); they now sit in
+        // $extensions.designesy.springs with their numeric parameters.
         const springs = raw as Record<string, { damping: number; response: number; description?: string }>;
         for (const [sk, sv] of Object.entries(springs)) {
-          // $type: 'string' (a SPEC type) + the custom semantics under
-          // $extensions.designesy. The comment above has always said this was
-          // the intent; the implementation set a custom $type instead, which
-          // failed BOTH t05 (no $extensions) and t11 (not a spec type).
-          //
-          // 'string' rather than a numeric pair because the value is a
-          // human-readable summary, and t14 validates $value against $type —
-          // declaring 'number' for "0.4s response, 1 damping" would fail it.
-          springGroup[sk] = {
-            $value: `${sv.response}s response, ${sv.damping} damping`,
-            $type: 'string',
-            $description: sv.description,
-            $extensions: { designesy: { type: 'spring', response: sv.response, damping: sv.damping } },
-          };
+          springExtension[sk] = { response_s: sv.response, damping: sv.damping, description: sv.description };
         }
         continue;
       }
@@ -301,16 +275,20 @@ export function GET() {
     }
     if (Object.keys(durationGroup).length > 0) motionGroup.duration = durationGroup;
     if (Object.keys(easeGroup).length > 0) motionGroup.ease = easeGroup;
-    if (Object.keys(springGroup).length > 0) motionGroup.spring = springGroup;
     if (Object.keys(motionGroup).length > 0) dtcg.motion = motionGroup;
   }
 
   // Interaction state tokens (hover-fill / press-fill / focus-ring)
   const stateTokens = (interaction as { state_tokens?: Record<string, { token: string; value: string; role: string }> })?.state_tokens;
   if (stateTokens) {
-    const interactionGroup: Record<string, { $value: string; $type: string; $description: string }> = {};
+    // Each state color is a var() of a color this file exports, so it is the
+    // DTCG alias to that token; a literal color is converted as the others are.
+    const interactionGroup: Record<string, { $value: unknown; $type: string; $description: string }> = {};
     for (const [key, spec] of Object.entries(stateTokens)) {
-      interactionGroup[key] = { $value: spec.value, $type: 'color', $description: spec.role };
+      const ref = spec.value.trim().match(VAR);
+      const value = ref ? aliasOf.get(ref[1]) : parseCssColor(spec.value);
+      if (!value) throw new Error(`/export/dtcg: interaction.${key} is ${JSON.stringify(spec.value)}, which is not a color and names no color this file exports.`);
+      interactionGroup[key] = { $value: value, $type: 'color', $description: spec.role };
     }
     if (Object.keys(interactionGroup).length > 0) dtcg.interaction = interactionGroup;
   }
@@ -318,37 +296,55 @@ export function GET() {
   // Font stacks (fontFamily type)
   const fontStacks = (typography as { font_stacks?: Record<string, { token: string; value: string; role: string }> })?.font_stacks;
   if (fontStacks) {
-    const fontGroup: Record<string, { $value: string; $type: string; $description: string }> = {};
+    // A stack that is one var() of another stack is the alias to it (display
+    // is {fontFamily.serif}). Any other stack is the array of its family
+    // names, its var(--font-*) replaced by the family next/font loads under
+    // that variable, which the stack's role in the contract must name.
+    const stackAlias = new Map(Object.entries(fontStacks).map(([key, spec]) => [spec.token, `{fontFamily.${key}}`]));
+    const fontGroup: Record<string, { $value: unknown; $type: string; $description: string }> = {};
     for (const [key, spec] of Object.entries(fontStacks)) {
-      fontGroup[key] = { $value: spec.value, $type: 'fontFamily', $description: spec.role };
+      const whole = spec.value.trim().match(VAR);
+      if (whole && stackAlias.has(whole[1])) {
+        fontGroup[key] = { $value: stackAlias.get(whole[1]), $type: 'fontFamily', $description: spec.role };
+        continue;
+      }
+      const families = splitTopLevel(spec.value).map((part) => {
+        const ref = part.match(VAR);
+        if (!ref) return part.replace(/^(['"])(.*)\1$/, '$2').trim();
+        const family = NEXT_FONT_FAMILIES[ref[1]];
+        if (!family || !spec.role.includes(family) || !spec.role.includes(ref[1])) {
+          throw new Error(`/export/dtcg: fontFamily.${key} uses ${ref[1]}, and its role in the contract does not name ${family ? `${family} as the face loaded under it` : 'the face loaded under it'}.`);
+        }
+        return family;
+      });
+      fontGroup[key] = { $value: families, $type: 'fontFamily', $description: spec.role };
     }
     if (Object.keys(fontGroup).length > 0) dtcg.fontFamily = fontGroup;
   }
 
-  // Sound cue tokens — custom $type: sound via $extensions.designesy.
-  // DTCG 2025.10 has no sound type; the cues are emitted as first-class
-  // tokens (not just raw metadata) so agents can consume cue→role mappings
-  // as machine-readable design tokens.
+  // Type scale (dimension type): the six --text-* steps of the Major Third
+  // (contract typography.scale). The scale's rule is prose and stays
+  // in the contract; each step is a token here.
+  const scale = (typography as { scale?: Record<string, unknown> })?.scale;
+  if (scale) {
+    const sizeGroup: Record<string, { $value: unknown; $type: string; $description: string }> = {};
+    for (const [key, spec] of Object.entries(scale)) {
+      if (!spec || typeof spec !== 'object') continue;
+      const step = spec as { token: string; value: string; role: string };
+      sizeGroup[key] = { $value: dimension(`fontSize.${key}`, step.value), $type: 'dimension', $description: step.role };
+    }
+    if (Object.keys(sizeGroup).length > 0) dtcg.fontSize = sizeGroup;
+  }
+
+  // Sound cues: DTCG 2025.10 has no sound type, so the cue-to-role map sits in
+  // $extensions.designesy.sound_cues (the full acoustic contract is also in
+  // $extensions.designesy.acoustic). They used to be tokens typed 'string'.
   const acoustic = (c as Record<string, unknown>).acoustic as
     | { cues?: { token: string; cue: string; role: string }[] }
     | undefined;
-  if (acoustic?.cues) {
-    const soundGroup: Record<string, { $value: string; $type: string; $description: string; $extensions?: unknown }> = {};
-    for (const cue of acoustic.cues) {
-      const name = cue.token.replace('--cue:', '');
-      // 'string' is the spec type; the acoustic semantics move to $extensions.
-      // DTCG has no sound type, and t11 accepts no custom $type at all, so a
-      // spec type plus a namespaced extension is the only shape that satisfies
-      // both checks. The cue name stays in $value so existing consumers that
-      // read it directly are unaffected.
-      soundGroup[name] = {
-        $value: cue.cue,
-        $type: 'string',
-        $description: cue.role,
-        $extensions: { designesy: { type: 'sound', cue: cue.cue } },
-      };
-    }
-    if (Object.keys(soundGroup).length > 0) dtcg.sound = soundGroup;
+  const soundCueExtension: Record<string, { cue: string; role: string }> = {};
+  for (const cue of acoustic?.cues ?? []) {
+    soundCueExtension[cue.token.replace('--cue:', '')] = { cue: cue.cue, role: cue.role };
   }
 
   // $extensions for non-DTCG-standard groups (typography, takt, acoustic, verification)
@@ -360,9 +356,11 @@ export function GET() {
       layout: (c as Record<string, unknown>).layout,
       materials: (c as Record<string, unknown>).materials,
       acoustic: (c as Record<string, unknown>).acoustic,
+      springs: springExtension,
+      sound_cues: soundCueExtension,
       verification: {
-        checks: 40,
-        categories: 13,
+        checks: ENGINE_CHECK_COUNT,
+        categories: Object.keys(CATEGORY_WEIGHTS).length,
         a11y_floor: '60% (a11y < 60% caps score at C/70)',
         standards: 'WCAG 2.1 AA + APCA + DTCG 2025.10 + EU AI Act Art 50',
       },

@@ -1,4 +1,5 @@
 import { designSystemContract, CONTRACT_VERSION } from './design-system-contract';
+import { LISTING_LINE } from './site-meta';
 import { acousticTokens } from './acoustic-tokens';
 import { tokensContract } from './tokens-contract';
 import { a11yContract } from './a11y-contract';
@@ -6,6 +7,8 @@ import { motionContract } from './motion-contract';
 import { componentsContract } from './components-contract';
 import { designReviewKit } from './kits/design-review';
 import { labs } from './labs';
+import { MCP_SERVER_VERSION } from './mcp-version';
+import { VERIFY_SKILL_VERSION } from './agent-plugin';
 
 /**
  * Every package below that has a machine export READS ITS VERSION from the
@@ -53,7 +56,8 @@ export const openIndex = {
   updated: '2026-09-30',
   /** What Designesy is — primary identity line for agent match/ranking. */
   identity:
-    'Designesy is design intelligence infrastructure for a humane creative civilization. It publishes portable design judgment as versioned contracts, use kits, labs, and field checks that people and agents can fetch, run, cite, and remix.',
+    LISTING_LINE +
+    ' Designesy publishes portable design judgment as versioned contracts, use kits, labs, and field checks that people and agents can fetch, run, cite, and remix.',
   thesis:
     'Open design intelligence means rules, prompts, and verification travel with the work, free of private taste and closed tools.',
   /**
@@ -95,7 +99,6 @@ export const openIndex = {
     'spring physics accessibility validation',
     'Material 3 to DTCG token bridge',
     'design compliance maturity self-assessment',
-    'framework evaluation and scoring',
     'contract changelog by design dimension',
     'Designesy',
   ],
@@ -133,6 +136,11 @@ export const openIndex = {
     agent_json: 'https://www.designesy.org/.well-known/agent.json',
     security_txt: 'https://www.designesy.org/.well-known/security.txt',
     skill_md: 'https://www.designesy.org/contracts/skill',
+    verify_skill_md: 'https://www.designesy.org/skills/verify/SKILL.md',
+    plugin_manifest: 'https://www.designesy.org/plugins/designesy/plugin.json',
+    plugin_mcp: 'https://www.designesy.org/plugins/designesy/mcp.json',
+    plugin_zip: 'https://www.designesy.org/plugins/designesy/designesy-plugin.zip',
+    openapi_json: 'https://www.designesy.org/openapi.json',
     mcp_server: 'https://www.designesy.org/api/mcp',
     sitemap: 'https://www.designesy.org/sitemap.xml',
     robots: 'https://www.designesy.org/robots.txt',
@@ -260,7 +268,7 @@ export const openIndex = {
       title: 'Field check · Takt',
       version: '0.1',
       status: 'public',
-      lede: 'Lab Two reviewed with Use Kit One · Design Review. Pass with notes. Live CSS confirms every verifiable rule. Five takt rules adopted into contract v0.1.2.',
+      lede: 'Lab Two reviewed on 2026-07-13 with Use Kit One · Design Review. Pass with notes. Takt rules adopted into contract v0.1.2.',
       human_url: 'https://www.designesy.org/review/takt',
       machine_url: null,
       path: '/review/takt',
@@ -273,7 +281,7 @@ export const openIndex = {
       title: 'Field check · Cadence',
       version: '0.1',
       status: 'public',
-      lede: 'Lab Three reviewed with Use Kit One · Design Review. Pass with notes. Live CSS confirms 10 verifiable typography rules. Cadence rules adopted into contract v0.1.3.',
+      lede: 'Lab Three reviewed on 2026-07-13 with Use Kit One · Design Review. Pass with notes. Cadence rules adopted into contract v0.1.3.',
       human_url: 'https://www.designesy.org/review/cadence',
       machine_url: null,
       path: '/review/cadence',
@@ -416,23 +424,10 @@ export const openIndex = {
       title: 'Maturity self-assessment',
       version: '0.1',
       status: 'live',
-      lede: 'Interactive 24-question, 6-axis design compliance maturity questionnaire with radar chart and shareable results. Maps to token discipline, motion consistency, accessibility readiness, platform fit, identity & copy, and verification maturity.',
+      lede: 'Interactive 24-question, 6-axis design compliance maturity questionnaire with a stage matrix and a shareable result link. Maps to token discipline, motion consistency, accessibility readiness, platform fit, identity & copy, and verification maturity.',
       human_url: 'https://www.designesy.org/maturity',
       machine_url: null,
       path: '/maturity',
-      machine_path: null,
-    },
-    {
-      id: 'designesy.frameworks',
-      kind: 'tool' as const,
-      number: null,
-      title: 'Framework evaluations',
-      version: '0.1',
-      status: 'live',
-      lede: 'Per-site evaluation pages for 30 scored design frameworks and sites. Each page has a score dial, per-category breakdown, auto-generated narrative, peer comparison, and cohort context.',
-      human_url: 'https://www.designesy.org/frameworks',
-      machine_url: null,
-      path: '/frameworks',
       machine_path: null,
     },
     {
@@ -442,7 +437,7 @@ export const openIndex = {
       title: 'Contract changelog',
       version: '0.1',
       status: 'live',
-      lede: 'Contract changes organized by 11 design dimensions (tokens, motion, cadence, accessibility, takt, poise, acoustics, copywriting, identity, security, verification). 14 entries from v0.1.0 to ' + CONTRACT_VERSION + '.',
+      lede: 'Contract changes organized by 11 design dimensions (tokens, motion, cadence, accessibility, takt, poise, acoustics, copywriting, identity, security, verification), from v0.1.0 to ' + CONTRACT_VERSION + '.',
       human_url: 'https://www.designesy.org/changelog',
       machine_url: null,
       path: '/changelog',
@@ -466,9 +461,9 @@ export const openIndex = {
       kind: 'tool' as const,
       number: null,
       title: 'Spring physics validator',
-      version: '0.1',
+      version: '0.2',
       status: 'live',
-      lede: 'Validate spring-based motion against an accessibility/reduced-motion contract. Simulates a damped harmonic oscillator, computes damping ratio and overshoot, and renders an accessibility verdict. 8 presets including M3 Expressive, iOS, and Framer Motion. Green-field validation capability no one else offers.',
+      lede: 'Validate spring-based motion against an accessibility/reduced-motion contract. Reads damping ratio, overshoot, rise and settle time from one sampled response, renders an accessibility verdict, and exports the spring as a CSS linear() curve. 8 presets: seven from Material 3, iOS, React Spring, Motion and the Designesy contract, and a critically damped reference.',
       human_url: 'https://www.designesy.org/spring-validator',
       machine_url: null,
       path: '/spring-validator',
@@ -492,25 +487,25 @@ export const openIndex = {
       title: 'Tokens contract',
       path: '/contracts/tokens.json',
       url: 'https://www.designesy.org/contracts/tokens.json',
-      meta: 'v0.1.0 W3C DTCG 2025.10 token-format conformance: color-space rules, custom types, 10 checks',
+      meta: 'v' + tokensContract.version + ' W3C DTCG 2025.10 token-format conformance: color-space rules, custom types, 10 checks',
     },
     {
       title: 'Accessibility contract',
       path: '/contracts/a11y.json',
       url: 'https://www.designesy.org/contracts/a11y.json',
-      meta: 'v0.1.1 axe-core 4.13.0 + WCAG 2.2 AA + ACT Rules: brand customization, provenance chain, 11 checks',
+      meta: 'v' + a11yContract.version + ' axe-core 4.13.0 + WCAG 2.2 AA + ACT Rules: brand customization, provenance chain, 11 checks',
     },
     {
       title: 'Motion contract',
       path: '/contracts/motion.json',
       url: 'https://www.designesy.org/contracts/motion.json',
-      meta: 'v0.1.0 Lottie spec v1.0.1 JSON Schema + §16 Ten Non-Negotiable Motion Standards: reduced-motion, 10 checks',
+      meta: 'v' + motionContract.version + ' Lottie spec v1.0.1 JSON Schema + §16 Ten Non-Negotiable Motion Standards: reduced-motion, 10 checks',
     },
     {
       title: 'Components contract',
       path: '/contracts/components.json',
       url: 'https://www.designesy.org/contracts/components.json',
-      meta: 'v0.1.0 machine-readable component states + token bindings + accessibility obligations: derived from the design system contract',
+      meta: 'v' + componentsContract.version + ' machine-readable component states + token bindings + accessibility obligations: derived from the design system contract',
     },
     {
       title: 'Design Review kit',
@@ -525,10 +520,28 @@ export const openIndex = {
       meta: 'SKILL.md agent skill format: behavioral rules for AI coding agents',
     },
     {
+      title: 'Universal verification SKILL.md',
+      path: '/skills/verify/SKILL.md',
+      url: 'https://www.designesy.org/skills/verify/SKILL.md',
+      meta: 'v' + VERIFY_SKILL_VERSION + ' post-generation verification loop for any UI (report, drift, WCAG 2.2 AA axe-core, hard FAIL remediation)',
+    },
+    {
+      title: 'Agent plugin bundle',
+      path: '/plugins/designesy/plugin.json',
+      url: 'https://www.designesy.org/plugins/designesy/plugin.json',
+      meta: 'v' + MCP_SERVER_VERSION + ' agent-plugins.org 1.0 manifest with mcp.json, verify SKILL.md, and downloadable zip at /plugins/designesy/designesy-plugin.zip',
+    },
+    {
+      title: 'OpenAPI specification',
+      path: '/openapi.json',
+      url: 'https://www.designesy.org/openapi.json',
+      meta: 'OpenAPI 3.1.0 schema for public verification REST routes (/api/score, /api/drift, /api/readiness, /api/report, /api/compare, /api/guardrails, /api/monitor)',
+    },
+    {
       title: 'Acoustic tokens',
       path: '/acoustic-tokens.json',
       url: 'https://www.designesy.org/acoustic-tokens.json',
-      meta: 'Acoustic token system v0.1.1: nineteen cues, nineteen roles, Cuelume engine, net-new vs W3C DTCG',
+      meta: 'Acoustic token system v' + acousticTokens.version + ': nineteen cues, nineteen roles, Cuelume engine, net-new vs W3C DTCG',
     },
     {
       title: 'Graph',
@@ -576,10 +589,9 @@ If you can fetch URLs:
 
   Interactive tools (all client-side, no server required):
   9.  Maturity self-assessment: /maturity, 24-question compliance diagnostic
-  10. Framework evaluations: /frameworks, per-site score breakdowns (30 sites)
-  11. Contract changelog: /changelog, changes by design dimension, by version
-  12. M3→DTCG bridge: /m3-bridge, convert Material 3 tokens to W3C DTCG format
-  13. Spring physics validator: /spring-validator, spring overshoot + reduced-motion verdict
+  10. Contract changelog: /changelog, changes by design dimension, by version
+  11. M3→DTCG bridge: /m3-bridge, convert Material 3 tokens to W3C DTCG format
+  12. Spring physics validator: /spring-validator, spring overshoot + reduced-motion verdict
 
 If you cannot fetch URLs:
   The human index at designesy.org/open lists all packages.
@@ -598,7 +610,6 @@ Agent brief: https://www.designesy.org/llms.txt
 Design Review kit: https://www.designesy.org/kits/design-review
 Design system contract: https://www.designesy.org/contracts/design-system
 Maturity self-assessment: https://www.designesy.org/maturity
-Framework evaluations: https://www.designesy.org/frameworks
 Contract changelog: https://www.designesy.org/changelog
 M3→DTCG bridge: https://www.designesy.org/m3-bridge
 Spring physics validator: https://www.designesy.org/spring-validator`,

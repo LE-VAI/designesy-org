@@ -1,6 +1,6 @@
 # @designesy/score
 
-Standalone 42-check design-contract scoring engine. Fetches a URL, extracts CSS + `:root` tokens, runs all checks locally, with **no server required**. Zero dependencies.
+Design quality gate for AI-generated UI: score any URL on 45 deterministic checks, A–F grade. This is the standalone engine: it fetches a URL, extracts CSS + `:root` tokens, and runs every check that needs no browser locally, with **no Designesy server required**; the browser checks return MANUAL. No required dependencies.
 
 ## Install
 
@@ -54,14 +54,14 @@ console.log(result.fail);    // 3
 console.log(result.checks);  // [{ id: 'v01', status: 'PASS', detail: '...' }, ...]
 ```
 
-## The 42 checks
+## The 45 checks
 
 | Category | Checks | Weight |
 |---|---|---|
 | cadence | v14, v15, v16, v17, v18, v19, v20, v26, v28, x01, x02, x03 | 18 |
-| accessibility | v06, v22, v24, v25, v27, v35 | 15 |
+| accessibility | v06, v22, v24, v25, v27, v35, v44 | 15 |
 | semantic | v42, v43 | 12 |
-| motion | v05, v11, v12, v23 | 10 |
+| motion | v05, v11, v12, v23, v45 | 10 |
 | tokens | v01, v29 | 9 |
 | takt | v10, v13 | 8 |
 | copywriting | v38, v39, v40, v41 | 8 |
@@ -85,26 +85,30 @@ Plus 12 anti-slop deductions (S1 to S12) and 7 originality lifts (O1 to O7).
 
 ## Scope system
 
-- **contract** (default for designesy.org): All 42 checks active. Absence = WARN/FAIL.
+- **contract** (default for designesy.org): All 45 checks active. Absence = WARN/FAIL.
 - **universal** (default for external sites): Optional features SKIP on absence instead of penalizing.
 
 Auto-detect: `designesy.org` → contract, everything else → universal.
 
-## Zero dependencies
+## Dependencies
 
-Uses only Node.js built-ins:
+The engine uses only Node.js built-ins:
 - `node:https` for URL fetching (avoids the Windows libuv/undici crash)
 - `node:dns` for SSRF guard (DNS resolution validation)
-- No `ipaddr.js`, no `undici`, no `fetch()`, no external packages
+- No `ipaddr.js`, no `undici`, no `fetch()`
+
+One optional dependency: Google's [`@google/design.md`](https://github.com/google-labs-code/design.md) linter (Apache-2.0), the version the hosted engine runs. v37 uses it to lint a site's `/DESIGN.md`. npm installs it by default, `npx` included. Installed without it (`npm install --omit=optional`), v37 reports MANUAL (not run, weight 0) for a site that serves a DESIGN.md, and every other check is unchanged.
 
 ## SSRF guard
 
 Built-in SSRF protection rejects:
-- Private IP ranges (10.x, 127.x, 169.254.x, 172.16-31.x, 192.168.x)
-- Cloud metadata endpoints (169.254.169.254)
-- All IPv6 addresses
+- An address in a range that is not public, as a URL's IPv4 host and as any address, IPv4 or IPv6, that the engine's own lookup gets for a host name: every range ipaddr.js 2.5.0 names (private, loopback, link-local, carrier-grade NAT, the reserved and documentation ranges, multicast, unique local and the rest), and ::/96. The engine holds its own copy of the ranges and does not load ipaddr.js.
+- An IPv4-mapped IPv6 address that the engine's own lookup gets, whatever IPv4 address it holds
+- All IPv6 addresses as a URL host
 - Encoded IP bypasses (decimal, octal, hex)
 - Redirect chains to internal addresses
+
+The engine connects directly to each site and ignores proxy settings in the environment (`HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY`, `NO_PROXY`, `NODE_USE_ENV_PROXY=1`, `--use-env-proxy`) and a proxy set on `https.globalAgent`, so the check applies to every request: the page and its other candidate URLs, each redirect, each stylesheet and `/DESIGN.md`. On a network that allows traffic out only through a proxy, the engine cannot reach sites, and each page is reported unreachable (`unreachableReason: 'network'`), so the engine cannot score pages on such a network. Other settings given to `https.globalAgent`, such as a CA, do not apply to the engine's requests; `NODE_EXTRA_CA_CERTS` does. The engine makes its agent when it loads, so an `Agent` class put in place of `node:https`'s after that is not used. Code in the same process that replaces `node:https`'s request functions, or its `Agent` class before the engine loads, is outside this.
 
 ## License
 

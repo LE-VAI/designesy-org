@@ -1,6 +1,6 @@
 // /benchmarks: designesy beside hallmark and slop-eval, the two closest tools,
 // and the wider field. Everything about designesy is read from the engine
-// registry and the leaderboard data; everything about the other tools is the
+// registry and its own seed row; everything about the other tools is the
 // research of 2026-08-01, dated where it is shown.
 
 import type { Metadata } from 'next';
@@ -14,10 +14,10 @@ import { Footer } from '../lib/footer';
 import { pageMeta } from '../lib/site-meta';
 import { ENGINE_CHECK_COUNT } from '../hero-stats';
 import { AgentActions } from '../lib/agent-actions';
-import { CATEGORY_WEIGHTS, CHECKS as REGISTRY, ENGINE_MANUAL_CHECK_COUNT, ENGINE_VERSION } from '../lib/check-definitions';
+import { CATEGORY_WEIGHTS, CHECKS as REGISTRY, ENGINE_MANUAL_CHECK_COUNT } from '../lib/check-definitions';
 import { EngineHead, EngineNext } from '../lib/engine/engine-page';
 import { display } from '../lib/engine/types';
-import { byUrl, SELF_URL, SCORES_DATE, fmt, toneOf } from '../lib/data/cohort';
+import { byUrl, SELF_URL, SCORES_DATE, SCORES_ENGINE_VERSION, fmt } from '../lib/data/cohort';
 import { DataTable } from '../lib/data/figure';
 import { unbroken } from '../lib/data/unbroken';
 
@@ -75,15 +75,15 @@ const DESIGNESY_ONLY = [
   { id: 'v18', what: 'text-wrap: balance and pretty both present' },
   { id: 'v19', what: 'tabular-nums in 8 places or more' },
   { id: 'v20', what: '::selection styled in the brand accent' },
-  { id: 'v21', what: 'Core Web Vitals (LCP under 2.5s, INP under 200ms, CLS under 0.1)' },
+  { id: 'v21', what: 'Core Web Vitals (LCP 2.5s or less, INP 200ms or less, CLS 0.1 or less), measured by the full audit in a browser; the static score marks it manual' },
   { id: 'v23', what: 'Duration tokens, --duration-quick to --duration-slow' },
   { id: 'x01, x02, x03', what: 'font-synthesis, text-underline-position and skip-ink' },
   { id: 'v27', what: 'Input font size of 16px or more (no iOS zoom)' },
   { id: 'v29', what: 'Token layers, primitive to semantic to component (DSAF A1.1)' },
-  { id: 'v34', what: 'AI-disclosure readiness (EU AI Act, Article 50, in force from 2026-08-02)' },
+  { id: 'v34', what: 'AI-disclosure readiness (EU AI Act Article 50, which applies from 2 August 2026)' },
   { id: 'v35', what: 'Forced-colors readiness' },
   { id: 'v36', what: 'Unicode security: UTS #39 confusables in token names and CSS' },
-  { id: 'v37', what: 'DESIGN.md spec layer (Google @google/design.md lint)' },
+  { id: 'v37', what: 'DESIGN.md spec layer (DESIGN.md format lint)' },
 ];
 
 // The longest id run, in characters: the id column's width (data.css).
@@ -118,7 +118,7 @@ const COMPARE = [2, 4, 3, 3];
 const DESCRIBE = [2, 4, 6];
 
 const SOURCES = [
-  { what: 'designesy score', where: `the weekly leaderboard run of ${SCORES_DATE}, engine ${ENGINE_VERSION}` },
+  { what: 'designesy score', where: `designesy.org's own score, measured ${SCORES_DATE}, engine ${SCORES_ENGINE_VERSION}` },
   { what: 'hallmark, 57 gates', where: 'github.com/Nutlope/hallmark, skills/hallmark/references/slop-test.md' },
   { what: 'slop-eval, 108 tells', where: 'github.com/fabricioctelles/skills, skills/slop-eval/references/tells.md' },
   { what: 'slop-eval scoring', where: 'github.com/fabricioctelles/skills, skills/slop-eval/SKILL.md' },
@@ -163,8 +163,8 @@ export default function BenchmarksPage() {
           </div>
           <p className="dx-lead dx-after">
             A full pipeline can use all three: hallmark while a design is generated, slop-eval to score what exists, designesy to
-            verify the result against the contract. Of the three, only designesy scores a URL through an API, which is what CI,
-            leaderboards and automated pipelines call.
+            verify the result against the contract. Of the three, only designesy scores a URL through an API, which is what CI
+            and automated pipelines call.
           </p>
         </section>
 
@@ -238,7 +238,7 @@ export default function BenchmarksPage() {
                 On designesy.org itself
               </h2>
               <p className="eg-section-sub">
-                weekly run of <span className="dx-nowrap">{SCORES_DATE}</span>
+                measured <span className="dx-nowrap">{SCORES_DATE}</span>
               </p>
             </div>
           </div>
@@ -253,7 +253,7 @@ export default function BenchmarksPage() {
                   'designesy',
                   SELF ? (
                     <span key="s" className="dx-rank-sg">
-                      <span className="dx-grade" data-tone={toneOf(SELF.grade)}>
+                      <span className="dx-grade" data-grade={SELF.grade.toLowerCase()}>
                         {SELF.grade}
                       </span>
                       <span className="dx-num">{fmt(SELF.score)}</span>
@@ -314,9 +314,9 @@ export default function BenchmarksPage() {
 
         <EngineNext
           items={[
+            { title: 'Slop Off 115-page audit', desc: `Juice-1, Astra, Opus, Gemini, and Muse scored on ${ENGINE_CHECK_COUNT} contract checks, Drift, and WCAG 2.2 AA.`, route: '/benchmarks/slop-off' },
             { title: 'The methodology', desc: 'Every designesy check, its weight and how it is decided.', route: '/methodology' },
-            { title: 'The leaderboard', desc: 'The same engine on 30 sites, re-scored weekly.', route: '/leaderboard' },
-            { title: 'The contract', desc: 'The versioned design contract every check reads.', route: '/contracts/design-system' },
+            { title: 'Score a site', desc: 'The same engine on any URL, on demand.', route: '/score' },
           ]}
         />
       </main>

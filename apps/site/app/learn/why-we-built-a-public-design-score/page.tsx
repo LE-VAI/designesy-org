@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import '../learn.css';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { CheckGrid } from '../../lib/check-grid';
@@ -49,7 +50,7 @@ export default function WhyPublicScorePage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
+      <main id="main-content" data-pagefind-body className="surface-page learn-article">
         <section className="surface-header fade-up">
           <p className="surface-eyebrow" data-scramble>Learn · Position</p>
           <h1 className="surface-title" data-scramble>Why a public score</h1>
@@ -84,7 +85,7 @@ export default function WhyPublicScorePage() {
           <h2 className="doctrine-heading">What it costs</h2>
           <div className="doctrine-cols">
             <div>
-              <h3 style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.75rem' }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.75rem' }}>
                 We give up
               </h3>
               <CheckGrid items={checkItemsFromStrings([
@@ -94,7 +95,7 @@ export default function WhyPublicScorePage() {
               ], { avoid: true })} />
             </div>
             <div>
-              <h3 style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.75rem' }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.75rem' }}>
                 We get
               </h3>
               <CheckGrid items={checkItemsFromStrings([

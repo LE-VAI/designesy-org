@@ -95,7 +95,6 @@ export default function KitsPage() {
 
       <main id="main-content" data-pagefind-body className="surface-page">
         <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Use lane</p>
           <h1 className="surface-title" data-scramble>Kits</h1>
           <p className="surface-lede">
             Portable instruction packages for people and agents.
@@ -171,9 +170,9 @@ export default function KitsPage() {
           </Link>
           <p className="surface-note" style={{ marginTop: '1.25rem' }}>
             One live kit is intentional. Machine export lives at{' '}
-            <Link href="/kits/design-review.json" data-cuelume-hover="tick">
+            <a href="/kits/design-review.json" data-cuelume-hover="tick">
               /kits/design-review.json
-            </Link>
+            </a>
             . The lane stays empty until the next package earns full anatomy.
           </p>
         </section>

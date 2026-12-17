@@ -9,14 +9,16 @@ import { CheckGrid } from '../lib/check-grid';
 import { checkItemsFromStrings } from '../lib/check-items';
 import { LottieHint } from '../lib/lottie-hint';
 import { ReadingProgress } from '../lib/reading-progress';
-import { pageMeta } from '../lib/site-meta';
+import { pageMeta, LISTING_LINE } from '../lib/site-meta';
 import { CONTRACT_VERSION } from '../lib/design-system-contract';
 import selfReportRaw from './self-report.json';
+import { fmtScore } from '../score/verdict';
 
-// Self-report receipt data — regenerated weekly from the live engines by
-// scripts/rescore-leaderboard.mjs. Imported (not fetched) so this page stays
-// static: no runtime request, and it cannot disagree with the engines any
-// more than one week, which is the cadence the engines themselves re-run on.
+// Self-report receipt data — regenerated from the live engines by
+// scripts/rescore-leaderboard.mjs whenever that re-score is run by hand (its
+// schedule was removed by the owner's decision of 2026-10-23). Imported (not
+// fetched) so this page stays static: no runtime request. The receipt prints
+// generatedAt in its first sentence, so a reader can see its age.
 type EngineReading = {
   score: number;
   grade: string;
@@ -114,8 +116,8 @@ const LAYERS = [
     num: '07',
     name: 'Graph',
     desc: 'living knowledge tree with provenance',
-    access: 'Internal',
-    where: 'not published as a public browser',
+    access: 'Public',
+    where: '/graph and its machine export /graph.json',
   },
   {
     num: '08',
@@ -231,12 +233,9 @@ export default function DocsPage() {
         <section className="surface-header fade-up">
           <p className="surface-eyebrow" data-scramble>Context surface</p>
           <h1 className="surface-title" data-scramble>Docs</h1>
-          <p className="surface-lede">
-            Designesy is design intelligence infrastructure for a humane creative
-            civilization.
-          </p>
+          <p className="surface-lede">{LISTING_LINE}</p>
           <p className="surface-note">
-            It turns sources into principles, principles into contracts,
+            Designesy turns sources into principles, principles into contracts,
             contracts into tools, and tools into better designed work. This is
             the public orientation layer: selected doctrine, language, and
             context for anyone who wants to understand what Designesy is and how
@@ -387,7 +386,7 @@ export default function DocsPage() {
           </div>
           <div className="doctrine-cols">
             <div>
-              <h3 style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.75rem' }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.75rem' }}>
                 What to imply
               </h3>
               <CheckGrid items={checkItemsFromStrings([
@@ -400,7 +399,7 @@ export default function DocsPage() {
                 ])} />
             </div>
             <div>
-              <h3 style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.75rem' }}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.75rem' }}>
                 What to avoid
               </h3>
               <CheckGrid items={checkItemsFromStrings([
@@ -441,7 +440,7 @@ export default function DocsPage() {
               next rule; between the sections it hung 95px down with its
               bottom edge on the next section's border-top. */}
           <div className="status-note">
-            Designesy is a live operating model. Graph and logs remain internal by
+            Designesy is a live operating model. Logs remain internal by
             design. What is public here (principles, architecture, voice,
             contracts, labs, kits, and review) is the real system.
           </div>
@@ -452,8 +451,8 @@ export default function DocsPage() {
           <div className="definition">
             <p className="definition-label">Honest reading of /report?url=designesy.org</p>
             {/* Every figure below is READ from self-report.json, which the
-                weekly rescore-leaderboard workflow regenerates from the live
-                engines (scripts/rescore-leaderboard.mjs). These were literal
+                rescore-leaderboard workflow, run by hand, regenerates from the
+                live engines (scripts/rescore-leaderboard.mjs). These were literal
                 strings until 2026-09-23, when this section was found claiming
                 drift 92/A and readiness 80/B against live values of 96/A and
                 90/A — a receipt, on a site whose thesis is receipts, that had
@@ -464,37 +463,33 @@ export default function DocsPage() {
             {hasReceipt && selfReport && scoreEngine && driftEngine && readinessEngine ? (
               <>
                 <p>
-                  The composite grade is{' '}
-                  <strong>
-                    {compositeGrade} ({selfReport.composite}/100)
+                  The combined score, measured {selfReport.generatedAt}, is <strong>
+                    {compositeGrade} ({fmtScore(selfReport.composite as number)} /100)
                   </strong>
                   , a weighted synthesis of the design-score engine (
                   {scoreEngine.score}/100, {scoreEngine.grade}), the drift engine
                   ({driftEngine.score}/100, {driftEngine.grade}), and
-                  AI-readiness ({readinessEngine.score}/100,{' '}
-                  {readinessEngine.grade}). Of the {driftEngine.checks} drift
-                  checks, {driftEngine.pass} PASS, {driftEngine.fail} FAIL, and{' '}
-                  {driftEngine.warn} WARN.
+                  AI-readiness ({readinessEngine.score}/100, {readinessEngine.grade}). Of
+                  the {driftEngine.checks} drift checks, {driftEngine.pass} PASS, {driftEngine.fail} FAIL,
+                  and {driftEngine.warn} WARN.
                   {driftNotes.length > 0 ? ' The non-PASS entries are:' : ''}
                 </p>
                 {driftNotes.map((n) => (
                   <p key={n.id} style={{ marginTop: '0.75rem' }}>
-                    <strong>{n.id} ({n.status}):</strong> {n.detail}.
+                    <strong>{n.id} ({n.status}):</strong>{` ${n.detail}.`}
                   </p>
                 ))}
                 <p style={{ marginTop: '0.75rem' }}>
-                  The {driftEngine.pass} PASSes are the substance:{' '}
-                  {selfReport.tokenCount ?? 'the'} custom properties registered
-                  at :root resolve end to end, spacing clusters on a small set of
+                  The {driftEngine.pass} PASSes are the substance: {selfReport.tokenCount ?? 'the'} custom
+                  properties registered at :root resolve end to end, spacing clusters on a small set of
                   values, and z-index stays within 0 to 200. The drift engine grew
                   up alongside the site; where it counts aggressively, this
                   section says so rather than smoothing it over.
                 </p>
                 {readinessNotes.length > 0 && (
                   <p style={{ marginTop: '0.75rem' }}>
-                    AI-readiness shows {readinessEngine.pass} PASS and{' '}
-                    {readinessEngine.warn} WARN:{' '}
-                    {readinessNotes.map((n) => `${n.id} (${n.detail})`).join('; ')}.
+                    AI-readiness shows {readinessEngine.pass} PASS and {readinessEngine.warn} WARN:
+                    {` ${readinessNotes.map((n) => `${n.id} (${n.detail})`).join('; ')}.`}
                   </p>
                 )}
               </>
@@ -502,7 +497,7 @@ export default function DocsPage() {
               <p>
                 This section reads its figures from a generated file. The file
                 is absent, so no numbers are asserted here; run the live
-                composite report below for current values.
+                report below for its combined score.
               </p>
             )}
           </div>
@@ -514,7 +509,7 @@ export default function DocsPage() {
                 data-cuelume-hover="tick"
                 data-cuelume-press
               >
-                Run the live composite report
+                Run the live report
               </Link>
               {' '}or read the{' '}
               <Link

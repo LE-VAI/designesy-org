@@ -40,8 +40,54 @@ const OUT = join(HERE, '..', 'corpus.json');
  * -two-hop-chain), which pin the resolver defect that silently DROPPED every
  * aliased font declaration and PASSED pages whose typefaces were all reached
  * through tokens.
+ *
+ * 1.2.0 (2026-10-08): engine 1.1.0 fixtures. v05 opt-in motion gated behind
+ * prefers-reduced-motion: no-preference (PASS) and an empty no-preference block
+ * (WARN); v27 on pages with no field, a hidden field only, and a text field
+ * (SKIP, SKIP, WARN); v14 and v18 absent under each scope (SKIP universal, WARN
+ * contract).
+ *
+ * 1.3.0 (2026-10-09): engine 1.2.0 fixtures. v44 (status hue as text FAIL at
+ * 3.51:1, the ink mix PASS at 5.76:1, a failing prefers-color-scheme dark
+ * block, large text at 3:1) and v45 (a paused opacity-0 entrance FAIL, the
+ * negative-delay override PASS, no pause scope SKIP).
+ *
+ * Engine 1.3.0 (2026-10-11) adds no fixture, so the corpus version stands;
+ * four observed scores move under the no-A-with-a-FAIL rule and the v44
+ * ceiling (broken-transition-all and broken-input-zoom 94.4 A to 89.9 B,
+ * broken-status-hue-as-text 69.4 to 65, broken-status-hue-dark-scheme 70 C
+ * to 65 D). No pinned verdict changes.
+ *
+ * Engine 1.3.1 (2026-10-12) adds no fixture either, and no fixture's verdict,
+ * detail or score moves under it (v26, v27, v38 and v43 accuracy fixes).
+ *
+ * 1.4.0 (2026-10-13): engine 1.4.0 fixtures. v46 (type sizes from the scale):
+ * broken-type-off-scale WARN (an 11px badge under the 12.8px floor, a 15px
+ * paragraph between steps) and good-type-on-scale-fluid PASS (token sizes, an
+ * on-step literal and a deliberate fluid clamp() title).
+ *
+ * Engine 1.4.1 (2026-10-13) adds no fixture, so the corpus version stands
+ * (v27 scope fix and the v37 name; see the CHANGELOG entry).
+ *
+ * Engine 1.5.0 (2026-10-14) adds own-contract mode, which these fixtures do
+ * not exercise (they send no contract); no fixture's verdict, detail or score
+ * moves, so the corpus version stands.
+ *
+ * Engine 1.5.1 (2026-10-15) changes how the patterns run and leaves what they
+ * find as it was; no fixture's verdict, detail or score moves, so the corpus
+ * version stands.
+ *
+ * Engine 1.5.2 (2026-10-15) adds no fixture either: v46 reads the font
+ * shorthand, pinned in test/engine-1-5-2.test.mjs, and no fixture uses the
+ * shorthand under a type scale, so no verdict, detail or score moves.
+ *
+ * Engine 1.5.3 (2026-10-17) changed the site's own-contract f14 only, which
+ * this package engine does not run, so the corpus stayed at 1.5.2. Engine
+ * 1.5.4 (2026-10-24) changes the fetch layer (the href base, content decoding
+ * and href-first links), pinned in test/engine-1-5-4.test.mjs; the corpus is
+ * scored from parts and never fetches, so no verdict, detail or score moves.
  */
-const CORPUS_VERSION = '1.1.0';
+const CORPUS_VERSION = '1.4.0';
 
 /**
  * Engine version. Read from the server constant when reachable; the package
@@ -49,7 +95,7 @@ const CORPUS_VERSION = '1.1.0';
  * against the fixtures' observed behavior. Kept explicit rather than omitted:
  * an unpinned version would make the artifact unattributable.
  */
-const ENGINE_VERSION = '1.0.0';
+const ENGINE_VERSION = '1.5.4';
 
 async function build() {
   const rows = await runCorpus();

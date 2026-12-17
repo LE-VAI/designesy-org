@@ -5,11 +5,13 @@
 // value-changed, scale-stop-changed, contrast-drift, structure-delta,
 // and score-delta (runs /score on both).
 //
-// Contract: /contracts/compare.json (designesy.compare v0.1.0)
+// Contract: /contracts/compare.json (designesy.compare; the version is lib/compare-contract's)
 
 import { NextResponse } from 'next/server';
 import { unstable_cache } from 'next/cache';
-import { normalizeInputUrl, isValidUrl, safeFetch } from '../../lib/url-guard';
+import { normalizeInputUrl, isValidUrl } from '../../lib/url-guard';
+import { fetchPageResilient } from '../../lib/page-fetch';
+import { clientKey } from '../../lib/rate-limit';
 
 // ── URL utilities (inlined — do not import from a route file) ─────────────────
 
@@ -37,84 +39,7 @@ function rateLimited(ip: string): boolean {
   return false;
 }
 
-// ── Fetching (mirrors drift/monitor routes) ──────────────────────────────────
-
-const BROWSER_HEADERS: Record<string, string> = {
-  'User-Agent':
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-  'Accept-Language': 'en-US,en;q=0.9',
-  'Sec-Ch-Ua': '"Chromium";v="124", "Google Chrome";v="124"',
-  'Sec-Ch-Ua-Mobile': '?0',
-  'Sec-Ch-Ua-Platform': '"Windows"',
-  'Sec-Fetch-Dest': 'document',
-  'Sec-Fetch-Mode': 'navigate',
-  'Sec-Fetch-Site': 'none',
-};
-
-function extractCssLinks(html: string, baseUrl: string): string[] {
-  const links: string[] = [];
-  const styleRe = /<style[^>]*>([\s\S]*?)<\/style>/gi;
-  let m;
-  while ((m = styleRe.exec(html)) !== null) {
-    links.push(m[1]);
-  }
-  const linkRe = /<link[^>]*rel=["']?stylesheet["']?[^>]*href=["']([^"']+)["']/gi;
-  while ((m = linkRe.exec(html)) !== null) {
-    try {
-      links.push(new URL(m[1], baseUrl).href);
-    } catch {
-      // ignore malformed
-    }
-  }
-  return links;
-}
-
-async function fetchText(url: string): Promise<string> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-  try {
-    const resp = await safeFetch(url, {
-      headers: BROWSER_HEADERS,
-      signal: controller.signal,
-    });
-    if (!resp.ok) return '';
-    return await resp.text();
-  } catch {
-    return '';
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-async function fetchPageResilient(targetUrl: string): Promise<{ html: string; css: string }> {
-  let html = '';
-  try {
-    const parsed = new URL(targetUrl);
-    const candidates = [
-      targetUrl,
-      !parsed.hostname.startsWith('www.') ? `https://www.${parsed.hostname}${parsed.pathname}` : '',
-    ].filter(Boolean);
-    for (const c of candidates) {
-      html = await fetchText(c);
-      if (html && html.length > 50) break;
-    }
-  } catch {
-    // fall through
-  }
-  if (!html) return { html: '', css: '' };
-  const parts = extractCssLinks(html, targetUrl);
-  const cssParts: string[] = [];
-  for (const part of parts) {
-    if (part.startsWith('http')) {
-      const ext = await fetchText(part);
-      if (ext) cssParts.push(ext);
-    } else {
-      cssParts.push(part);
-    }
-  }
-  return { html, css: cssParts.join('\n') };
-}
+// ── Fetching: app/lib/page-fetch.ts, shared by drift, guardrails, monitor and compare ──
 
 // ── Token extraction ─────────────────────────────────────────────────────────
 
@@ -295,6 +220,11 @@ type CompareResponse = {
 };
 
 // ── Diff computation ─────────────────────────────────────────────────────────
+
+/** Two decimal places: how this engine reports every number it computes. */
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
 
 function computeGrade(score: number): string {
   if (score >= 90) return 'A';
@@ -510,9 +440,9 @@ async function scoreCompareUncached(urlA: string, urlB: string): Promise<Compare
         token: entry.token,
         valueA: entry.valueA || '',
         valueB: entry.valueB || '',
-        contrastA: Math.round(cA * 100) / 100,
-        contrastB: Math.round(cB * 100) / 100,
-        drift: Math.round((cB - cA) * 100) / 100,
+        contrastA: round2(cA),
+        contrastB: round2(cB),
+        drift: round2(cB - cA),
       });
     }
   }
@@ -546,17 +476,23 @@ async function scoreCompareUncached(urlA: string, urlB: string): Promise<Compare
     const scoreA = await scoreAResp.json();
     const scoreB = await scoreBResp.json();
     if (scoreA.ok && scoreB.ok) {
+      // Rounded like every other computed number here (round2): a raw float
+      // difference printed as 15.400000000000006 for scores of 100 and 84.6.
+      const a = round2(scoreA.score);
+      const b = round2(scoreB.score);
+      const delta = round2(a - b);
       scoreDelta = {
-        scoreA: scoreA.score,
-        scoreB: scoreB.score,
-        delta: scoreA.score - scoreB.score,
+        scoreA: a,
+        scoreB: b,
+        delta,
         gradeA: scoreA.grade,
         gradeB: scoreB.grade,
       };
-      if (scoreA.score < 50 || scoreB.score < 50) {
-        checks.push({ id: 'c08', item: 'Score delta', status: 'WARN', detail: `Score delta computed (A: ${scoreA.grade}/${scoreA.score}, B: ${scoreB.grade}/${scoreB.score}, Δ${scoreA.score - scoreB.score > 0 ? '+' : ''}${scoreA.score - scoreB.score}): one or both scores are low` });
+      const summary = `A: ${scoreA.grade}/${a}, B: ${scoreB.grade}/${b}, Δ${delta > 0 ? '+' : ''}${delta}`;
+      if (a < 50 || b < 50) {
+        checks.push({ id: 'c08', item: 'Score delta', status: 'WARN', detail: `Score delta computed (${summary}): one or both scores are low` });
       } else {
-        checks.push({ id: 'c08', item: 'Score delta', status: 'PASS', detail: `Score delta computed (A: ${scoreA.grade}/${scoreA.score}, B: ${scoreB.grade}/${scoreB.score}, Δ${scoreA.score - scoreB.score > 0 ? '+' : ''}${scoreA.score - scoreB.score})` });
+        checks.push({ id: 'c08', item: 'Score delta', status: 'PASS', detail: `Score delta computed (${summary})` });
       }
     } else {
       checks.push({ id: 'c08', item: 'Score delta', status: 'FAIL', detail: 'Could not run /score on one or both URLs' });
@@ -600,7 +536,15 @@ async function scoreCompareUncached(urlA: string, urlB: string): Promise<Compare
 
 const COMPARE_TTL = 60 * 60 * 24; // 24h
 
-const scoreCompare = unstable_cache(scoreCompareUncached, ['designesy-compare'], {
+// The key part request-body-deadline keeps out every result cached before
+// the URL guard stopped ending a read given a deadline early and page-fetch
+// bounded a page's stylesheets to 20 s in all. Before, a page or stylesheet
+// whose server was quiet for between Node's idle timeout (5 s, or as little
+// as 1 s on a kept-alive connection) and its 8 s deadline was not read, and
+// a page's stylesheets were read however long they took. The cached
+// function is unchanged by that work, so its source, which Next.js 16.4.2
+// puts in the key, does not keep such a result out.
+const scoreCompare = unstable_cache(scoreCompareUncached, ['designesy-compare', 'request-body-deadline'], {
   revalidate: COMPARE_TTL,
   tags: ['compare'],
 });
@@ -608,8 +552,8 @@ const scoreCompare = unstable_cache(scoreCompareUncached, ['designesy-compare'],
 // ── POST handler ─────────────────────────────────────────────────────────────
 
 export async function POST(request: Request) {
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-  if (rateLimited(ip)) {
+  const caller = await clientKey(request.headers);
+  if (rateLimited(caller)) {
     return NextResponse.json(
       { ok: false, error: 'Rate limit exceeded. Maximum 30 compare scans per hour.' },
       { status: 429, headers: { 'Cache-Control': 'no-store' } },

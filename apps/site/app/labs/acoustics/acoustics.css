@@ -3,19 +3,22 @@
    this to the /labs/acoustics route only. */
 
 /* --- Sound preference row ---
-   The switch and its note on two columns, so the note hangs on its own
-   column instead of wrapping back under the switch on a phone. */
+   The switch and its note share a row while the note's longest word fits
+   beside the switch, and the note hangs on its own column there. When it
+   does not fit (a 320px phone, or larger text), the note takes the next
+   row at full width. */
 .cue-pref {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  column-gap: var(--space-16);
+  gap: var(--space-8) var(--space-16);
   margin-bottom: var(--space-24);
 }
 
 .cue-pref-note {
-  font-size: 0.85rem;
-  line-height: 1.5;
+  flex: 1 1 min-content;
+  font-size: var(--text-body);
+  line-height: var(--leading-prose);
   color: var(--muted);
 }
 
@@ -87,7 +90,7 @@
 }
 
 .cue-rack-title {
-  font: 600 0.78rem/1 var(--sans);
+  font: 600 var(--text-label)/1 var(--sans);
   color: var(--ink);
 }
 
@@ -101,7 +104,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
-  font: 500 0.72rem/1 var(--mono);
+  font: 500 var(--text-label)/1 var(--mono);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -208,7 +211,7 @@ html[data-audio="on"] .cue-rack-off {
 }
 
 .cue-cell-num {
-  font-size: 0.65rem;
+  font-size: var(--text-label);
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -216,21 +219,21 @@ html[data-audio="on"] .cue-rack-off {
 }
 
 .cue-cell-token {
-  font-size: 0.8rem;
+  font-size: var(--text-label);
   color: var(--signal-text);
   font-family: var(--mono);
 }
 
 .cue-cell-cue {
-  font-size: 0.88rem;
+  font-size: var(--text-body);
   font-weight: 700;
   color: var(--ink);
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 
 .cue-cell-role {
-  font-size: 0.72rem;
-  line-height: 1.4;
+  font-size: var(--text-label);
+  line-height: var(--leading-lede);
   color: var(--muted);
 }
 

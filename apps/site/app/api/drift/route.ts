@@ -7,11 +7,13 @@
 //
 // All 12 checks are static CSS/HTML analysis — no browser needed.
 //
-// Contract: /contracts/drift.json (designesy.drift v0.1.0)
+// Contract: /contracts/drift.json (designesy.drift; the version is lib/drift-contract's)
 
 import { NextResponse } from 'next/server';
 import { unstable_cache } from 'next/cache';
-import { normalizeInputUrl, isValidUrl, safeFetch } from '../../lib/url-guard';
+import { normalizeInputUrl, isValidUrl } from '../../lib/url-guard';
+import { fetchPageResilient } from '../../lib/page-fetch';
+import { clientKey } from '../../lib/rate-limit';
 
 // ── URL utilities (shared hardened guard — see app/lib/url-guard.ts) ──────────
 // Imported above. Closes IPv6 loopback/link-local/ULA, cloud metadata
@@ -92,84 +94,7 @@ function rateLimited(ip: string): boolean {
   return false;
 }
 
-// ── Fetching (mirrors score route) ─────────────────────────────────────────────
-
-const BROWSER_HEADERS: Record<string, string> = {
-  'User-Agent':
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-  Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-  'Accept-Language': 'en-US,en;q=0.9',
-  'Sec-Ch-Ua': '"Chromium";v="124", "Google Chrome";v="124"',
-  'Sec-Ch-Ua-Mobile': '?0',
-  'Sec-Ch-Ua-Platform': '"Windows"',
-  'Sec-Fetch-Dest': 'document',
-  'Sec-Fetch-Mode': 'navigate',
-  'Sec-Fetch-Site': 'none',
-};
-
-function extractCssLinks(html: string, baseUrl: string): string[] {
-  const links: string[] = [];
-  const styleRe = /<style[^>]*>([\s\S]*?)<\/style>/gi;
-  let m;
-  while ((m = styleRe.exec(html)) !== null) {
-    links.push(m[1]);
-  }
-  const linkRe = /<link[^>]*rel=["']?stylesheet["']?[^>]*href=["']([^"']+)["']/gi;
-  while ((m = linkRe.exec(html)) !== null) {
-    try {
-      links.push(new URL(m[1], baseUrl).href);
-    } catch {
-      // ignore malformed
-    }
-  }
-  return links;
-}
-
-async function fetchText(url: string): Promise<string> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-  try {
-    const resp = await safeFetch(url, {
-      headers: BROWSER_HEADERS,
-      signal: controller.signal,
-    });
-    if (!resp.ok) return '';
-    return await resp.text();
-  } catch {
-    return '';
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-async function fetchPageResilient(targetUrl: string): Promise<{ html: string; css: string }> {
-  let html = '';
-  try {
-    const parsed = new URL(targetUrl);
-    const candidates = [
-      targetUrl,
-      !parsed.hostname.startsWith('www.') ? `https://www.${parsed.hostname}${parsed.pathname}` : '',
-    ].filter(Boolean);
-    for (const c of candidates) {
-      html = await fetchText(c);
-      if (html && html.length > 50) break;
-    }
-  } catch {
-    // fall through
-  }
-  if (!html) return { html: '', css: '' };
-  const parts = extractCssLinks(html, targetUrl);
-  const cssParts: string[] = [];
-  for (const part of parts) {
-    if (part.startsWith('http')) {
-      const ext = await fetchText(part);
-      if (ext) cssParts.push(ext);
-    } else {
-      cssParts.push(part);
-    }
-  }
-  return { html, css: cssParts.join('\n') };
-}
+// ── Fetching: app/lib/page-fetch.ts, shared by drift, guardrails, monitor and compare ──
 
 // ── Token extraction ─────────────────────────────────────────────────────────
 //
@@ -191,6 +116,7 @@ import {
   extractRootTokens,
   extractVarRefs,
   extractVarChains,
+  extractStyleAttributeCss,
   extractValuesByProperty,
   uniqueValues,
   cleanCssForValueCounting,
@@ -259,14 +185,20 @@ async function scoreDriftUncached(targetUrl: string, scope?: DriftScope) {
   // (--ease, --ink, --line, --muted, --muted-dim, --ok, --radius-md, --surface)
   // are all declared today, so this changes no current verdict — it closes the
   // door rather than reporting an existing breach.
-  const attrCss = (html.match(/\sstyle="([^"]*)"/gi) || []).join(';');
+  //
+  // The same attributes also DECLARE custom properties: a React style object
+  // such as { '--ds-seg': 7 } renders as style="--ds-seg:7", and the CSS reads it
+  // with var(--ds-seg). attrCss is therefore passed to runDriftChecks too, so
+  // d02, d11 and d12 count those properties as declared. They did not, and
+  // designesy.org failed d02 and d12 on five properties set exactly this way.
+  const attrCss = extractStyleAttributeCss(html);
   const varRefs = [...extractVarRefs(allCss), ...extractVarRefs(attrCss)];
 
   // varRefs is passed explicitly so the attribute coverage above is preserved.
   // The shared module derives it from css by default, but this route legitimately
   // sees more than css — and after the --surface-1 defect, scanning style
   // attributes is a fix that must not be quietly dropped by the extraction.
-  let checks: CheckResult[] = runDriftChecks(allCss, tokens, varRefs);
+  let checks: CheckResult[] = runDriftChecks(allCss, tokens, varRefs, attrCss);
 
   // Apply scope filter AFTER checks run but BEFORE scoring math.
   // Converts absence-only results to SKIP in universal scope.
@@ -304,7 +236,15 @@ async function scoreDriftUncached(targetUrl: string, scope?: DriftScope) {
 
 const DRIFT_TTL = 60 * 60 * 24; // 24h
 
-const scoreDrift = unstable_cache(scoreDriftUncached, ['designesy-drift'], {
+// The key part request-body-deadline keeps out every result cached before
+// the URL guard stopped ending a read given a deadline early and page-fetch
+// bounded a page's stylesheets to 20 s in all. Before, a page or stylesheet
+// whose server was quiet for between Node's idle timeout (5 s, or as little
+// as 1 s on a kept-alive connection) and its 8 s deadline was not read, and
+// a page's stylesheets were read however long they took. The cached
+// function is unchanged by that work, so its source, which Next.js 16.4.2
+// puts in the key, does not keep such a result out.
+const scoreDrift = unstable_cache(scoreDriftUncached, ['designesy-drift', 'request-body-deadline'], {
   revalidate: DRIFT_TTL,
   tags: ['drift'],
 });
@@ -312,8 +252,8 @@ const scoreDrift = unstable_cache(scoreDriftUncached, ['designesy-drift'], {
 // ── POST handler ─────────────────────────────────────────────────────────────
 
 export async function POST(request: Request) {
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-  if (rateLimited(ip)) {
+  const caller = await clientKey(request.headers);
+  if (rateLimited(caller)) {
     return NextResponse.json(
       { ok: false, error: 'Rate limit exceeded. Maximum 50 drift scans per hour.' },
       { status: 429, headers: { 'Cache-Control': 'no-store' } },

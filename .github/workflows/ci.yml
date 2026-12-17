@@ -27,9 +27,8 @@ on:
     branches: [main]
   push:
     branches: [main]
-  # Started by rescore-leaderboard.yml on its PR branch: CI on a PR opened by
-  # github-actions[bot] waits for a human approval (GitHub, 2026-06-11), but a
-  # dispatch always runs, and its checks land on the same head commit.
+  # Manual runs. A dispatched run does not unblock a PR whose own pull_request
+  # run is waiting for approval; re-run that run instead.
   workflow_dispatch:
 
 # Cancel superseded runs on the same ref — saves CI minutes.
@@ -56,7 +55,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -89,127 +88,449 @@ jobs:
       # for checkout + npm ci + a full build, turning one 2-minute build into ten.
       # Steps share the workspace at no cost.
       #
-      # `if: always()` ON THE GATES IS DELIBERATE. Without it, a failing first
-      # gate cancels the rest and you learn one problem per run. This way a
-      # single run reports every gate's verdict.
+      # `if: ${{ !cancelled() }}` ON THE GATES IS DELIBERATE. Without it, a
+      # failing first gate skips the rest and you learn one problem per run.
+      # This way a single run reports every gate's verdict. Not always(): this
+      # workflow cancels superseded runs, and always() keeps a cancelled run's
+      # gates going.
       #
       # The `npm run build` script still chains them for Vercel, which is where
       # the real deploy gate lives. This mirrors it, step for step.
+      # globals.css is built outside Next (scripts/critical-css.mjs says why):
+      # the whole sheet under a content hash in public/_css/, and the subset the
+      # root layout inlines for first paint. `next build` bundles the subset, so
+      # this runs first.
+      - name: Critical CSS
+        run: node scripts/build-critical-css.mjs
+
+      # --webpack: Next 16 builds with Turbopack by default, and Turbopack's CSS
+      # pipeline (lightningcss) drops declarations this stylesheet relies on: it
+      # removes `backdrop-filter` when it precedes `-webkit-backdrop-filter`
+      # (the header capsule's blur dies; scripts/check-glass-blur.js catches it)
+      # and removes `translate` when `transform` follows it in the rule (.ix-pin).
+      # The package.json build script passes the same flag, so CI and Vercel
+      # build the same way.
       - name: Next build
-        run: npx next build
+        run: npx next build --webpack
+
+      # Vercel builds Next 16 with its deployment adapter, which leaves the
+      # prerendered HTML under .next/server/route-cache instead of
+      # .next/server/app, where every gate below reads it. This copies it back
+      # (see the header of the script); on this plain build it finds no
+      # route-cache and does nothing, so CI runs the same step the deploy does.
+      - name: Stage prerender output
+        if: ${{ !cancelled() }}
+        run: node scripts/stage-prerender-output.js
 
       - name: Contract drift
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-contract-drift.js
 
       - name: Catalog version binding
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-catalog-version-binding.js
 
+      # The design-system contract's values, roles and rules hash to the value
+      # scripts/design-system-contract.lock.json records for its version. A
+      # change under an unchanged version fails: main publishes on merge, so the
+      # same number would name different content. Reads no git history, so the
+      # shallow checkout is enough on pull_request and push alike. After a
+      # bump: `npm run update-contract-lock` in apps/site.
+      - name: Contract lock (values move with the version)
+        if: ${{ !cancelled() }}
+        run: node scripts/check-contract-lock.js
+
+      # The ten sibling contracts (app/lib/*-contract.ts) hash to the value and
+      # source scripts/sibling-contracts.lock.json records for their versions.
+      # Served text that changes under an unchanged version fails, unless the
+      # change came only from an import (the design-system contract, the engine
+      # count) or only from a refactor. Every sibling version past 0.1.0 needs
+      # its '<slug> v<x.y.z>' line in /changelog. Reads no git history. After a
+      # bump: `npm run update-sibling-contract-locks` in apps/site.
+      - name: Sibling contract locks (served text moves with the version)
+        if: ${{ !cancelled() }}
+        run: node scripts/check-sibling-contract-locks.js
+
       - name: Pagefind index
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/postbuild-pagefind.js
 
       - name: Search coverage
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-search-coverage.js
 
       - name: Score verdict
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-score-verdict.mjs
 
+      # A team's own DESIGN.md or DTCG file is read, rejected or scored as the
+      # contract-mode spec says: intake fixtures, digest stability and sensitivity,
+      # and 1 MB of pathological input per parser under 200 ms
+      # (app/lib/own-contract).
+      - name: Own-contract engine
+        if: ${{ !cancelled() }}
+        run: node scripts/check-own-contract.mjs
+
+      # /DESIGN.md carries its tokens in YAML front matter for tools and in
+      # tables for people: the two agree with each other and with the :root
+      # tokens globals.css ships, and the format's linter reads it clean
+      # (app/lib/design-md-front-matter.ts).
+      - name: DESIGN.md agreement
+        if: ${{ !cancelled() }}
+        run: node scripts/check-design-md.mjs
+
+      # A slow or stalled server cannot hold POST /api/score open past its read
+      # timeouts: the real route and URL guard against a local server that
+      # trickles bytes, a redirect to a slow resolver included.
+      - name: Score read bounds
+        if: ${{ !cancelled() }}
+        run: node scripts/check-score-read-bounds.mjs
+
+      # What the engine reads is the page the site served, decoded: stylesheet
+      # hrefs resolve against the URL that answered, gzip, deflate and br bodies
+      # are decoded within the read's byte cap, and a body that does not decode
+      # is not read (the real routes and URL guard against a local server).
+      - name: Fetch layer
+        if: ${{ !cancelled() }}
+        run: node scripts/check-fetch-layer.mjs
+
+      # A response body stops at the cap its caller names while it is still
+      # arriving, the caller's signal ends a read of a server that sends one
+      # byte a second, no read leaves a listener on that signal once it
+      # settles, a reader's chunk holds only its own bytes, every URL the MCP
+      # route reads for itself ends at its 15 s read deadline, and the MCP
+      # tools still read a URL that answers (the real URL guard and MCP route
+      # against a local server).
+      - name: Fetch bounds
+        if: ${{ !cancelled() }}
+        run: node scripts/check-fetch-bounds.mjs
+
+      # /score/contract's sentences are built from the result, never typed:
+      # problems in field order, the verdict leads, the request-error card,
+      # the steps (app/score/contract/copy.ts).
+      - name: Contract page copy
+        if: ${{ !cancelled() }}
+        run: node scripts/check-contract-copy.mjs
+
+      # The browser audit cannot move a grade it did not change: the score
+      # after an audit is the engine's own arithmetic (/api/score/rescore).
+      - name: Audit rescore
+        if: ${{ !cancelled() }}
+        run: node scripts/check-audit-rescore.mjs
+
+      # The full audit reaches public addresses only: the route refuses private,
+      # loopback, link-local, CGNAT and IPv6 hosts after a DNS lookup, and the
+      # browser it drives refuses them on every request, redirect hops included
+      # (app/lib/browser-guard.ts).
+      - name: Audit SSRF guard
+        if: ${{ !cancelled() }}
+        run: node scripts/check-audit-ssrf.js
+
+      # The browser audit's v04 takes the sound control marked
+      # data-sound-toggle, or else a pressed or checked button or switch named
+      # for sound, opens a hidden one with the element that controls its
+      # panel, and judges the pressed or checked state that holds after the
+      # click on every site, and designesy:sound only with scope contract,
+      # which designesy.org gets by default (the real route and the senses
+      # menu's markup, with the browser, the pages and their scripts stood in
+      # for).
+      - name: Audit sound control (v04)
+        if: ${{ !cancelled() }}
+        run: node scripts/check-v04-sound-toggle.mjs
+
+      # The URL guard applies its numeric-form checks only to a host that
+      # ends in a number, read with any trailing dots dropped, and refuses
+      # such a host unless it is typed as four decimal parts, reading the
+      # host as typed wherever a URL comes in (app/lib/typed-host.ts: the
+      # routes, redirects, a page's stylesheet links, the browser audit's
+      # check of the URL it is given, and the URL bar's hint). A host typed
+      # with a character outside ASCII whose reading has an empty label
+      # before its end is refused there too. The guard refuses literal hosts
+      # in 100.64.0.0/10 and none from 100.128.0.0 to 100.255.255.255,
+      # refuses a name with any answer in ::/96 at the DNS check, and drops
+      # such an answer at the connection (app/lib/url-guard.ts, and the
+      # browser audit's check). The gate runs offline: a lookup or
+      # connection past loopback is refused and fails it.
+      - name: URL guard hosts
+        if: ${{ !cancelled() }}
+        run: node scripts/check-url-guard-hosts.js
+
+      # One value reads one way on every result surface: the words, the score
+      # format, the colour rules and the grade colours of the share card and
+      # badge (app/score/verdict.ts is the one source).
+      - name: Results language
+        if: ${{ !cancelled() }}
+        run: node scripts/check-results-language.mjs
+
+      # Muting sound plays the toggle cue to its end before cuelume is turned
+      # off, and sound turned back on inside that cue stays on (the real
+      # sound preference hook, app/lib/use-sound.tsx, with cuelume, React and
+      # the clock stood in for).
+      - name: Sound mute cue
+        if: ${{ !cancelled() }}
+        run: node scripts/check-sound-mute.mjs
+
+      # A pointerdown, and the pointerup of a touch or a pen, start audio
+      # with cuelume's unlock(), which plays nothing; never while
+      # html[data-audio] says off, and again on the next try until unlock()
+      # resolves true (the real binder, app/lib/cuelume-binder.tsx, with
+      # cuelume, React and the page stood in for).
+      - name: Audio unlock
+        if: ${{ !cancelled() }}
+        run: node scripts/check-audio-unlock.mjs
+
+      # The extended cues (app/lib/cuelume-extend.ts) play nothing while the
+      # sound switch is off, a processing loop stops sounding at a mute, and
+      # the score form follows the same switch (the real modules, the score
+      # form rendered, with the AudioContext, the page, storage and React
+      # stood in for).
+      - name: Sound switch
+        if: ${{ !cancelled() }}
+        run: node scripts/check-sound-switch.mjs
+
       - name: Generate markdown
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/generate-markdown.js
 
       - name: Prose gate
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/prose-lint.js
 
       - name: Contract version guard
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-contract-version.js
 
       # README and PyPI README facts (check count, category count, contract
       # version) read from the engine source, so a bump cannot leave them stale.
       - name: README facts guard
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-readme-facts.js
 
-      # ── The gates below ran in `npm run build` but NOT here ────────────────
+      # Comments cite only what a reader of the repo can open: no private
+      # decision IDs, attributions or unpublished documents. Per-file counts in
+      # scripts/comment-provenance-baseline.json may only go down.
+      - name: Comment provenance
+        if: ${{ !cancelled() }}
+        run: node scripts/check-comment-provenance.js
+
+      # ── The gates below also run in `npm run build` ────────────────────────
       #
-      # This job's own comment promised it mirrors `npm run build` "step for
-      # step". It did not: the script chains twelve gates, this job invoked five.
-      # The other seven ran only when Vercel built for production — i.e. AFTER
-      # merge, on main, with no PR-level signal. That included
-      # check-use-client-first, the guard for the directive-ordering defect that
-      # took every route down on 2026-09-24, and check-count-up-seed, whose
-      # regression is invisible to tsc, lint, and the prerender alike.
+      # Every gate `npm run build` chains runs here too. A gate that only the
+      # Vercel production build runs fires after the merge, so a PR could pass
+      # CI green and only fail at deploy.
       #
-      # The practical effect: a PR could pass CI green and only fail at deploy.
-      # Vercel building it is not a substitute — by then it is merged.
-      #
-      # Restored to parity 2026-09-25. If a gate is added to `npm run build`,
-      # add it here in the same commit; the two lists are asserted equal by
-      # scripts/check-gate-parity.js so they cannot silently diverge again.
+      # If a gate is added to `npm run build`, add it here in the same commit;
+      # the two lists are asserted equal by scripts/check-gate-parity.js so they
+      # cannot silently diverge.
       - name: Probe backticks
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-probe-backticks.js
 
       - name: Count-up seed
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-count-up-seed.js
 
       - name: d02 style-attribute coverage
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-d02-coverage.js
 
       - name: MCP tool parity
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-mcp-tool-parity.js
 
+      # Each MCP tool returns what its description promises, and two tools
+      # never disagree about one page: the real route modules run offline on
+      # scripts/fixtures/mcp-accuracy.json (a11y check names, one fabricated-
+      # token definition, SKIP left out of the tokens score, a valid DTCG file
+      # from guardrails, m09's contract version, no monitor mail, rounded
+      # compare numbers).
+      - name: MCP accuracy
+        if: ${{ !cancelled() }}
+        run: node scripts/check-mcp-accuracy.js
+
+      # A request whose params fail the MCP schema is answered -32602 naming the
+      # field (initialize without clientInfo, a numeric cursor, no uri), never
+      # -32603 with a raw issue list; a 2026-07-28 request may leave out clientInfo;
+      # every valid answer is byte for byte what the route answers without the rewrite.
+      - name: MCP protocol errors
+        if: ${{ !cancelled() }}
+        run: node scripts/check-mcp-protocol-errors.js
+
+      # The report page (/api/report/app, and ui://designesy/report-app) writes
+      # the address it is given, and every value a report carries, as text, and
+      # only the host that embeds it can drive it: the real route offline, its
+      # inline script run against a stand-in DOM.
+      - name: Report app text
+        if: ${{ !cancelled() }}
+        run: node scripts/check-report-app-html.js
+
       - name: Count literal
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-count-literal.js
 
       - name: use-client directive first
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-use-client-first.js
 
       - name: Hero a11y name
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-hero-a11y-name.js
 
+      - name: Console tally name
+        if: ${{ !cancelled() }}
+        run: node scripts/check-console-tally-name.js
+
       - name: Extractor brace bound
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-extractor-brace-bound.js
 
       - name: Cross-engine agreement
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-cross-engine-agreement.js
 
       - name: Engine registry
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-engine-registry.js
 
       - name: Data surfaces
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-data-surfaces.js
 
       # No page may gain em dashes or rhetorical negation pivots beyond
       # scripts/voice-baseline.json (the rules are in AGENTS.md, Public Copy).
       - name: Voice ratchet
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-voice.js
 
       # No sentence may wrap so that JSX glues two words ("the42-check").
       - name: JSX glue
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-jsx-glue.js
 
+      # next/link prefetches its href as a page, so a link to an endpoint or a
+      # file sent GET ?_rsc= to it: POST-only API routes answered 405 and logged
+      # a console error on 71 of 74 routes. Endpoints
+      # and files take a plain <a> (or RouteLink, app/lib/route-link.tsx).
+      - name: Link targets
+        if: ${{ !cancelled() }}
+        run: node scripts/check-link-targets.js
+
+      # A palette "Mentioned on" row is one clean line: whole words, the match
+      # early and intact, no orphan quote or bracket at the cuts, an ellipsis
+      # where it is mid-sentence ("here")Parses anchor el" shipped for "mo").
+      - name: Palette excerpts
+        if: ${{ !cancelled() }}
+        run: node scripts/check-palette-excerpts.js
+
+      # Text in a status or grade hue uses its --<hue>-ink token: several bare
+      # light-theme hues are under 4.5:1 for text (--warn 3.51:1, --grade-b
+      # 2.99:1 on --paper). Every ink token is measured on all four surfaces.
+      - name: Status and grade ink contrast
+        if: ${{ !cancelled() }}
+        run: node scripts/check-warn-ink.js
+
+      # Every focus style resolves outside its component's scope: the
+      # findings filter lost its ring because --ctl-focus lived only on the bar.
+      - name: Focus rings
+        if: ${{ !cancelled() }}
+        run: node scripts/check-focus-rings.js
+
+      # Every entrance that starts at opacity 0 declares how it behaves when a
+      # visitor pauses motion; a held first frame once emptied whole pages.
+      - name: Paused entrances
+        if: ${{ !cancelled() }}
+        run: node scripts/check-paused-entrances.js
+
+      # No retired brand colour ships (identity v1): the old signal blue in
+      # hex and rgb form, the old yellows, the indigo pass and head hues and
+      # the old grade D orange, in app/, public/ (with the generated markdown
+      # above) and the root config. An explicit allowlist, each entry with its
+      # reason, covers the contract's own history.
+      - name: Retired literals
+        if: ${{ !cancelled() }}
+        run: node scripts/check-retired-literals.js
+
+      # The score badge is an SVG string, so its grade colours are literals a
+      # token swap cannot see. Each fill must equal its light --grade-* base,
+      # the letter must hold 4.5:1 on it, and the fill 3:1 on a white and a
+      # near-black host page.
+      - name: Badge grade tokens
+        if: ${{ !cancelled() }}
+        run: node scripts/check-badge-grade-tokens.js
+
+      # Every globals.css rule a prerendered page uses is in the inlined subset
+      # (app/critical-css.manifest.json), no Next CSS chunk carries globals.css
+      # again (it would block first paint), and every page has the inline subset
+      # and the loader. After changing markup or globals.css selectors: build,
+      # then `npm run update-critical-css` in apps/site.
+      - name: Critical CSS coverage
+        if: ${{ !cancelled() }}
+        run: node scripts/check-critical-css.mjs
+
+      # Analytics never receive a query string or fragment: /score?url=… sent
+      # the address a visitor scored to Web Analytics and Speed Insights. Runs
+      # the shipped beforeSend hook on a table of addresses and checks that
+      # every <Analytics> and <SpeedInsights> passes it.
+      - name: Analytics redaction
+        if: ${{ !cancelled() }}
+        run: node scripts/check-analytics-redaction.js
+
+      # The static badge images match their renderer, and the renderer still
+      # draws the reviewed live badge set in scripts/fixtures/live-badge. A
+      # meant change rewrites the set with `npm run badge-renders` and includes
+      # the new renders in the PR.
+      - name: Badge renders
+        if: ${{ !cancelled() }}
+        run: node scripts/badge-renders.mjs --check
+
+      # The live badge starts a fresh score only behind its miss limiter (20
+      # per IP and 300 in all per hour, failing closed), and a cached view asks
+      # no limiter: the real badge routes and score engine, run offline.
+      - name: Badge miss limit
+        if: ${{ !cancelled() }}
+        run: node scripts/check-badge-miss-limit.js
+
+      # Text sizes stay on the brand's type scale in the sheets moved onto it
+      # (a Major Third scale): nothing under the 0.8rem floor, and with the
+      # ladder on, only the six steps (or a clamp, var or inherit). Display
+      # numerals and the home page's rules are exempt, each with its reason.
+      - name: Type scale
+        if: ${{ !cancelled() }}
+        run: node scripts/check-type-scale.js
+
       - name: Gate parity (build script vs CI)
-        if: always()
+        if: ${{ !cancelled() }}
         run: node scripts/check-gate-parity.js
+
+      # The three "Visual gates" parts serve THIS build rather than each
+      # building again. It is uploaded before the cache step below, so it is
+      # exactly what this job's `next build` and gates produced from this
+      # commit, never a restored .next; and a run artifact belongs to this run
+      # alone, so it cannot be another commit's build (the stale-cache failure
+      # described below). The upload runs only when every build gate passed,
+      # which is also when the visual gates run.
+      #
+      # .next/cache (the compiler cache) is not needed to serve and is left
+      # out. The per-page markdown that generate-markdown.js writes into
+      # public/ is served by the site, so it travels with the build, and so does
+      # public/_css/ (the whole globals.css, written by build-critical-css.mjs).
+      - name: Upload the build for the visual gates
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-build
+          path: |
+            apps/site/.next
+            !apps/site/.next/cache
+            apps/site/public/**/*.md
+            apps/site/public/.md-manifest.json
+            apps/site/public/_css
+          include-hidden-files: true
+          if-no-files-found: error
+          # Long enough to re-run a failed part on a PR without rebuilding.
+          retention-days: 3
+          # A re-run of this job replaces the build instead of failing on the
+          # name the first attempt already used.
+          overwrite: true
 
       # Cache the Next.js build output for faster re-runs on the same PR.
       #
@@ -241,7 +562,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
 
@@ -258,24 +579,51 @@ jobs:
         run: python -m pytest test/ -v
 
   # ── Job 3: npm package test gate ─────────────────────────────────────────
-  # Both @designesy/tokens and @designesy/stylelint-plugin-dtcg-tokens have
-  # test suites that only ran at publish time. This job runs them on every PR
-  # so a broken test can't merge. The pretest hook runs `npm run build`
-  # automatically before `npm test`.
-  test-packages:
-    name: Test ${{ matrix.package }}
+  # No retired brand colour ships from any package.
+  # The site has its own step above ("Retired literals"); this one reads what
+  # every package publishes: each npm package's manifest-declared files (dist/
+  # read from the source it compiles from), the PyPI package's sdist and wheel
+  # files, the root package and the GitHub Action. Both gates read the one list
+  # in apps/site/scripts/retired-literals.json. Zero dependencies, so no
+  # install step.
+  retired-literals-packages:
+    name: Retired literals (every package)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      matrix:
-        package: [tokens, stylelint-plugin-dtcg-tokens]
+    timeout-minutes: 5
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+
+      - name: Retired literals, every package
+        run: node scripts/check-retired-literals-packages.js
+
+  # @designesy/tokens and @designesy/stylelint-plugin-dtcg-tokens had test
+  # suites that only ran at publish time. This job runs them, and @vai/motion's
+  # timing, easing and CSS tests, on every PR. Test tokens and Test
+  # stylelint-plugin-dtcg-tokens are required checks on main, so a broken test
+  # there can't merge; Test vai-motion is not a required check yet. In the two
+  # TypeScript packages the pretest hook runs `npm run build` before
+  # `npm test`; @vai/motion is plain ES modules and has no build step.
+  test-packages:
+    name: Test ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        package: [tokens, stylelint-plugin-dtcg-tokens, vai-motion]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '22'
 
@@ -307,7 +655,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '22'
 
@@ -324,7 +672,7 @@ jobs:
         env:
           # Kept deliberately. This was originally set to make CI skip
           # test/parity.test.mjs, whose old version called the live API — so the
-          # only detector for divergence between the two 42-check implementations
+          # only detector for divergence between the two 45-check implementations
           # never ran here.
           #
           # That test is now OFFLINE and runs regardless of this variable, so the
@@ -340,6 +688,15 @@ jobs:
         # Fails when the fixtures changed but corpus.json did not, so the
         # published artifact cannot drift from the tests it describes.
         run: node scripts/export-corpus.mjs --check
+
+      - name: Verify the Python offline engine's golden is current
+        working-directory: packages/score
+        # The PyPI MCP server falls back to a Python port of this engine. Its
+        # parity test (build-mcp job) compares the port against this golden,
+        # check by check. This step fails when the engine, its version, the
+        # corpus or the parity page changed and the golden did not; the
+        # regenerated golden then fails the Python test until the port follows.
+        run: node scripts/export-offline-golden.mjs --check
   # ── Job 6: Post-merge domain freshness ─────────────────────────────────────
   # Verifies that the PRODUCTION DOMAIN is serving the commit that was just
   # merged — not merely that a deployment exists.
@@ -347,15 +704,9 @@ jobs:
   # WHY THIS LIVES HERE AND NOT ONLY IN post-deploy-smoke.yml
   # post-deploy-smoke.yml already has an `alias-verify` job for this, and it is
   # the right place conceptually. But its trigger is `deployment_status`, and
-  # that event has fired ZERO runs for this repository. Measured 2026-09-25:
-  # every one of the 9 smoke runs in history was `workflow_dispatch` (manual);
-  # the only `deployment_status`-event run ever recorded was an unrelated
-  # `startup_failure` on a leaderboard branch on 2026-08-31.
-  #
-  # Meanwhile the alias trap — a `Ready` deployment whose build the domain never
-  # serves — fired on EVERY deploy on 2026-09-25. So the check existed, in a
-  # workflow that never ran, and the failure it was written for happened four
-  # times in one session with nothing detecting it.
+  # that event is not reliably delivered for this repository, so a check that
+  # waits on it may never run. The alias trap it guards against (a `Ready`
+  # deployment whose build the domain never serves) is intermittent.
   #
   # This job runs on `push: branches: [main]`, which is the trigger that
   # demonstrably works in this repo. It duplicates the smoke job's assertion on
@@ -409,7 +760,7 @@ jobs:
               echo ""
               echo "Most likely cause: *Enable access to System Environment Variables*"
               echo "is off in Vercel project settings, so \`VERCEL_GIT_COMMIT_SHA\` is"
-              echo "never injected. (It was ON as of 2026-09-25 — verified live.)"
+              echo "never injected."
             } >> $GITHUB_STEP_SUMMARY
             exit 1
           fi
@@ -441,27 +792,65 @@ jobs:
           echo "✗ Domain freshness: STALE — expected ${EXPECTED}, domain serves ${DOMAIN_SHA}"
           exit 1
 
-  # ── Job 5: Runtime visual gates ──────────────────────────────────────────
-  # The alignment, glass, keyboard and incremental a11y gates. Each needs a
-  # browser and a running site, so none of them can live in the build chain —
-  # that is exactly why the 280 edge violations and the dead capsule blur both
-  # survived the build gate. This job serves the build CI just made and
+  # ── Job 5: Runtime visual gates, in three parallel parts ─────────────────
+  # The alignment, glass, focus, motion, LCP, keyboard, status, dock,
+  # accessibility-mode and incremental a11y gates. Each needs a browser and a
+  # running site, so none of them can live in the build chain — that is
+  # exactly why the 280 edge violations and the dead capsule blur both
+  # survived the build gate. Each part serves the build CI just made and
   # measures it. The a11y sweep runs on the routes the commit touches
   # (touched-routes.js maps the diff; shared surfaces mean the full set).
   #
+  # WHY THREE PARTS: as one job the gates ran one after another, and that
+  # job grew from about 8 minutes to 17-25 as the focus, dock,
+  # status and LCP gates arrived; on a pull request it hit its 25-minute limit
+  # inside Dock clearance. The parts run side by side, balanced by the step
+  # times of a green run on main (38086271824):
+  #   part 1  edges 79 s, glass 48, motion 120, LCP 48, keyboard 22, status 17,
+  #           ignition (added later, about 30 locally)
+  #   part 2  focus visibility 187, a11y sweep 101 (the full set), and
+  #           a11y modes 59 (added later; its first run, 38099424155)
+  #   part 3  dock clearance 443 (304-443 across that day's green runs)
+  #   part 4  the fast runs of /score/contract (1,200 runs, 27 minutes or more
+  #           on the runner), as two jobs by CPU rate (1x, 4x), run on their
+  #           own so part 2 keeps its time limit for the states
+  # Dock clearance is the longest single gate, so it runs alone and sets the
+  # wall time. Every part must pass. A new runtime gate goes in the part with
+  # the most room; scripts/check-gate-parity.js fails if a CI-only gate is no
+  # longer invoked anywhere in this file.
+  #
+  # Within a part the steps keep their order and stop at the first failing
+  # gate, as the single job did. The parts are independent, so a failure in
+  # one no longer hides the verdicts of the others.
+  #
+  # WHY ONE SHARED BUILD: the single job built the site a second time after
+  # build-site had built it. Each part now downloads build-site's build (the
+  # site-build artifact: .next without its compiler cache, plus the generated
+  # markdown), so a run builds the site once. It is still exactly this
+  # commit's build: the artifact belongs to this run, unlike the .next cache,
+  # whose prefix fallback once fed this job a stale build under an exact-SHA
+  # key. Each part prints the BUILD_ID it serves, so the logs show all three
+  # measured the same build.
+  #
   # WHY AGAINST A LOCAL BUILD AND NOT THE VERCEL PREVIEW: preview deployments sit
   # behind deployment protection, so a CI runner without a bypass token gets a
-  # 302 and measures a login page. Testing the build this job produced is also
+  # 302 and measures a login page. Testing the build this run produced is also
   # the stronger assertion — it gates the commit, not a deployment of it.
   #
-  # @sparticuz/chromium is already a dependency, so no browser install step is
-  # needed on Linux; each script launches it itself.
-  visual-gates:
-    name: Visual gates (edges, glass, keyboard, a11y)
+  # No part installs a browser. Edge contract, glass blur, motion pause, LCP
+  # entrance, status messages, focus visibility and dock clearance pass
+  # `--channel chrome` and launch the Chrome that GitHub's ubuntu runners ship.
+  # Keyboard QA and the a11y sweep launch @sparticuz/chromium, a Linux Chromium
+  # binary that is already a dependency; each of those two scripts finds it
+  # itself.
+  visual-gates-1:
+    name: 'Visual gates (part 1: edges, glass, motion, LCP, keyboard, status)'
     runs-on: ubuntu-latest
+    # About 6 minutes. 20, because Edge contract alone may spend two bounded
+    # 240 s attempts.
     timeout-minutes: 20
     needs: build-site
-    if: always() && needs.build-site.result == 'success'
+    if: ${{ !cancelled() && needs.build-site.result == 'success' }}
     defaults:
       run:
         working-directory: apps/site
@@ -471,30 +860,33 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '22'
           cache: 'npm'
           # setup-node resolves this path from the repo root, NOT from
-          # working-directory. Must be explicit even though defaults.run
-          # is set to apps/site above (same as the build-site job).
+          # working-directory (same as the build-site job).
           cache-dependency-path: apps/site/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
-      # No .next cache participation at all. Runs 2 and 3 of this job measured
-      # pre-#174 geometry even under an exact-SHA key, because the key's writer
-      # (build-site) had itself restored an older .next via a prefix fallback
-      # and built incrementally on top, then saved the result under the new
-      # SHA. A runtime gate must measure exactly what this commit's source
-      # builds, so the build here is always fresh. Costs ~2 min per run; that
-      # is the price of measuring the right thing.
-      - name: Build the site (full production chain)
-        run: npm run build
+      - name: Download the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-build
+          path: apps/site
 
+      # Every gate after this step runs once the server is up, even when a gate
+      # before it fails, so one run reports every finding. On #368 the first
+      # failing gate skipped the rest, and the run showed one control of the
+      # 574 that failed. The condition is !cancelled(), not always(): this
+      # workflow cancels superseded runs, and always() would keep a cancelled
+      # run's gates going.
       - name: Serve the build
+        id: serve
         run: |
+          echo "serving build $(cat .next/BUILD_ID)"
           npx next start -p 3422 > /tmp/next.log 2>&1 &
           for i in $(seq 1 40); do
             if curl -sf -o /dev/null http://127.0.0.1:3422/; then
@@ -507,39 +899,270 @@ jobs:
           cat /tmp/next.log
           exit 1
 
-      # Normally ~80 s. On 2026-10-08 it hung with no output until the job's
-      # 20-minute timeout, cancelling every gate after it, while the identical
-      # tree had passed minutes earlier. Each attempt is bounded at 240 s and a
+      # Normally ~80 s, but it has hung with no output until the job's 20-minute
+      # timeout, cancelling every gate after it, on a tree that passed minutes
+      # earlier. Each attempt is bounded at 240 s and a
       # timeout gets one retry; a real failure is never retried, and a hang
       # that repeats still fails. The step shell runs `bash -e`, so the exit
       # code is captured with `|| rc=$?` rather than read after the pipeline.
+      #
+      # Every recorded hang ran on @sparticuz/chromium;
+      # the gate now launches Chrome with `--channel chrome`, like the gates
+      # after it. It also writes a timestamped stderr line before and after
+      # each browser operation, so the last line of a killed attempt names the
+      # route, width and step it hung on. Only the JSON goes to stdout and tee.
       - name: Edge contract
         shell: bash
         run: |
           set -o pipefail
           for attempt in 1 2; do
             rc=0
-            timeout --kill-after=10s 240s node scripts/edge-contract.js --base http://127.0.0.1:3422 --json | tee /tmp/edge.json || rc=$?
+            timeout --kill-after=10s 240s node scripts/edge-contract.js --base http://127.0.0.1:3422 --channel chrome --json | tee /tmp/edge.json || rc=$?
             if [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ]; then exit "$rc"; fi
             echo "::warning::Edge contract attempt $attempt timed out after 240 s"
           done
           echo "::error::Edge contract timed out on both attempts"
           exit 1
 
+      # The engine pages' formula plate (.eg-formula), laid out at 15 widths
+      # from 320 to 1920: nothing ends past the plate's edge, an item beside
+      # another is on one line, and the note starts under the formula. As a
+      # two-column grid the second item broke over up to five lines on six
+      # pages, and on /report ran 24px past the edge; nothing clips there,
+      # so the edge contract passed it. About 10 s.
+      - name: Formula plate
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: node scripts/check-formula-plate.js --base http://127.0.0.1:3422 --channel chrome
+
       - name: Glass blur
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         # playwright-core does not download browsers, so this must use a system
         # one. GitHub's ubuntu runners ship Google Chrome, and `chrome` is also
         # what a local Windows run uses, so the channel stays explicit and the
         # same everywhere.
         run: node scripts/check-glass-blur.js --base http://127.0.0.1:3422 --channel chrome
 
+      # Pausing animations (WCAG 2.2.2) must never hide content: a paused
+      # visitor once got empty surface pages (.fade-up held on its first frame).
+      - name: Motion pause
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: node scripts/check-motion-pause.js --base http://127.0.0.1:3422 --channel chrome
+
+      # The largest content must not fade in from opacity 0: LCP is recorded
+      # only once it paints visibly, so the surface-page header (.fade-up) held
+      # LCP 0.6 s behind first paint until its entrance became a rise.
+      - name: LCP entrance
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: node scripts/check-lcp-entrance.js --base http://127.0.0.1:3422 --channel chrome
+
       - name: Keyboard QA
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         run: node scripts/qa-keyboard.js --base http://127.0.0.1:3422
 
-      # The incremental a11y sweep (handoff item #10): measure the routes the
+      # A failed score run must be announced (WCAG 4.1.3): each score surface
+      # is failed on purpose, and the accessibility tree must carry the message
+      # in one live region that was there before it (or an alert).
+      - name: Status messages
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: node scripts/check-status-messages.js --base http://127.0.0.1:3422 --channel chrome
+
+      # The score's loading ignition (lib/engine/ignition.ts) runs on a fake
+      # clock and every frame is read: the OKLCH sweep, the ring, the hold, the
+      # swap back, the light rim at full strength through the breath, the calm
+      # path's instant swaps (no intermediate colour) under reduced motion and
+      # under "Pause motion", and exactly one ignition per landing.
+      - name: Loading ignition
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: node scripts/check-ignition.js --base http://127.0.0.1:3422 --channel chrome
+
+      # The flame flip (lib/flame-flip.tsx): nothing loads before the first trigger;
+      # the circle opens from the logo's dot, holds and closes on its timings;
+      # Azure under the layer reads the flame exactly; clicks pass through it;
+      # the calm path swaps whole; the keycaps and Ctrl+I work by keyboard and
+      # never inside a text field; nothing persists.
+      - name: Flame flip
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: node scripts/check-flame-flip.js --base http://127.0.0.1:3422 --channel chrome
+
+      - name: Summarize
+        if: always()
+        run: |
+          {
+            echo "## Visual gates"
+            echo ""
+            if [ -f /tmp/edge.json ]; then
+              node -e "
+                const d = JSON.parse(require('fs').readFileSync('/tmp/edge.json','utf8'));
+                const rows = d.pages || d.results || [];
+                const bad = rows.filter(r => !r.ok).length;
+                console.log('| edge-contract | ' + (rows.length - bad) + '/' + rows.length + ' rows |');
+              " >> $GITHUB_STEP_SUMMARY || true
+            fi
+          } >> $GITHUB_STEP_SUMMARY 2>/dev/null || true
+
+  visual-gates-4:
+    name: 'Visual gates (part 4: fast runs, ${{ matrix.throttle }}x CPU)'
+    runs-on: ubuntu-latest
+    # The fast runs drive /score/contract from the top and from 376px down
+    # with the answer landing against the smooth scroll: 240 cases, each run
+    # --fast-repeat times (5), unthrottled and under 4x CPU: 1,200 runs. As one
+    # job they took 27 minutes on one runner and did not finish in 30 on
+    # another, so each CPU rate runs as its own job, 600 runs, side by side:
+    # the wall time stays near part 3's. They run apart from part 2 so its
+    # 25-minute limit covers the states. fail-fast is off so one rate's failure
+    # never cancels the other's verdict.
+    strategy:
+      fail-fast: false
+      matrix:
+        throttle: [1, 4]
+    timeout-minutes: 45
+    needs: build-site
+    if: ${{ !cancelled() && needs.build-site.result == 'success' }}
+    defaults:
+      run:
+        working-directory: apps/site
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+          # setup-node resolves this path from the repo root, NOT from
+          # working-directory (same as the build-site job).
+          cache-dependency-path: apps/site/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-build
+          path: apps/site
+
+      - name: Serve the build
+        run: |
+          echo "serving build $(cat .next/BUILD_ID)"
+          npx next start -p 3422 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -sf -o /dev/null http://127.0.0.1:3422/; then
+              echo "server up after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "server did not come up; log:"
+          cat /tmp/next.log
+          exit 1
+
+      # The landing races the scroll, so a run that passes once can fail
+      # under another timing: each case runs --fast-repeat times, in a fresh
+      # context, at this job's CPU rate. A run that never settles fails the
+      # job at --run-timeout (3 minutes) instead of holding it to the limit.
+      - name: Fast runs
+        run: node scripts/check-contract-page.js --base http://127.0.0.1:3422 --channel chrome --states fast-run --fast-throttle ${{ matrix.throttle }}
+
+  visual-gates-2:
+    name: 'Visual gates (part 2: focus visibility, a11y modes, a11y sweep)'
+    runs-on: ubuntu-latest
+    # About 14 minutes since the contract page gate gained its readout sweep
+    # (/score/contract, 7.5 minutes: every landed state at 1440 and 390 in both
+    # themes, then 161 widths per landed state and theme); 25 leaves room for
+    # the full-set a11y sweep on a slow runner. At 15 the job was cancelled
+    # mid-sweep on #334.
+    timeout-minutes: 25
+    needs: build-site
+    if: ${{ !cancelled() && needs.build-site.result == 'success' }}
+    defaults:
+      run:
+        working-directory: apps/site
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+          # setup-node resolves this path from the repo root, NOT from
+          # working-directory (same as the build-site job).
+          cache-dependency-path: apps/site/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-build
+          path: apps/site
+
+      # Every gate after this step runs once the server is up, even when a gate
+      # before it fails (see part 1).
+      - name: Serve the build
+        id: serve
+        run: |
+          echo "serving build $(cat .next/BUILD_ID)"
+          npx next start -p 3422 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -sf -o /dev/null http://127.0.0.1:3422/; then
+              echo "server up after ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "server did not come up; log:"
+          cat /tmp/next.log
+          exit 1
+
+      # Focus rings measured in pixels: every control's ring changes the page,
+      # holds 3:1 against what it sits beside, and is not cut off by a
+      # scroller; a refused (invalid) field still shows focus. The static
+      # focus-ring gate proves a rule resolves; only pixels show a rule that
+      # another rule overrides, a colour too faint, or a ring a parent clips.
+      - name: Focus visibility
+        run: node scripts/check-focus-visibility.js --base http://127.0.0.1:3422 --channel chrome
+
+      # /score/contract's states, driven from recorded engine responses
+      # (scripts/fixtures/contract-page): entry, field error, running,
+      # rejected, request errors, every landed result, empty runs and the
+      # previous run, each with axe 0, the one live region present from first
+      # paint, focus where each state puts it, no text under 12.8px, the
+      # result read back against its record, and the readout sweep from 320
+      # to 1600px. The fast runs are part 4, in their own job.
+      - name: Contract page states
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: node scripts/check-contract-page.js --base http://127.0.0.1:3422 --channel chrome --skip-fast-runs
+
+      # Text contrast under the preferences that repaint the palette: dark and
+      # light, each with prefers-contrast: more, with
+      # prefers-reduced-transparency: reduce, and with neither. A brand test
+      # turned every dark-theme line to 1.00:1 under "Increase contrast", and
+      # ink on light soft surfaces to 1.20:1 under "Reduce transparency", and
+      # every gate passed, because no gate rendered either mode. The gate sets
+      # each mode through CDP, reads it back with matchMedia, and fails a mode
+      # that did not take.
+      - name: A11y modes (contrast, transparency)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: node scripts/check-a11y-modes.js --base http://127.0.0.1:3422 --channel chrome
+
+      # The result readout: the grade letter in the numeral's face, size and
+      # baseline, every count line on one line, no result text under 12px, on
+      # the score form, the report and the four-engine form at 390 and 1440.
+      - name: Results readout
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: node scripts/check-results-readout.js --base http://127.0.0.1:3422 --channel chrome
+
+      # The incremental a11y sweep: measure the routes the
       # commit touches — page.tsx -> its route, shared surfaces (globals.css,
-      # layout, lib, next.config, public/) -> the full set, scripts-only
-      # commits -> nothing. On a pull request the base is the merge base; on
+      # layout, lib, next.config, public/) and dependencies (package.json, its
+      # lockfile, vendor/) -> the full set, scripts-only commits -> nothing. On a pull request the base is the merge base; on
       # push to main the base is the parent commit. An empty route list skips
       # the sweep (a scripts-only commit has no rendered surface).
       #
@@ -549,6 +1172,7 @@ jobs:
       # the two trees directly (no merge base — shallow clones cannot compute
       # one).
       - name: A11y sweep (touched routes)
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
         shell: bash
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -572,18 +1196,97 @@ jobs:
             node scripts/a11y-sweep.js --base http://127.0.0.1:3422 --routes "$ROUTES"
           fi
 
-      - name: Summarize
-        if: always()
+  visual-gates-3:
+    name: 'Visual gates (part 3: dock clearance)'
+    runs-on: ubuntu-latest
+    # About 8 minutes. 35, because Dock clearance alone may spend two bounded
+    # 960 s attempts (2 x 970 s with the kill grace, plus about 40 s of setup).
+    # At 20 a hang took the whole job and a retry could never finish.
+    timeout-minutes: 35
+    needs: build-site
+    if: ${{ !cancelled() && needs.build-site.result == 'success' }}
+    defaults:
+      run:
+        working-directory: apps/site
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+          # setup-node resolves this path from the repo root, NOT from
+          # working-directory (same as the build-site job).
+          cache-dependency-path: apps/site/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download the build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-build
+          path: apps/site
+
+      # Every gate after this step runs once the server is up, even when a gate
+      # before it fails (see part 1).
+      - name: Serve the build
+        id: serve
         run: |
-          {
-            echo "## Visual gates"
-            echo ""
-            if [ -f /tmp/edge.json ]; then
-              node -e "
-                const d = JSON.parse(require('fs').readFileSync('/tmp/edge.json','utf8'));
-                const rows = d.pages || d.results || [];
-                const bad = rows.filter(r => !r.ok).length;
-                console.log('| edge-contract | ' + (rows.length - bad) + '/' + rows.length + ' rows |');
-              " >> $GITHUB_STEP_SUMMARY || true
+          echo "serving build $(cat .next/BUILD_ID)"
+          npx next start -p 3422 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -sf -o /dev/null http://127.0.0.1:3422/; then
+              echo "server up after ${i}s"
+              exit 0
             fi
-          } >> $GITHUB_STEP_SUMMARY 2>/dev/null || true
+            sleep 1
+          done
+          echo "server did not come up; log:"
+          cat /tmp/next.log
+          exit 1
+
+      # A floating pill must never sit on what it floats over: the Studio pill
+      # came up on a scroll up, mid-page, and hid a phone's score values. Each
+      # route at 320, 390, 768 and 1440, dark and light, plus a mocked
+      # stripe.com score result, walked down and back up.
+      #
+      # Normally 304-458 s (18 green runs). Part-3 runs have sat in this step
+      # until the job's 20-minute limit with no output. Each attempt is now
+      # bounded at 960 s, about twice the slowest green run, and a timeout gets
+      # one retry; a real failure is never retried, and a hang that repeats
+      # still fails. The script writes a
+      # timestamped stderr line before and after each browser operation, and
+      # when the bound signals it, it lists the operations still in flight,
+      # longest last, so the last line names the route, width, theme and step
+      # that hung. The step shell runs `bash -e`, so the exit code is captured
+      # with `|| rc=$?`.
+      #
+      # That trace showed every hang was one page's walk or reveal, the other
+      # pages long done, so the script now limits each page operation to 40 s
+      # and runs a stuck page once more in a fresh context; a second timeout
+      # fails the gate as TIMEOUT, naming the page and the step. The 960 s
+      # bound and its retry stay as the outer net.
+      - name: Dock clearance
+        shell: bash
+        run: |
+          for attempt in 1 2; do
+            rc=0
+            timeout --kill-after=10s 960s node scripts/check-dock-clearance.js --base http://127.0.0.1:3422 --channel chrome || rc=$?
+            if [ "$rc" -ne 124 ] && [ "$rc" -ne 137 ]; then exit "$rc"; fi
+            echo "::warning::Dock clearance attempt $attempt timed out after 960 s"
+          done
+          echo "::error::Dock clearance timed out on both attempts"
+          exit 1
+
+      # Every space the search index adds between two elements' text
+      # (scripts/lib/word-boundaries.js) must sit where the page already shows
+      # two words. Each one is marked in the served HTML and measured at 1440
+      # and 390 with JavaScript off; one that renders touching would split a
+      # word in the index (<em>un</em>believable), and fails here.
+      - name: Word boundaries render
+        if: ${{ !cancelled() && steps.serve.outcome == 'success' }}
+        run: node scripts/check-word-boundaries-render.js --base http://127.0.0.1:3422 --channel chrome

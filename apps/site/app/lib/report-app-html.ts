@@ -13,12 +13,28 @@ import { ENGINE_CHECK_COUNT } from './check-definitions';
 // check breakdown. CSP-safe (inline script + style only, connects to
 // baseUrl/api/report). Dark-mode native, auto-adapts via prefers-color-scheme.
 
-function escapeJs(s: string): string {
-  return s.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
+/**
+ * A string written into the page's inline script as a JavaScript string
+ * literal. The HTML parser reads the script before JavaScript does, so a
+ * value that only had its quotes escaped could still end the script element
+ * (or open a comment the parser honours) and put markup of its own on the
+ * page. JSON.stringify gives a valid literal, and escaping <, > and & on top
+ * of it leaves no character the HTML parser acts on inside a script; U+2028
+ * and U+2029 are escaped too, since older engines read them as line ends.
+ * The script reads back exactly the string that went in.
+ */
+function scriptString(s: string): string {
+  return JSON.stringify(s)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
 }
 
 export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
-  const safeUrl = escapeJs(targetUrl);
+  const initialUrl = targetUrl ? scriptString(targetUrl) : 'null';
+  const reportApi = scriptString(`${baseUrl}/api/report`);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -27,19 +43,41 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Designesy Report</title>
 <style>
+  /* Status hues (--ok, --warn, --error) paint the tints; text in a status
+     uses its --*-ink token. Pass is Azure, a warning Activated Orange (the
+     ember #B04D00 on light) and fail red, as on the site. In light each ink
+     mixes 65% toward --ink in oklab, which holds 4.5:1 on every surface here,
+     the soft washes and the status tints included. In dark the inks are the
+     hues, except fail, which takes 8% of --ink to hold 4.5:1 on its own tint.
+     The grade tokens are the site's (globals.css --grade-*): the dial and the
+     engine cards take the grade's colour, the letter's text its -ink.
+     scripts/check-warn-ink.js measures this palette from this file. */
   :root {
     --ink: #1a1a1e;
     --muted: #555560;
-    --muted-dim: #888890;
+    --muted-dim: #686872; /* was #888890, 3.0-3.5:1; now 4.75:1 on the darkest wash */
     --surface: #ffffff;
     --surface-raised: #f5f5f7;
     --surface-soft: rgba(0,0,0,0.03);
     --surface-hover: rgba(0,0,0,0.05);
     --line: rgba(0,0,0,0.10);
     --line-strong: rgba(0,0,0,0.18);
-    --ok: #16a34a;
+    --ok: #016ABB;
     --error: #dc2626;
-    --warn: #ca8a04;
+    --warn: #B04D00;
+    --ok-ink: color-mix(in oklab, var(--ok) 65%, var(--ink));
+    --error-ink: color-mix(in oklab, var(--error) 65%, var(--ink));
+    --warn-ink: color-mix(in oklab, var(--warn) 65%, var(--ink));
+    --grade-a: #016ABB;
+    --grade-b: #058ce2;
+    --grade-c: #555560;
+    --grade-d: #C9216C;
+    --grade-f: #dc2626;
+    --grade-a-ink: #005AA0;
+    --grade-b-ink: #016ABB;
+    --grade-c-ink: var(--ink);
+    --grade-d-ink: #BE1F67;
+    --grade-f-ink: #CD2323;
     --radius: 6px;
     --radius-sm: 4px;
     --radius-lg: 12px;
@@ -52,16 +90,29 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
     :root {
       --ink: #f5f5f7;
       --muted: #a0a0a0;
-      --muted-dim: #7d7d7d;
+      --muted-dim: #848484; /* was #7d7d7d, 4.26:1 on the soft wash over a card */
       --surface: #0a0a0c;
       --surface-raised: #121216;
       --surface-soft: rgba(255,255,255,0.03);
       --surface-hover: rgba(255,255,255,0.06);
       --line: rgba(255,255,255,0.12);
       --line-strong: rgba(255,255,255,0.22);
-      --ok: #4ade80;
-      --error: #f87171;
-      --warn: #facc15;
+      --ok: #0A94FF;
+      --error: #ef4444;
+      --warn: #F56B00;
+      --ok-ink: var(--ok);
+      --error-ink: color-mix(in srgb, var(--error) 92%, var(--ink));
+      --warn-ink: var(--warn);
+      --grade-a: #0A94FF;
+      --grade-b: #36A7FF;
+      --grade-c: #a0a0a0;
+      --grade-d: #FB7185;
+      --grade-f: #ef4444;
+      --grade-a-ink: var(--grade-a);
+      --grade-b-ink: var(--grade-b);
+      --grade-c-ink: var(--ink);
+      --grade-d-ink: var(--grade-d);
+      --grade-f-ink: var(--grade-f);
     }
   }
   * { box-sizing: border-box; }
@@ -79,9 +130,9 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
   .composite-grade { font-size: 1.6rem; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
   .composite-score { font-size: 0.95rem; color: var(--muted); margin: 0.25rem 0 0.5rem; font-family: var(--mono); }
   .composite-totals { font-size: 0.8rem; color: var(--muted-dim); margin: 0; }
-  .badge-pass { color: var(--ok); }
-  .badge-warn { color: var(--warn); }
-  .badge-fail { color: var(--error); }
+  .badge-pass { color: var(--ok-ink); }
+  .badge-warn { color: var(--warn-ink); }
+  .badge-fail { color: var(--error-ink); }
 
   .engines { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
   .engine-card { padding: 1rem 1.25rem; background: var(--surface-soft); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -89,7 +140,7 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
   .engine-grade { font-size: 1.4rem; font-weight: 700; margin: 0 0 0.25rem; }
   .engine-totals { font-size: 0.75rem; color: var(--muted); margin: 0 0 0.2rem; }
   .engine-desc { font-size: 0.7rem; color: var(--muted-dim); margin: 0; }
-  .engine-fail { font-size: 0.8rem; color: var(--error); margin: 0; }
+  .engine-fail { font-size: 0.8rem; color: var(--error-ink); margin: 0; }
 
   .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   .tab { font-family: var(--sans); font-size: 0.8rem; font-weight: 400; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.4rem 0.8rem; cursor: pointer; transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease); }
@@ -103,9 +154,9 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
   .check-title { font-size: 0.85rem; font-weight: 500; margin: 0 0 0.2rem; }
   .check-detail { font-size: 0.75rem; color: var(--muted); margin: 0; word-break: break-word; }
   .status { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.1rem 0.4rem; border-radius: var(--radius-sm); flex-shrink: 0; margin-top: 0.1rem; }
-  .status-PASS { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
-  .status-FAIL { color: var(--error); background: color-mix(in srgb, var(--error) 12%, transparent); }
-  .status-WARN { color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+  .status-PASS { color: var(--ok-ink); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+  .status-FAIL { color: var(--error-ink); background: color-mix(in srgb, var(--error) 12%, transparent); }
+  .status-WARN { color: var(--warn-ink); background: color-mix(in srgb, var(--warn) 12%, transparent); }
   .status-SKIP { color: var(--muted-dim); background: var(--surface-soft); }
   .status-MANUAL { color: var(--muted-dim); background: var(--surface-soft); }
 
@@ -123,7 +174,7 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
   .re-run-btn:disabled { opacity: 0.5; cursor: wait; }
 
   .state { padding: 2rem 1rem; text-align: center; color: var(--muted); font-size: 0.9rem; }
-  .state.error { color: var(--error); }
+  .state.error { color: var(--error-ink); }
   .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 0.5rem; vertical-align: middle; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } .dial circle { transition: none !important; } }
@@ -165,8 +216,8 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
 <script>
 (function() {
   'use strict';
-  var INITIAL_URL = ${safeUrl ? '"' + safeUrl + '"' : 'null'};
-  var API = '${baseUrl}/api/report';
+  var INITIAL_URL = ${initialUrl};
+  var API = ${reportApi};
   var state = document.getElementById('state');
   var stateText = document.getElementById('stateText');
   var stateSpinner = document.getElementById('stateSpinner');
@@ -207,9 +258,16 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
     state.style.display = 'none';
   }
 
+  // A grade's own token (the site's --grade-*), never a status hue: a B is
+  // Light Azure, not a warning. Anything but A to F reads in --muted.
+  function gradeVar(grade, suffix) {
+    var g = String(grade || '').charAt(0).toLowerCase();
+    return /^[abcdf]$/.test(g) ? 'var(--grade-' + g + suffix + ')' : 'var(--muted)';
+  }
+
   function dial(score, grade) {
     var r = 52, c = 2 * Math.PI * r, offset = c - (score / 100) * c;
-    var fill = score >= 90 ? 'var(--ok)' : score >= 70 ? 'var(--warn)' : 'var(--error)';
+    var fill = gradeVar(grade, '');
     return '<svg class="dial" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Grade ' + grade + ', ' + score + ' percent">' +
       '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="var(--line)" stroke-width="6" />' +
       '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + fill + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + offset + '" transform="rotate(-90 60 60)" style="transition: stroke-dashoffset 0.6s var(--ease)" />' +
@@ -218,23 +276,36 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
       '</svg>';
   }
 
+  // Every value a report carries is drawn as text: a number through num(), a
+  // string through escapeHtml(), and a status only from the five the page
+  // styles. A report comes from this site's own API or its host, but its
+  // strings can quote the page that was scored (an engine's error, a check).
+  function num(x) {
+    var n = Number(x);
+    return isFinite(n) ? n : 0;
+  }
+
   function engineCard(label, weight, result, desc) {
     if (!result || !result.ok) {
       return '<div class="engine-card"><p class="engine-label">' + label + ' ' + weight + '</p>' +
         '<p class="engine-grade" style="color:var(--muted-dim)" aria-hidden="true">–</p>' +
-        '<p class="engine-fail">' + (result && result.error ? result.error : 'Engine did not return a score') + '</p></div>';
+        '<p class="engine-fail">' + escapeHtml(result && result.error ? result.error : 'Engine did not return a score') + '</p></div>';
     }
-    var s = result.score, g = result.grade;
-    var fill = s >= 90 ? 'var(--ok)' : s >= 70 ? 'var(--warn)' : 'var(--error)';
+    var s = num(result.score), g = escapeHtml(result.grade);
+    var ink = gradeVar(result.grade, '-ink');
     return '<div class="engine-card"><p class="engine-label">' + label + ' ' + weight + '</p>' +
-      '<p class="engine-grade" style="color:' + fill + '">' + g + ' · ' + s + '</p>' +
-      '<p class="engine-totals">' + (result.pass||0) + ' pass · ' + (result.warn||0) + ' warn · ' + (result.fail||0) + ' fail of ' + (result.total||0) + '</p>' +
+      '<p class="engine-grade" style="color:' + ink + '">' + g + ' · ' + s + '</p>' +
+      '<p class="engine-totals">' + num(result.pass) + ' pass · ' + num(result.warn) + ' warn · ' + num(result.fail) + ' fail of ' + num(result.total) + '</p>' +
       '<p class="engine-desc">' + desc + '</p></div>';
   }
 
+  var STATUS_LABELS = { PASS: 'PASS', FAIL: 'FAIL', WARN: 'WARN', SKIP: 'N/A', MANUAL: 'Manual' };
+
   function statusBadge(status) {
-    var label = status === 'MANUAL' ? 'Manual' : status === 'SKIP' ? 'N/A' : status;
-    return '<span class="status status-' + status + '">' + label + '</span>';
+    if (typeof status === 'string' && Object.prototype.hasOwnProperty.call(STATUS_LABELS, status)) {
+      return '<span class="status status-' + status + '">' + STATUS_LABELS[status] + '</span>';
+    }
+    return '<span class="status">' + escapeHtml(status) + '</span>';
   }
 
   function renderChecks(checks, emptyText) {
@@ -246,7 +317,7 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
     for (var i = 0; i < checks.length; i++) {
       var c = checks[i];
       html += '<div class="check">' +
-        '<span class="check-id">' + c.id + '</span>' +
+        '<span class="check-id">' + escapeHtml(c.id) + '</span>' +
         '<div class="check-body">' +
           '<p class="check-title">' + escapeHtml(c.item) + ' ' + statusBadge(c.status) + '</p>' +
           '<p class="check-detail">' + escapeHtml(c.detail) + '</p>' +
@@ -283,7 +354,7 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
     ];
     var html = '';
     for (var i = 0; i < tabs.length; i++) {
-      html += '<button class="tab" data-tab="' + tabs[i].key + '" aria-selected="' + (tabs[i].key === activeTab ? 'true' : 'false') + '">' + tabs[i].label + ' (' + tabs[i].count + ')</button>';
+      html += '<button class="tab" data-tab="' + tabs[i].key + '" aria-selected="' + (tabs[i].key === activeTab ? 'true' : 'false') + '">' + tabs[i].label + ' (' + num(tabs[i].count) + ')</button>';
     }
     tabsEl.innerHTML = html;
     var btns = tabsEl.querySelectorAll('.tab');
@@ -302,16 +373,16 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
     targetUrlEl.textContent = result.url || '';
     titleEl.textContent = 'Design-Intelligence Report';
 
-    var cs = result.compositeScore, cg = result.compositeGrade;
-    compositeEl.innerHTML = dial(cs || 0, cg || 'F') +
+    var cs = num(result.compositeScore), cg = escapeHtml(result.compositeGrade) || 'F';
+    compositeEl.innerHTML = dial(cs, cg) +
       '<div class="composite-meta">' +
-        '<p class="composite-grade">Composite grade ' + (cg || 'F') + '</p>' +
-        '<p class="composite-score">' + (cs || 0) + '/100 · score×0.5 + drift×0.3 + readiness×0.2</p>' +
-        '<p class="composite-totals"><span class="badge-pass">' + (result.totalPass||0) + ' pass</span> · ' +
-          '<span class="badge-warn">' + (result.totalWarn||0) + ' warn</span> · ' +
-          '<span class="badge-fail">' + (result.totalFail||0) + ' fail</span> · ' +
-          (result.totalManual||0) + ' manual · ' +
-          (result.totalSkip||0) + ' N/A of ' + (result.totalChecks||0) + ' checks</p>' +
+        '<p class="composite-grade">Composite grade ' + cg + '</p>' +
+        '<p class="composite-score">' + cs + '/100 · score×0.5 + drift×0.3 + readiness×0.2</p>' +
+        '<p class="composite-totals"><span class="badge-pass">' + num(result.totalPass) + ' pass</span> · ' +
+          '<span class="badge-warn">' + num(result.totalWarn) + ' warn</span> · ' +
+          '<span class="badge-fail">' + num(result.totalFail) + ' fail</span> · ' +
+          num(result.totalManual) + ' manual · ' +
+          num(result.totalSkip) + ' N/A of ' + num(result.totalChecks) + ' checks</p>' +
       '</div>';
 
     enginesEl.innerHTML =
@@ -363,6 +434,10 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
 
   // Listen for tool-result pushes from the host (MCP Apps bidirectional channel).
   window.addEventListener('message', function(event) {
+    // Only the host that embeds this page may drive it. A page opened on its
+    // own has no host, and a message from any other window (another tab, a
+    // popup, or a page that opened this one) is ignored.
+    if (window.parent === window || event.source !== window.parent) return;
     if (!event.data || typeof event.data !== 'object') return;
     var msg = event.data;
     if (msg.jsonrpc !== '2.0') return;

@@ -5,8 +5,7 @@
 // 6 axes × 4 questions = 24 questions. Each answer = stage 1–4.
 // A stage matrix (six axes, four stages) fills as you answer and carries
 // the result. Shareable via URL hash (base64).
-// CTA: "Score your compliance with Designesy" → /score (wording aligned
-// 2026-09-24 with the destination page, which is named Score, not Verify).
+// CTA: "Score the live site" → /score.
 //
 // All state is client-side. No data is sent to any server.
 
@@ -16,19 +15,11 @@ import Link from 'next/link';
 import '../lib/engine/command-bar.css';
 import { bringIntoView, userJustActed } from '../lib/engine/bring-into-view';
 import { ENGINE_CHECK_COUNT } from '../lib/check-definitions';
+import { AXES, STAGE_LABELS } from './axes';
 
 // ── Types ───────────────────────────────────────────────────────────────────
 
 type Stage = 0 | 1 | 2 | 3 | 4; // 0 = unanswered
-
-interface Axis {
-  id: string;
-  label: string;
-  symbol: string;
-  description: string;
-  categories: string;
-  contractWeight: string;
-}
 
 interface Question {
   id: string;
@@ -36,59 +27,6 @@ interface Question {
   prompt: string;
   answers: { stage: 1 | 2 | 3 | 4; label: string }[];
 }
-
-// ── Data: 6 axes ────────────────────────────────────────────────────────────
-
-const AXES: Axis[] = [
-  {
-    id: 'tokens',
-    label: 'Token discipline',
-    symbol: 'T',
-    description: 'Are design tokens defined, structured, and enforced?',
-    categories: 'tokens, spec',
-    contractWeight: '13% of contract',
-  },
-  {
-    id: 'motion',
-    label: 'Motion consistency',
-    symbol: 'M',
-    description: 'Are duration, easing, and interaction feel tokenized and applied?',
-    categories: 'motion, takt',
-    contractWeight: '18% of contract',
-  },
-  {
-    id: 'a11y',
-    label: 'Accessibility readiness',
-    symbol: 'A',
-    description: 'WCAG conformance, focus visibility, reduced-motion tiering.',
-    categories: 'accessibility, interaction',
-    contractWeight: '21% of contract',
-  },
-  {
-    id: 'platform',
-    label: 'Platform fit',
-    symbol: 'P',
-    description: 'Core Web Vitals, responsive, interaction poise across devices.',
-    categories: 'performance, responsive, poise',
-    contractWeight: '16% of contract',
-  },
-  {
-    id: 'identity',
-    label: 'Identity and copy',
-    symbol: 'I',
-    description: 'Semantic landmarks, UX copy discipline, security hygiene.',
-    categories: 'identity, copywriting, security',
-    contractWeight: '19% of contract',
-  },
-  {
-    id: 'verification',
-    label: 'Verification maturity',
-    symbol: 'V',
-    description: 'Is compliance measured deterministically, or by vibes?',
-    categories: 'cadence, self-measurement',
-    contractWeight: '18% of contract + the moat',
-  },
-];
 
 // ── Data: 24 questions (4 per axis) ─────────────────────────────────────────
 
@@ -193,7 +131,7 @@ const QUESTIONS: Question[] = [
     answers: [
       { stage: 1, label: 'Eyeballed, with no automated check' },
       { stage: 2, label: 'Manual axe-core or browser extension checks during QA' },
-      { stage: 3, label: 'APC contrast checks in CI (Lc 75 body min / Lc 90 preferred / Lc 60 non-body)' },
+      { stage: 3, label: 'APCA contrast checks in CI (Lc 75 body min / Lc 90 preferred / Lc 60 non-body)' },
       { stage: 4, label: 'Automated WCAG 2.2 AA scan in CI + contrast tokens with computed Lc values' },
     ],
   },
@@ -370,15 +308,6 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-// ── Stage labels ────────────────────────────────────────────────────────────
-
-const STAGE_LABELS: Record<number, string> = {
-  1: 'Ad-hoc',
-  2: 'Emerging',
-  3: 'Systematic',
-  4: 'Verified',
-};
-
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
 function axisScore(answers: Record<string, number>, axisId: string): number {
@@ -445,20 +374,30 @@ function StageMatrix({
         const answered = qs.filter((q) => answers[q.id] !== undefined).length;
         const score = axisScore(answers, axis.id);
         const stage = answered ? stageFromScore(score) : 0;
-        const label = answered
-          ? `${axis.label}: stage ${stage}, ${STAGE_LABELS[stage]}, ${score} of 100${answered < 4 ? `, ${answered} of 4 answered` : ''}`
-          : `${axis.label}: not answered`;
+        const detail = answered
+          ? `stage ${stage}, ${STAGE_LABELS[stage]}, ${score} of 100${answered < 4 ? `, ${answered} of 4 answered` : ''}`
+          : 'not answered';
+        const label = `${axis.label}: ${detail}`;
+        const meta = answered < 4 ? `${answered} of 4` : axis.contractWeight;
+        // The button's name opens with what the row shows, in order (WCAG
+        // 2.5.3, Label in Name): "Token discipline: not answered" left out the
+        // "0 of 4" under it, and axe-core 4.14 fails that. Each number is said
+        // once, the score as "of 100". The {' '} keep the words apart; the
+        // grid draws no whitespace between its items.
+        const name = answered
+          ? `${axis.label}, ${meta}, ${score} of 100: stage ${stage}, ${STAGE_LABELS[stage]}. Go to this axis.`
+          : `${axis.label}, ${meta}: not answered. Go to this axis.`;
         const body = (
           <>
             <span className="mt-row-name">
-              {axis.label}
-              <small>{answered < 4 ? `${answered} of 4` : axis.contractWeight}</small>
-            </span>
+              {axis.label}{' '}
+              <small>{meta}</small>
+            </span>{' '}
             <span className="mt-cells" aria-hidden="true">
               {[1, 2, 3, 4].map((s) => (
                 <i key={s} className="mt-cell" data-tone={s <= stage ? STAGE_TONE[stage] : undefined} />
               ))}
-            </span>
+            </span>{' '}
             <span className="mt-row-score">{answered ? score : ''}</span>
           </>
         );
@@ -469,7 +408,7 @@ function StageMatrix({
                 type="button"
                 className="mt-row"
                 aria-current={current === i ? 'step' : undefined}
-                aria-label={`${label}. Go to this axis.`}
+                aria-label={name}
                 onClick={() => onPick(i)}
               >
                 {body}

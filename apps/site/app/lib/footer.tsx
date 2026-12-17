@@ -2,13 +2,15 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { RouteLink } from './route-link';
 import { initScrollPause } from './scroll-pause';
+import { Wordmark } from './brand-logotype';
+import { FlameFlipKeys } from './flame-flip';
 
 const SURFACE_LINKS = [
   { href: '/score', label: 'Score' },
   { href: '/drift', label: 'Drift' },
   { href: '/readiness', label: 'Readiness' },
-  { href: '/leaderboard', label: 'Leaderboard' },
   { href: '/methodology', label: 'Methodology' },
   { href: '/benchmarks', label: 'Benchmarks' },
   { href: '/open', label: 'Open' },
@@ -21,6 +23,7 @@ const SURFACE_LINKS = [
   { href: '/continuity', label: 'Continuity' },
   { href: '/contracts', label: 'Contracts' },
   { href: '/pricing', label: 'Pricing' },
+  { href: '/brand', label: 'Brand' },
   { href: '/privacy', label: 'Privacy' },
 ];
 
@@ -104,12 +107,16 @@ export function Footer() {
     <footer className="footer" data-pagefind-ignore>
       <div className="site-shell footer-inner">
         <div className="footer-meta">
-          <span className="wordmark" data-cuelume-hover="sparkle">
-            {/* The wrapper keeps the dot on the word: .wordmark is a flex row
-                with a gap sized for the topbar's mark, and a bare text node
-                plus .dot became two flex items with that gap between them. */}
-            <span className="wordmark-type">designesy<span className="dot">.</span></span>
-          </span>
+          <div className="footer-mark">
+            <span className="wordmark" data-cuelume-hover="sparkle">
+              {/* The outlined wordmark (identity v1); the hidden text is its
+                  name, so the footer still reads "designesy". */}
+              <Wordmark className="wordmark-word" />
+              <span className="sr-only">designesy</span>
+            </span>
+            {/* The flame flip's keycaps. */}
+            <FlameFlipKeys />
+          </div>
           <span>
             <strong>Designesy LLC</strong> · Design intelligence infrastructure
           </span>
@@ -120,19 +127,24 @@ export function Footer() {
             data-cuelume-hover="droplet"
             data-cuelume-press="tick"
           >
-            {/* badge.svg is the dark-surface variant (black ground, white
-                text); badge-light.svg is the white chip the /badge page
-                documents "for light-background sites". The footer is black, so
-                the white chip read as a foreign sticker with a barely legible
-                mark on it (2026-10-04). The dark variant belongs on this
-                surface. */}
+            {/* Theme-paired badge variants: dark ground on dark mode, white
+                mineral chip on light mode, toggled cleanly via CSS so there
+                is no hydration flash and only one img is active per theme. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/badge.svg"
-              alt="Verified by Designesy badge: see our live score"
+              alt="Scored by Designesy: see our live score"
               width={156}
               height={32}
-              style={{ display: 'block' }}
+              className="footer-badge-img footer-badge-img--dark"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/badge-light.svg"
+              alt="Scored by Designesy: see our live score"
+              width={156}
+              height={32}
+              className="footer-badge-img footer-badge-img--light"
             />
           </Link>
 
@@ -163,7 +175,7 @@ export function Footer() {
               <div className="footer-dock-clip" ref={machineClipRef}>
                 <div className="footer-dock-track" ref={machineTrackRef}>
                   {machineItems.map((link, i) => (
-                    <Link
+                    <RouteLink
                       href={link.href}
                       key={`m-${link.href}-${i}`}
                       className="footer-dock-pill footer-dock-pill--machine"
@@ -173,7 +185,7 @@ export function Footer() {
                       tabIndex={i >= MACHINE_LINKS.length ? -1 : undefined}
                     >
                       {link.label}
-                    </Link>
+                    </RouteLink>
                   ))}
                 </div>
               </div>

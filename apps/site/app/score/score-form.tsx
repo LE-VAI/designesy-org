@@ -2,7 +2,7 @@
 // v2026-07-25-history — free-tier local score history (5 most-recent per browser)
 'use client';
 
-import { useState, useRef, useMemo, useEffect, useLayoutEffect } from 'react';
+import { useState, useRef, useMemo, useEffect, type ReactNode } from 'react';
 import {
   readScoreHistory,
   saveScore,
@@ -11,32 +11,42 @@ import {
   truncateUrl,
   type ScoreHistoryEntry,
 } from '../lib/score-history';
-import { LottieHint } from '../lib/lottie-hint';
-import { ENGINE_CHECK_COUNT } from '../hero-stats';
+import { ENGINE_CHECK_COUNT } from '../lib/check-definitions';
 import { EngineBar, Segmented } from '../lib/engine/command-bar';
 import { bringIntoView, userJustActed } from '../lib/engine/bring-into-view';
+import { useSegmentIndicator } from '../lib/engine/use-segment-indicator';
 import { playGradeReveal, playExtended } from '../lib/cuelume-extend';
 import { ScoreSparkline } from '../lib/score-sparkline';
 import { CONTRACT_VERSION } from '../lib/design-system-contract';
-import { CATEGORIES, categoryChips, topCategories, verdictLine, isEmptyRun, emptyRunReason, readEvidence } from './verdict';
+import {
+  categoryChips,
+  categoryOrder,
+  categoryLabel,
+  verdictLine,
+  isEmptyRun,
+  emptyRunReason,
+  readEvidence,
+  fmtScore,
+  fmtCategory,
+  scopeLabel,
+  statusCount,
+  statusCountWords,
+  STATUS_LABEL,
+  STATUS_GROUP,
+} from './verdict';
+import { ResultReadout, ResultScale, CategoryList } from './result-parts';
 import { ScoreEmptyRun } from './score-empty-run';
+import { ReviewPrompt } from '../lib/review-prompt';
+import { BrandIcon } from '../lib/brand-icons';
+import { useIgnition } from '../lib/engine/ignition';
+import type { Phase } from '../lib/engine/types';
 
-/**
- * Sound gate — mirrors the preference logic in use-sound.tsx.
- * Returns false under reduced-motion or when the user has muted via toggle.
- * Prevents score-reveal sounds from firing when sound is off.
- */
-function soundIsEnabled(): boolean {
-  if (typeof window === 'undefined') return false;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-  try {
-    const stored = localStorage.getItem('designesy:sound');
-    if (stored === 'false') return false;
-  } catch {
-    return false;
-  }
-  return true;
-}
+// Sound: every cue this form plays from its own code goes through
+// lib/cuelume-extend, which plays nothing while the site's sound switch is
+// off (its buttons' press ticks are cuelume's, through the binder). The
+// form keeps no reading of the preference of its own, so it follows the
+// same switch as the rest of the site, reduced motion included: off by
+// default, on when the visitor turns sound on.
 
 type Status = 'idle' | 'loading' | 'ok' | 'error';
 
@@ -120,50 +130,22 @@ type AuditResponse = {
   error?: string;
 };
 
+/** /api/score/rescore: the run scored again by the engine with the audit's verdicts. */
+type RescoreResponse = Pick<
+  ScoreResponse,
+  'ok' | 'score' | 'grade' | 'pass' | 'fail' | 'warn' | 'skip' | 'manual' | 'total' | 'scope'
+  | 'a11yFloorApplied' | 'hardFailCeilingApplied' | 'hardFailCeilingReason' | 'categoryScores' | 'checks' | 'error'
+> & { url?: string };
+
 type FilterStatus = 'ALL' | 'PASS' | 'FAIL' | 'WARN' | 'SKIP' | 'MANUAL';
 
-// CATEGORIES, topCategories and verdictLine live in ./verdict, with the
-// empty-run guard, so a script can test them without a browser.
-
-// ── Constellation geometry ────────────────────────────────────────────────
-// The category constellation replaces the radar/wheel idiom (Observable's
-// 2025 radar critique: axis-order illusion undermines exactly the legitimacy
-// a scoring tool must earn). Categories sit on a FIXED ring indexed by
-// contract weight — heaviest (cadence) at 12 o'clock, descending clockwise.
-// Fixed order = no axis-order manipulation. The center circle r=26 leaves
-// room for the grade letter + percent; nodes render at r=48 as small arcs
-// whose fill length = category score.
-const CONSTELLATION_ORDER = [
-  'cadence', 'accessibility', 'semantic', 'motion', 'tokens',
-  'takt', 'poise', 'identity', 'interaction', 'performance', 'responsive',
-];
-const CONSTEL_C = 50;      // viewBox center (0 0 100 100)
-const CONSTEL_RING_R = 26; // main-score ring radius (circumference ≈ 163.36)
-const CONSTEL_NODE_R = 48; // category node ring radius
-const MAIN_CIRC = 2 * Math.PI * CONSTEL_RING_R; // 163.3628
-const NODE_ARC_R = 7;      // category micro-arc stroke radius
-const NODE_ARC_CIRC = 2 * Math.PI * NODE_ARC_R; // 43.9823
-
-function constellationPoint(index: number, total: number, r: number): { x: number; y: number } {
-  const angle = (index / total) * 2 * Math.PI - Math.PI / 2; // 12 o'clock start
-  return { x: CONSTEL_C + r * Math.cos(angle), y: CONSTEL_C + r * Math.sin(angle) };
-}
+// Words, formats and the verdict live in ./verdict, with the empty-run
+// guard, so a script can test them without a browser. The readout and the
+// category list are ./result-parts, which replaced the ring.
 
 // Sort order for check cards — failures and warnings first, passes/skips last.
 // This surfaces "what to fix first" without a separate quick-wins block, per
 // the Lighthouse pattern (Opportunities/Diagnostics before Passed checks).
-// Central percentage formatter. Scores arrive as numbers that can carry
-// floating-point tails (weighted WARN paths produce e.g. 68.99999999999999,
-// or long-history/API values like 68.9). Always render through fmtPct so a
-// raw float never truncates mid-cell. Integers stay integers (100, not 100.0);
-// fractions keep one decimal (68.9). The "%" glyph is appended by the caller
-// where markup needs it as a separate node.
-function fmtPct(value: number | null | undefined): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return '—';
-  const rounded = Math.round(value * 10) / 10;
-  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
-}
-
 const STATUS_ORDER: Record<string, number> = { FAIL: 0, WARN: 1, MANUAL: 2, SKIP: 3, PASS: 4 };
 
 function normalizeInput(input: string): string {
@@ -177,22 +159,41 @@ function normalizeInput(input: string): string {
 
 type ScopeMode = 'auto' | 'universal' | 'contract';
 
-// The scope names are the API's (?scope=auto|universal|contract), so what the
-// page says is what a request sends. Each carries its reading, shown under the
-// control for the one selected and read with each option.
+// The rules a run is scored under. The values are the API's
+// (?scope=auto|universal|contract); the labels are their visitor names,
+// Standard and Strict (verdict.ts scopeLabel). Each carries its reading,
+// shown under the control for the one selected and read with each option.
 const SCOPE_OPTIONS: { value: ScopeMode; label: string; hint: string }[] = [
-  { value: 'auto', label: 'Auto', hint: 'designesy.org is held to the full contract; every other site gets the Universal reading.' },
+  { value: 'auto', label: 'Auto', hint: 'designesy.org is held to Strict rules; every other site gets Standard rules.' },
   {
     value: 'universal',
-    label: 'Universal',
-    hint: "Optional polish a site leaves out (sound, font synthesis, a selection color) is skipped instead of failed, as are the checks tied to Designesy's own token names.",
+    label: 'Standard',
+    hint: "Optional polish a site leaves out (sound, font synthesis, a selection color) does not apply instead of failing, and neither do the checks tied to Designesy's own token names.",
   },
-  { value: 'contract', label: 'Contract', hint: `All ${ENGINE_CHECK_COUNT} checks count an absence against the site: the strictest reading.` },
+  { value: 'contract', label: 'Strict', hint: `All ${ENGINE_CHECK_COUNT} checks count an absence against the site: the strictest reading.` },
 ];
 
-export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
+/**
+ * initialUrl is a deep link (/score?url=stripe.com): the form scores it once on
+ * mount. prefillUrl only fills the field, and nothing runs until the visitor
+ * presses Score. The platform landings (/score/bolt, /score/lovable, /score/v0)
+ * use prefillUrl: they used to pass their example as initialUrl, so every visit
+ * spent an engine run on a site the visitor had not asked about, under copy
+ * that called the example "prefilled".
+ *
+ * noteAfter is a clause the page adds to the bar's resting note, after "No
+ * login. N checks, a grade in seconds.": the home page puts its contract line
+ * there, so the version line sits under the form as plain text
+ * instead of in a pill above the headline.
+ */
+export function ScoreForm({
+  initialUrl = '',
+  prefillUrl = '',
+  noteAfter,
+  hero = false,
+}: { initialUrl?: string; prefillUrl?: string; noteAfter?: ReactNode; hero?: boolean } = {}) {
   const [status, setStatus] = useState<Status>('idle');
-  const [url, setUrl] = useState(initialUrl);
+  const [url, setUrl] = useState(initialUrl || prefillUrl);
   const [scopeMode, setScopeMode] = useState<ScopeMode>('auto');
   const [result, setResult] = useState<ScoreResponse | null>(null);
   const [scoredUrl, setScoredUrl] = useState('');
@@ -218,35 +219,18 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
   const resultsRef = useRef<HTMLDivElement | null>(null);
   const verdictRef = useRef<HTMLParagraphElement | null>(null);
   const landRun = useRef<{ y: number } | null>(null);
+  // The loading ignition: the run line's lone dot breathes while
+  // the run is out and lights when a scored result lands (lib/engine/ignition).
+  const lampDot = useRef<HTMLElement | null>(null);
+  const lampHalo = useRef<HTMLElement | null>(null);
+  const runLineRef = useRef<HTMLParagraphElement | null>(null);
+  // The URL of the last run, for "Try again" on a failure.
+  const lastTarget = useRef('');
   const [rubricOpen, setRubricOpen] = useState(false);
   const filterSegmentedRef = useRef<HTMLDivElement>(null);
 
-  // Sliding indicator: measure the active filter tab and position a
-  // highlight pill behind it. The ::before pseudo-element on
-  // .score-filter-segmented reads --indicator-x / --indicator-w.
-  // Runs on layout (before paint) so the indicator never flashes at 0,0.
-  // On a phone the tabs wrap into rows, so the pill follows offsetTop too, and
-  // it re-measures when the strip resizes (the tabs are flex: 1, so a resize
-  // moved every tab while the pill stayed where it was). It takes the tab's
-  // height as well: a coarse pointer makes the tabs 44px, and a fixed 36px
-  // pill sat short of the tab it marked.
-  useLayoutEffect(() => {
-    const container = filterSegmentedRef.current;
-    if (!container) return;
-    const place = () => {
-      const active = container.querySelector<HTMLElement>('.score-filter-tab.is-active');
-      if (!active) return;
-      container.style.setProperty('--indicator-x', `${active.offsetLeft}px`);
-      container.style.setProperty('--indicator-y', `${active.offsetTop}px`);
-      container.style.setProperty('--indicator-w', `${active.offsetWidth}px`);
-      container.style.setProperty('--indicator-h', `${active.offsetHeight}px`);
-    };
-    place();
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(place);
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, [filterStatus, result]);
+  // Sliding indicator behind the active filter tab (lib/engine/use-segment-indicator.ts).
+  useSegmentIndicator(filterSegmentedRef, filterStatus, result);
 
   // Load history on mount (client-only). SSR-safe via the guards inside
   // readScoreHistory.
@@ -287,6 +271,9 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
       }
       setAnimatedCatScores(finalCats);
       setAnimatedCounts(countTargets);
+      // No count-up, so no check ticks; the grade reveal plays as the
+      // final values land, if the sound switch is on.
+      if (result.grade) playGradeReveal(result.grade);
       return;
     }
     const target = result.score;
@@ -317,18 +304,16 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
       // Animate integer counts in sync — Math.floor so they tick up, not float
       const curPass = Math.floor(countTargets.pass * eased);
       const curFail = Math.floor(countTargets.fail * eased);
-      // Fire micro-tick cues as each check lands (only if sound is enabled).
+      // Fire micro-tick cues as each check lands (silent while sound is off).
       // These are intentionally very quiet (gain 0.03, 40-60ms) — they sit
       // beneath the processing loop as texture, not compete with it.
-      if (soundIsEnabled()) {
-        if (curPass > prevPass) {
-          playExtended('check-pass');
-          prevPass = curPass;
-        }
-        if (curFail > prevFail) {
-          playExtended('check-fail');
-          prevFail = curFail;
-        }
+      if (curPass > prevPass) {
+        playExtended('check-pass');
+        prevPass = curPass;
+      }
+      if (curFail > prevFail) {
+        playExtended('check-fail');
+        prevFail = curFail;
       }
       setAnimatedCounts({
         pass: curPass,
@@ -347,9 +332,9 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
         setAnimatedCatScores(catTargets);
         setAnimatedCounts(countTargets);
         // Grade-reveal arpeggio — the hero acoustic moment.
-        // Fires when the score animation reaches its final value.
-        // Respects sound preference + reduced-motion via soundIsEnabled().
-        if (soundIsEnabled() && result?.grade) {
+        // Fires when the score animation reaches its final value, and
+        // plays nothing while the sound switch is off.
+        if (result?.grade) {
           playGradeReveal(result.grade);
         }
       }
@@ -381,7 +366,9 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
     const active = document.activeElement;
     const stillHere = !active || active === document.body || !!active.closest('.score-form');
     requestAnimationFrame(() => {
-      bringIntoView(resultsRef.current);
+      // The run line stands over the result and carries the lit dot, so it
+      // lands in view with it (under the sticky bar, not behind it).
+      bringIntoView(runLineRef.current ?? resultsRef.current);
       if (stillHere) verdictRef.current?.focus({ preventScroll: true });
     });
   }, [status]);
@@ -391,6 +378,7 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
     if (!targetUrl) return;
 
     setStatus('loading');
+    lastTarget.current = targetUrl;
     landRun.current = userJustActed() ? { y: window.scrollY } : null;
     setResult(null);
     setExpandedId(null);
@@ -403,8 +391,8 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
     setDelta(null);
 
     // Start the processing sound loop — a gentle pulse while checks run.
-    // Fires only if sound is enabled (respects reduced-motion + toggle).
-    if (soundIsEnabled()) playExtended('processing-start');
+    // It does not start while the sound switch is off, and a mute stops it.
+    playExtended('processing-start');
 
     try {
       const resp = await fetch('/api/score', {
@@ -423,14 +411,12 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
         // - warning: soft errors (invalid URL, unknown format)
         // - retry: fetch failures (502 — could not reach target)
         const errMsg = typeof data.error === 'string' ? data.error : '';
-        if (soundIsEnabled()) {
-          if (/rate limit|access|forbidden/i.test(errMsg)) {
-            playExtended('blocked');
-          } else if (/could not reach|fetch|timeout/i.test(errMsg)) {
-            playExtended('retry');
-          } else {
-            playExtended('warning');
-          }
+        if (/rate limit|access|forbidden/i.test(errMsg)) {
+          playExtended('blocked');
+        } else if (/could not reach|fetch|timeout/i.test(errMsg)) {
+          playExtended('retry');
+        } else {
+          playExtended('warning');
         }
         return;
       }
@@ -441,7 +427,7 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
       // (an F at 0% would sit in Recent scores as if it were a grade), and
       // the retry cue the fetch-failure path uses.
       if (isEmptyRun(data)) {
-        if (soundIsEnabled()) playExtended('retry');
+        playExtended('retry');
         return;
       }
       // Persist to free-tier local history. saveScore is SSR-safe and
@@ -458,7 +444,7 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
       }
     } catch {
       playExtended('processing-stop');
-      if (soundIsEnabled()) playExtended('error');
+      playExtended('error');
       setStatus('error');
       setResult({ ok: false, error: 'Network error: could not reach the scoring server.' });
     }
@@ -530,24 +516,30 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
     const lines = [
       `# Designesy Verification Receipt`,
       `Site: ${scoredUrl}`,
-      `Scope: ${result.scope || 'contract'}`,
+      `Rules: ${scopeLabel(result.scope)}`,
       `Verdict: ${verdictLine(result)}`,
-      `Grade: ${result.grade} (${fmtPct(result.score)}%)`,
-      ...(delta !== null ? [`Delta: ${delta > 0 ? '+' : ''}${delta} pts vs previous score`] : []),
+      `Grade: ${result.grade}, ${typeof result.score === 'number' ? fmtScore(result.score) : '–'} /100`,
+      ...(delta !== null ? [`Change: ${delta > 0 ? '+' : ''}${fmtScore(delta)} against the previous score`] : []),
       `Assessed: ${new Date().toISOString()}`,
-      `Pass: ${result.pass} | Fail: ${result.fail} | Warn: ${result.warn} | Manual: ${result.manual || 0} | N/A: ${result.skip}`,
+      `Checks: ${[
+        statusCount('PASS', result.pass || 0),
+        statusCount('FAIL', result.fail || 0),
+        statusCount('WARN', result.warn || 0),
+        statusCount('MANUAL', result.manual || 0),
+        statusCount('SKIP', result.skip || 0),
+      ].join(' · ')}`,
       `Tokens Extracted: ${result.tokensExtracted || 0}`,
       `Contract: Designesy Design System Contract ${CONTRACT_VERSION}`,
-      `Scoring: weighted per category (PASS 1.0 / WARN 0.5 / FAIL 0, MANUAL and N/A excluded), weights below; accessibility < 60% caps grade at C.`,
+      `Scoring: weighted per category (pass 1.0, needs work 0.5, fail 0; checks that need a browser run or do not apply are left out), weights below; accessibility under 60 caps the grade at C.`,
     ];
     const cats = result.categoryScores || {};
-    const catKeys = CONSTELLATION_ORDER.filter((k) => cats[k]);
+    const catKeys = categoryOrder(cats);
     if (catKeys.length > 0) {
       lines.push(``, `## Category Breakdown`);
       for (const k of catKeys) {
         const v = cats[k];
-        const label = CATEGORIES.find((c) => c.key === k)?.label || k;
-        lines.push(`${label} (weight ${v.weight}%): ${v.score === null ? 'unscored' : fmtPct(v.score) + '%'} — ${v.pass}p/${v.fail}f/${v.warn}w/${v.manual || 0}m/${v.skip}s`);
+        const label = categoryLabel(k);
+        lines.push(`${label} (weight ${v.weight}): ${v.score === null ? 'unscored' : fmtCategory(v.score)} — ${v.pass}p/${v.fail}f/${v.warn}w/${v.manual || 0}m/${v.skip}s`);
       }
     }
     lines.push(``, `## Check Summary`);
@@ -569,7 +561,7 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
   // in the text causes X's crawler to attach a card for the scored brand instead
   // of the Designesy grade card.
   const shareText = result?.grade
-    ? `Designesy score: Grade ${result.grade} (${fmtPct(result.score)}%). See the full design-system audit`
+    ? `Designesy contract score: Grade ${result.grade}, ${fmtScore(result.score ?? 0)} /100. See the full design-system audit`
     : `Score any site against the Designesy design system contract`;
 
   function copyShareLink() {
@@ -581,12 +573,13 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
 
   // Copy the embeddable badge snippet — an <a><img></a> block ready to paste
   // into a README, docs page, or site footer. Each embed is a backlink to
-  // designesy.org and carries the live grade.
+  // designesy.org and draws the live badge (/api/badge, "Scored by Designesy"):
+  // the site's cached grade, score and the date of its run.
   const badgeSrc = typeof window !== 'undefined' && scoredUrl
-    ? `${window.location.origin}/score/badge?url=${encodeURIComponent(scoredUrl)}`
+    ? `${window.location.origin}/api/badge?url=${encodeURIComponent(scoredUrl)}`
     : '';
   const badgeEmbed = badgeSrc
-    ? `<a href="${shareUrl}" target="_blank" rel="noopener noreferrer"><img src="${badgeSrc}" alt="Designesy design legitimacy score" /></a>`
+    ? `<a href="${shareUrl}" target="_blank" rel="noopener noreferrer"><img src="${badgeSrc}" alt="Scored by Designesy: live score for ${scoredUrl.replace(/^https?:\/\//i, '').replace(/\/$/, '')}" height="44" /></a>`
     : '';
 
   function copyBadgeEmbed() {
@@ -605,17 +598,25 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
 
   // Run the full browser audit: calls /api/score/audit which hits PageSpeed
   // Insights for Core Web Vitals (v21) and — when Playwright is enabled on
-  // the deployment — viewport overflow (v02) + sound toggle (v04). Results
-  // merge into the existing checks array, replacing the SKIP entries.
+  // the deployment — viewport overflow (v02) + sound toggle (v04). The audit
+  // returns those three verdicts only; /api/score/rescore then scores the run
+  // again on the server, with the engine's own arithmetic (scoreArithmetic in
+  // api/score/route.ts). The form keeps no copy of the math: the copy it used
+  // to carry left out the anti-slop deduction and the originality lift, so an
+  // audit that changed nothing moved stripe.com from D 67.9 to C 70.
+  // scripts/check-audit-rescore.mjs holds the line.
   async function handleRunAudit() {
-    if (auditStatus === 'loading' || !scoredUrl) return;
+    if (auditStatus === 'loading' || !scoredUrl || !result) return;
     setAuditStatus('loading');
     setAuditError(null);
+    // The scope the shown result was scored in, so the audit and the rescore
+    // read the same run even if the scope control changed since.
+    const scope = result.scope || scopeMode;
     try {
       const resp = await fetch('/api/score/audit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: scoredUrl, scope: scopeMode }),
+        body: JSON.stringify({ url: scoredUrl, scope }),
       });
       const data: AuditResponse = await resp.json();
       if (!data.ok || !data.checks) {
@@ -623,74 +624,18 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
         setAuditError(data.error || 'Audit failed.');
         return;
       }
-      // Merge audit checks into result.checks, replacing by id. Re-derives
-      // composite score + categoryScores client-side with the same weight
-      // table and a11y floor as the server (the audit endpoint returns
-      // checks only, so the merge recomputes — same math, one place in the
-      // file, verified against route.ts).
-      setResult((prev) => {
-        if (!prev) return prev;
-        const auditById = new Map(data.checks!.map((c) => [c.id, c]));
-        const merged = (prev.checks || []).map((c) => auditById.get(c.id) || c);
-        const pass = merged.filter((c) => c.status === 'PASS').length;
-        const fail = merged.filter((c) => c.status === 'FAIL').length;
-        const warn = merged.filter((c) => c.status === 'WARN').length;
-        const skip = merged.filter((c) => c.status === 'SKIP').length;
-        const manual = merged.filter((c) => c.status === 'MANUAL').length;
-        const total = merged.length;
-        // Weighted scoring (matches server-side CATEGORY_WEIGHTS in route.ts)
-        const CATEGORY_WEIGHTS: Record<string, number> = {
-          cadence: 18, accessibility: 15, semantic: 12, motion: 10, tokens: 9,
-          takt: 8, poise: 7, identity: 6, interaction: 6, performance: 6, responsive: 3,
-        };
-        const catCounts: Record<string, number> = {};
-        for (const c of merged) {
-          if (c.status === 'SKIP' || c.status === 'MANUAL') continue;
-          catCounts[c.category] = (catCounts[c.category] || 0) + 1;
-        }
-        let wp = 0, wt = 0;
-        const catAgg: Record<string, { wp: number; wt: number; pass: number; fail: number; warn: number; skip: number; manual: number }> = {};
-        for (const c of merged) {
-          const agg = catAgg[c.category] || (catAgg[c.category] = { wp: 0, wt: 0, pass: 0, fail: 0, warn: 0, skip: 0, manual: 0 });
-          if (c.status === 'SKIP') { agg.skip += 1; continue; }
-          if (c.status === 'MANUAL') { agg.manual += 1; continue; }
-          const cw = (CATEGORY_WEIGHTS[c.category] || 5) / (catCounts[c.category] || 1);
-          wt += cw; agg.wt += cw;
-          if (c.status === 'PASS') { wp += cw; agg.wp += cw; agg.pass += 1; }
-          else if (c.status === 'WARN') { wp += cw * 0.5; agg.wp += cw * 0.5; agg.warn += 1; }
-          else agg.fail += 1;
-        }
-        let score = wt === 0 ? 0 : Math.round((wp / wt) * 1000) / 10;
-        const categoryScores: Record<string, CategoryScore> = {};
-        for (const [cat, agg] of Object.entries(catAgg)) {
-          categoryScores[cat] = {
-            score: agg.wt === 0 ? null : Math.round((agg.wp / agg.wt) * 1000) / 10,
-            weight: CATEGORY_WEIGHTS[cat] || 5,
-            pass: agg.pass, fail: agg.fail, warn: agg.warn, skip: agg.skip, manual: agg.manual,
-          };
-        }
-        // a11y floor (matches server)
-        const a11yChecks = merged.filter((c) => c.category === 'accessibility' && c.status !== 'SKIP' && c.status !== 'MANUAL');
-        const a11yPct = a11yChecks.length === 0 ? 100 : ((a11yChecks.filter((c) => c.status === 'PASS').length + a11yChecks.filter((c) => c.status === 'WARN').length * 0.5) / a11yChecks.length) * 100;
-        let a11yFloorApplied = false;
-        if (a11yChecks.length > 0 && a11yPct < 60 && score > 70) { score = 70; a11yFloorApplied = true; }
-        // hard-fail ceilings (matches server)
-        let hardFailCeilingApplied = false;
-        let hardFailCeilingReason: string | null = null;
-        for (const c of merged.filter((c) => c.status === 'FAIL')) {
-          let cap: number | null = null;
-          let reason: string | null = null;
-          if (c.id === 'v06') { cap = 65; reason = 'Contrast below WCAG minimum: text is unreadable for many users.'; }
-          if (c.id === 'v22') { cap = 70; reason = 'Primary CTA contrast below WCAG AA: the most important interaction on the page is hard to read.'; }
-          if (c.id === 'v02') { cap = 70; reason = 'Horizontal overflow detected: content is cut off or scrolls sideways on smaller viewports.'; }
-          if (c.id === 'v24') { cap = 75; reason = 'Interactive elements below the 44px minimum touch target, which makes them inaccessible on touch devices.'; }
-          if (c.id === 'v25') { cap = 75; reason = 'Multiple h1 elements or skipped heading levels: the document outline is broken.'; }
-          if (c.id === 'v16') { cap = 70; reason = 'Root font-size below 16px: triggers iOS Safari auto-zoom and breaks mobile UX.'; }
-          if (cap !== null && score > cap) { score = cap; hardFailCeilingApplied = true; hardFailCeilingReason = reason; }
-        }
-        const grade = score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'F';
-        return { ...prev, checks: merged, pass, fail, warn, skip, manual, total, score, grade, a11yFloorApplied, hardFailCeilingApplied, hardFailCeilingReason, categoryScores };
+      const rescoreResp = await fetch('/api/score/rescore', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: scoredUrl, scope, checks: data.checks }),
       });
+      const rescored: RescoreResponse = await rescoreResp.json();
+      if (!rescored.ok) {
+        setAuditStatus('error');
+        setAuditError(rescored.error || 'The browser audit finished, but the score could not be updated with it.');
+        return;
+      }
+      setResult((prev) => (prev ? { ...prev, ...rescored } : prev));
       setAuditStatus('ok');
     } catch {
       setAuditStatus('error');
@@ -698,14 +643,22 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
     }
   }
 
+  const landed = status === 'ok' && !!result?.ok && !isEmptyRun(result);
+  const runPhase: Phase = status === 'loading' ? 'running' : status === 'ok' ? 'done' : status === 'error' ? 'error' : 'idle';
+  useIgnition(lampDot, lampHalo, runPhase, landed, true);
+  const runHost = (status === 'loading' ? normalizeInput(url) : scoredUrl).replace(/^https?:\/\//i, '').replace(/\/$/, '');
+
   return (
     <div className="score-form">
       <EngineBar
-        fields={[{ value: url, onChange: setUrl, label: 'Site URL to score', placeholder: 'Any public URL, like stripe.com' }]}
+        fields={[{ value: url, onChange: setUrl, label: 'Site URL to score', placeholder: 'Any URL, like stripe.com' }]}
         onSubmit={() => void runScore(normalizeInput(url))}
         busy={status === 'loading'}
-        go="Score it"
+        go={hero ? 'Score' : 'Score it'}
         goBusy="Scoring"
+        buoyant={hero}
+        hideArrow={hero}
+        starters={hero ? ['stripe.com', 'linear.app', 'designesy.org'] : undefined}
         choices={
           <Segmented<ScopeMode>
             label="Scope"
@@ -713,30 +666,70 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
             onChange={setScopeMode}
             options={SCOPE_OPTIONS}
             disabled={status === 'loading'}
+            compact={hero}
+            hideHint={hero}
           />
         }
-        note={`No login. ${ENGINE_CHECK_COUNT} checks, a grade in seconds.`}
+        note={
+          <>
+            No login. {ENGINE_CHECK_COUNT} checks, a grade in seconds.
+            {noteAfter && (
+              <>
+                {' '}
+                <span aria-hidden="true">·</span> {noteAfter}
+              </>
+            )}
+          </>
+        }
       />
 
+      {/* A failed run is the answer to the visitor's request, and nothing else
+          says so: the loading log's live region leaves with the run. The card
+          is inserted on failure and removed when the next run starts, so the
+          alert inside it reads once per failure, a repeated one included
+          (WCAG 4.1.3). The alert holds only the notice; "Try again" sits
+          beside it in the card, so its name is not read as part of the alert. */}
       {status === 'error' && result?.error && (
         <div className="score-error-card">
-          <span className="score-error-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
+          <span className="score-error-icon" aria-hidden="true">
+            {/* v2.1 error: its point a neutral hub dot, the colour from .score-error-icon. */}
+            <BrandIcon name="error" size={20} />
           </span>
-          <div>
-            <p className="score-error-title">Verification Notice</p>
-            <p className="score-error-msg">{result.error}</p>
+          <div className="score-error-body">
+            <div role="alert">
+              <p className="score-error-title">Verification notice</p>
+              <p className="score-error-msg">{result.error}</p>
+            </div>
+            <button
+              type="button"
+              className="score-action-btn score-error-retry"
+              onClick={() => void runScore(lastTarget.current || normalizeInput(url))}
+              data-cuelume-press="tick"
+            >
+              Try again
+            </button>
           </div>
         </div>
       )}
 
+      {/* One element from the run's start to its result, so the dot that
+          breathed is the dot that lights. Drawn only: the loading card keeps
+          the same words for screen readers, and the result is announced by
+          focus on the verdict line. A failed or empty run drops it with the
+          loader, as before. */}
+      {(status === 'loading' || landed) && (
+        <p className="score-run-line" aria-hidden="true" ref={runLineRef}>
+          <span className="score-lamp" data-ignite="" data-phase={runPhase}>
+            <i className="ig-halo" ref={lampHalo} />
+            <i className="ig-dot" ref={lampDot} />
+          </span>
+          {status === 'loading' ? 'Scoring' : 'Scored'} {runHost}
+        </p>
+      )}
+
       {status === 'loading' && (
         <div className="score-verify-log" role="status" aria-live="polite" aria-label="Verification in progress">
-          <p className="score-verify-log-title">Legitimacy engine running</p>
+          <p className="score-verify-log-title sr-only">Scoring {normalizeInput(url).replace(/^https?:\/\//i, '').replace(/\/$/, '')}</p>
           <ol className="score-verify-log-list">
             {['Fetching live CSS + tokens', 'Evaluating contract checks', 'Weighting 14 categories', 'Composing verdict'].map((step, i) => (
               <li key={step} className="score-verify-log-step" style={{ animationDelay: `${i * 900}ms` }}>
@@ -770,178 +763,76 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
         <div className="score-results fade-up" ref={resultsRef}>
           {/* Score Dashboard Card */}
           <div className={`score-hero-card is-${result.grade?.toLowerCase()}`}>
-            {/* Verdict line — leads before the number (PSI verdict-first pattern).
-                The LottieHint check draws a one-shot confirmation when results
-                arrive — subtle, 0.4s, removed under reduced-motion. */}
-            <p className="score-verdict-line" tabIndex={-1} ref={verdictRef}>
-              <LottieHint type="check" size={20} trigger="visible" className="score-verdict-check" />
-              <span className="sr-only">Grade {result.grade}, {result.score}%. </span>
-              {verdictLine(result)}
-            </p>
+            {/* The result: the readout and the grade scale,
+                the verdict, the meta line, then one category list. It replaced
+                the ring, whose eleven nodes had no names and repeated the bars
+                below, and the second readout (the same figure with a percent sign). */}
+            <div className="rs">
+              <div className="rs-layout">
+                <div className="rs-side">
+                  <div className="rs-head">
+                    <ResultReadout grade={result.grade || 'F'} score={result.score ?? 0} display={animatedScore} />
+                    <ResultScale score={result.score ?? 0} />
+                  </div>
 
-            <div className="score-hero-top">
-              {/* Constellation gauge — the contract's 10 categories as a fixed
-                  weight-ordered ring around the main score arc. NOT a radar
-                  chart: fixed axis order kills the axis-order illusion; the
-                  arcs decompose the composite like Lighthouse's explodey
-                  gauge. Categories with all checks skipped render unscored. */}
-              <div className="score-constellation" role="img" aria-label={`Grade ${result.grade}, ${result.score} percent legitimacy score. Category breakdown available in the feed below.`}>
-                <svg viewBox="0 0 100 100" aria-hidden="true">
-                  {/* connector spokes — faint, weight-indexed */}
-                  <g className="constel-spokes">
-                    {(result.categoryScores ? CONSTELLATION_ORDER.filter((k) => result.categoryScores![k]) : []).map((key, i, arr) => {
-                      const p = constellationPoint(i, arr.length, CONSTEL_NODE_R - NODE_ARC_R - 3);
-                      return <line key={key} x1={CONSTEL_C} y1={CONSTEL_C} x2={p.x} y2={p.y} className="constel-spoke" />;
-                    })}
-                  </g>
-                  {/* main score ring */}
-                  <circle className="constel-track" cx={CONSTEL_C} cy={CONSTEL_C} r={CONSTEL_RING_R} fill="none" />
-                  <circle
-                    className={`constel-main-fill is-${result.grade?.toLowerCase()}`}
-                    cx={CONSTEL_C}
-                    cy={CONSTEL_C}
-                    r={CONSTEL_RING_R}
-                    fill="none"
-                    strokeDasharray={`${(animatedScore / 100) * MAIN_CIRC} ${MAIN_CIRC}`}
-                    transform={`rotate(-90 ${CONSTEL_C} ${CONSTEL_C})`}
+                  {/* Verdict line. Focus lands here when a run the visitor
+                      started finishes, so it opens with the grade and score. */}
+                  <p className="score-verdict-line" tabIndex={-1} ref={verdictRef}>
+                    <span className="sr-only">Grade {result.grade}, {fmtScore(result.score ?? 0)} out of 100. </span>
+                    {verdictLine(result)}
+                  </p>
+
+                  <div className="score-site-url">
+                    <span className="score-url-dot" />
+                    <span className="score-url-text">{scoredUrl}</span>
+                    <span className="score-url-time">{new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC</span>
+                    {result.scope && (
+                      <span className="score-scope-badge" title={
+                        result.scope === 'universal'
+                          ? 'Standard rules: optional polish a site leaves out does not apply instead of failing. What every site needs (accessibility, semantics) still counts.'
+                          : `Strict rules: all ${ENGINE_CHECK_COUNT} checks count an absence against the site. Designesy's own patterns are required.`
+                      }>
+                        {scopeLabel(result.scope)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="score-scored-line">
+                    {(result.pass || 0) + (result.warn || 0) + (result.fail || 0)} of {result.total} checks scored{' '}
+                    {(() => {
+                      // History points for this URL only — sparkline needs >=2 points
+                      const sameUrl = history.filter((h) => h.url === scoredUrl).map((h) => h.score);
+                      const showSparkline = sameUrl.length >= 2;
+                      if (delta === null && !showSparkline) return null;
+                      return (
+                        <span className="score-delta-group">
+                          {showSparkline && <ScoreSparkline points={sameUrl} />}
+                          {delta !== null && delta !== 0 && (
+                            <span className={`score-delta-chip ${delta > 0 ? 'is-up' : 'is-down'}`} title="Change against your previous score for this site (this browser)">
+                              {delta > 0 ? '▲' : '▼'} {delta > 0 ? '+' : ''}{fmtScore(delta)}
+                            </span>
+                          )}
+                        </span>
+                      );
+                    })()}
+                  </p>
+                </div>
+
+                {/* One category list. A row filters the checks below to its
+                    category, as the chips do. */}
+                {result.categoryScores && (
+                  <CategoryList
+                    scores={result.categoryScores}
+                    selected={selectedCategory}
+                    onSelect={(k) => setSelectedCategory(selectedCategory === k ? 'ALL' : k)}
+                    drawn={animatedCatScores}
                   />
-                  {/* category nodes */}
-                  {(result.categoryScores ? CONSTELLATION_ORDER.filter((k) => result.categoryScores![k]) : []).map((key, i, arr) => {
-                    const cat = result.categoryScores![key];
-                    const scored = cat.score !== null;
-                    const p = constellationPoint(i, arr.length, CONSTEL_NODE_R);
-                    const frac = scored ? cat.score! / 100 : 0;
-                    return (
-                      <g
-                        key={key}
-                        className={`constel-node ${scored ? '' : 'is-unscored'} ${selectedCategory === key ? 'is-active' : ''}`}
-                        onClick={() => setSelectedCategory(selectedCategory === key ? 'ALL' : key)}
-                        style={{ animationDelay: `${200 + i * 70}ms` }}
-                      >
-                        <circle className="constel-node-track" cx={p.x} cy={p.y} r={NODE_ARC_R} fill="none" />
-                        {scored && (
-                          <circle
-                            className="constel-node-fill"
-                            cx={p.x}
-                            cy={p.y}
-                            r={NODE_ARC_R}
-                            fill="none"
-                            strokeDasharray={`${frac * NODE_ARC_CIRC * (animatedScore / (result.score || 100))} ${NODE_ARC_CIRC}`}
-                            transform={`rotate(-90 ${p.x} ${p.y})`}
-                          />
-                        )}
-                        <text className="constel-node-label" x={p.x} y={p.y} textAnchor="middle" dominantBaseline="central">
-                          {scored ? Math.round(cat.score!) : '–'}
-                        </text>
-                      </g>
-                    );
-                  })}
-                </svg>
-                <div className="constel-center">
-                  <span className={`constel-grade is-${result.grade?.toLowerCase()}`}>{result.grade}</span>
-                  <span className="constel-pct">{Math.round(animatedScore * 10) / 10}%</span>
-                </div>
+                )}
               </div>
-
-              <div className="score-hero-meta">
-                <div className="score-percent-badge">
-                  <span className="score-percent-value">{Math.round(animatedScore * 10) / 10}%</span>
-                  <span className="score-percent-label">Legitimacy Score</span>
-                  {(() => {
-                    // History points for this URL only — sparkline needs >=2 points
-                    const sameUrl = history.filter((h) => h.url === scoredUrl).map((h) => h.score);
-                    const showSparkline = sameUrl.length >= 2;
-                    if (delta === null && !showSparkline) return null;
-                    return (
-                      <span className="score-delta-group">
-                        {showSparkline && <ScoreSparkline points={sameUrl} />}
-                        {delta !== null && delta !== 0 && (
-                          <span className={`score-delta-chip ${delta > 0 ? 'is-up' : 'is-down'}`} title="Change vs your previous score for this site (this browser)">
-                            {delta > 0 ? '▲' : '▼'} {delta > 0 ? '+' : ''}{delta}
-                          </span>
-                        )}
-                      </span>
-                    );
-                  })()}
-                </div>
-
-                <p className="score-strong-weak">
-                  {(() => {
-                    const best = topCategories(result, 'best');
-                    const worst = topCategories(result, 'worst');
-                    if (!best.label) return null;
-                    return (
-                      <>
-                        Strongest: <strong>{best.label} {fmtPct(best.score)}%</strong>
-                        {worst.label && worst.label !== best.label && (
-                          <> · Weakest: <strong>{worst.label} {fmtPct(worst.score)}%</strong></>
-                        )}
-                      </>
-                    );
-                  })()}
-                </p>
-
-                <div className="score-site-url">
-                  <span className="score-url-dot" />
-                  <span className="score-url-text">{scoredUrl}</span>
-                  <span className="score-url-time">{new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC</span>
-                  {result.scope && (
-                    <span className="score-scope-badge" title={
-                      result.scope === 'universal'
-                        ? 'Universal scope: optional features SKIP on absence. Only universal requirements (accessibility, semantics) are penalized.'
-                        : `Contract scope: all ${ENGINE_CHECK_COUNT} checks penalize absence. Designesy patterns are mandatory.`
-                    }>
-                      {result.scope} scope
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Category legend — the accessible text mirror of the SVG
-                constellation (screen readers can navigate SVG text poorly).
-                Doubles as a second filter affordance: clicking a row filters
-                the feed, same as the nodes and chips. */}
-            <ul className="score-cat-legend">
-              {(result.categoryScores ? CONSTELLATION_ORDER.filter((k) => result.categoryScores![k]) : []).map((k, i) => {
-                const cat = result.categoryScores![k];
-                const label = CATEGORIES.find((c) => c.key === k)?.label || (k.charAt(0).toUpperCase() + k.slice(1));
-                const active = selectedCategory === k;
-                return (
-                  <li key={k}>
-                    <button
-                      type="button"
-                      className={`score-cat-legend-row ${active ? 'is-active' : ''} ${cat.score === null ? 'is-unscored' : ''}`}
-                      onClick={() => setSelectedCategory(active ? 'ALL' : k)}
-                      aria-pressed={active}
-                      data-cuelume-hover="tick"
-                    >
-                      <span className="score-cat-legend-name">{label}</span>
-                      <span className="score-cat-legend-bar" aria-hidden="true">
-                        <span
-                          className={`score-cat-legend-fill ${cat.score !== null && cat.score < 60 ? 'is-weak' : ''}`}
-                          style={{ width: `${Math.round(animatedCatScores[k] ?? 0)}%`, ['--bar-i' as string]: i }}
-                        />
-                      </span>
-                      <span className="score-cat-legend-score">{cat.score === null ? <><span aria-hidden="true">–</span><span className="sr-only">Not measured</span></> : `${Math.round(animatedCatScores[k] ?? 0)}`}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {/* Score-scale legend — per Lighthouse PR #8121: never show a
-                colored gauge without a legend so users can verify the bands. */}
-            <div className="score-scale-legend" aria-hidden="true">
-              <span className="score-scale-band is-fail"><span className="score-scale-dot" />Fail: 0 to 49</span>
-              <span className="score-scale-band is-warn"><span className="score-scale-dot" />Needs work: 50 to 69</span>
-              <span className="score-scale-band is-pass"><span className="score-scale-dot" />Good: 70 to 89</span>
-              <span className="score-scale-band is-a"><span className="score-scale-dot" />Excellent: 90 to 100</span>
             </div>
 
             {/* Scoring rubric — Socket.dev published-math pattern. The exact
                 weight function is visible on the same page as the number so
-                the composite can never read as arbitrary. */}
+                the score can never read as arbitrary. */}
             <div className="score-rubric">
               <button
                 type="button"
@@ -951,26 +842,27 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
                 aria-controls="score-rubric-body"
                 data-cuelume-press="tick"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: rubricOpen ? 'rotate(180deg)' : 'none', transition: 'transform var(--duration-fast) var(--ease-out)' }}>
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
+                {/* v2.1 chevron (drawn pointing right): down when closed, up when open. */}
+                <BrandIcon
+                  name="chevron"
+                  size={14}
+                  style={{ transform: rubricOpen ? 'rotate(270deg)' : 'rotate(90deg)', transition: 'transform var(--duration-fast) var(--ease-out)' }}
+                />
                 How this is scored
               </button>
               {rubricOpen && (
                 <div className="score-rubric-body" id="score-rubric-body">
                   <p className="score-rubric-formula">
                     score = Σ (category<sub>earned</sub> /
-                    category<sub>weight</sub>) × 100. PASS 1.0 · WARN 0.5 · FAIL
-                    0; MANUAL and N/A excluded. Each category contributes its
-                    full contract weight, split evenly across its checks. Accessibility &lt; 60% caps the grade at C.
+                    category<sub>weight</sub>) × 100. Pass 1.0 · Needs work 0.5 · Fail
+                    0; checks that need a browser run or do not apply are left out.
+                    Each category contributes its full contract weight, split evenly
+                    across its checks. Accessibility under 60 caps the grade at C.
                   </p>
                   <ol className="score-rubric-weights">
-                    {(result.categoryScores
-                      ? CONSTELLATION_ORDER.filter((k) => result.categoryScores![k])
-                      : CONSTELLATION_ORDER.slice(0, 11)
-                    ).map((k) => {
+                    {categoryOrder(result.categoryScores).map((k) => {
                       const cat = result.categoryScores?.[k];
-                      const label = CATEGORIES.find((c) => c.key === k)?.label || (k.charAt(0).toUpperCase() + k.slice(1));
+                      const label = categoryLabel(k);
                       const w = cat?.weight ?? 5;
                       return (
                         <li key={k} className="score-rubric-weight-row">
@@ -978,7 +870,7 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
                           <span className="score-rubric-weight-bar" aria-hidden="true">
                             <span className="score-rubric-weight-fill" style={{ width: `${(w / 18) * 100}%` }} />
                           </span>
-                          <span className="score-rubric-weight-num">{w}%</span>
+                          <span className="score-rubric-weight-num">{w}</span>
                         </li>
                       );
                     })}
@@ -987,27 +879,27 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
               )}
             </div>
 
-            {/* 4 Metrics Cell Grid */}
+            {/* Count tiles, one per status, in the shared status words */}
             <div className="score-metrics-grid">
               <div className="score-metric-tile is-pass">
                 <span className="score-metric-val">{animatedCounts.pass}</span>
-                <span className="score-metric-lbl">Passed</span>
+                <span className="score-metric-lbl">{statusCountWords('PASS', result.pass || 0)}</span>
               </div>
               <div className="score-metric-tile is-fail">
                 <span className="score-metric-val">{animatedCounts.fail}</span>
-                <span className="score-metric-lbl">Failed</span>
+                <span className="score-metric-lbl">{statusCountWords('FAIL', result.fail || 0)}</span>
               </div>
               <div className="score-metric-tile is-warn">
                 <span className="score-metric-val">{animatedCounts.warn}</span>
-                <span className="score-metric-lbl">Warnings</span>
+                <span className="score-metric-lbl">{statusCountWords('WARN', result.warn || 0)}</span>
               </div>
               <div className="score-metric-tile is-manual">
                 <span className="score-metric-val">{animatedCounts.manual}</span>
-                <span className="score-metric-lbl">Manual</span>
+                <span className="score-metric-lbl">{statusCountWords('MANUAL', result.manual || 0)}</span>
               </div>
               <div className="score-metric-tile is-skip">
                 <span className="score-metric-val">{animatedCounts.skip}</span>
-                <span className="score-metric-lbl">N/A</span>
+                <span className="score-metric-lbl">{statusCountWords('SKIP', result.skip || 0)}</span>
               </div>
             </div>
 
@@ -1023,7 +915,7 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                 </svg>
-                {copied ? 'Receipt Copied!' : 'Copy Verification Receipt'}
+                {copied ? 'Receipt copied' : 'Copy verification receipt'}
               </button>
 
               <button
@@ -1044,7 +936,7 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
                     Running browser audit…
                   </span>
                 ) : auditStatus === 'ok' ? (
-                  'Audit complete ✓'
+                  'Audit complete'
                 ) : auditStatus === 'error' ? (
                   'Audit failed · retry'
                 ) : (
@@ -1069,10 +961,7 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
                 disabled={!shareUrl}
                 title="Copy the shareable link to this score result"
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-                </svg>
+                <BrandIcon name="share" size={14} />
                 {linkCopied ? 'Link copied!' : 'Copy link'}
               </button>
 
@@ -1151,8 +1040,12 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
               </div>
             )}
 
+            {/* The audit's progress region leaves with the audit, and the
+                button's new label is not announced. The line is inserted only
+                on failure, into a flex column whose gap an always-mounted
+                empty region would widen, so it is an alert (WCAG 4.1.3). */}
             {auditStatus === 'error' && auditError && (
-              <p className="score-audit-error">{auditError}</p>
+              <p className="score-audit-error" role="alert">{auditError}</p>
             )}
           </div>
 
@@ -1254,7 +1147,7 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
                 onClick={() => setFilterStatus('PASS')}
                 aria-pressed={filterStatus === 'PASS'}
               >
-                Pass <span className="score-tab-count">{animatedCounts.pass}</span>
+                {`${STATUS_LABEL.PASS} `}<span className="score-tab-count">{animatedCounts.pass}</span>
               </button>
               {result.fail! > 0 && (
                 <button
@@ -1263,7 +1156,7 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
                   onClick={() => setFilterStatus('FAIL')}
                   aria-pressed={filterStatus === 'FAIL'}
                 >
-                  Fail <span className="score-tab-count">{animatedCounts.fail}</span>
+                  {`${STATUS_LABEL.FAIL} `}<span className="score-tab-count">{animatedCounts.fail}</span>
                 </button>
               )}
               {result.warn! > 0 && (
@@ -1273,7 +1166,7 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
                   onClick={() => setFilterStatus('WARN')}
                   aria-pressed={filterStatus === 'WARN'}
                 >
-                  Warn <span className="score-tab-count">{animatedCounts.warn}</span>
+                  {`${STATUS_LABEL.WARN} `}<span className="score-tab-count">{animatedCounts.warn}</span>
                 </button>
               )}
               {(result.manual || 0) > 0 && (
@@ -1283,25 +1176,26 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
                   onClick={() => setFilterStatus('MANUAL')}
                   aria-pressed={filterStatus === 'MANUAL'}
                 >
-                  Manual <span className="score-tab-count">{result.manual}</span>
+                  {`${STATUS_LABEL.MANUAL} `}<span className="score-tab-count">{result.manual}</span>
                 </button>
               )}
-              <button
-                type="button"
-                className={`score-filter-tab is-skip ${filterStatus === 'SKIP' ? 'is-active' : ''}`}
-                onClick={() => setFilterStatus('SKIP')}
-                aria-pressed={filterStatus === 'SKIP'}
-              >
-                N/A <span className="score-tab-count">{result.skip}</span>
-              </button>
+              {/* Shown when some check does not apply, as on /score and as the
+                  other status tabs are; it was drawn with a 0 here. */}
+              {(result.skip || 0) > 0 && (
+                <button
+                  type="button"
+                  className={`score-filter-tab is-skip ${filterStatus === 'SKIP' ? 'is-active' : ''}`}
+                  onClick={() => setFilterStatus('SKIP')}
+                  aria-pressed={filterStatus === 'SKIP'}
+                >
+                  {`${STATUS_LABEL.SKIP} `}<span className="score-tab-count">{result.skip}</span>
+                </button>
+              )}
             </div>
 
             <div className="score-search-wrapper">
               <span className="score-search-icon">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="11" cy="11" r="8" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
+                <BrandIcon name="search" size={16} />
               </span>
               <input
                 type="search"
@@ -1324,7 +1218,7 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
                 onClick={() => setSelectedCategory('ALL')}
                 aria-pressed={selectedCategory === 'ALL'}
               >
-                All Categories
+                All categories
               </button>
               {categoryChips(checks).map((cat) => {
                 const count = cat.count;
@@ -1348,6 +1242,10 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
               the /score verify dashboard. FAIL expands by default (what to
               fix), PASS + N/A collapse by default (noise / nothing to do). */}
           <div className="score-cards-feed">
+            {/* The list's own heading, so each card's title (an h3) sits one
+                level under it on every page that shows a result: on the
+                platform pages an auto-run put h4 titles straight under the h1. */}
+            <h2 className="sr-only">Checks</h2>
             {filteredChecks.length === 0 ? (
               <div className="score-empty-feed">
                 <p className="score-empty-title">No matching verification checks</p>
@@ -1385,29 +1283,21 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
                         aria-hidden="true"
                       />
                       <span className="score-check-group-label">
-                        {group.status === 'PASS' ? 'Passing' :
-                         group.status === 'FAIL' ? 'Failing' :
-                         group.status === 'WARN' ? 'Warnings' :
-                         group.status === 'MANUAL' ? 'Manual checks' : 'Not applicable'}
+                        {STATUS_GROUP[group.status]}
                       </span>
                       <span className="score-check-group-count">
                         {group.checks.length}
                       </span>
-                      <svg
+                      {/* v2.1 chevron (drawn pointing right): right when collapsed, down when open. */}
+                      <BrandIcon
+                        name="chevron"
+                        size={14}
                         className="score-check-group-chevron"
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
                         style={{
-                          transform: collapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
+                          transform: collapsed ? 'rotate(0deg)' : 'rotate(90deg)',
                           transition: 'transform 0.2s var(--ease-out)',
                         }}
-                      >
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
+                      />
                     </button>
                     {!collapsed && (
                       <div
@@ -1416,62 +1306,63 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
                       >
                         {group.checks.map((check, idx) => {
                           const isExpanded = expandedId === check.id;
+                          // A disclosure: the title is a real button inside the
+                          // row's heading, named by the title alone, that says
+                          // whether it is open and which region it opens. The
+                          // whole row still opens it (.score-card-toggle::after).
+                          // It used to be a div role="button" around the drawer,
+                          // so an open row's name was the full finding and fix
+                          // (600 characters) and its state was never exposed.
+                          const cardId = `sf-${check.id}`;
                           return (
                             <div
                               key={check.id}
                               className={`score-card-item ${isExpanded ? 'is-expanded' : ''}`}
                               data-category={check.category}
                               data-status={check.status.toLowerCase()}
-                              onClick={() => setExpandedId(isExpanded ? null : check.id)}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === ' ') {
-                                  e.preventDefault();
-                                  setExpandedId(isExpanded ? null : check.id);
-                                }
-                              }}
-                              role="button"
-                              tabIndex={0}
                               style={{ animationDelay: `${Math.min(idx * 40, 600)}ms` }}
                             >
                               <div className="score-card-main">
-                                <div className="score-card-badge-group">
+                                <div className="score-card-badge-group" id={`${cardId}-meta`}>
                                   <span className={`score-card-status-pill is-${check.status.toLowerCase()}`}>
-                                    {check.status === 'MANUAL' ? 'Manual' :
-                                     check.status === 'SKIP' ? 'N/A' :
-                                     check.status}
+                                    {STATUS_LABEL[check.status] || check.status}
                                   </span>
                                   <span className="score-card-id">{check.id}</span>
-                                  <span className="score-card-cat">{check.category}</span>
+                                  <span className="score-card-cat">{categoryLabel(check.category)}</span>
                                 </div>
-                                <h4 className="score-card-title">{check.item}</h4>
+                                <h3 className="score-card-title">
+                                  <button
+                                    type="button"
+                                    className="score-card-toggle"
+                                    aria-expanded={isExpanded}
+                                    aria-controls={`${cardId}-body`}
+                                    aria-describedby={`${cardId}-meta`}
+                                    onClick={() => setExpandedId(isExpanded ? null : check.id)}
+                                  >
+                                    {check.item}
+                                  </button>
+                                </h3>
                               </div>
 
-                              <span className="score-card-right">
-                                <svg
-                                  width="14"
-                                  height="14"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                  style={{ transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}
-                                >
-                                  <polyline points="6 9 12 15 18 9" />
-                                </svg>
+                              <span className="score-card-right" aria-hidden="true">
+                                {/* v2.1 chevron (drawn pointing right): down, up when expanded. */}
+                                <BrandIcon
+                                  name="chevron"
+                                  size={14}
+                                  style={{ transform: isExpanded ? 'rotate(270deg)' : 'rotate(90deg)', transition: 'transform 0.2s' }}
+                                />
                               </span>
 
-                              {isExpanded && (
-                                <div className="score-card-drawer">
-                                  <p className="score-drawer-heading">Technical Finding</p>
-                                  <p className="score-drawer-detail">{check.detail}</p>
-                                  {check.remediation && (check.status === 'FAIL' || check.status === 'WARN') && (
-                                    <>
-                                      <p className="score-drawer-heading score-drawer-remediation-heading">How to fix this</p>
-                                      <p className="score-drawer-detail score-drawer-remediation">{check.remediation}</p>
-                                    </>
-                                  )}
-                                </div>
-                              )}
+                              <div className="score-card-drawer" id={`${cardId}-body`} hidden={!isExpanded}>
+                                <p className="score-drawer-heading">Technical finding</p>
+                                <p className="score-drawer-detail">{check.detail}</p>
+                                {check.remediation && (check.status === 'FAIL' || check.status === 'WARN') && (
+                                  <>
+                                    <p className="score-drawer-heading score-drawer-remediation-heading">How to fix this</p>
+                                    <p className="score-drawer-detail score-drawer-remediation">{check.remediation}</p>
+                                  </>
+                                )}
+                              </div>
                             </div>
                           );
                         })}
@@ -1495,15 +1386,18 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
               <span className="score-a11y-floor-notice"> · Anti-slop: −{result.slop.total}pt{result.slop.total !== 1 ? 's' : ''} ({result.slop.findings.length} pattern{result.slop.findings.length !== 1 ? 's' : ''} detected)</span>
             )}
             {result.originality && result.originality.points > 0 && (
-              <span className="score-originality-notice"> · Originality: +{result.originality.points}pt{result.originality.points !== 1 ? 's' : ''}, {result.originality.summary}{result.originality.slopGateApplied ? ' (halved by anti-slop gate)' : ''}</span>
+              <span className="score-originality-notice"> · Originality: {result.originality.summary}</span>
             )}
           </p>
+
+          {/* The one quiet line after a free result: a person can go further. */}
+          <ReviewPrompt />
         </div>
       )}
 
       {status === 'idle' && (
         <div className="score-welcome-card">
-          <p className="score-welcome-title">Legitimacy Audit Engine</p>
+          <p className="score-welcome-title">Contract score</p>
           <p className="score-hint">
             Enter any public website URL above (no https:// needed). We fetch its CSS,
             extract design tokens, and evaluate {ENGINE_CHECK_COUNT} verification checks against the Designesy
@@ -1540,7 +1434,7 @@ export function ScoreForm({ initialUrl = '' }: { initialUrl?: string } = {}) {
                     {truncateUrl(entry.url)}
                   </span>
                   <span className="score-history-meta">
-                    {fmtPct(entry.score)}% · {entry.pass} pass · {entry.fail} fail · {relativeTime(entry.scoredAt)}
+                    {fmtScore(entry.score)} /100 · {statusCount('PASS', entry.pass)} · {statusCount('FAIL', entry.fail)} · {relativeTime(entry.scoredAt)}
                   </span>
                 </div>
                 <button

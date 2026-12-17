@@ -1,10 +1,10 @@
 {
-  "corpus_version": "1.1.0",
-  "engine_version": "1.0.0",
-  "fixtures": 18,
-  "pinned_checks": 27,
-  "pinned_checks_matching": 27,
-  "digest": "cd567f98852ebd482ace7e4d53190594715de8b2c4d84025ec7ed459a8293673",
+  "corpus_version": "1.4.0",
+  "engine_version": "1.5.4",
+  "fixtures": 34,
+  "pinned_checks": 47,
+  "pinned_checks_matching": 47,
+  "digest": "c017721e7a4e38280eabd3ec1669d5138e9b4bdeaf48a9782d6dc148ee5b2a1f",
   "note": "Known-answer fixtures for the Designesy scoring engine. Each fixture pins expected verdicts for named checks, and `observed` records what the engine actually returned. A mismatch between expected and observed means the engine changed behavior for a known input — either a regression, or an intentional change whose pin was not yet updated. Fixtures whose name starts with \"broken-\" are deliberately defective pages; they exist so the corpus can catch a check that stopped detecting something, which a corpus of well-formed pages alone cannot do.",
   "fixtures_detail": [
     {
@@ -18,9 +18,9 @@
           "pass": 24,
           "fail": 0,
           "warn": 14,
-          "skip": 1,
+          "skip": 4,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -83,9 +83,9 @@
           "pass": 11,
           "fail": 4,
           "warn": 19,
-          "skip": 5,
+          "skip": 8,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -121,15 +121,15 @@
       "referent": "The single most common CSS performance anti-pattern: transition:all on every interactive element.",
       "scope": "universal",
       "observed": {
-        "score": 93,
-        "grade": "A",
+        "score": 89.9,
+        "grade": "B",
         "counts": {
           "pass": 23,
           "fail": 1,
-          "warn": 7,
-          "skip": 8,
+          "warn": 5,
+          "skip": 13,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -154,9 +154,9 @@
           "pass": 23,
           "fail": 0,
           "warn": 15,
-          "skip": 1,
+          "skip": 4,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -165,7 +165,210 @@
           "expected": "WARN",
           "observed": "WARN",
           "matches": true,
-          "why": "REGRESSION FIXTURE (caught 2026-09-17). v05 previously matched any @media mentioning prefers-reduced-motion, so `no-preference` — which expresses the opposite intent — passed as readily as `reduce`. That is a false PASS on the accessibility primitive the check exists to verify. Any change that makes this fixture PASS again has reintroduced substring matching on the feature name instead of evaluating its value."
+          "why": "REGRESSION FIXTURE (caught 2026-09-17). v05 previously matched any @media mentioning prefers-reduced-motion, so `no-preference` — which expresses the opposite intent — passed as readily as `reduce`. That is a false PASS on the accessibility primitive the check exists to verify. Any change that makes this fixture PASS again has reintroduced substring matching on the feature name instead of evaluating its value. Engine 1.1.0 lets a no-preference block PASS when it opts INTO motion (good-reduced-motion-opt-in). This block holds only the reduce kill switch (durations of 0.01ms), which stills motion for users with no preference and leaves it running for users who asked for less, so it must keep reading WARN."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "good-reduced-motion-opt-in",
+      "referent": "A stylesheet that honours reduced motion by making motion opt-in: its animation and transition are declared only inside @media (prefers-reduced-motion: no-preference), so it ships no reduce block because nothing is left to switch off.",
+      "scope": "universal",
+      "observed": {
+        "score": 85.4,
+        "grade": "B",
+        "counts": {
+          "pass": 17,
+          "fail": 0,
+          "warn": 5,
+          "skip": 20,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v05",
+          "expected": "PASS",
+          "observed": "PASS",
+          "matches": true,
+          "why": "ENGINE 1.1.0 FIX. Motion that exists only under no-preference is never shown to a reduce preference, which is a recommended way to honour it. Engine 1.0.0 read WARN here because it accepted only a reduce block."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "broken-reduced-motion-empty-opt-in",
+      "referent": "A stylesheet with an empty prefers-reduced-motion: no-preference block and no reduce block: the shape of a gate that was set up and never filled.",
+      "scope": "universal",
+      "observed": {
+        "score": 83.6,
+        "grade": "B",
+        "counts": {
+          "pass": 16,
+          "fail": 0,
+          "warn": 6,
+          "skip": 20,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v05",
+          "expected": "WARN",
+          "observed": "WARN",
+          "matches": true,
+          "why": "The no-preference block gates nothing, and the animation runs for every user. An empty block must not count as opt-in motion, or the 1.1.0 fix would pass any page that writes the media query and puts nothing in it."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "edge-no-form-fields",
+      "referent": "A content page with no form fields and no input rule in its CSS: a marketing or documentation page, the shape most leaderboard home pages have.",
+      "scope": "universal",
+      "observed": {
+        "score": 96.6,
+        "grade": "A",
+        "counts": {
+          "pass": 23,
+          "fail": 0,
+          "warn": 5,
+          "skip": 14,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v27",
+          "expected": "SKIP",
+          "observed": "SKIP",
+          "matches": true,
+          "why": "ENGINE 1.1.0 FIX. No field exists for iOS Safari to zoom into, so the 16px floor has nothing to protect. Engine 1.0.0 read WARN here because it had no zero-inputs branch."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "edge-hidden-field-only",
+      "referent": "A page whose only form control is a hidden input (a CSRF or tracking token), with no input rule in its CSS.",
+      "scope": "universal",
+      "observed": {
+        "score": 96.6,
+        "grade": "A",
+        "counts": {
+          "pass": 23,
+          "fail": 0,
+          "warn": 5,
+          "skip": 14,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v27",
+          "expected": "SKIP",
+          "observed": "SKIP",
+          "matches": true,
+          "why": "A hidden input cannot take focus, so iOS Safari never zooms into it. It must not make the page count as having a field."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "broken-field-without-floor",
+      "referent": "The control for the two fixtures above: the same page keeps its email field, and the CSS still sets no input font-size.",
+      "scope": "universal",
+      "observed": {
+        "score": 95.6,
+        "grade": "A",
+        "counts": {
+          "pass": 23,
+          "fail": 0,
+          "warn": 6,
+          "skip": 13,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v27",
+          "expected": "WARN",
+          "observed": "WARN",
+          "matches": true,
+          "why": "A real email field with no declared 16px floor is the case v27 exists for. The 1.1.0 SKIP applies only when the markup has no field, so this verdict must not move."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "universal-cadence-taste-absent",
+      "referent": "An external site that does not adopt the Designesy Cadence rules: no text-wrap balance or pretty, no tabular-nums, px font sizes. Scored as any external site is (scope=universal).",
+      "scope": "universal",
+      "observed": {
+        "score": 96.8,
+        "grade": "A",
+        "counts": {
+          "pass": 24,
+          "fail": 0,
+          "warn": 5,
+          "skip": 13,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v14",
+          "expected": "SKIP",
+          "observed": "SKIP",
+          "matches": true,
+          "why": "ENGINE 1.1.0 FIX. v14 restates Designesy Cadence taste. Under scope=universal the absence of a Designesy-specific pattern is SKIP (Tier 2); engine 1.0.0 kept v14 in Tier 1 and read WARN."
+        },
+        {
+          "id": "v18",
+          "expected": "SKIP",
+          "observed": "SKIP",
+          "matches": true,
+          "why": "ENGINE 1.1.0 FIX. text-wrap balance and pretty are Designesy Cadence taste; their absence on an external site is SKIP under scope=universal. Engine 1.0.0 read WARN."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "contract-cadence-taste-absent",
+      "referent": "The control for the fixture above: the same page scored under scope=contract, the strict mode designesy.org is scored in.",
+      "scope": "contract",
+      "observed": {
+        "score": 88.2,
+        "grade": "B",
+        "counts": {
+          "pass": 24,
+          "fail": 0,
+          "warn": 14,
+          "skip": 4,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v14",
+          "expected": "WARN",
+          "observed": "WARN",
+          "matches": true,
+          "why": "Under scope=contract the Cadence rules are mandatory, so missing ones still WARN. The tier move changes only the universal scope."
+        },
+        {
+          "id": "v18",
+          "expected": "WARN",
+          "observed": "WARN",
+          "matches": true,
+          "why": "Under scope=contract text-wrap balance and pretty are required, so their absence still WARNs."
         }
       ],
       "scoreBetween": null
@@ -181,9 +384,9 @@
           "pass": 19,
           "fail": 0,
           "warn": 19,
-          "skip": 1,
+          "skip": 4,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -202,15 +405,15 @@
       "referent": "A page where a template emitted the site name as an h1 in the header and the page title as another h1 in main.",
       "scope": "universal",
       "observed": {
-        "score": 92.7,
+        "score": 94.2,
         "grade": "A",
         "counts": {
           "pass": 22,
           "fail": 0,
-          "warn": 9,
-          "skip": 8,
+          "warn": 7,
+          "skip": 13,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -229,15 +432,15 @@
       "referent": "A client-rendered shell that ships markup with no heading at all — the shape the engine grades when JavaScript would have injected the h1.",
       "scope": "universal",
       "observed": {
-        "score": 87.9,
+        "score": 89.4,
         "grade": "B",
         "counts": {
           "pass": 18,
           "fail": 1,
-          "warn": 9,
-          "skip": 11,
+          "warn": 7,
+          "skip": 16,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -263,15 +466,15 @@
       "referent": "Inputs styled below the 16px iOS floor — the shape that causes Safari to auto-zoom on focus and break mobile layout.",
       "scope": "universal",
       "observed": {
-        "score": 70,
-        "grade": "C",
+        "score": 89.9,
+        "grade": "B",
         "counts": {
           "pass": 23,
           "fail": 1,
-          "warn": 7,
-          "skip": 8,
+          "warn": 5,
+          "skip": 13,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -290,15 +493,15 @@
       "referent": "The blunt performance fix: will-change sprayed onto elements with non-transform properties.",
       "scope": "universal",
       "observed": {
-        "score": 94.2,
+        "score": 95.6,
         "grade": "A",
         "counts": {
           "pass": 23,
           "fail": 0,
-          "warn": 8,
-          "skip": 8,
+          "warn": 6,
+          "skip": 13,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -317,15 +520,15 @@
       "referent": "Button and label text ending in periods — the copywriting inconsistency v39 targets from Microsoft Fluent guidance.",
       "scope": "universal",
       "observed": {
-        "score": 94.4,
+        "score": 95.9,
         "grade": "A",
         "counts": {
           "pass": 23,
           "fail": 0,
-          "warn": 8,
-          "skip": 8,
+          "warn": 6,
+          "skip": 13,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -344,15 +547,15 @@
       "referent": "Navigation-as-buttons: a marketing header whose buttons are bare nouns rather than verb phrases.",
       "scope": "universal",
       "observed": {
-        "score": 94.4,
+        "score": 95.9,
         "grade": "A",
         "counts": {
           "pass": 23,
           "fail": 0,
-          "warn": 8,
-          "skip": 8,
+          "warn": 6,
+          "skip": 13,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -376,10 +579,10 @@
         "counts": {
           "pass": 6,
           "fail": 4,
-          "warn": 21,
-          "skip": 8,
+          "warn": 20,
+          "skip": 12,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -408,15 +611,15 @@
       "referent": "A stylesheet that declares a perfectly good 66ch measure on a decorative container while every paragraph runs unconstrained — the exact shape that passed the old check.",
       "scope": "universal",
       "observed": {
-        "score": 94.9,
+        "score": 96,
         "grade": "A",
         "counts": {
           "pass": 24,
           "fail": 0,
-          "warn": 8,
-          "skip": 7,
+          "warn": 6,
+          "skip": 12,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -435,15 +638,15 @@
       "referent": "A stylesheet that puts the measure where it belongs — on paragraph selectors — which is the state designesy.org was moved to.",
       "scope": "universal",
       "observed": {
-        "score": 95.9,
+        "score": 97.2,
         "grade": "A",
         "counts": {
           "pass": 25,
           "fail": 0,
-          "warn": 7,
-          "skip": 7,
+          "warn": 5,
+          "skip": 12,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -462,15 +665,15 @@
       "referent": "A stylesheet with the measure on prose but set far too wide — 95ch, well past the readable band.",
       "scope": "universal",
       "observed": {
-        "score": 94.9,
+        "score": 96,
         "grade": "A",
         "counts": {
           "pass": 24,
           "fail": 0,
-          "warn": 8,
-          "skip": 7,
+          "warn": 6,
+          "skip": 12,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -489,15 +692,15 @@
       "referent": "A design system that reaches all five of its distinct typefaces through declared :root tokens — the shape next/font produces, and the shape the site itself ships. Five faces behind aliases is genuine typography drift and must be reported as such; the failure mode pinned here is a resolver that skips aliased declarations and reports 0, PASSING a page it never read.",
       "scope": "universal",
       "observed": {
-        "score": 94.3,
+        "score": 95.4,
         "grade": "A",
         "counts": {
           "pass": 23,
           "fail": 0,
-          "warn": 8,
-          "skip": 8,
+          "warn": 6,
+          "skip": 13,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -516,15 +719,15 @@
       "referent": "The control for the fixture above: the SAME five faces declared directly, with no token layer. It exists so the aliased fixture cannot pass by having both sides change together.",
       "scope": "universal",
       "observed": {
-        "score": 94.3,
+        "score": 95.4,
         "grade": "A",
         "counts": {
           "pass": 23,
           "fail": 0,
-          "warn": 8,
-          "skip": 8,
+          "warn": 6,
+          "skip": 13,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -543,15 +746,15 @@
       "referent": "A two-hop alias chain, which is the shape the live site ships: --sans -> var(--font-sans) -> 'Schibsted Grotesk'. Resolving one level is not enough — the intermediate literal 'var(--font-sans)' would then be attributed as its own family, double-counting one typeface.",
       "scope": "universal",
       "observed": {
-        "score": 95.4,
+        "score": 96.8,
         "grade": "A",
         "counts": {
           "pass": 24,
           "fail": 0,
-          "warn": 7,
-          "skip": 8,
+          "warn": 5,
+          "skip": 13,
           "manual": 3,
-          "total": 42
+          "total": 45
         }
       },
       "expectations": [
@@ -561,6 +764,263 @@
           "observed": "PASS",
           "matches": true,
           "why": "Exactly two faces resolve through a two-hop chain, within the recommended three. This is the site's own shape and must keep reading PASS — a resolver returning the intermediate 'var(--font-body)' spelling, or skipping the chain and counting 0, would both be wrong here."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "broken-type-off-scale",
+      "referent": "Sizes typed by hand beside a declared Major Third scale: designesy.org .section-heading-badge-label at .6875rem (11px) under the 12.8px floor, and .principle-body p at .9375rem (15px), 2026-10-13.",
+      "scope": "universal",
+      "observed": {
+        "score": 71.6,
+        "grade": "C",
+        "counts": {
+          "pass": 12,
+          "fail": 1,
+          "warn": 7,
+          "skip": 22,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v46",
+          "expected": "WARN",
+          "observed": "WARN",
+          "matches": true,
+          "why": "11px is under the smallest type token (12.8px) and 15px sits 6% from the nearest step (16px), past the 2.5% tolerance."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "good-type-on-scale-fluid",
+      "referent": "The same scale used as declared: token sizes, an on-step literal, and designesy.org's deliberate fluid section title clamp(2rem, 1.45rem + 2.9vw, 4.25rem).",
+      "scope": "universal",
+      "observed": {
+        "score": 75.6,
+        "grade": "C",
+        "counts": {
+          "pass": 13,
+          "fail": 1,
+          "warn": 6,
+          "skip": 22,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v46",
+          "expected": "PASS",
+          "observed": "PASS",
+          "matches": true,
+          "why": "Every static size is a token or a step, and the fluid title moves with the viewport, so it is accepted as written with its 32px lower bound above the floor."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "broken-status-hue-as-text",
+      "referent": "A status hue picked for marks (a dot at 3:1) reused to paint the status word: designesy.org light --warn #b07d04 on --paper #fbfbfc, 2026-10-08.",
+      "scope": "universal",
+      "observed": {
+        "score": 65,
+        "grade": "D",
+        "counts": {
+          "pass": 13,
+          "fail": 2,
+          "warn": 8,
+          "skip": 19,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v44",
+          "expected": "FAIL",
+          "observed": "FAIL",
+          "matches": true,
+          "why": "#b07d04 as text on #fbfbfc measures 3.51:1, under the 4.5:1 body text needs. This is the measured value from the site."
+        },
+        {
+          "id": "v45",
+          "expected": "SKIP",
+          "observed": "SKIP",
+          "matches": true,
+          "why": "No rule pauses every element, so there is no pause that could hold an entrance."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "good-status-ink-mix",
+      "referent": "The fix designesy.org shipped: a text token per hue, mixed toward the ink in oklab, painted as #7f5e21.",
+      "scope": "universal",
+      "observed": {
+        "score": 72,
+        "grade": "C",
+        "counts": {
+          "pass": 14,
+          "fail": 1,
+          "warn": 8,
+          "skip": 19,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v44",
+          "expected": "PASS",
+          "observed": "PASS",
+          "matches": true,
+          "why": "color-mix(in oklab, #b07d04 70%, #1a1a1e) rounds to #7f5e21, which measures 5.76:1 on #fbfbfc; the hue stays on the dot."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "broken-status-hue-dark-scheme",
+      "referent": "A dark scheme declared with prefers-color-scheme whose error red, fine on the light page, falls under contrast on the dark one.",
+      "scope": "universal",
+      "observed": {
+        "score": 65,
+        "grade": "D",
+        "counts": {
+          "pass": 13,
+          "fail": 2,
+          "warn": 8,
+          "skip": 19,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v44",
+          "expected": "FAIL",
+          "observed": "FAIL",
+          "matches": true,
+          "why": "Light: #b91c1c on #ffffff measures 6.47:1. Dark: #991b1b on #0b0b0c measures 2.37:1. Every declared theme is measured, and one failing theme fails the check."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "good-status-hue-large-text",
+      "referent": "A status hue used only for large text (a 2rem verdict heading), where WCAG asks 3:1 instead of 4.5:1.",
+      "scope": "universal",
+      "observed": {
+        "score": 75.1,
+        "grade": "C",
+        "counts": {
+          "pass": 15,
+          "fail": 1,
+          "warn": 7,
+          "skip": 19,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v44",
+          "expected": "PASS",
+          "observed": "PASS",
+          "matches": true,
+          "why": "3.51:1 is under 4.5:1 but over the 3:1 that 32px text needs, so the same hue that fails as body text passes as a heading."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "broken-paused-entrance",
+      "referent": "designesy.org until 2026-10-08: a site-wide pause holds every animation, and the .fade-up entrance starts at opacity 0, so paused visitors see empty pages.",
+      "scope": "universal",
+      "observed": {
+        "score": 66.8,
+        "grade": "D",
+        "counts": {
+          "pass": 11,
+          "fail": 2,
+          "warn": 7,
+          "skip": 22,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v45",
+          "expected": "FAIL",
+          "observed": "FAIL",
+          "matches": true,
+          "why": "The pause reaches every element, fadeUp starts at opacity 0, it runs once, and no rule under the pause ends or removes it."
+        },
+        {
+          "id": "v44",
+          "expected": "SKIP",
+          "observed": "SKIP",
+          "matches": true,
+          "why": "No status color is used as text on this page."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "good-paused-entrance-ended",
+      "referent": "The fix designesy.org shipped: under the pause, each entrance gets a negative delay longer than itself, so it holds on its last frame.",
+      "scope": "universal",
+      "observed": {
+        "score": 70.2,
+        "grade": "C",
+        "counts": {
+          "pass": 12,
+          "fail": 1,
+          "warn": 7,
+          "skip": 22,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v45",
+          "expected": "PASS",
+          "observed": "PASS",
+          "matches": true,
+          "why": "-3600s is longer than the 600ms entrance, so under the pause it sits on its last frame, at opacity 1."
+        }
+      ],
+      "scoreBetween": null
+    },
+    {
+      "name": "edge-no-pause-scope",
+      "referent": "The common case: an entrance from opacity 0 and a reduced-motion block that shortens animations, with no rule that pauses them.",
+      "scope": "universal",
+      "observed": {
+        "score": 72.8,
+        "grade": "C",
+        "counts": {
+          "pass": 12,
+          "fail": 1,
+          "warn": 6,
+          "skip": 23,
+          "manual": 3,
+          "total": 45
+        }
+      },
+      "expectations": [
+        {
+          "id": "v45",
+          "expected": "SKIP",
+          "observed": "SKIP",
+          "matches": true,
+          "why": "Nothing sets animation-play-state: paused, so no entrance can be held; shortening an animation runs it to its end."
         }
       ],
       "scoreBetween": null

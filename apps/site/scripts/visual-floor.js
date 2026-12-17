@@ -291,6 +291,57 @@ function demoFlagProbe() {
 
 const DEMO_FLAG_MIN = 4.5;
 
+/**
+ * Stacked DataTable sibling-cell overlap check at mobile width (390px).
+ *
+ * WHY THIS EXISTS
+ * DataTable[data-stack="rows"] switches from columns to stacked blocks under
+ * 36rem (data.css). When a CSS rule pins multiple cells in one row to the same
+ * grid area (e.g. grid-area: 1 / 2 on every td[data-num]), sibling cells paint
+ * on top of each other with zero horizontal overflow and zero axe-core
+ * violations. Measuring sibling bounding boxes in a 390px viewport catches
+ * that layout collision automatically before merge.
+ *
+ * Passed to page.evaluate as a function, so it carries no backtick hazard.
+ */
+function stackedTableOverlapProbe() {
+  const overlaps = [];
+  const tables = document.querySelectorAll('.dx-table[data-stack="rows"]');
+  tables.forEach((table, ti) => {
+    const rows = table.querySelectorAll(':scope > tbody > tr');
+    rows.forEach((tr, ri) => {
+      const cells = [...tr.children].filter((el) => {
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.display === 'inline') return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+      for (let i = 0; i < cells.length; i++) {
+        const a = cells[i].getBoundingClientRect();
+        for (let j = i + 1; j < cells.length; j++) {
+          const b = cells[j].getBoundingClientRect();
+          const xOverlap = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const yOverlap = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (xOverlap > 1 && yOverlap > 1) {
+            overlaps.push({
+              table: ti,
+              row: ri,
+              a: (cells[i].textContent || '').trim().slice(0, 24),
+              b: (cells[j].textContent || '').trim().slice(0, 24),
+              xOverlap: Math.round(xOverlap),
+              yOverlap: Math.round(yOverlap),
+            });
+          }
+        }
+      }
+    });
+  });
+  return { tableCount: tables.length, overlaps };
+}
+
+const MOBILE_STACK_W = 390;
+const MOBILE_STACK_H = 844;
+
 // NOTE: there is no runtime guard for backticks inside PROBE, deliberately.
 //
 // One was written and then removed: injecting an unbalanced backtick makes this
@@ -434,6 +485,29 @@ async function main() {
         }
 
         raw = await page.evaluate(PROBE);
+        const hasStackedRows = await page.evaluate(
+          () => !!document.querySelector('.dx-table[data-stack="rows"]'),
+        );
+        if (hasStackedRows) {
+          if (CDP && session) {
+            await session.send('Emulation.setDeviceMetricsOverride', {
+              width: MOBILE_STACK_W, height: MOBILE_STACK_H, deviceScaleFactor: 1, mobile: true,
+            });
+          } else {
+            await page.setViewportSize({ width: MOBILE_STACK_W, height: MOBILE_STACK_H });
+          }
+          await page.evaluate(
+            () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+          );
+          const stackCheck = await page.evaluate(stackedTableOverlapProbe);
+          for (const hit of stackCheck.overlaps) {
+            findings.push({
+              route,
+              kind: 'stacked-table-overlap',
+              detail: `table ${hit.table} row ${hit.row} @ ${MOBILE_STACK_W}px: "${hit.a}" overlaps "${hit.b}" (${hit.xOverlap}x${hit.yOverlap}px)`,
+            });
+          }
+        }
         if (route === '/') {
           const flags = await page.evaluate(demoFlagProbe);
           if (!flags.length) {

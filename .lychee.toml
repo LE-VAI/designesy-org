@@ -15,13 +15,24 @@ no_progress = true
 exclude_path = [
   "node_modules",
   "install_tmp",
-  "\\.git",
+  # The .git directory only. Unanchored, "\\.git" also matched .github/ (and
+  # every .gitignore), which dropped the issue templates.
+  "(^|/)\\.git(/|$)",
+  # The MCP server's tests feed made-up and private addresses to the URL
+  # guard on purpose; they are inputs under test, not links.
+  "packages/designesy-mcp/test/",
   # package-lock.json contains transitive dep funding URLs (patreon,
   # opencollective, tidelift) that 403 bots — not our content to fix.
   "package-lock\\.json",
+  # apps/site/vendor/web-haptics is a vendored copy of an npm package (a
+  # file: dependency). Its README and package.json are upstream's text, not
+  # ours to fix, and the README links x.com profiles: x.com answered GitHub's
+  # runners with 403 for a profile URL on 2026-09-25, while it works for a
+  # person.
+  "apps/site/vendor/",
   # Recorded test fixtures. These are verbatim captures of a live page's HTML
   # and CSS, kept so packages/score/test/parity.test.mjs can compare the two
-  # 42-check engine implementations OFFLINE (CI has no network). Every URL
+  # 45-check engine implementations OFFLINE (CI has no network). Every URL
   # inside them is TEST DATA, not a link we publish — checking them would gate
   # CI on whether x.com is up, and on the exact byte-shape of third-party markup
   # we merely recorded.
@@ -37,7 +48,47 @@ exclude_path = [
   # as URLs ending in "/n" or "/ndescription" (404s). Recorded test data, not
   # links we publish — same reasoning as the parity fixture above.
   "guardrails-drift\\.json",
+  # The offline engine's golden fixture (2026-10-08) records what the Python
+  # engine must return for crafted inputs, including URLs built to be wrong:
+  # an invalid port, a lookalike host, an unresolvable subdomain. They are
+  # test data; checking them failed link-check on main from the commit that
+  # added the file.
+  "test/fixtures/offline-engine-golden\\.json",
+  # The published-document fixtures (2026-10-09) are byte-for-byte captures of
+  # /llms.txt, /llms-full.txt, agent.json, the Design Review kit and the
+  # contract, kept so both MCP servers' reference-data output can be compared
+  # offline. The minified JSON holds prompts with escaped newlines, which the
+  # link extractor reads as URLs such as ".../open.json/nOptional". Every URL
+  # in them is test data captured from the site, not a link this repo publishes.
+  "test/fixtures/published-docs/",
+  # The motion and trim fixtures (2026-10-10) are the same kind of test data:
+  # the motion contract the site serves, hand-written Lottie files, and the
+  # /api/report and /api/guardrails results captured for www.designesy.org so
+  # both MCP servers' trimming can be compared offline. The guardrails capture
+  # holds generated file text with escaped newlines, which the extractor reads
+  # as URLs such as "https://www.designesy.org//n", and the DTCG $schema URL the
+  # engine emitted that day. They record what the engines returned; they are
+  # not links this repo publishes.
+  "test/fixtures/motion/",
+  "test/fixtures/trim/",
+  # The tokens fixtures (2026-10-10, designesy-mcp 1.13.7) are the same kind of
+  # test data: hand-written token files whose $schema URLs are made up on
+  # purpose (t01 must WARN on a wrong one), the tokens contract and the
+  # /export/dtcg file captured from the site, and the file designesy_guardrails
+  # emits for a made-up site. The first run failed on the made-up
+  # https://wrong-schema.com/schema.json, which is the input under test.
+  "test/fixtures/tokens/",
+  # The contract page fixtures (2026-10-14) are recorded POST /api/score
+  # answers for /score/contract and the local pages and contracts they were
+  # recorded from. Their sites and contract links are made up on purpose
+  # (studio.example.com and its subdomains, a contract link that must 404):
+  # the engine's answer to an unreachable or missing address is the input
+  # under test. They are test data, not links this repo publishes.
+  "apps/site/scripts/fixtures/contract-page/",
 ]
+
+# Private, loopback and link-local addresses are never public links.
+exclude_all_private = true
 
 # ── Excludes (URLs that legitimately can't be HTTP-verified) ────────────────
 # 1. cursor:// — native URI scheme (like vscode://), not an HTTP URL.
@@ -64,9 +115,31 @@ exclude = [
   # awwwards.com — consistently times out under lychee's bot user-agent
   # (Cloudflare bot protection). It's a reference link, not our content.
   '^https://awwwards\.com',
+  # fwa.org — a leaderboard entry, behind Cloudflare, which answered GitHub's
+  # runners with 403 on two of eleven runs (2026-10-19 and 2026-10-21) while
+  # the same URL redirected to a 200 from outside CI. The 403 is bot
+  # detection on the runner's address, not a broken link.
+  '^https://fwa\.org',
+  '^https://www\.fwa\.org',
+  # registry.modelcontextprotocol.io — the MCP registry's API. From GitHub's
+  # runners it timed out (20 s, 3 retries) in 13 of the 47 link-check runs
+  # from 2026-10-17 to 2026-10-21, on the search URL and on the server's own
+  # /versions/latest record alike. It is slow from outside CI too: the search
+  # URL timed out at 30 s on 2026-10-21, and the record took 5 to 8 s cold
+  # when #374 measured it. A timeout says nothing about the link, and a
+  # check that fails one run in four gets ignored.
+  '^https://registry\.modelcontextprotocol\.io/',
   # npmjs.com package pages — return 403 to lychee's bot user-agent.
   # Verified manually; these are our own published packages.
   '^https://www\.npmjs\.com/package/',
+  # Test data in the MCP server's tests: made-up hosts, a path-scrubbing
+  # sample, and the cloud metadata address the URL guard must refuse.
+  # None of them is a link this repo publishes.
+  '^https://fixture\.local',
+  '^http://169\.254\.169\.254',
+  '^https://wrong-schema\.com',
+  '^https://x\.org/Users/',
+  '^file://',
 ]
 
 # ── Accept these status codes as OK ─────────────────────────────────────────
@@ -87,7 +160,7 @@ accept = ["200", "202", "301", "302", "307", "308", "405"]
 timeout = 20
 
 # ── Retry ────────────────────────────────────────────────────────────────────
-# 3 retries for flaky endpoints (Smithery, PyPI behind Cloudflare).
+# 3 retries for flaky endpoints (PyPI behind Cloudflare).
 max_retries = 3
 
 # ── Cache ────────────────────────────────────────────────────────────────────

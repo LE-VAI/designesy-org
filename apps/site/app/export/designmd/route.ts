@@ -1,11 +1,44 @@
-import { ENGINE_CHECK_COUNT } from '../../lib/check-definitions';
+import {
+  CATEGORY_WEIGHTS,
+  CHECKS,
+  ENGINE_CHECK_COUNT,
+  ENGINE_MANUAL_CHECK_COUNT,
+  ENGINE_SCORED_CHECK_COUNT,
+} from '../../lib/check-definitions';
 import {
   designSystemContract } from '../../lib/design-system-contract';
+import { frontMatterYaml, TYPE_RULES } from '../../lib/design-md-front-matter';
 
 export const dynamic = 'force-static';
 
+// The registry's check ids as runs of consecutive numbers per prefix, e.g.
+// "v01 to v29, v34 to v43, x01 to x03". Read from CHECKS so the list follows
+// the registry: a typed range here once named v30 to v33, which do not exist,
+// and left out v42 and v43, which do.
+function checkIdRanges(ids: readonly string[]): string {
+  const parsed = ids
+    .map((id) => {
+      const m = /^([a-z]+)(\d+)$/i.exec(id);
+      return { id, prefix: m ? m[1] : id, n: m ? Number(m[2]) : Number.NaN };
+    })
+    .sort((a, b) => a.prefix.localeCompare(b.prefix) || a.n - b.n);
+  const runs: string[] = [];
+  let i = 0;
+  while (i < parsed.length) {
+    let j = i;
+    while (j + 1 < parsed.length && parsed[j + 1].prefix === parsed[i].prefix && parsed[j + 1].n === parsed[j].n + 1) j++;
+    runs.push(i === j ? parsed[i].id : `${parsed[i].id} to ${parsed[j].id}`);
+    i = j + 1;
+  }
+  return runs.join(', ');
+}
+
 // /export/designmd — Google Labs DESIGN.md format
-// YAML frontmatter + markdown sections. The 8 canonical sections (Overview,
+// YAML frontmatter + markdown sections. The front matter carries the tokens
+// (colors, typography, rounded, spacing) in the format's schema,
+// built by lib/design-md-front-matter.ts; the tables below repeat the colors
+// for people, and scripts/check-design-md.mjs holds the two equal to each
+// other and to the :root tokens the site ships. The 8 canonical sections (Overview,
 // Tokens, Typography, Motion, Acoustic, Takt, Verification, Provenance) plus
 // Designesy-specific extensions. This is the contract-as-code export for
 // AI coding assistants (Claude/Cursor/Replit) and AI app platforms
@@ -24,23 +57,26 @@ export function GET() {
   const md = `---
 name: Designesy
 version: ${c.version}
-description: Organization-first design system contract. Deterministic verification, DTCG-aligned tokens, ${ENGINE_CHECK_COUNT} automated checks.
+description: Organization-first design system contract. Deterministic verification, DTCG-aligned tokens, ${ENGINE_CHECK_COUNT} checks (${ENGINE_SCORED_CHECK_COUNT} automated).
 standards:
   - WCAG 2.1 AA
   - APCA
   - DTCG 2025.10
   - EU AI Act Article 50
+${frontMatterYaml()}
 ---
 
 # Designesy Design System
 
 ## Overview
 
-Organization-first design system with deterministic verification. The contract is the scoring basis: ${ENGINE_CHECK_COUNT} automated checks extract live CSS, compare :root tokens, run WCAG/APCA contrast math, and score against 14 weighted categories. No LLM, no vibes.
+Organization-first design system with deterministic verification. The contract is the scoring basis: ${ENGINE_SCORED_CHECK_COUNT} automated checks extract live CSS, compare :root tokens, run WCAG/APCA contrast math, and score against ${Object.keys(CATEGORY_WEIGHTS).length} weighted categories; ${ENGINE_MANUAL_CHECK_COUNT} more are left to a person. No LLM, no vibes.
 
 ## Tokens
 
 ### Colors
+
+The front matter at the top of this file holds these colors, the type scale, the radii and the spacing scale as tokens, with the default (dark) theme's values. This table repeats the colors for people, with the light theme's values in the roles. A build check holds the two equal. The front matter's \`primary\` is the name the format requires for the brand accent: it points at \`signal\`.
 
 | Token | Value | Role |
 |---|---|---|
@@ -49,8 +85,8 @@ ${colorRows}
 ## Typography
 
 - **Root font size:** 16px (never lower: iOS Safari auto-zooms inputs below 16px)
-- **Heading line-height:** 1.08 (tight, deliberate)
-- **Body line-height:** 1.55 (relaxed, confident)
+- **Heading line-height:** ${TYPE_RULES.heading.lineHeight} (tight, deliberate)
+- **Body line-height:** ${TYPE_RULES.body.lineHeight} (relaxed, confident)
 - **Font smoothing:** antialiased + grayscale (prevents subpixel artifacts on dark backgrounds)
 - **Font synthesis:** none (prevents browser from synthesizing missing weights)
 - **Text wrap:** balance (headings) + pretty (body)
@@ -82,7 +118,7 @@ ${colorRows}
 
 ## Verification
 
-- **Checks:** 40 (v01 to v41 + x01–x03)
+- **Checks:** ${ENGINE_CHECK_COUNT} (${checkIdRanges(CHECKS.map((check) => check.id))})
 - **Categories:** 14 weighted (cadence 18, accessibility 15, semantic 12, motion 10, copywriting 8, tokens 9, takt 8, poise 7, identity 6, interaction 6, performance 6, responsive 3, security 5, spec 4)
 - **A11y floor:** 60% (accessibility category below 60% caps overall score at C/70)
 - **Standards:** WCAG 2.1 AA + APCA supplementary + DTCG 2025.10 + EU AI Act Art 50

@@ -2,10 +2,29 @@
 
 
 import { useState, useEffect, useMemo } from 'react';
-import { ENGINE_CHECK_COUNT, ENGINE_SCORED_CHECK_COUNT } from '../../lib/check-definitions';
+import { useRouter } from 'next/navigation';
+import { ENGINE_SCORED_CHECK_COUNT } from '../../lib/check-definitions';
 import Link from 'next/link';
+import { EngineBar } from '../../lib/engine/command-bar';
 import { ShareButton } from '../../lib/share-button';
+import { ReviewPrompt } from '../../lib/review-prompt';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
+import {
+  isEmptyRun,
+  emptyRunReason,
+  resultAnnouncement,
+  categoryLabel,
+  fmtScore,
+  fmtCategory,
+  scopeLabel,
+  statusCount,
+  verdictLine,
+  STATUS_LABEL,
+  RUN_UNREACHABLE,
+  runStopped,
+} from '../verdict';
+import { ResultReadout, ResultScale, CategoryList } from '../result-parts';
+import { ScoreEmptyRun } from '../score-empty-run';
 type CheckResult = {
   id: string;
   item: string;
@@ -42,14 +61,18 @@ type SlopResult = {
 
 type ScoreResponse = {
   ok: boolean;
-  score?: number;
-  grade?: string;
+  /** null when the target could not be read: there is no score to report. */
+  score?: number | null;
+  grade?: string | null;
+  unreachable?: boolean;
+  unreachableDetail?: string;
   pass?: number;
   fail?: number;
   warn?: number;
   skip?: number;
   manual?: number;
   total?: number;
+  scope?: 'contract' | 'universal';
   a11yFloorApplied?: boolean;
   hardFailCeilingApplied?: boolean;
   hardFailCeilingReason?: string | null;
@@ -60,38 +83,10 @@ type ScoreResponse = {
   error?: string;
 };
 
-type Status = 'loading' | 'ok' | 'error';
-
-const CATEGORIES: { key: string; label: string }[] = [
-  { key: 'tokens', label: 'Tokens' },
-  { key: 'responsive', label: 'Responsive' },
-  { key: 'interaction', label: 'Interaction' },
-  { key: 'poise', label: 'Poise' },
-  { key: 'motion', label: 'Motion' },
-  { key: 'accessibility', label: 'Accessibility' },
-  { key: 'identity', label: 'Identity' },
-  { key: 'takt', label: 'Takt' },
-  { key: 'cadence', label: 'Cadence' },
-  { key: 'performance', label: 'Performance' },
-  { key: 'semantic', label: 'Semantic' },
-  { key: 'copywriting', label: 'Copywriting' },
-  { key: 'security', label: 'Security' },
-  { key: 'spec', label: 'Spec' },
-];
+// idle: no address in the link, so nothing has run and nothing has failed.
+type Status = 'idle' | 'loading' | 'ok' | 'error';
 
 const STATUS_ORDER: Record<string, number> = { FAIL: 0, WARN: 1, MANUAL: 2, SKIP: 3, PASS: 4 };
-
-const GRADE_COLOR: Record<string, string> = {
-  A: 'var(--ok)',
-  B: 'var(--signal-light)',
-  C: 'var(--warn)',
-  D: 'var(--grade-d)',
-  F: 'var(--error)',
-};
-
-function gradeColor(grade: string | undefined): string {
-  return GRADE_COLOR[grade || 'F'] || GRADE_COLOR.F;
-}
 
 function normalizeInput(input: string): string {
   let clean = input.trim();
@@ -103,52 +98,76 @@ function normalizeInput(input: string): string {
 }
 
 export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
-  const [status, setStatus] = useState<Status>('loading');
+  const router = useRouter();
+  const [status, setStatus] = useState<Status>(initialUrl ? 'loading' : 'idle');
+  // The address typed into the empty page's URL bar.
+  const [draft, setDraft] = useState('');
   const [result, setResult] = useState<ScoreResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [scoredUrl, setScoredUrl] = useState('');
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
+  // Bumped by "Try again" on the failure and empty-run states, to run again.
+  const [attempt, setAttempt] = useState(0);
+  // What the polite region says. It starts empty and is written after the
+  // page has painted (below), so the loading line arrives as a change.
+  const [liveText, setLiveText] = useState('');
+  const retry = () => setAttempt((a) => a + 1);
 
   useEffect(() => {
+    // No address: the empty state asks for one (nothing ran, so nothing failed;
+    // it used to read "Score failed" with a "Try again" that had nothing to
+    // retry, live audit 2026-10-11, V09).
     if (!initialUrl) {
-      setError('No URL provided. Add ?url= to the address.');
-      setStatus('error');
+      setStatus('idle');
       return;
     }
 
     const normalized = normalizeInput(initialUrl);
 
+    // Each way a run can end without a result says what happened in plain
+    // words (verdict.ts). The browser's own text ("Failed to fetch", a JSON
+    // parse error) is never shown (V10); the engine's reason, when it gives
+    // one, is.
+    const fail = (message: string) => {
+      setError(message);
+      setStatus('error');
+    };
+
     async function runScore() {
       setStatus('loading');
       setError(null);
+      let res: Response;
       try {
-        const res = await fetch('/api/score', {
+        res = await fetch('/api/score', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ url: normalized, format: 'designesy', scope: 'auto' }),
         });
-
-        const data: ScoreResponse = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data.error || `HTTP ${res.status}`);
-        }
-
-        if (!data.ok) {
-          throw new Error(data.error || 'Score failed');
-        }
-
-        setResult(data);
-        setScoredUrl(normalized);
-        setStatus('ok');
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unknown error');
-        setStatus('error');
+      } catch {
+        fail(RUN_UNREACHABLE);
+        return;
       }
+
+      let data: ScoreResponse;
+      try {
+        data = (await res.json()) as ScoreResponse;
+      } catch {
+        fail(runStopped(res.status));
+        return;
+      }
+
+      if (!res.ok || !data?.ok) {
+        fail(data?.error || runStopped(res.ok ? undefined : res.status));
+        return;
+      }
+
+      setResult(data);
+      setScoredUrl(normalized);
+      setStatus('ok');
     }
 
     runScore();
-  }, [initialUrl]);
+  }, [initialUrl, attempt]);
 
   // Group checks by category
   const checksByCategory = useMemo(() => {
@@ -162,14 +181,13 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
     // Sort categories by weight (heaviest first)
     return Array.from(map.entries())
       .map(([key, checks]) => {
-        const cat = CATEGORIES.find((c) => c.key === key);
         const catScore = result.categoryScores?.[key];
         const sortedChecks = [...checks].sort(
           (a, b) => (STATUS_ORDER[a.status] ?? 4) - (STATUS_ORDER[b.status] ?? 4)
         );
         return {
           key,
-          label: cat?.label || key.charAt(0).toUpperCase() + key.slice(1),
+          label: categoryLabel(key),
           score: catScore?.score ?? null,
           weight: catScore?.weight ?? 0,
           pass: catScore?.pass ?? 0,
@@ -183,19 +201,77 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
       .sort((a, b) => b.weight - a.weight);
   }, [result?.checks, result?.categoryScores]);
 
-  // Not-measured categories (Adobe Stardust pattern: show as null, not averaged)
-  const notMeasured = useMemo(() => {
-    if (!result?.categoryScores) return [];
-    return CATEGORIES.filter((c) => {
-      const cs = result.categoryScores?.[c.key];
-      return cs && cs.score === null && (cs.skip > 0 || (cs.manual ?? 0) > 0);
-    }).map((c) => c.label);
-  }, [result?.categoryScores]);
+  // One polite region carries the run from first paint to its end: the
+  // loading line, then the failure. The loading region used to unmount with
+  // the run, and a region mounted with its text already in it is not reliably
+  // read, so the failure was never announced (WCAG 4.1.3). The run starts on
+  // page load, not on a press, so it waits its turn rather than cutting into
+  // the page being read. Its key keeps the one node across the two branches
+  // below; the visible error block stays out of it, so the failure is read
+  // once and without the block's link.
+  // A run that read nothing is not a score: the same empty-run card the score
+  // form shows, never a grade. The report used to default a missing score to 0
+  // and a missing grade to F, so a site that refused the fetch read "F 0.0%".
+  const emptyRun = status === 'ok' && !!result && (isEmptyRun(result) || result.score == null || !result.grade);
+  // A screen reader announces a change to a live region, never the text it
+  // was mounted with: the page starts loading, so the loading line was in the
+  // region from the server render and was never read, and on success the
+  // region unmounted, so a finished report was silent while focus stayed on
+  // the page body. The region now renders empty, every message is written
+  // into it once the page has painted, and it stays mounted on success too,
+  // where it reads the result (focus is left alone, so nothing is said twice).
+  const message =
+    status === 'idle'
+      ? ''
+      : status === 'loading'
+        ? `Evaluating ${ENGINE_SCORED_CHECK_COUNT} contract checks against ${initialUrl}…`
+        : status === 'error'
+          ? `Score failed. ${error ?? ''}`
+          : emptyRun && result
+            ? `Could not read this site. ${emptyRunReason(result, scoredUrl)}`
+            : result
+              ? resultAnnouncement(result)
+              : '';
+  useEffect(() => {
+    const id = window.setTimeout(() => setLiveText(message), 150);
+    return () => window.clearTimeout(id);
+  }, [message]);
+  const live = (
+    <p key="live" className="sr-only" role="status" aria-live="polite">
+      {liveText}
+    </p>
+  );
+
+  // No address in the link: nothing ran, so the page asks for one in the
+  // site's URL bar, and the report runs once the address is in its link.
+  if (status === 'idle') {
+    return (
+      <>
+      {live}
+      <div key="idle" className="report-start">
+        <h2>Name a site to report on</h2>
+        <p>
+          The report runs on the address in its link. Enter one and the{' '}
+          {ENGINE_SCORED_CHECK_COUNT} checks run here.
+        </p>
+        <EngineBar
+          fields={[{ value: draft, onChange: setDraft, label: 'Site URL to report on', placeholder: 'Any public URL, like stripe.com' }]}
+          onSubmit={() => router.push(`/score/report?url=${encodeURIComponent(draft.trim())}`)}
+          busy={false}
+          go="Open the report"
+          goBusy="Opening"
+          note="No login. The engine fetches the page itself."
+        />
+      </div>
+      </>
+    );
+  }
 
   if (status === 'loading') {
     return (
-      <div className="report-loading" role="status" aria-live="polite">
-        <span className="sr-only">Evaluating {ENGINE_SCORED_CHECK_COUNT} contract checks against {initialUrl}…</span>
+      <>
+      {live}
+      <div key="loading" className="report-loading">
         {/* Hero skeleton: grade circle + score number + meta lines */}
         <div className="report-skel-hero">
           <div className="report-skel-circle" aria-hidden="true" />
@@ -228,121 +304,84 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
           <div className="report-skel-row" />
         </div>
       </div>
+      </>
     );
   }
 
   if (status === 'error') {
     return (
-      <div className="report-error">
+      <>
+      {live}
+      <div key="error" className="report-error">
         <h2>Score failed</h2>
         <p>{error}</p>
-        <Link href="/score" className="score-action-btn">
-          Score a site →
-        </Link>
+        <div className="report-error-actions">
+          <button type="button" className="score-action-btn" onClick={retry} data-cuelume-press="tick">
+            Try again
+          </button>
+          <Link href="/score" className="score-action-btn">
+            Score a site →
+          </Link>
+        </div>
       </div>
+      </>
     );
   }
 
   if (!result) return null;
 
-  const score = result.score ?? 0;
-  const grade = result.grade ?? 'F';
-  const pass = result.pass ?? 0;
-  const fail = result.fail ?? 0;
-  const warn = result.warn ?? 0;
-  const skip = result.skip ?? 0;
-  const manual = result.manual ?? 0;
+  if (emptyRun || result.score == null || !result.grade) {
+    return (
+      <>
+      {live}
+      <div key="empty" className="report-empty">
+        <ScoreEmptyRun url={scoredUrl} reason={emptyRunReason(result, scoredUrl)} onRetry={retry} />
+      </div>
+      </>
+    );
+  }
+
+  const score = result.score;
+  const grade = result.grade;
   const total = result.total ?? 0;
-  const scored = pass + warn + fail;
+  const scored = (result.pass ?? 0) + (result.warn ?? 0) + (result.fail ?? 0);
 
   return (
-    <div className="report">
-      {/* ── HERO (Adobe Stardust: overall integer + letter + version label) ── */}
-      <div className="report-hero">
-        <div className="report-hero-score">
-          <div className="report-hero-grade" style={{ color: gradeColor(grade) }}>
-            {grade}
-          </div>
-          <div className="report-hero-number">
-            <span className="report-hero-value">{score.toFixed(1)}</span>
-            <span className="report-hero-pct">%</span>
-          </div>
-        </div>
-        <div className="report-hero-meta">
-          <p className="report-hero-url">{scoredUrl}</p>
-          <p className="report-hero-contract">Design system contract {CONTRACT_VERSION} · {total} checks</p>
-          <div className="report-hero-counts">
-            <span className="report-count report-count--pass">{pass} pass</span>
-            <span className="report-count report-count--fail">{fail} fail</span>
-            <span className="report-count report-count--warn">{warn} warn</span>
-            {manual > 0 && <span className="report-count report-count--manual">{manual} manual</span>}
-            {skip > 0 && <span className="report-count report-count--skip">{skip} N/A</span>}
-          </div>
-          {result.a11yFloorApplied && (
-            <p className="report-hero-floor">
-              Accessibility floor applied: overall capped at 70.
+    <>
+    {live}
+    <div key="report" className="report">
+      {/* ── RESULT: the readout and grade
+          scale, the verdict, the meta line, and one category list. A row opens
+          that category's checks below; selected again, every section shows. ── */}
+      <section className="report-result rs" aria-label="Result">
+        <div className="rs-layout">
+          <div className="rs-side">
+            <div className="rs-head">
+              <ResultReadout grade={grade} score={score} />
+              <ResultScale score={score} />
+            </div>
+            <p className="score-verdict-line">{verdictLine(result)}</p>
+            <div className="score-site-url">
+              <span className="score-url-dot" />
+              <span className="score-url-text">{scoredUrl}</span>
+              <span className="score-scope-badge">{scopeLabel(result.scope)}</span>
+            </div>
+            <p className="score-scored-line">
+              {scored} of {total} checks scored · design system contract {CONTRACT_VERSION}
             </p>
+            {result.a11yFloorApplied && (
+              <p className="report-hero-floor">Accessibility floor applied: the score is capped at 70.0 /100.</p>
+            )}
+          </div>
+          {result.categoryScores && (
+            <CategoryList
+              scores={result.categoryScores}
+              selected={expandedCategory}
+              onSelect={(k) => setExpandedCategory(expandedCategory === k ? null : k)}
+            />
           )}
-          <p className="report-hero-scored">
-            {scored} of {total} checks scored{manual > 0 ? ` · ${manual} require a live browser (Manual)` : ''}{skip > 0 ? ` · ${skip} not applicable (N/A)` : ''}
-          </p>
         </div>
-      </div>
-
-      {/* ── CATEGORY NAVIGATION (sticky) ── */}
-      {checksByCategory.length > 0 && (
-        <nav className="report-cat-nav" aria-label="Report sections">
-          {checksByCategory.map((cat) => (
-            <button
-              key={cat.key}
-              type="button"
-              className={`report-cat-chip${expandedCategory === cat.key ? ' expanded' : ''}`}
-              onClick={() =>
-                setExpandedCategory(
-                  expandedCategory === cat.key ? null : cat.key
-                )
-              }
-            >
-              <span className="report-cat-label">{cat.label}</span>
-              <span className="report-cat-weight">w{cat.weight}</span>
-              {cat.score !== null ? (
-                <span
-                  className="report-cat-score"
-                  style={{
-                    color:
-                      cat.score >= 90
-                        ? 'var(--ok)'
-                        : cat.score >= 70
-                          ? 'var(--warn)'
-                          : 'var(--error)',
-                  }}
-                >
-                  {cat.score}%
-                </span>
-              ) : (
-                <span className="report-cat-score report-cat-score--null">
-                  <span aria-hidden="true">–</span>
-                  <span className="sr-only">Not measured</span>
-                </span>
-              )}
-              <span className="report-cat-detail">
-                {cat.pass}p/{cat.warn}w/{cat.fail}f/{cat.manual || 0}m/{cat.skip}s
-              </span>
-            </button>
-          ))}
-        </nav>
-      )}
-
-      {/* ── NOT MEASURED ── */}
-      {notMeasured.length > 0 && (
-        <div className="report-not-measured">
-          <p>
-            <strong>Not measured (–):</strong> {notMeasured.join(', ')}. These
-            categories require a live browser and were excluded from scoring.
-            A missing dimension stays visible instead of being silently averaged.
-          </p>
-        </div>
-      )}
+      </section>
 
       {/* ── HARD-FAIL CEILING ── */}
       {result.hardFailCeilingApplied && (
@@ -396,7 +435,7 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
               <h2 className="report-section-title">
                 {cat.label}
                 {cat.score !== null && (
-                  <span className="report-section-score">{cat.score}%</span>
+                  <span className="report-section-score">{fmtCategory(cat.score)}</span>
                 )}
               </h2>
               <div className="report-section-meta">
@@ -404,7 +443,13 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
                   Weight {cat.weight}
                 </span>
                 <span className="report-section-counts">
-                  {cat.pass} pass · {cat.warn} warn · {cat.fail} fail{cat.manual ? ` · ${cat.manual} manual` : ''}{cat.skip ? ` · ${cat.skip} N/A` : ''}
+                  {[
+                    statusCount('PASS', cat.pass),
+                    cat.warn ? statusCount('WARN', cat.warn) : '',
+                    cat.fail ? statusCount('FAIL', cat.fail) : '',
+                    cat.manual ? statusCount('MANUAL', cat.manual) : '',
+                    cat.skip ? statusCount('SKIP', cat.skip) : '',
+                  ].filter(Boolean).join(' · ')}
                 </span>
               </div>
             </div>
@@ -421,7 +466,7 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
                       <span
                         className={`report-check-status report-check-status--${check.status.toLowerCase()}`}
                       >
-                        {check.status}
+                        {STATUS_LABEL[check.status] || check.status}
                       </span>
                       <span className="report-check-id">{check.id}</span>
                       <span className="report-check-item">{check.item}</span>
@@ -439,11 +484,7 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
             {cat.checks.some((c) => c.status === 'MANUAL') && (
               <details className="report-skipped">
                 <summary>
-                  {cat.checks.filter((c) => c.status === 'MANUAL').length} check
-                  {cat.checks.filter((c) => c.status === 'MANUAL').length !== 1
-                    ? 's'
-                    : ''}{' '}
-                  manual (require a live browser; run the audit)
+                  {statusCount('MANUAL', cat.checks.filter((c) => c.status === 'MANUAL').length)}
                 </summary>
                 <div className="report-check-list">
                   {cat.checks
@@ -454,7 +495,7 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
                         className="report-check report-check--manual"
                       >
                         <span className="report-check-status report-check-status--manual">
-                          MANUAL
+                          {STATUS_LABEL.MANUAL}
                         </span>
                         <span className="report-check-id">{check.id}</span>
                         <span className="report-check-item">{check.item}</span>
@@ -469,11 +510,7 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
             {cat.checks.some((c) => c.status === 'SKIP') && (
               <details className="report-skipped">
                 <summary>
-                  {cat.checks.filter((c) => c.status === 'SKIP').length} check
-                  {cat.checks.filter((c) => c.status === 'SKIP').length !== 1
-                    ? 's'
-                    : ''}{' '}
-                  not applicable (convention not met)
+                  {statusCount('SKIP', cat.checks.filter((c) => c.status === 'SKIP').length)}
                 </summary>
                 <div className="report-check-list">
                   {cat.checks
@@ -484,7 +521,7 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
                         className="report-check report-check--skip"
                       >
                         <span className="report-check-status report-check-status--skip">
-                          N/A
+                          {STATUS_LABEL.SKIP}
                         </span>
                         <span className="report-check-id">{check.id}</span>
                         <span className="report-check-item">{check.item}</span>
@@ -518,7 +555,7 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
           <ShareButton
             url={`/score/report?url=${encodeURIComponent(scoredUrl)}`}
             text={result?.grade
-              ? `Designesy score: Grade ${result.grade} (${result.score}%) for ${scoredUrl}`
+              ? `Designesy contract score: Grade ${grade}, ${fmtScore(score)} /100 for ${scoredUrl}`
               : `Designesy design verification report for ${scoredUrl}`}
             label="Share this report"
             compact
@@ -532,10 +569,9 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
           </Link>
         </div>
         <p className="report-version">
-          Report generated against design system contract {CONTRACT_VERSION} · {ENGINE_CHECK_COUNT} checks ·{' '}
-          {total} checks evaluated
+          Report generated against design system contract {CONTRACT_VERSION} · {scored} of {total} checks scored
         </p>
-        <p className="report-caveat" style={{ fontSize: '0.78rem', color: 'var(--muted-dim)', lineHeight: 1.5, marginTop: '0.5rem', maxWidth: '64ch' }}>
+        <p className="report-caveat" style={{ fontSize: 'var(--text-label)', color: 'var(--muted-dim)', lineHeight: 1.5, marginTop: '0.5rem', maxWidth: '64ch' }}>
           A high score means the site ships the contract primitives the engine
           can detect: token architecture, motion hygiene, accessibility,
           typography discipline. It does{' '}
@@ -543,10 +579,14 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
           design is good. Conformance &ne; quality. A site can pass every check and
           still be mediocre, or fail many and still be excellent. The score is a{' '}
           <em>calibration point</em> for your own judgment. See the{' '}
-          <a href="/methodology#what-engine-measures" style={{ color: 'var(--signal-text)' }}>methodology</a>{' '}
+          <a href="/methodology#what-engine-measures" style={{ color: 'var(--signal-text)', textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '0.15em' }}>methodology</a>{' '}
           for what the engine can and cannot measure.
         </p>
+        {/* After the caveat that the score calibrates judgment: a person can
+            supply the judgment. One quiet line. */}
+        <ReviewPrompt />
       </div>
     </div>
+    </>
   );
 }
