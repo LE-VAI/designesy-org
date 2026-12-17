@@ -4057,8 +4057,8 @@ dl.definition-side {
 
 /* The side's state chip: the row chip's vocabulary (.row-side-chip in the
    row region), restated here so a split card renders its state whatever the
-   row region scopes. Uppercase label, a 6px LED in the full state hue, the
-   label pulled toward ink so it holds 4.5:1 in both themes, a 28% state
+   row region scopes. Uppercase label in ink, a 6px LED in the full state
+   hue (a ring for warn), a 28% state
    border; hold is neutral. Its 19px box takes 16px of layout, centred on the
    label's line. */
 .definition-side .row-side-chip {
@@ -4089,19 +4089,26 @@ dl.definition-side {
 
 .definition-side .row-side-chip[data-state="pass"] {
   --row-chip-hue: var(--ok);
-  color: var(--ok-chip);
+  color: var(--ink);
   border-color: var(--ok-rim);
 }
 
 .definition-side .row-side-chip[data-state="warn"] {
   --row-chip-hue: var(--warn);
-  color: var(--warn-chip);
+  color: var(--ink);
   border-color: var(--warn-rim);
+}
+
+/* A warning's LED is an unfilled ring (a border, so forced colours keep
+   it); pass and fail stay filled, and a filled Orange still means live. */
+.definition-side .row-side-chip[data-state="warn"]::before {
+  background: transparent;
+  border: 1.5px solid var(--row-chip-hue);
 }
 
 .definition-side .row-side-chip[data-state="fail"] {
   --row-chip-hue: var(--error);
-  color: var(--error-chip);
+  color: var(--ink);
   border-color: var(--error-rim);
 }
 
@@ -4490,7 +4497,7 @@ dl.definition-side {
 }
 
 /* A state chip: the check-cell-status vocabulary (uppercase label, 6px LED
-   in the full state hue, the label pulled toward ink so it holds 4.5:1 in
+   in the full state hue (a ring for warn), the label in ink so it holds 4.5:1 in
    both themes, a 28% state border). Hold is neutral. */
 .row-side-chip {
   --row-chip-hue: var(--muted-dim);
@@ -4519,19 +4526,26 @@ dl.definition-side {
 
 .row-side-chip[data-state="pass"] {
   --row-chip-hue: var(--ok);
-  color: var(--ok-chip);
+  color: var(--ink);
   border-color: var(--ok-rim);
 }
 
 .row-side-chip[data-state="warn"] {
   --row-chip-hue: var(--warn);
-  color: var(--warn-chip);
+  color: var(--ink);
   border-color: var(--warn-rim);
+}
+
+/* A warning's LED is an unfilled ring (a border, so forced colours keep
+   it); pass and fail stay filled, and a filled Orange still means live. */
+.row-side-chip[data-state="warn"]::before {
+  background: transparent;
+  border: 1.5px solid var(--row-chip-hue);
 }
 
 .row-side-chip[data-state="fail"] {
   --row-chip-hue: var(--error);
-  color: var(--error-chip);
+  color: var(--ink);
   border-color: var(--error-rim);
 }
 
@@ -5971,20 +5985,19 @@ button.check-cell {
 }
 
 /* HOLD is the pass state, in the same hue the verdict chip above it uses
-   (.row-side-chip[data-state="pass"]): text pulled 28% toward ink, a 28%
+   (.row-side-chip[data-state="pass"]): text in ink, a 28%
    state border, and the pass LED. It once took a second hue, so one state
    carried two hues on one page (round-3 judges, the keyboard reviews); it
    now shares the chip's. */
 .check-cell-status.is-hold {
   --check-status-hue: var(--ok);
-  color: var(--ok-chip);
+  color: var(--ink);
   border-color: var(--ok-rim);
 }
 
-/* FAIL, WARN and HOLD read first: the state hue as text (pulled 18-30% toward
-   ink, so it holds 4.5:1 on the chip in both themes; light --warn alone is
-   3.12:1), a 28% state border, and a 6px LED in the full hue (non-text,
-   >= 3:1). PASS stays neutral, so the exceptions are what the eye finds.
+/* FAIL, WARN and HOLD read first: ink text, a 28% state border, and a 6px
+   LED in the full hue (non-text, >= 3:1; a ring for WARN). The colour sits
+   on the mark, so the word never reads as a link. PASS stays neutral, so the exceptions are what the eye finds.
    They were the same grey pill as PASS (/labs/cadence Verification). The
    label still names the state, so nothing rides on colour alone. */
 .check-cell-status:is(.is-fail, .is-warn, .is-hold) {
@@ -6003,14 +6016,19 @@ button.check-cell {
 
 .check-cell-status.is-fail {
   --check-status-hue: var(--error);
-  color: var(--error-chip);
+  color: var(--ink);
   border-color: var(--error-rim);
 }
 
 .check-cell-status.is-warn {
   --check-status-hue: var(--warn);
-  color: var(--warn-chip);
+  color: var(--ink);
   border-color: var(--warn-rim);
+}
+
+.check-cell-status.is-warn::before {
+  background: transparent;
+  border: 1.5px solid var(--check-status-hue);
 }
 
 /* Forced colours would flatten the LED into Canvas; it keeps a system ink. */
@@ -7766,9 +7784,9 @@ a.field-card:active {
    "PASS WITH NOTES" in brand blue while their outcome side chip carried the
    amber warn state, so one state carried two hues in one viewport
    (round-3 judges, 2026-10-04). Now the hero badge speaks the state's own
-   colour, pulled toward ink like the side chip. */
+   colour on its rim, with the word in ink like the side chip. */
 .status-badge--warn {
-  color: var(--warn-chip);
+  color: var(--ink);
   border-color: var(--warn-rim);
   background: transparent;
 }
@@ -9139,10 +9157,10 @@ a.lab-card:focus-visible .lab-card-arrow {
   overflow-wrap: anywhere;
 }
 
-/* Not reached: the state colour, without the live dot's glow. */
+/* Not reached: the fail colour. Neither state glows: coloured light means
+   something happening now, and is gone at rest. */
 .score-url-dot.is-off {
   background: var(--error);
-  box-shadow: none;
 }
 
 /* When the hero seam hides (≤860px), let the input go full-width */
@@ -9356,7 +9374,6 @@ a.lab-card:focus-visible .lab-card-arrow {
   height: 6px;
   border-radius: 50%;
   background: var(--ok);
-  box-shadow: 0 0 8px var(--ok);
   flex-shrink: 0;
 }
 
@@ -9477,16 +9494,16 @@ a.lab-card:focus-visible .lab-card-arrow {
 }
 
 .score-metric-tile.is-pass { border-color: color-mix(in srgb, var(--ok) 20%, transparent); }
-.score-metric-tile.is-pass .score-metric-val { color: var(--ok-ink); }
-.score-metric-tile.is-pass .score-metric-lbl { color: var(--ok-ink); }
+.score-metric-tile.is-pass .score-metric-val { color: var(--ink); }
+.score-metric-tile.is-pass .score-metric-lbl { color: var(--ink); }
 
 .score-metric-tile.is-fail { border-color: color-mix(in srgb, var(--error) 20%, transparent); }
-.score-metric-tile.is-fail .score-metric-val { color: var(--error-ink); }
-.score-metric-tile.is-fail .score-metric-lbl { color: var(--error-ink); }
+.score-metric-tile.is-fail .score-metric-val { color: var(--ink); }
+.score-metric-tile.is-fail .score-metric-lbl { color: var(--ink); }
 
 .score-metric-tile.is-warn { border-color: color-mix(in srgb, var(--warn) 20%, transparent); }
-.score-metric-tile.is-warn .score-metric-val { color: var(--warn-ink); }
-.score-metric-tile.is-warn .score-metric-lbl { color: var(--warn-ink); }
+.score-metric-tile.is-warn .score-metric-val { color: var(--ink); }
+.score-metric-tile.is-warn .score-metric-lbl { color: var(--ink); }
 
 .score-metric-tile.is-skip { border-color: var(--line); }
 .score-metric-tile.is-skip .score-metric-val { color: var(--muted); }
@@ -10871,9 +10888,9 @@ html[data-motion="paused"] .score-signal-raw > summary::before {
   text-transform: uppercase;
 }
 
-.score-card-status-pill.is-pass { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok-ink); border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent); }
-.score-card-status-pill.is-fail { background: color-mix(in srgb, var(--error) 15%, transparent); color: var(--error-ink); border: 1px solid color-mix(in srgb, var(--error) 30%, transparent); }
-.score-card-status-pill.is-warn { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn-ink); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); }
+.score-card-status-pill.is-pass { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent); }
+.score-card-status-pill.is-fail { background: color-mix(in srgb, var(--error) 15%, transparent); color: var(--ink); border: 1px solid color-mix(in srgb, var(--error) 30%, transparent); }
+.score-card-status-pill.is-warn { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--ink); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); }
 .score-card-status-pill.is-skip { background: var(--surface-soft); color: var(--muted); border: 1px solid var(--line); }
 .score-card-status-pill.is-manual { background: var(--surface-soft); color: var(--muted); border: 1px solid var(--line); }
 
@@ -11957,9 +11974,9 @@ html[data-motion="paused"] .pricing-card::after {
   border-radius: var(--radius-sm);
 }
 
-.report-check-status--pass { color: var(--ok-ink); background: color-mix(in srgb, var(--ok) 10%, transparent); }
-.report-check-status--fail { color: var(--error-ink); background: color-mix(in srgb, var(--error) 10%, transparent); }
-.report-check-status--warn { color: var(--warn-ink); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+.report-check-status--pass { color: var(--ink); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+.report-check-status--fail { color: var(--ink); background: color-mix(in srgb, var(--error) 10%, transparent); }
+.report-check-status--warn { color: var(--ink); background: color-mix(in srgb, var(--warn) 10%, transparent); }
 .report-check-status--skip { color: var(--muted); background: var(--surface-soft); }
 .report-check-status--manual { color: var(--muted); background: var(--surface-soft); }
 

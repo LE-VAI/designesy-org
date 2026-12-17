@@ -154,7 +154,7 @@ const ANATOMY = [
 const FIELD_CHECK = { holds: 8, openTensions: 4, reviewed: '2026-07-13' };
 
 /** A field-check outcome as a state: a clean pass, a pass with notes (warn),
- *  or anything else (fail). Never the brand blue. */
+ *  or anything else (fail). */
 function verdictState(outcome: string): 'pass' | 'warn' | 'fail' {
   if (outcome === 'pass') return 'pass';
   return outcome.startsWith('pass') ? 'warn' : 'fail';

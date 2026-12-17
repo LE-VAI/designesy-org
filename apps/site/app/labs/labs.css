@@ -139,8 +139,10 @@
   background: var(--ok);
 }
 
+/* A warning's LED is an unfilled ring; pass and fail stay filled. */
 .labs-rack-led[data-state="warn"] {
-  background: var(--warn);
+  background: transparent;
+  border: 1.5px solid var(--warn);
 }
 
 .labs-rack-led[data-state="fail"] {

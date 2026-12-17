@@ -34,11 +34,19 @@ function lampFor(cs: CaseStudy): 'done' | 'none' {
   return 'none';
 }
 
-/** The chip's tone: a scored A or a passing review reads pass; a revision, warn. */
-function toneFor(cs: CaseStudy): 'pass' | 'warn' | 'neutral' {
-  if (cs.badge === 'Needs revision') return 'warn';
-  if (cs.gradeBefore != null || /^pass/i.test(cs.badge)) return 'pass';
+/** The chip's tone for a review verdict: a clean pass reads pass; a pass
+ *  with notes or a revision, warn (as on /labs). A graded study's chip takes
+ *  its grade instead (gradeFor), so it reads in the grade's own colour. */
+function toneFor(cs: CaseStudy): 'pass' | 'warn' | 'neutral' | undefined {
+  if (gradeFor(cs)) return undefined;
+  if (cs.badge === 'Needs revision' || /^pass with notes/i.test(cs.badge)) return 'warn';
+  if (/^pass/i.test(cs.badge)) return 'pass';
   return 'neutral';
+}
+
+/** A scored study's grade letter, lower case, for the chip's grade rule. */
+function gradeFor(cs: CaseStudy): string | undefined {
+  return cs.gradeAfter ? cs.gradeAfter.charAt(0).toLowerCase() : undefined;
 }
 
 /** The readout: the score move where one was measured, else the study's
@@ -141,7 +149,7 @@ export default function WorkPage() {
                   <span className="work-row-side">
                     <span className="cs-led" data-lamp={lampFor(cs)} aria-hidden="true" />
                     <span className="work-row-meta work-row-status">{cs.status}</span>
-                    <span className="work-row-meta work-row-grade" data-tone={toneFor(cs)}>
+                    <span className="work-row-meta work-row-grade" data-tone={toneFor(cs)} data-grade={gradeFor(cs)}>
                       {cs.badge}
                     </span>
                     <span className="work-row-meta work-row-readout">

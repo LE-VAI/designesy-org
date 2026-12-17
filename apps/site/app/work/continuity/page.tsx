@@ -176,7 +176,7 @@ export default function ContinuityCaseStudyPage() {
             revision published 2026-07-12. Outcome: channel-format mismatch.
           </p>
           <div className="lab-meta fade-up fade-up-delay-1">
-            <span className="status-badge">Needs revision</span>
+            <span className="status-badge status-badge--warn">Needs revision</span>
             <span className="lab-meta-item">Kit · Design Review</span>
             <span className="lab-meta-item">Artifact · le-vai.github.io/continuity</span>
             <span className="lab-meta-item">Reviewed · 2026-07-12</span>

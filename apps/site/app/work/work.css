@@ -151,6 +151,12 @@
   background: var(--cs-hue);
 }
 
+/* A warning's dot is an unfilled ring; pass and fail stay filled. */
+.cs-state[data-state="warn"]::before {
+  background: transparent;
+  border: 1.5px solid var(--cs-hue);
+}
+
 /* A check's state colour sits on its dot and ring, as on the engine's lamp;
    the words PASS, WARN and FAIL are ink, so a pass never reads as a link. */
 .cs-state[data-state="pass"] { --cs-hue: var(--ok); --cs-ink: var(--ink); }
@@ -533,9 +539,10 @@
   box-shadow: inset 0 1px 0 var(--lv-shine), 0 0 12px -3px var(--lv-pass-glow);
 }
 
+/* A warning cell is an Orange ring, never a filled Orange (that is live). */
 .cs-cell.is-warn::before {
-  background: linear-gradient(180deg, var(--lv-warn-a), var(--lv-warn-b));
-  box-shadow: inset 0 1px 0 var(--lv-shine);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--lv-warn-b);
 }
 
 .cs-cell.is-fail::before {
@@ -601,7 +608,7 @@
 }
 
 .cs-swatch.is-pass { background: linear-gradient(180deg, var(--lv-pass-a), var(--lv-pass-b)); }
-.cs-swatch.is-warn { background: linear-gradient(180deg, var(--lv-warn-a), var(--lv-warn-b)); }
+.cs-swatch.is-warn { background: transparent; box-shadow: inset 0 0 0 1.5px var(--lv-warn-b); }
 .cs-swatch.is-fail { background: linear-gradient(180deg, var(--lv-fail-a), var(--lv-fail-b)); }
 .cs-swatch.is-skip {
   background: repeating-linear-gradient(135deg, var(--lv-hatch) 0 1px, transparent 1px 3px);
@@ -611,7 +618,7 @@
 /* The ring a hollow (projected) swatch draws. */
 .cs-swatch { --cs-swatch-ring: var(--muted); }
 .cs-swatch.is-pass { --cs-swatch-ring: var(--lv-pass-a); }
-.cs-swatch.is-warn { --cs-swatch-ring: var(--lv-warn-a); }
+.cs-swatch.is-warn { --cs-swatch-ring: var(--lv-warn-b); }
 .cs-swatch.is-fail { --cs-swatch-ring: var(--lv-fail-a); }
 
 /* The scale's axis, under the cells column (the run's own head track). */
@@ -1302,7 +1309,24 @@
 
 .work-row-grade[data-tone="warn"] {
   --cs-hue: color-mix(in srgb, var(--warn) 48%, transparent);
-  --cs-ink: var(--warn-ink);
+  --cs-ink: var(--ink);
+}
+
+/* A graded study's chip states a grade, so it takes the grade's own tokens:
+   the letter's text token and a rim in the grade's mark colour. The same
+   rules draw the case-study page's header badge and summary chip, so one
+   grade reads in one colour across /work and the study. They outrank the
+   globals chip rules (0,3,0) wherever the sheets land. */
+.work-row-grade[data-grade="a"] { --cs-hue: color-mix(in srgb, var(--grade-a) 48%, transparent); --cs-ink: var(--grade-a-ink); }
+.work-row-grade[data-grade="b"] { --cs-hue: color-mix(in srgb, var(--grade-b) 48%, transparent); --cs-ink: var(--grade-b-ink); }
+.work-row-grade[data-grade="c"] { --cs-hue: color-mix(in srgb, var(--grade-c) 48%, transparent); --cs-ink: var(--grade-c-ink); }
+.work-row-grade[data-grade="d"] { --cs-hue: color-mix(in srgb, var(--grade-d) 48%, transparent); --cs-ink: var(--grade-d-ink); }
+.work-row-grade[data-grade="f"] { --cs-hue: color-mix(in srgb, var(--grade-f) 48%, transparent); --cs-ink: var(--grade-f-ink); }
+.lab-meta .status-badge[data-grade="a"],
+.definition-side .row-side-chip[data-grade="a"] {
+  --row-chip-hue: var(--grade-a);
+  color: var(--grade-a-ink);
+  border-color: color-mix(in srgb, var(--grade-a) 28%, var(--line));
 }
 
 /* The readout's text breaks only between its segments (page.tsx binds each
