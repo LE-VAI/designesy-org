@@ -55,6 +55,9 @@ const NEXT_FONT_FAMILIES: Readonly<Record<string, string>> = {
   '--font-mono': 'Atkinson Hyperlegible Mono',
 };
 
+/** The contract version under which color.activation.yellow became .orange. */
+const ACTIVATION_RENAMED_UNDER = '0.4.10';
+
 /** A value that is exactly one var() with no fallback. */
 const VAR = /^var\(\s*(--[\w-]+)\s*\)$/;
 
@@ -98,7 +101,7 @@ export function GET() {
     color: {} as Record<string, unknown>,
   };
 
-  const colorGroup = dtcg.color as Record<string, Record<string, { $value: unknown; $type: string; $description: string }>>;
+  const colorGroup = dtcg.color as Record<string, Record<string, { $value: unknown; $type: string; $description: string; $deprecated?: string }>>;
 
   // Map contract color keys to DTCG nested groups — semantic roles that
   // carry intent (text/surface/signal/status), not mechanical key names.
@@ -113,7 +116,7 @@ export function GET() {
     signal: { group: 'signal', name: 'blue' },
     signal_light: { group: 'signal', name: 'light' },
     signal_access: { group: 'signal', name: 'access' },
-    activation: { group: 'activation', name: 'yellow' },
+    activation: { group: 'activation', name: 'orange' },
     paper_on_signal: { group: 'signal', name: 'on_blue' },
     ok: { group: 'status', name: 'ok' },
     warn: { group: 'status', name: 'warn' },
@@ -135,6 +138,20 @@ export function GET() {
       $description: spec.role,
     };
     aliasOf.set(spec.token, `{color.${mapping.group}.${mapping.name}}`);
+  }
+
+  // The activation colour went out as color.activation.yellow, a name its own
+  // value and description (Activated Orange) contradicted. The old path stays
+  // for the contract version it was renamed under, as a typed and deprecated
+  // alias so existing references still resolve; the next contract version
+  // drops it without another edit.
+  if (String(c.version) === ACTIVATION_RENAMED_UNDER) {
+    colorGroup.activation.yellow = {
+      $value: '{color.activation.orange}',
+      $type: 'color',
+      $description: 'Deprecated alias of color.activation.orange (Activated Orange).',
+      $deprecated: 'Renamed to color.activation.orange',
+    };
   }
 
   // Border + surface-depth tokens from surfaces_and_lines (colors only —
