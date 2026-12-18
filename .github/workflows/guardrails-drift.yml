@@ -1,0 +1,123 @@
+name: Guardrails drift (daily)
+
+# Does the live site still emit the guardrails bundle and DESIGN.md the
+# committed snapshot records?
+#
+# /api/guardrails and /DESIGN.md are generated at runtime from the live site's
+# tokens, so a deploy can change them without any file in this repository
+# saying so. apps/site/scripts/check-guardrails-drift.mjs fetches both from
+# www.designesy.org and compares them with
+# apps/site/scripts/fixtures/guardrails-drift.json. CI skips that live test
+# (SKIP_LIVE_TESTS=1: a pull request must not depend on the site being up), so
+# this schedule is what runs it.
+#
+# Exit codes from the script: 0 match, 1 drift, 2 the fetch failed. A failed
+# fetch is retried once after a minute; drift fails the run at once. When the
+# change is intended, refresh the snapshot in a pull request:
+#   node apps/site/scripts/check-guardrails-drift.mjs --update
+#
+# Why hourly slots for a daily check: GitHub delays scheduled runs under load
+# and drops some outright. On this repository the 30-minute alias-freshness
+# schedule starts 1 to 3 of its 48 daily runs, and this workflow's first
+# 11:17 UTC slot started six hours late. One daily slot can miss a whole day.
+# So the schedule offers 24 slots, and the gate job lets the check run only
+# when no drift check has completed (pass or fail) in the last 20 hours. The
+# check still runs about once a day; a dropped slot just moves it to the next
+# one that starts. A manual run from the Actions tab always checks.
+
+on:
+  schedule:
+    - cron: '17 * * * *'   # every hour at :17; the gate keeps it to one check a day
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guardrails-drift
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      due: ${{ steps.due.outputs.due }}
+    steps:
+      - name: Is a check due?
+        id: due
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" != schedule ]; then
+            echo "Manual run: checking."
+            echo due=true >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          since=$(date -u -d '20 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          ids=$(gh api -X GET "repos/$REPO/actions/workflows/guardrails-drift.yml/runs" \
+            -f created=">=$since" -f per_page=100 \
+            --jq ".workflow_runs[] | select(.id != $RUN_ID) | .id")
+          for id in $ids; do
+            done_check=$(gh api "repos/$REPO/actions/runs/$id/jobs" \
+              --jq '[.jobs[] | select(.name == "drift" and (.conclusion == "success" or .conclusion == "failure"))] | length')
+            if [ "$done_check" -gt 0 ]; then
+              echo "A drift check completed in run $id since $since: not due."
+              echo "Not due: run $id already checked since $since." >> "$GITHUB_STEP_SUMMARY"
+              echo due=false >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "No drift check since $since: checking."
+          echo due=true >> "$GITHUB_OUTPUT"
+
+  drift:
+    needs: gate
+    if: needs.gate.outputs.due == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+
+      - name: Compare live guardrails and DESIGN.md with the snapshot
+        run: |
+          set +e          # the default shell runs with -e; the exit code is handled below
+          set -uo pipefail
+          run_check() { node apps/site/scripts/check-guardrails-drift.mjs 2>&1 | tee drift.log; return "${PIPESTATUS[0]}"; }
+          run_check; code=$?
+          if [ "$code" = 2 ]; then
+            echo "::warning::The live fetch failed; retrying once in 60 s."
+            sleep 60
+            run_check; code=$?
+          fi
+          {
+            echo "## Guardrails drift"
+            echo ""
+            case "$code" in
+              0) echo "Live /api/guardrails and /DESIGN.md match the committed snapshot." ;;
+              1) echo "**DRIFT.** The live output differs from the snapshot. If the change is intended, run \`node apps/site/scripts/check-guardrails-drift.mjs --update\` and commit the snapshot in a pull request." ;;
+              *) echo "**UNMEASURED.** The live site could not be fetched (exit $code)." ;;
+            esac
+            echo ""
+            echo '```'
+            cat drift.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          case "$code" in
+            0) ;;
+            1) echo "::error::Guardrails drift: live output differs from the snapshot" ;;
+            *) echo "::error::Guardrails drift check could not fetch the live site (exit $code)" ;;
+          esac
+          exit "$code"
