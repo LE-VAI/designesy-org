@@ -20,6 +20,10 @@
  * The live test in packages/score/test/guardrails-drift.test.mjs calls these
  * functions. SKIP_LIVE_TESTS=1 skips it in CI (CI must not depend on
  * designesy.org being up); run it locally or after a deploy.
+ *
+ * .github/workflows/guardrails-drift.yml runs this script against production
+ * once a day (and on demand from the Actions tab). Exit codes: 0 match,
+ * 1 drift, 2 the live fetch failed.
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
