@@ -13,9 +13,13 @@
  * Refresh the snapshot after a deliberate design/token change:
  *   node apps/site/scripts/check-guardrails-drift.mjs --update
  *
- * The only volatile field is the extraction timestamp line the emitter writes
- * into bundle.agentRules ("Extracted: ..."); it is normalised out so the
- * snapshot records content, not the second it was taken.
+ * The emitter writes its extraction time in two places, and both are
+ * normalised out so the snapshot records content, not the second it was
+ * taken: the "Extracted: ..." line in bundle.agentRules, and
+ * bundle.tokens.$extensions.designesy.extracted. The live extraction is
+ * cached, so that time moves whenever the cache refreshes, with no token
+ * change. Both sides of a comparison are normalised, because a snapshot
+ * saved before a field was known to be volatile still holds its raw value.
  *
  * The live test in packages/score/test/guardrails-drift.test.mjs calls these
  * functions. SKIP_LIVE_TESTS=1 skips it in CI (CI must not depend on
@@ -43,6 +47,9 @@ export function normalizeGuardrailsPayload(payload) {
   const clone = JSON.parse(JSON.stringify(payload));
   const rules = clone && clone.bundle && clone.bundle.agentRules;
   if (typeof rules === 'string') clone.bundle.agentRules = stripVolatileAgentRules(rules);
+  const meta = clone && clone.bundle && clone.bundle.tokens && clone.bundle.tokens.$extensions;
+  const own = meta && meta.designesy;
+  if (own && typeof own === 'object' && 'extracted' in own) own.extracted = '<ignored>';
   return clone;
 }
 
@@ -97,8 +104,8 @@ function firstDiffLine(a, b) {
 /** Compare an expected (fixture) and actual (live) snapshot. Returns a list of difference strings. */
 export function diffSnapshot(expected, actual) {
   const diffs = [];
-  const eg = expected.guardrails || {};
-  const ag = actual.guardrails || {};
+  const eg = normalizeGuardrailsPayload(expected.guardrails || {});
+  const ag = normalizeGuardrailsPayload(actual.guardrails || {});
   for (const key of ['ok', 'url', 'score', 'grade', 'pass', 'warn', 'fail', 'total', 'tokensExtracted']) {
     if (canonical(eg[key]) !== canonical(ag[key])) {
       diffs.push(
