@@ -3,7 +3,7 @@
 // third-party, competitor and other operator-owned row was removed, and no
 // entry is ranked.
 //
-// All 1 sites re-scored 2026-10-19 with the 45-check engine (contract v0.4.7).
+// All 1 sites re-scored 2026-12-18 with the 45-check engine (contract v0.4.10).
 // Deterministic — no LLM. .github/workflows/rescore-leaderboard.yml no longer
 // runs on a schedule; it runs only when started by hand.
 // prevScore holds the previous run's score.
@@ -103,9 +103,10 @@ export interface SeedSite {
   statusLabel?: string | null;
 }
 
-// The seed, unranked: designesy.org alone, last re-scored 2026-10-19.
+// The seed, unranked: designesy.org alone. Its last re-score date is
+// LEADERBOARD_LAST_SCORED below, which scripts/rescore-leaderboard.mjs writes.
 const RAW_SEED: Omit<SeedSite, 'rank'>[] = [
-  { url: 'https://www.designesy.org', name: 'Designesy', tier: 2, category: 'Design Systems', score: 100, grade: 'A', pass: 39, fail: 0, warn: 3, skip: 0, tokens: 291, seededBecause: 'Self-score: transparency earns trust. Conflict of interest: Designesy operates the scoring engine. Re-run live: /score?url=designesy.org', prevScore: 100, liveScoreUrl: '/score/report?url=designesy.org', coiDisclosure: 'Self-scored by the engine operator', relationship: 'operator', scoredAt: '2026-10-19' },
+  { url: 'https://www.designesy.org', name: 'Designesy', tier: 2, category: 'Design Systems', score: 100, grade: 'A', pass: 36, fail: 0, warn: 6, skip: 0, tokens: 287, seededBecause: 'Self-score: transparency earns trust. Conflict of interest: Designesy operates the scoring engine. Re-run live: /score?url=designesy.org', prevScore: 100, liveScoreUrl: '/score/report?url=designesy.org', coiDisclosure: 'Self-scored by the engine operator', relationship: 'operator', scoredAt: '2026-12-18' },
 ];
 
 // Merge in the real per-category fingerprints captured in batch-data.ts
@@ -130,13 +131,13 @@ export const SEED: SeedSite[] = merged.map((s) => {
   return { ...s, rank: null, status: 'current' as const, statusLabel: null };
 });
 
-export const LEADERBOARD_LAST_SCORED = '2026-10-19';
+export const LEADERBOARD_LAST_SCORED = '2026-12-18';
 
 // The engine version that produced these scores, read from the engine's own
 // receipt by scripts/rescore-leaderboard.mjs. The pages used to print the
 // repo's ENGINE_VERSION beside these numbers, so an engine bump labelled
 // scores the previous engine made with the new version until the next run.
-export const LEADERBOARD_ENGINE_VERSION = '1.5.3';
+export const LEADERBOARD_ENGINE_VERSION = '1.5.4';
 
 export const LEADERBOARD_POLICY =
   'The public leaderboard has been withdrawn. This seed keeps one entry, designesy.org, ' +
@@ -144,4 +145,4 @@ export const LEADERBOARD_POLICY =
   'Designesy operates that engine. The entry is a dated reference, not a ranking. ' +
   'Any URL can still be scored on request at /score.';
 
-export const LEADERBOARD_VERSION = '0.4.7';
+export const LEADERBOARD_VERSION = '0.4.10';
