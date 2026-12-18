@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-10-19",
+  "generatedAt": "2026-12-18",
   "formula": "score * 0.5 + drift * 0.3 + readiness * 0.2",
   "engines": {
     "score": {
       "score": 100,
       "grade": "A",
-      "pass": 39,
-      "warn": 3,
+      "pass": 36,
+      "warn": 6,
       "fail": 0,
       "skip": 0,
       "checks": 42
@@ -18,12 +18,12 @@
       "warn": 1,
       "fail": 0,
       "checks": 12,
-      "tokenCount": 427,
+      "tokenCount": 418,
       "notes": [
         {
           "id": "d05",
           "status": "WARN",
-          "detail": "72 distinct base colors: moderate consistency"
+          "detail": "61 distinct base colors: moderate consistency"
         }
       ]
     },

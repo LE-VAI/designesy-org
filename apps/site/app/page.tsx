@@ -14,6 +14,8 @@ import {
   SELF_CATEGORY_DIMS,
   SELF_CATEGORY_DATE,
   SELF_CATEGORY_ENGINE,
+  SELF_BROWSER_ONLY,
+  SELF_NOT_RECORDED,
 } from './contract-health-rack';
 import { ENGINE_SCORED_CHECK_COUNT, ENGINE_MANUAL_CHECK_COUNT } from './lib/check-definitions';
 import { VerifyConsole, VC_TIMING } from './lib/verify-console';
@@ -325,7 +327,8 @@ const LEDGER: LedgerRow[] = [
     state: 'adopted',
     href: '/labs',
   },
-  { fact: 'Cuelume', evidence: 'Sound on', state: 'active', href: '/labs/acoustics' },
+  // Sound stays off until the visitor turns it on (lib/use-sound.tsx).
+  { fact: 'Cuelume', evidence: 'Sound off until you turn it on', state: 'available', href: '/labs/acoustics' },
   {
     fact: 'Use Kit One · Design Review',
     evidence: 'Portable review package · human and machine export',
@@ -407,7 +410,14 @@ const PRINCIPLES = [
 
 // Concise factual metadata under the category rack: reconciles the hero
 // overall grade/score with the category meters and states what is omitted.
-const HEALTH_NOTE = `Overall ${SELF_GRADE} ${SELF_SCORE}% after craft-signal lift (${SELF_COUNTS.warn} typography warnings, engine ${SELF_CATEGORY_ENGINE}). Browser-only and ungrouped checks omitted.`;
+// The warnings span several categories (type, motion, copy), so the note
+// counts them without naming one. What the rack leaves out follows the batch:
+// browser-only categories, and any category the batch did not record.
+const OMITTED = [
+  SELF_BROWSER_ONLY.length ? 'Browser-only' : null,
+  SELF_NOT_RECORDED.length ? 'ungrouped' : null,
+].filter(Boolean);
+const HEALTH_NOTE = `Overall ${SELF_GRADE} ${SELF_SCORE}% after craft-signal lift (${SELF_COUNTS.warn} ${SELF_COUNTS.warn === 1 ? 'warning' : 'warnings'}, engine ${SELF_CATEGORY_ENGINE}).${OMITTED.length ? ` ${OMITTED.join(' and ')} checks omitted.` : ''}`;
 
 export default function HomePage() {
   return (
