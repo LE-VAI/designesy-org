@@ -67,7 +67,7 @@
         "designesy_compare",
         "designesy_report"
       ],
-      "transport_note": "Two paths: (1) PyPI package — pip install designesy-mcp (or uvx designesy-mcp), run as a stdio MCP server locally. (2) Remote — https://www.designesy.org/api/mcp, stateless Streamable HTTP, no auth. Server Card: https://www.designesy.org/api/mcp/server-card. This io.github name is the one canonical listing; it republishes on every release tag via GitHub OIDC.",
+      "transport_note": "Two paths: (1) PyPI package: pip install designesy-mcp (or uvx designesy-mcp), run as a stdio MCP server locally. (2) Remote: https://www.designesy.org/api/mcp, stateless Streamable HTTP, no auth. Server Card: https://www.designesy.org/api/mcp/server-card. This io.github name is the one canonical listing; it republishes on every release tag via GitHub OIDC.",
       "auth": "github-oidc"
     }
   }

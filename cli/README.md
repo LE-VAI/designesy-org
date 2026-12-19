@@ -55,7 +55,7 @@ design-system contract score, score the URL itself.
 | `--min-grade <g>` | `""` | Exit 1 if grade is worse than g (`A`/`B`/`C`/`D`/`F`). Empty disables. |
 | `--json` | off | Output raw JSON (no formatted report). |
 | `--quiet` | off | Only output on failure. |
-| `--help`, `-h` | n/a | Show help. |
+| `--help`, `-h` | none | Show help. |
 
 ## Exit codes
 

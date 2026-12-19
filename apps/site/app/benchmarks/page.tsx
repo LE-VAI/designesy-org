@@ -18,7 +18,7 @@ import { CATEGORY_WEIGHTS, CHECKS as REGISTRY, ENGINE_MANUAL_CHECK_COUNT } from 
 import { EngineHead, EngineNext } from '../lib/engine/engine-page';
 import { display } from '../lib/engine/types';
 import { byUrl, SELF_URL, SCORES_DATE, SCORES_ENGINE_VERSION, fmt } from '../lib/data/cohort';
-import { DataTable } from '../lib/data/figure';
+import { DataTable, NotMeasured } from '../lib/data/figure';
 import { unbroken } from '../lib/data/unbroken';
 
 export const metadata: Metadata = pageMeta({
@@ -27,7 +27,7 @@ export const metadata: Metadata = pageMeta({
     'Designesy vs hallmark vs slop-eval: a side-by-side benchmark of design verification engines. What each catches that the others do not, plus the wider emerging landscape.',
   path: '/benchmarks',
   ogDescription:
-    'Three tools, three questions: hallmark prevents slop, slop-eval scores slop, designesy verifies contract conformance, plus the wider landscape.',
+    'Three tools, three questions: hallmark prevents slop, slop-eval scores slop, Designesy verifies contract conformance, plus the wider landscape.',
   twitterDescription:
     'Competitive benchmark · designesy.org/benchmarks',
 });
@@ -37,7 +37,7 @@ const SELF = byUrl(SELF_URL);
 const CATEGORIES = Object.keys(CATEGORY_WEIGHTS).length;
 const MANUAL_ITEMS = REGISTRY.filter((c) => c.type === 'manual').map((c) => c.id);
 
-const TOOLS = [
+const TOOLS: { attr: string; d: string | null; h: string; s: string }[] = [
   {
     attr: 'Question it answers',
     d: 'Does this conform to the contracted design system?',
@@ -48,7 +48,7 @@ const TOOLS = [
   { attr: 'Delivery', d: 'URL API and MCP tools an agent can call', h: 'Agent skill (a prompt-encoded rule set)', s: 'Agent skill (a deterministic scoring script)' },
   { attr: 'Checks', d: `${ENGINE_CHECK_COUNT} in ${CATEGORIES} categories`, h: '57 binary gates and 6 pre-emit axes', s: '108 tells in 6 families and 2 positive axes' },
   { attr: 'License', d: 'See designesy.org', h: 'MIT', s: 'Apache-2.0' },
-  { attr: `GitHub stars, ${RESEARCHED}`, d: 'n/a', h: '20.5k', s: '40 (parent repository)' },
+  { attr: `GitHub stars, ${RESEARCHED}`, d: null, h: '20.5k', s: '40 (parent repository)' },
 ];
 
 // Where the three overlap: designesy check, then the others' equivalents.
@@ -118,12 +118,12 @@ const COMPARE = [2, 4, 3, 3];
 const DESCRIBE = [2, 4, 6];
 
 const SOURCES = [
-  { what: 'designesy score', where: `designesy.org's own score, measured ${SCORES_DATE}, engine ${SCORES_ENGINE_VERSION}` },
+  { what: 'Designesy score', where: `designesy.org's own score, measured ${SCORES_DATE}, engine ${SCORES_ENGINE_VERSION}` },
   { what: 'hallmark, 57 gates', where: 'github.com/Nutlope/hallmark, skills/hallmark/references/slop-test.md' },
   { what: 'slop-eval, 108 tells', where: 'github.com/fabricioctelles/skills, skills/slop-eval/references/tells.md' },
   { what: 'slop-eval scoring', where: 'github.com/fabricioctelles/skills, skills/slop-eval/SKILL.md' },
   { what: 'slop-eval upstream', where: 'pols.dev/slop.md' },
-  { what: '@google/design.md', where: 'npmjs.com/package/@google/design.md (v0.4.0, Apache 2.0)' },
+  { what: '@google/design.md', where: 'npmjs.com/package/@google/design.md (v0.4.0 at research date, Apache 2.0)' },
 ];
 
 export default function BenchmarksPage() {
@@ -134,7 +134,7 @@ export default function BenchmarksPage() {
         <EngineHead
           route="/benchmarks"
           name="Benchmarks"
-          thesis="Three tools, three questions. hallmark stops slop as a design is generated, slop-eval scores slop after the fact, and designesy verifies a site against a versioned contract. Where they overlap, and what each one catches alone."
+          thesis="Three tools, three questions. hallmark stops slop as a design is generated, slop-eval scores slop after the fact, and Designesy verifies a site against a versioned contract. Where they overlap, and what each one catches alone."
           facts={['3 tools', `researched ${RESEARCHED}`, SELF ? `self-score ${fmt(SELF.score)} ${SELF.grade}` : 'self-score']}
           contract={{ href: '/methodology', label: 'the methodology' }}
         >
@@ -148,22 +148,22 @@ export default function BenchmarksPage() {
                 The three tools
               </h2>
               <p className="eg-section-sub">
-                designesy from its registry; the others as researched on <span className="dx-nowrap">{RESEARCHED}</span>
+                Designesy from its registry; the others as researched on <span className="dx-nowrap">{RESEARCHED}</span>
               </p>
             </div>
           </div>
           <div className="dx-table-box">
             <DataTable
-              caption="designesy, hallmark and slop-eval compared, attribute by attribute."
-              head={[<span key="h" className="sr-only">Attribute</span>, 'designesy', 'hallmark', 'slop-eval']}
+              caption="Designesy, hallmark and slop-eval compared, attribute by attribute."
+              head={[<span key="h" className="sr-only">Attribute</span>, 'Designesy', 'hallmark', 'slop-eval']}
               cols={COMPARE}
               stack="rows"
-              rows={TOOLS.map((t) => [unbroken(t.attr), unbroken(t.d), unbroken(t.h), unbroken(t.s)])}
+              rows={TOOLS.map((t) => [unbroken(t.attr), t.d === null ? <NotMeasured key="nm" /> : unbroken(t.d), unbroken(t.h), unbroken(t.s)])}
             />
           </div>
           <p className="dx-lead dx-after">
-            A full pipeline can use all three: hallmark while a design is generated, slop-eval to score what exists, designesy to
-            verify the result against the contract. Of the three, only designesy scores a URL through an API, which is what CI
+            A full pipeline can use all three: hallmark while a design is generated, slop-eval to score what exists, Designesy to
+            verify the result against the contract. Of the three, only Designesy scores a URL through an API, which is what CI
             and automated pipelines call.
           </p>
         </section>
@@ -174,12 +174,12 @@ export default function BenchmarksPage() {
               <h2 className="eg-h2" id="bm-shared-h">
                 Where they overlap
               </h2>
-              <p className="eg-section-sub">{SHARED.length} designesy checks with an equivalent in either tool</p>
+              <p className="eg-section-sub">{SHARED.length} Designesy checks with an equivalent in either tool</p>
             </div>
           </div>
           <div className="dx-table-box">
             <DataTable
-              caption="designesy checks with an equivalent in hallmark or slop-eval."
+              caption="Designesy checks with an equivalent in hallmark or slop-eval."
               head={['Check', 'What it asks', 'hallmark', 'slop-eval']}
               cols={COMPARE}
               stack="lead"
@@ -192,7 +192,7 @@ export default function BenchmarksPage() {
           <div className="eg-section-head">
             <div>
               <h2 className="eg-h2" id="bm-ours-h">
-                What designesy checks that they do not
+                What Designesy checks that they do not
               </h2>
               <p className="eg-section-sub">{DESIGNESY_ONLY.length} checks with no hallmark or slop-eval equivalent</p>
             </div>
@@ -216,7 +216,7 @@ export default function BenchmarksPage() {
           <div className="eg-section-head">
             <div>
               <h2 className="eg-h2" id="bm-theirs-h">
-                What they check that designesy does not
+                What they check that Designesy does not
               </h2>
               <p className="eg-section-sub">the gaps: how a design looks, which the contract leaves to them</p>
             </div>
@@ -250,7 +250,7 @@ export default function BenchmarksPage() {
               stack="rows"
               rows={[
                 [
-                  'designesy',
+                  'Designesy',
                   SELF ? (
                     <span key="s" className="dx-rank-sg">
                       <span className="dx-grade" data-grade={SELF.grade.toLowerCase()}>
@@ -293,7 +293,7 @@ export default function BenchmarksPage() {
             />
           </div>
           <p className="dx-src">
-            mcpservers.org indexed 81 design-related MCP servers on <span className="dx-nowrap">{RESEARCHED}</span>. The designesy MCP server has 17 tools; see the{' '}
+            mcpservers.org indexed 81 design-related MCP servers on <span className="dx-nowrap">{RESEARCHED}</span>. The Designesy MCP server has 17 tools; see the{' '}
             <Link href="/docs/mcp">MCP docs</Link>.
           </p>
         </section>
@@ -315,7 +315,7 @@ export default function BenchmarksPage() {
         <EngineNext
           items={[
             { title: 'Slop Off 115-page audit', desc: `Juice-1, Astra, Opus, Gemini, and Muse scored on ${ENGINE_CHECK_COUNT} contract checks, Drift, and WCAG 2.2 AA.`, route: '/benchmarks/slop-off' },
-            { title: 'The methodology', desc: 'Every designesy check, its weight and how it is decided.', route: '/methodology' },
+            { title: 'The methodology', desc: 'Every Designesy check, its weight and how it is decided.', route: '/methodology' },
             { title: 'Score a site', desc: 'The same engine on any URL, on demand.', route: '/score' },
           ]}
         />

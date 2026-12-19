@@ -16,7 +16,7 @@ import { fmtScore } from '../score/verdict';
 
 // Self-report receipt data — regenerated from the live engines by
 // scripts/rescore-leaderboard.mjs whenever that re-score is run by hand (its
-// schedule was removed by the owner's decision of 2026-10-23). Imported (not
+// schedule was retired on 2026-10-23). Imported (not
 // fetched) so this page stays static: no runtime request. The receipt prints
 // generatedAt in its first sentence, so a reader can see its age.
 type EngineReading = {
@@ -47,7 +47,7 @@ const hasReceipt =
   typeof selfReport?.composite === 'number' && !!scoreEngine && !!driftEngine && !!readinessEngine;
 const compositeGrade = (() => {
   const c = selfReport?.composite;
-  if (typeof c !== 'number') return '—';
+  if (typeof c !== 'number') return '–';
   return c >= 90 ? 'A' : c >= 80 ? 'B' : c >= 70 ? 'C' : c >= 60 ? 'D' : 'F';
 })();
 // Only the non-PASS entries are enumerated: a receipt that lists its passes

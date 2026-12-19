@@ -539,12 +539,12 @@ export function ScoreForm({
       for (const k of catKeys) {
         const v = cats[k];
         const label = categoryLabel(k);
-        lines.push(`${label} (weight ${v.weight}): ${v.score === null ? 'unscored' : fmtCategory(v.score)} — ${v.pass}p/${v.fail}f/${v.warn}w/${v.manual || 0}m/${v.skip}s`);
+        lines.push(`${label} (weight ${v.weight}): ${v.score === null ? 'unscored' : fmtCategory(v.score)} · ${v.pass}p/${v.fail}f/${v.warn}w/${v.manual || 0}m/${v.skip}s`);
       }
     }
     lines.push(``, `## Check Summary`);
     for (const c of checks) {
-      lines.push(`[${c.status}] ${c.id}: ${c.item} — ${c.detail}`);
+      lines.push(`[${c.status}] ${c.id}: ${c.item}: ${c.detail}`);
     }
     navigator.clipboard.writeText(lines.join('\n'));
     setCopied(true);
@@ -962,7 +962,7 @@ export function ScoreForm({
                 title="Copy the shareable link to this score result"
               >
                 <BrandIcon name="share" size={14} />
-                {linkCopied ? 'Link copied!' : 'Copy link'}
+                {linkCopied ? 'Link copied' : 'Copy link'}
               </button>
 
               {shareUrl && (
@@ -973,7 +973,7 @@ export function ScoreForm({
                     rel="noopener noreferrer"
                     className="score-action-btn score-share-btn"
                     data-cuelume-press="tick"
-                    title="Share this score on X / Twitter"
+                    title="Share this score on X"
                   >
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -1005,7 +1005,7 @@ export function ScoreForm({
                       <rect x="3" y="6" width="18" height="12" rx="2" />
                       <path d="M9 10h6M9 14h4" />
                     </svg>
-                    {badgeCopied ? 'Badge copied!' : 'Copy badge'}
+                    {badgeCopied ? 'Badge copied' : 'Copy badge'}
                   </button>
                 </>
               )}

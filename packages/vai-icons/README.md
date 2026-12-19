@@ -1,6 +1,6 @@
 # @vai/icons
 
-Eight hand-authored, motion-bearing icons for the VAI command surface. **Each icon carries its motion contract** — the principle it belongs to, the reduce tier it occupies, and the rationale that justifies both.
+Eight hand-authored, motion-bearing icons for the VAI command surface. **Each icon carries its motion contract**: the principle it belongs to, the reduce tier it occupies, and the rationale that justifies both.
 
 Not yet published to npm. Install it from a clone of this repo, together with `@vai/motion`, its peer dependency:
 
@@ -9,13 +9,13 @@ git clone https://github.com/LE-VAI/designesy-org.git
 npm install ./designesy-org/packages/vai-motion ./designesy-org/packages/vai-icons
 ```
 
-To see all eight icons, run `npm run demo` in `packages/vai-icons` and open http://localhost:4273.
+To see all eight icons, run `npm run demo` in `packages/vai-icons` and open http://localhost:4273. `npm test` verifies the manifest, the eight `motion.json` sidecars, and the `pulse-presence` tier-3 keystone CSS rule (Node's built-in test runner, zero dependencies).
 
 ## Why this exists
 
-Every animated icon library in 2026 is copy-paste tweens. Generic spin-on-hover, generic pulse-once, generic fade. None ship *motion rationale per icon* as part of the icon's public metadata.
+Most animated icon libraries ship copy-paste tweens (spin-on-hover, pulse-once, generic fade) without per-icon motion rationale in their public metadata.
 
-VAI Icons ship every icon with a `motion.json` contract sidecar. The principle, the tier, the reduce strategy — readable without running the code. **The motion is the meaning. The reduction is also the meaning.**
+VAI Icons ship every icon with a `motion.json` contract sidecar: the principle, the tier, and the reduce strategy, readable without running the code. **The motion carries meaning, and so does the reduction.**
 
 ## The five principles
 
@@ -23,11 +23,11 @@ Built on `@vai/motion`. Each icon belongs to one principle family:
 
 | Principle | Family |
 |---|---|
-| `waveform-trace` | data line that plots itself — signal arrives, then rests |
-| `field-breath` | ambient atmosphere breathes — slow opacity swell and release |
-| `mark-settle` | object resolves — blur-to-sharp iris settle, then stillness |
-| `block-settle` | items settle left-to-right — staggered weighted drop |
-| `grain-shift` | ambient material drift — texture, not decoration |
+| `waveform-trace` | data line that plots itself: signal arrives, then rests |
+| `field-breath` | ambient atmosphere breathes: slow opacity swell and release |
+| `mark-settle` | object resolves: blur-to-sharp iris settle, then stillness |
+| `block-settle` | items settle left-to-right: staggered weighted drop |
+| `grain-shift` | ambient material drift: tactile surface grain |
 
 ## The three tiers
 
@@ -35,11 +35,11 @@ Every icon declares its reduce tier. The tier declares how the icon behaves unde
 
 | Tier | Strategy | Example |
 |---|---|---|
-| `tier1` | **REMOVE** — decoration | `cursor-trace`, `scan-line`, `grain-ambient` |
-| `tier2` | **SOFTEN** — ≤200ms | `signal-bell`, `brand-mark`, `tab-row`, `menu-to-x` |
-| `tier3` | **KEEP** — motion IS the meaning | `pulse-presence` (the keystone) |
+| `tier1` | **REMOVE**: decoration | `cursor-trace`, `scan-line`, `grain-ambient` |
+| `tier2` | **SOFTEN**: ≤200ms | `signal-bell`, `brand-mark`, `tab-row`, `menu-to-x` |
+| `tier3` | **KEEP**: motion carries the meaning | `pulse-presence` (the keystone) |
 
-The keystone test: if `pulse-presence` is silently collapsed under reduce, the tier system is broken. Every other tier contract in the library would be negotiable. This is what makes the tier system **real**, not a euphemism for "remove everything."
+The keystone test: if `pulse-presence` is silently collapsed under reduce, the tier system is broken and every other tier contract in the library becomes negotiable. Keeping tier 3 intact proves the tier contract distinguishes essential motion from decoration.
 
 ## The eight icons
 
@@ -91,4 +91,4 @@ The CSS handles all keyframes and the tiered `prefers-reduced-motion` block.
 
 ## License
 
-MIT — Designesy. Part of the [designesy-org](https://github.com/LE-VAI/designesy-org) monorepo.
+MIT · Designesy. Part of the [designesy-org](https://github.com/LE-VAI/designesy-org) monorepo.

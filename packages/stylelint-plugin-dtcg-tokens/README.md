@@ -7,11 +7,11 @@
 [![DTCG](https://img.shields.io/badge/DTCG-2025.10-blue)](https://www.designtokens.org/)
 [![Node](https://img.shields.io/badge/node-%3E%3D18-green)](./package.json)
 
-stylelint + PostCSS plugin that enforces DTCG 2025.10 design token usage in CSS. Catches bare hex colors, magic numbers, and undeclared `var()` references at lint time — before they reach production. Supports `--fix` to auto-replace unambiguous bare values with `var(--token)` references.
+stylelint + PostCSS plugin that enforces DTCG 2025.10 design token usage in CSS. Catches bare hex colors, magic numbers, and undeclared `var()` references at lint time before they reach production. Supports `--fix` to auto-replace unambiguous bare values with `var(--token)` references.
 
 ## Why
 
-Design tokens are the contract between design and code. But CSS is permissive — nothing stops a developer from writing `color: #ff0000` instead of `color: var(--color-danger)`. Over time, bare values accumulate, the token system erodes, and you get **token drift**: the gap between what your design system says and what your code actually does.
+Design tokens are the contract between design and code. CSS itself is permissive: nothing stops a developer from writing `color: #ff0000` where the system specifies `color: var(--color-danger)`. Over time, bare values accumulate, the token system erodes, and **token drift** widens the gap between what your design system specifies and what your code ships.
 
 This plugin closes that gap at lint time, the same way `eslint` catches unused variables.
 
@@ -43,7 +43,7 @@ Flags hex color values that should use `var(--token)` instead.
 
 ### `designesy/no-magic-number`
 
-Flags bare `px`/`rem` values on token-enforced properties — the properties where design systems typically require tokens: `padding`, `margin`, `font-size`, `gap`, `border-radius`, `width`, `height`, `box-shadow`, etc.
+Flags bare `px`/`rem` values on token-enforced properties (`padding`, `margin`, `font-size`, `gap`, `border-radius`, `width`, `height`, `box-shadow`, and related layout rules).
 
 ```css
 /* ❌ Bad */
@@ -107,7 +107,7 @@ export default {
 };
 ```
 
-Warnings are emitted via PostCSS's `node.warn()` — they appear in your build output and can be collected by downstream tools.
+Warnings are emitted via PostCSS's `node.warn()`, so they appear in your build output and can be collected by downstream tools.
 
 ## Auto-fix (`--fix`)
 
@@ -134,17 +134,17 @@ dtcgTokenCheck({
 |---|---|---|
 | no-bare-hex | ✅ When the hex maps to exactly 1 color token | `#3b82f6` → `var(--color-primary)` |
 | no-magic-number | ✅ When the value maps to exactly 1 token after property-semantic disambiguation | `16px` on `padding` → `var(--space-md)`, `16px` on `border-radius` → `var(--radius-lg)` |
-| no-undeclared-var | ❌ Never — can't infer what the author meant to reference |
+| no-undeclared-var | ❌ Never: cannot infer what the author meant to reference |
 
 ### Property-semantic disambiguation
 
-Dimension values often collide across token groups — `16px` might be `--space-md`, `--radius-lg`, AND `--font-size-md`. The fix engine uses the CSS property name to pick the right group:
+Dimension values often collide across token groups (`16px` might be `--space-md`, `--radius-lg`, and `--font-size-md`). The fix engine uses the CSS property name to pick the right group:
 
 - `padding: 16px` → space group → `var(--space-md)`
 - `border-radius: 16px` → radius group → `var(--radius-lg)`
 - `font-size: 16px` → font-size group → `var(--font-size-md)`
 
-When a value maps to multiple tokens even after disambiguation (e.g. `4px` on the `border` shorthand, which could be space or radius), the violation is **warned but not fixed** — you decide which token to use.
+When a value maps to multiple tokens even after disambiguation (e.g. `4px` on the `border` shorthand, which could be space or radius), the violation is **warned without auto-fix** so you choose which token applies.
 
 ### Framework integrations
 
@@ -322,7 +322,7 @@ jobs:
 - [W3C Design Tokens Format Module 2025.10](https://www.designtokens.org/)
 - [DTCG JSON Schema](https://www.designtokens.org/schemas/2025.10/format.json)
 - [Designesy Tokens Contract](https://www.designesy.org/contracts/tokens)
-- [Designesy Tokens Validator](https://www.npmjs.com/package/@designesy/tokens) — companion CLI that validates the token file itself
+- [Designesy Tokens Validator](https://www.npmjs.com/package/@designesy/tokens): companion CLI that validates the token file itself
 
 ## License
 

@@ -3389,7 +3389,7 @@ function checkReadingWidth(css: string): CheckResult {
 
 // ── Tier 5: token-layer completeness (v29) — DSAF A1.1 wedge ────────────────
 // Detects primitive → semantic → component token architecture from :root.
-// Per AnySearch research: 3-layer is rare on live sites (DTCG spec v1 stable
+// Empirical baseline: 3-layer is rare on live sites (DTCG spec v1 stable
 // Oct 2025), so 2-layer is the passing bar, 3-layer is a bonus maturity signal.
 // FAIL = zero var() references (everything hardcoded). PASS = ≥2 layers. BONUS
 // = 3 layers (reported in detail, no separate status).
@@ -6481,7 +6481,7 @@ export function scoreArithmetic(checks: CheckResult[], slopTotal: number, origin
   // numerator and denominator (Lighthouse precedent: manual/N/A audits excluded).
   //
   // Weight table (relative weights, sums to 117 — the scoring formula
-  // normalizes via Σ(points)/Σ(total). Derived from AnySearch research against
+  // normalizes via Σ(points)/Σ(total). Calibrated against
   // Lighthouse axe user-impact, design-auditor category %, and DSAF 50/50):
   //   cadence 18, accessibility 15, semantic 12, motion 10, tokens 9,
   //   takt 8, poise 7, identity 6, interaction 6, performance 6, responsive 3
@@ -7636,7 +7636,7 @@ function emitReview(url: string, result: ScoreResult): string {
   const verdict = deriveVerdict(result);
   if (verdict === 'fail') lines.push('**Block**: at least one HIGH finding (FAIL) remains.');
   else if (verdict === 'needs-changes') lines.push('**Needs changes**: only MEDIUM findings (WARN) remain.');
-  else if (verdict === 'not-scored') lines.push('**Not scored**: every check SKIPped or needs manual review — no verdict was reached.');
+  else if (verdict === 'not-scored') lines.push('**Not scored**: every check SKIPped or needs manual review: no verdict was reached.');
   else lines.push('**Approve**: no actionable findings remain.');
   lines.push('');
   lines.push(`**Score: ${result.score}% (Grade ${result.grade})** (${result.pass} PASS / ${result.fail} FAIL / ${result.warn} WARN / ${result.manual} MANUAL / ${result.skip} N/A / ${result.total} total)`);

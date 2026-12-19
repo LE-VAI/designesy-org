@@ -179,7 +179,7 @@ const CHECKED_AGAIN_NOTE =
   `This review is dated ${REVIEWED}. The lab page was checked against the shipped CSS on ${CHECKED_AGAIN}, and three rules confirmed here are now marked fail on /labs/takt: press scale, skip animation on page load, and will-change. The lab page's header and sections animate once on load, check-grid cells press at 0.992 where the review found 0.96, and will-change stays on in three places. The findings stay on this page as the review's record.`;
 
 const SUMMARY =
-  'Takt is a considered lab. The live CSS confirms every rule: no transition:all, will-change restricted to transform/opacity, press scale 0.96 on cells and 0.985 on larger surfaces, concentric radii holding, stagger at 80ms increments. The lab codifies what the site already does. Two rules remain unverified (image outlines, with no image surfaces yet; mobile hit area, tested on desktop only). Five rules are promoted into contract v0.1.2. Remaining work is verification and synchronization.';
+  'Takt is a considered lab. The live CSS confirms every rule: no transition:all, will-change restricted to transform/opacity, press scale 0.96 on cells and 0.985 on larger surfaces, concentric radii holding, stagger at 80ms increments. The lab codifies what the site already does. Two rules remain unverified (image outlines, with no image surfaces yet; mobile hit area, tested on desktop only). Five principles compile into eight portable rules promoted into contract v0.1.2. Remaining work is verification and synchronization.';
 
 const SOURCES = [
   {
@@ -493,7 +493,7 @@ export default function TaktFieldCheckPage() {
           Field check of Lab Two · Takt using Use Kit One · Design Review.
           Outcome: pass with notes. On {REVIEWED} the review found that the
           live CSS confirmed every verifiable rule.
-          Five takt rules adopted into contract v0.1.2. Remaining notes are
+          Eight takt rules adopted into contract v0.1.2. Remaining notes are
           image-outline and mobile-hit-area verification, and synchronization
           after adoption. The lab page was checked again on {CHECKED_AGAIN}, and
           three rules confirmed here are now marked fail there.

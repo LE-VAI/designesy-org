@@ -64,11 +64,11 @@ See the [action README](https://github.com/LE-VAI/designesy-org/tree/main/action
 
 ## Architecture
 
-The CLI is a thin dispatcher — it spawns the `tokens` and `score` subpackage CLIs as child processes and forwards `argv`. This means:
+The CLI is a thin dispatcher: it spawns the `tokens` and `score` subpackage CLIs as child processes and forwards `argv`. This means:
 
 - Each subpackage can be used on its own (`npx @designesy/tokens`, `npx @designesy/score`)
 - The unified CLI depends on both subpackages, and npm installs them with it
-- No engine code is duplicated — the CLI has zero logic
+- No engine code is duplicated: the CLI carries zero scoring logic
 
 ## License
 

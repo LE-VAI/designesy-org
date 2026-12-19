@@ -10,13 +10,13 @@
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/verify-loop-poster.png">
   <img src="docs/media/verify-loop.webp" width="800" alt="The verify console scoring designesy.org against its own design contract. It opens on the verdict, grade A at 100% with 42 checks run, then runs again: one cell per check, in one row per category, lights as each of the 45 checks runs while a log names it, and the verdict lands again. Recorded from the homepage on 2026-10-13.">
 </picture>
-<p><sub>A 12-second loop, recorded from the homepage. It plays once and rests on the verdict, and shows a still frame if you prefer reduced motion. <a href="https://www.designesy.org/">Watch it run on designesy.org</a>.</sub></p>
+<p><sub>Recorded from the homepage verification console. Plays once, rests on the verdict, and shows a still frame under reduced motion. <a href="https://www.designesy.org/">Watch it run on designesy.org</a>.</sub></p>
 
 Design quality gate for AI-generated UI: score any URL on 45 deterministic checks, A–F grade. Live at [designesy.org](https://www.designesy.org).
 
 ## Quick Start
 
-**Score any URL in 5 seconds — no install:**
+**Score any URL in 5 seconds, with no install:**
 
 ```bash
 npx @designesy/score@latest https://your-site.com
@@ -51,29 +51,29 @@ The same 45-check engine powers an MCP server (17 tools for AI agents), a CLI wi
 
 ## Tools
 
-- `designesy_score` — Score a live URL against the 45-check design contract. Returns score, grade (A–F), and per-check breakdown.
-- `designesy_tokens_score` — Validate a DTCG design-token file. 10 conformance checks against W3C DTCG 2025.10.
-- `designesy_a11y_score` — Get the WCAG 2.2 AA accessibility framework and Playwright/axe-core script template.
-- `designesy_motion_score` — Validate a Lottie animation file. 10 checks against Lottie spec v1.0.1 and §16 motion standards.
-- `designesy_contract` — Get the design-system contract (tokens, motion, takt, cadence, typography, verification), whole or only the top-level `sections` you name.
-- `designesy_catalog` — List the published Designesy packages with versions and URLs (the count comes back in `package_count`).
-- `designesy_design_review` — Get the 8-dimension qualitative design review rubric.
-- `designesy_skill_md` — Get the contract as an agent-skill-format SKILL.md for Cursor, Claude Code, or Replit.
-- `designesy_agent_json` — Get the /.well-known/agent.json discovery document.
-- `designesy_llms_txt` — Get the short /llms.txt agent brief.
-- `designesy_llms_full_txt` — Get the full /llms-full.txt brief as reference data (its ingest steps and paste-ready agent prompt stay in the published file).
-- `designesy_drift_score` — Score a live URL for UI drift: 12 checks on its custom properties and var() references.
-- `designesy_readiness_score` — Score a URL for AI readiness: 10 probes for machine-readable design artifacts (DTCG tokens, llms.txt, agent.json, an MCP endpoint, DESIGN.md and more).
-- `designesy_guardrails` — Generate a build-contract bundle for coding agents from a site's tokens: DTCG tokens, Stylelint config, AGENTS.md rules, component contract, anti-patterns and DESIGN.md.
-- `designesy_monitor_score` — Re-run the drift checks against earlier snapshots and compute 10 monitor checks; alerts come back in the result.
-- `designesy_compare` — Diff the tokens of two live URLs: added, removed, renamed, changed values, scale and contrast drift, and the score delta.
-- `designesy_report` — One composite report for a URL (score × 0.5 + drift × 0.3 + readiness × 0.2), with an interactive dashboard in hosts that support MCP Apps.
+- `designesy_score`: Score a live URL against the 45-check design contract. Returns score, grade (A to F), and per-check breakdown.
+- `designesy_tokens_score`: Validate a DTCG design-token file. 10 conformance checks against W3C DTCG 2025.10.
+- `designesy_a11y_score`: Get the WCAG 2.2 AA accessibility framework and Playwright/axe-core script template.
+- `designesy_motion_score`: Validate a Lottie animation file. 10 checks against Lottie spec v1.0.1 and §16 motion standards.
+- `designesy_contract`: Get the design-system contract (tokens, motion, takt, cadence, typography, verification), whole or only the top-level `sections` you name.
+- `designesy_catalog`: List the published Designesy packages with versions and URLs (the count comes back in `package_count`).
+- `designesy_design_review`: Get the 8-dimension qualitative design review rubric.
+- `designesy_skill_md`: Get the contract as an agent-skill-format SKILL.md for Cursor, Claude Code, or Replit.
+- `designesy_agent_json`: Get the /.well-known/agent.json discovery document.
+- `designesy_llms_txt`: Get the short /llms.txt agent brief.
+- `designesy_llms_full_txt`: Get the full /llms-full.txt brief as reference data (its ingest steps and paste-ready agent prompt stay in the published file).
+- `designesy_drift_score`: Score a live URL for UI drift: 12 checks on its custom properties and var() references.
+- `designesy_readiness_score`: Score a URL for AI readiness: 10 probes for machine-readable design artifacts (DTCG tokens, llms.txt, agent.json, an MCP endpoint, DESIGN.md and more).
+- `designesy_guardrails`: Generate a build-contract bundle for coding agents from a site's tokens: DTCG tokens, Stylelint config, AGENTS.md rules, component contract, anti-patterns and DESIGN.md.
+- `designesy_monitor_score`: Re-run the drift checks against earlier snapshots and compute 10 monitor checks; alerts come back in the result.
+- `designesy_compare`: Diff the tokens of two live URLs: added, removed, renamed, changed values, scale and contrast drift, and the score delta.
+- `designesy_report`: One composite report for a URL (score × 0.5 + drift × 0.3 + readiness × 0.2), with an interactive dashboard in hosts that support MCP Apps.
 
 ### Tool reference table
 
 | Tool | Description |
 |---|---|
-| `designesy_score` | Score a live URL against the 45-check design contract — returns score, grade (A–F), per-check breakdown |
+| `designesy_score` | Score a live URL against the 45-check design contract: returns score, grade (A to F), and per-check breakdown |
 | `designesy_tokens_score` | Validate a DTCG design-token file (10 conformance checks, W3C DTCG 2025.10) |
 | `designesy_a11y_score` | Get the WCAG 2.2 AA accessibility framework + Playwright/axe-core script template |
 | `designesy_motion_score` | Validate a Lottie animation file (10 checks, Lottie spec v1.0.1 + §16 motion standards) |
@@ -96,7 +96,7 @@ The same 45-check engine powers an MCP server (17 tools for AI agents), a CLI wi
 - **Site:** [designesy.org](https://www.designesy.org)
 - **MCP endpoint:** [designesy.org/api/mcp](https://www.designesy.org/api/mcp) (Streamable HTTP, no auth)
 - **Score a site:** [designesy.org/score](https://www.designesy.org/score)
-- **Methodology:** [designesy.org/methodology](https://www.designesy.org/methodology) — full 45-check scoring methodology
+- **Methodology:** [designesy.org/methodology](https://www.designesy.org/methodology): full 45-check scoring methodology
 - **Contract:** [designesy.org/contracts/design-system](https://www.designesy.org/contracts/design-system)
 - **Machine export:** [designesy.org/contracts/design-system.json](https://www.designesy.org/contracts/design-system.json)
 
@@ -104,17 +104,17 @@ The same 45-check engine powers an MCP server (17 tools for AI agents), a CLI wi
 
 [![Designesy contract score](https://img.shields.io/endpoint?url=https%3A%2F%2Fwww.designesy.org%2Fapi%2Fbadge%3Fsite%3Ddesignesy.org)](https://www.designesy.org/score/report?url=designesy.org) [![Last scored](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwww.designesy.org%2Fapi%2Fbadge%3Fsite%3Ddesignesy.org&query=%24.lastScored&label=last%20scored&color=blue)](https://www.designesy.org/score/report?url=designesy.org)
 
-The live site is verified against the design system contract — 45 deterministic checks with provenance back to tokens. Both badges read the site's own recorded score from `/api/badge?site=designesy.org`, which carries the date it was measured; for a fresh reading with every check, [score designesy.org now](https://www.designesy.org/score/report?url=designesy.org). See the [methodology page](https://www.designesy.org/methodology) for how the score is computed.
+The live site is verified against the design system contract: 45 deterministic checks with provenance back to tokens. Both badges read the site's own recorded score from `/api/badge?site=designesy.org`, which carries the date it was measured; for a fresh reading with every check, [score designesy.org now](https://www.designesy.org/score/report?url=designesy.org). See the [methodology page](https://www.designesy.org/methodology) for how the score is computed.
 
 ## The contract
 
-- **45 verification checks** across 14 weighted categories — tokens, motion, accessibility, cadence, takt, poise, identity, interaction, performance, responsive, semantic, security, spec, copywriting
-- **Copywriting principles** (added in v0.4.0) — 16 UX copy principles + 4 verification checks (button verb phrases, no trailing periods, descriptive link text, no ALL CAPS)
-- **10 Non-Negotiable Motion Standards** — deliberate easing, explicit properties, opacity entrances, keyboard stillness, no layout animation, touch gating, bounded duration, reduced-motion paths, asymmetric press, no ease-in
-- **10 acoustic cue tokens** — custom `$type: sound` (net-new vs W3C DTCG 2025.10), Cuelume 0.2 engine (MIT), interaction-only. The [acoustic token document](https://www.designesy.org/acoustic-tokens) adds 9 extended feedback cues, 19 in all
-- **10 open tensions** — documented, not hidden
-- **Spring physics** — default + momentum tokens via custom `$type: spring`
-- **Machine-readable** — W3C DTCG 2025.10 format + custom extensions
+- **45 verification checks** across 14 weighted categories: tokens, motion, accessibility, cadence, takt, poise, identity, interaction, performance, responsive, semantic, security, spec, copywriting
+- **Copywriting principles** (added in v0.4.0): 16 UX copy principles + 4 verification checks (button verb phrases, no trailing periods, descriptive link text, no ALL CAPS)
+- **10 Non-Negotiable Motion Standards**: deliberate easing, explicit properties, opacity entrances, keyboard stillness, no layout animation, touch gating, bounded duration, reduced-motion paths, asymmetric press, no ease-in
+- **10 acoustic cue tokens**: custom `$type: sound` (net-new vs W3C DTCG 2025.10), Cuelume 0.2 engine (MIT), interaction-only. The [acoustic token document](https://www.designesy.org/acoustic-tokens) adds 9 extended feedback cues, 19 in all
+- **10 open tensions**: documented in the open
+- **Spring physics**: default + momentum tokens via custom `$type: spring`
+- **Machine-readable**: W3C DTCG 2025.10 format + custom extensions
 
 See the [contract page](https://www.designesy.org/contracts/design-system) for the full adoption history.
 
@@ -135,7 +135,7 @@ Scores a URL via the live `/api/score` engine and fails the workflow if the scor
 
 ## CLI
 
-Score a URL from the command line — for local development, pre-commit hooks, or scripts:
+Score a URL from the command line for local development, pre-commit hooks, or CI scripts:
 
 ```bash
 # No install needed:
@@ -185,17 +185,15 @@ Contract mode, which scores a page against your own DESIGN.md or DTCG token file
 
 The design contract in DESIGN.md format is generated from the contract source and served at [designesy.org/DESIGN.md](https://www.designesy.org/DESIGN.md). The root `DESIGN.md` file is the older v0.1 charter.
 
-## What Designesy is not
+## Scope
 
-Designesy is not a template gallery. Designesy is not a generic AI design tool. Designesy is not a moodboard.
-
-Designesy is a system.
+Designesy is deterministic design-intelligence infrastructure: versioned contracts, live URL verification engines, portable agent kits, and controlled experiments. It leaves template galleries, moodboards, and generative UI canvases to tools built for generation.
 
 ## Related tools
 
-- **[Lyse](https://github.com/lyse-labs/lyse)** — 258-check design system health scoring from your codebase (6 axes). Designesy scores any public URL; Lyse scores your repo. Complementary.
-- **[axe-core](https://github.com/dequelabs/axe-core)** — WCAG accessibility testing. Designesy checks design-contract compliance (tokens, motion, typography) — a different layer. They complement each other.
-- **[Lighthouse](https://github.com/GoogleChrome/lighthouse)** — Performance, accessibility, and SEO auditing. Designesy checks design-contract compliance — Lighthouse doesn't know what a design token is.
+- **[Lyse](https://github.com/lyse-labs/lyse)**: 258-check design system health scoring from your codebase (6 axes). Designesy scores any public URL; Lyse scores your repo. Complementary.
+- **[axe-core](https://github.com/dequelabs/axe-core)**: WCAG accessibility testing in a live DOM. Designesy checks design-contract compliance (tokens, motion, typography, copy, drift) across shipped HTML and CSS. Complementary.
+- **[Lighthouse](https://github.com/GoogleChrome/lighthouse)**: Performance, accessibility, and SEO auditing. Designesy verifies token architecture, motion discipline, typography cadence, and contract conformance alongside runtime vitals.
 
 ## FAQ
 
@@ -206,14 +204,14 @@ No. The MCP endpoint is stateless Streamable HTTP with no authentication. All 17
 Yes. There is no LLM in the scoring loop: every check is deterministic and reproducible. The same page, engine and contract always produce the same verdicts, and the receipt's digest lets anyone check that. A live URL can change between runs, and results are cached for 24 hours.
 
 **What does it score against?**
-The current Designesy design-system contract — 45 checks across 14 weighted categories (tokens, motion, accessibility, cadence, takt, poise, identity, interaction, performance, responsive, semantic, security, spec, copywriting).
+The current Designesy design-system contract: 45 checks across 14 weighted categories (tokens, motion, accessibility, cadence, takt, poise, identity, interaction, performance, responsive, semantic, security, spec, copywriting).
 
 **Can I use it in CI?**
-Yes. The [GitHub Action](#github-action) gates your workflow on contract compliance — fail the build if the score drops below your threshold.
+Yes. The [GitHub Action](#github-action) gates your workflow on contract compliance and fails the build if the score drops below your threshold.
 
 **Where is the contract published?**
 At [designesy.org/contracts/design-system](https://www.designesy.org/contracts/design-system) (human-readable) and [designesy.org/contracts/design-system.json](https://www.designesy.org/contracts/design-system.json) (machine-readable, W3C DTCG 2025.10).
 
 ## License
 
-MIT — see [LICENSE](LICENSE). The contract is public; the code is open-source under MIT.
+MIT: see [LICENSE](LICENSE). The contract is public; the code is open-source under MIT.
