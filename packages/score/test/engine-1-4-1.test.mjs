@@ -102,7 +102,7 @@ describe('v37: named for the DESIGN.md format', () => {
   it('the remediation names the format, and keeps the install and run commands', async () => {
     const c = await check('v37', FIELD, '');
     assert.equal(typeof c.remediation, 'string');
-    assert.match(c.remediation, /The DESIGN\.md format's linter \(v0\.4\.0, Apache-2\.0\) validates the file:/);
+    assert.match(c.remediation, /The DESIGN\.md format's linter \(v0\.5\.0, Apache-2\.0\) validates the file:/);
     assert.doesNotMatch(c.remediation, /Google's @google\/design\.md CLI/);
     assert.match(c.remediation, /npm install -g @google\/design\.md\./);
     assert.match(c.remediation, /npx @google\/design\.md lint DESIGN\.md\./);

@@ -255,5 +255,12 @@ export const ENGINE_MANUAL_CHECK_COUNT = CHECKS.filter((c) => c.type === 'manual
  *                      decode is not read; a <link> with href before
  *                      rel=stylesheet is read. No check added, no weight or
  *                      ceiling moved.
+ *   1.5.5  2026-12-19  remediation copy and reported DESIGN.md linter version
+ *                      only. REMEDIATION v36 drops an unbacked superlative,
+ *                      v37 names linter v0.5.0 (matching @google/design.md
+ *                      0.5.0), v40 replaces the withdrawn leaderboard example
+ *                      with "Read the methodology", and own-contract reports
+ *                      LINTER_VERSION 0.5.0. No check, rule, weight, ceiling
+ *                      or verdict moved.
  */
-export const ENGINE_VERSION = '1.5.4';
+export const ENGINE_VERSION = '1.5.5';

@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**Engine 1.5.5** (the site and the package sources; `@designesy/score` stays
+0.9.4 and `designesy-mcp` stays 1.13.11 until the next package publish).
+Updates `REMEDIATION` prose on three checks (`v36` drops an unbacked
+superlative, `v37` names `@google/design.md` `v0.5.0` to match the installed
+dependency, and `v40` replaces the withdrawn leaderboard link example with
+`"Read the methodology"`) and aligns `LINTER_VERSION` in own-contract receipts
+to `'0.5.0'`. No check, rule, weight, ceiling or verdict changed; legacy and
+contract-page fixtures are re-recorded offline.
+
 **@designesy/cli 0.3.3** (npm), released on its own (`cli-v0.3.3`). It
 depends on `@designesy/score` ^0.9.4, so `designesy score` runs engine 1.5.4
 against contract v0.4.10 with the score package's URL and address guards.

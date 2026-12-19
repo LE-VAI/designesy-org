@@ -29,7 +29,7 @@
   "warnings": [],
   "linter": {
    "package": "@google/design.md",
-   "version": "0.4.0",
+   "version": "0.5.0",
    "errors": 0,
    "warnings": 0,
    "infos": 0

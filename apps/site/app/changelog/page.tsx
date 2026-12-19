@@ -944,6 +944,21 @@ const CHANGELOG: ChangelogEntry[] = [
       'Identity v1 has no green, lime or yellow. Good grades now speak in the brand colour and the failing end keeps its alarm colours. Shape tells a warning from a pass, so Azure leads and the filled flame never reads as a warning, and colour is never the only cue.',
     source: 'Designesy design system contract v0.4.10',
   },
+
+  // ── v0.4.10 (engine 1.5.5): remediation copy and DESIGN.md linter version ──
+  {
+    version: 'v0.4.10 · engine 1.5.5',
+    date: '2026-12-19',
+    dimension: 'verification',
+    change: 'modified',
+    title: 'Engine 1.5.5: remediation copy and DESIGN.md linter v0.5.0 receipt alignment',
+    description:
+      'Updates remediation prose on three checks and aligns the own-contract receipt linter version with the installed @google/design.md 0.5.0 package. v36 removes an unbacked comparative claim while keeping its Unicode UTS #39 confusable guidance; v37 names linter v0.5.0; v40 replaces the withdrawn leaderboard link-text example with "Read the methodology"; and own-contract receipts report @google/design.md 0.5.0. No check, rule, weight, ceiling or verdict moved.',
+    checks: ['v36', 'v37', 'v40'],
+    rationale:
+      'Remediation guidance and own-contract receipts now state the exact @google/design.md version the runtime executes and cite live routes.',
+    source: 'engine 1.5.5 entry in CHANGELOG.md; @google/design.md 0.5.0',
+  },
 ];
 
 // ── Sorted by date descending ───────────────────────────────────────────────
@@ -985,6 +1000,7 @@ const VERSIONS: { version: string; date: string; checks: number; title: string; 
   { version: 'v0.4.8', date: '2026-12-05', checks: 45, title: 'Studio mineral light ladder', summary: 'Light surfaces move to studio mineral (#F7F7F5 to #ECECE8) and --muted-dim lifts to #848790 dark and #62626C light. No check, weight or verdict changed.' },
   { version: 'v0.4.9', date: '2026-12-14', checks: 45, title: 'Obsidian ground restoration', summary: 'Dark surfaces return to the Obsidian ladder (#010102 to #16161b), ambient radial hero washes are removed, and redundant hover halos and tap shake are retired. No check, weight or verdict changed.' },
   { version: 'v0.4.10', date: '2026-12-16', checks: 45, title: 'Identity v1 status colours', summary: 'Pass is Azure with grade A, a warning is an Orange ring, fail is grade F red, and grades run Azure, Light Azure, grey, rose and red. No status or grade is yellow, lime or green. No check, weight or verdict changed.' },
+  { version: 'v0.4.10 · engine 1.5.5', date: '2026-12-19', checks: 45, title: 'Remediation copy and linter 0.5.0', summary: 'v36, v37 and v40 remediation prose and own-contract receipts align with @google/design.md 0.5.0 and live routes. No check, weight or verdict changed.' },
 ];
 
 const CHANGE_COLORS: Record<string, string> = {
