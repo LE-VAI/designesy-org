@@ -4,15 +4,9 @@
 
 .demo-swatch-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-8);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-14) var(--space-4);
   width: 100%;
-}
-
-@media (min-width: 561px) and (max-width: 860px) {
-  .demo-swatch-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 560px) {
@@ -25,6 +19,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-width: 0;
   gap: var(--space-fine-35);
 }
 
@@ -38,9 +33,11 @@
 .demo-swatch-name {
   font-size: var(--text-label); /* 11px: captions below AA threshold at 0.58rem */
   color: var(--muted-dim);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
   text-align: center;
   font-family: var(--mono);
+  overflow-wrap: break-word;
 }
 
 .demo-radius-pair {
