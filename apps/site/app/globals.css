@@ -566,7 +566,14 @@
      bottom: -7%; height: 18%; z-index: -1; rest opacity .7). A dark pool
      cannot be seen on #010102, so in dark mode the floor is luminous: a faint
      signal-hued bounce light. One per viewport. */
-  --floor-pool: radial-gradient(closest-side, oklch(0.55 0.2 251 / 0.16), transparent);
+  --floor-pool: radial-gradient(
+    ellipse 58% 66% at 50% 42%,
+    oklch(0.55 0.2 251 / 0.14) 0%,
+    oklch(0.55 0.2 251 / 0.088) 26%,
+    oklch(0.55 0.2 251 / 0.038) 54%,
+    oklch(0.55 0.2 251 / 0.01) 78%,
+    transparent 100%
+  );
   /* Coloured light means a state, and is gone at rest. --glow-signal: this
      surface is active (focused or running). --glow-contact: hover light at
      the pointer. Both are painted on pre-rendered layers whose opacity fades.
@@ -774,7 +781,14 @@ read-along {
   --elev-2: 0 1px 1px rgb(1 40 76 / 0.06), 0 4px 8px -2px rgb(1 40 76 / 0.07), 0 12px 24px -8px rgb(1 40 76 / 0.09);
   --elev-3: 0 2px 2px rgb(1 40 76 / 0.05), 0 8px 16px -4px rgb(1 40 76 / 0.07), 0 24px 48px -12px rgb(1 40 76 / 0.1), 0 48px 96px -32px rgb(1 40 76 / 0.14);
   --elev-4: 0 2px 4px rgb(1 40 76 / 0.06), 0 16px 32px -8px rgb(1 40 76 / 0.1), 0 40px 80px -16px rgb(1 40 76 / 0.14), 0 80px 140px -40px rgb(1 40 76 / 0.18);
-  --floor-pool: radial-gradient(closest-side, rgb(1 40 76 / 0.2), transparent);
+  --floor-pool: radial-gradient(
+    ellipse 58% 66% at 50% 42%,
+    rgb(1 40 76 / 0.16) 0%,
+    rgb(1 40 76 / 0.095) 26%,
+    rgb(1 40 76 / 0.04) 54%,
+    rgb(1 40 76 / 0.01) 78%,
+    transparent 100%
+  );
   --glow-contact: radial-gradient(240px circle at var(--spot-x, 50%) var(--spot-y, 0%), color-mix(in srgb, var(--signal-access) 8%, transparent), transparent 62%);
 }
 
@@ -3126,18 +3140,19 @@ html[data-motion="paused"] :is(.surface-card, .pillar-grid > .pillar)::after {
 }
 
 .status-badge {
+  font-family: var(--mono);
   font-size: var(--text-label);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   /* 11.2px uppercase is WCAG 1.4.3 AA-normal (4.5:1) territory. --signal-light
      (var(--signal-light)) is only 3.5–3.7:1 on dark surfaces. Use a lighter derivative of
      the same hue family — clears 4.5:1 while preserving the brand signal
      identity. --signal-access is additive; contract tokens untouched. */
   color: var(--signal-access);
-  padding: var(--space-4) var(--space-fine-60);
+  padding: var(--space-2) var(--space-8);
   border: 1px solid var(--signal-dim);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   /* No --signal-dim background fill: color-mix(in srgb, var(--signal) 14%, transparent) over surfaces produces
      a dark ~#01081e where the text needs 4.5:1 minimum. Transparent fill keeps
      the badge readable from the border + light text alone. */
@@ -3988,9 +4003,29 @@ html[data-motion="paused"] :is(.definition, .principle, .text-cell, .lab-card, .
    whose direct child is the split card, so nothing else is touched. */
 .surface-page .doctrine-section:is([id="verdict"], [id="summary"]) > .definition.definition-split {
   background:
-    var(--floor-pool) bottom / 100% min(18%, 4.5rem) no-repeat,
+    radial-gradient(
+      ellipse 70% 85% at 50% 100%,
+      oklch(0.55 0.2 251 / 0.11) 0%,
+      oklch(0.55 0.2 251 / 0.068) 28%,
+      oklch(0.55 0.2 251 / 0.028) 56%,
+      oklch(0.55 0.2 251 / 0.008) 78%,
+      transparent 100%
+    ) bottom / 100% 100% no-repeat,
     var(--mat-instrument) var(--surface-raised);
   box-shadow: var(--elev-2);
+}
+
+[data-theme="light"] .surface-page .doctrine-section:is([id="verdict"], [id="summary"]) > .definition.definition-split {
+  background:
+    radial-gradient(
+      ellipse 70% 85% at 50% 100%,
+      rgb(1 40 76 / 0.09) 0%,
+      rgb(1 40 76 / 0.052) 28%,
+      rgb(1 40 76 / 0.02) 56%,
+      rgb(1 40 76 / 0.006) 78%,
+      transparent 100%
+    ) bottom / 100% 100% no-repeat,
+    var(--mat-instrument) var(--surface-raised);
 }
 
 .definition-face {
@@ -4066,15 +4101,16 @@ dl.definition-side {
   display: inline-flex;
   align-items: center;
   justify-self: start;
-  gap: var(--space-fine-35);
-  margin-block: calc((1rem - (0.6875rem * 1.2 + 2 * var(--space-fine-12) + 2px)) / 2);
-  padding: var(--space-fine-12) var(--space-fine-42);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-full);
-  font: 650 var(--text-label)/1.2 var(--sans);
-  letter-spacing: 0.04em;
+  gap: var(--space-8);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: 600 var(--text-label)/1rem var(--mono);
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
@@ -4504,14 +4540,16 @@ dl.definition-side {
   display: inline-flex;
   align-items: center;
   align-self: center;
-  gap: var(--space-fine-35);
-  padding: var(--space-fine-12) var(--space-fine-42);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-full);
-  font: 650 var(--text-label)/1.2 var(--sans);
-  letter-spacing: 0.04em;
+  gap: var(--space-8);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: 600 var(--text-label)/1.2 var(--mono);
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
@@ -5968,20 +6006,21 @@ button.check-cell {
   }
 }
 
-/* optional status chip in meta-rich result cells */
+/* optional status readout in meta-rich result cells */
 .check-cell-status {
   display: inline-flex;
+  align-items: center;
   align-self: flex-start;
-  margin-top: var(--space-fine-15);
-  padding: var(--space-fine-12) var(--space-fine-42);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-full);
-  font-size: var(--text-label);
-  font-weight: 650;
-  letter-spacing: 0.04em;
+  margin-top: var(--space-fine-20);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font: 600 var(--text-label)/1.2 var(--mono);
+  letter-spacing: 0.07em;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
-  background: var(--surface-soft);
+  background: transparent;
 }
 
 /* HOLD is the pass state, in the same hue the verdict chip above it uses
@@ -7048,12 +7087,12 @@ html[data-motion="paused"] .lab-card:active {
 .demo-grid::after {
   content: "";
   position: absolute;
-  inset-inline: 10%;
-  bottom: max(-7%, -1.75rem);
+  inset-inline: 4%;
+  bottom: -2.75rem;
   z-index: -1;
-  height: min(18%, 4.5rem);
+  height: clamp(5rem, 26%, 7.5rem);
   background: var(--floor-pool);
-  opacity: 0.7;
+  opacity: 0.8;
   pointer-events: none;
 }
 
@@ -14462,11 +14501,21 @@ button.rs-row:focus-visible {
   position: absolute;
   inset: 0 0 auto;
   z-index: -1;
-  /* The bar's padding-top (the gap, or the notch), plus the fade. */
-  height: calc(max(var(--space-12), env(safe-area-inset-top)) + var(--space-8));
+  /* Covers the top gap plus the full top corner radius of the capsule so
+     scrolled card corners never peek past the rounded top-left/top-right
+     spandrels, then fades cleanly above the glass blur sample zone. */
+  height: calc(max(var(--space-12), env(safe-area-inset-top)) + var(--radius-xl) + var(--space-6));
   background-color: var(--paper);
-  -webkit-mask-image: linear-gradient(#000 calc(100% - var(--space-8)), transparent);
-  mask-image: linear-gradient(#000 calc(100% - var(--space-8)), transparent);
+  -webkit-mask-image: linear-gradient(
+    #000 calc(100% - var(--space-12)),
+    rgb(0 0 0 / 0.5) calc(100% - var(--space-6)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    #000 calc(100% - var(--space-12)),
+    rgb(0 0 0 / 0.5) calc(100% - var(--space-6)),
+    transparent
+  );
   pointer-events: none;
 }
 

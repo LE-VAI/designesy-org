@@ -935,6 +935,7 @@
   "|[data-theme=light] .footer-badge-img--light",
   "|[data-theme=light] .kit-prompt",
   "|[data-theme=light] .report-skel-chip,[data-theme=light] .report-skel-circle,[data-theme=light] .report-skel-line,[data-theme=light] .report-skel-row,[data-theme=light] .report-skel-section-header",
+  "|[data-theme=light] .surface-page .doctrine-section:is([id=verdict],[id=summary])>.definition.definition-split",
   "|[data-theme=light] .topbar",
   "|[data-theme=light] .topbar .topbar-inner",
   "|[data-theme=light] :is(.definition,.principle,.text-cell,.lab-card,.token-table,.status-note)",
