@@ -59,7 +59,7 @@ const QUESTIONS: Question[] = [
     axis: 'tokens',
     prompt: 'How is token drift prevented?',
     answers: [
-      { stage: 1, label: 'It isn’t: developers hardcode values as they go' },
+      { stage: 1, label: 'No prevention: developers hardcode values as they go' },
       { stage: 2, label: 'Code review catches raw values manually' },
       { stage: 3, label: 'Stylelint or CSS linter flags raw hex/magic numbers' },
       { stage: 4, label: 'CI gate blocks PRs that introduce off-token values' },
@@ -267,7 +267,7 @@ const QUESTIONS: Question[] = [
     axis: 'verification',
     prompt: 'How do you verify design-system compliance?',
     answers: [
-      { stage: 1, label: 'We don’t: “it looks right” is the bar' },
+      { stage: 1, label: 'Visual inspection only: “it looks right” is the bar' },
       { stage: 2, label: 'Manual design reviews before launch' },
       { stage: 3, label: 'Automated linter (stylelint, eslint) in CI for token usage' },
       { stage: 4, label: `Deterministic ${ENGINE_CHECK_COUNT}-check engine, Designesy or an equivalent, scores every shipped surface` },

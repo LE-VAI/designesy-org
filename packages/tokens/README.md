@@ -12,9 +12,9 @@ Standalone DTCG 2025.10 design token validator. 20 conformance checks. Zero depe
 
 ## Why
 
-The W3C Design Tokens Format Module reached its first stable version (2025.10) on October 28, 2025, backed by 24+ organizations including Adobe, Google, Meta, and Figma. Token adoption is at 84% of teams (zeroheight Design Systems Report 2025, up from 56% in 2024).
+The W3C Design Tokens Format Module reached its first stable version (2025.10) on October 28, 2025, backed by over 24 organizations including Adobe, Google, Meta, and Figma. Token adoption reached 86% of teams in the zeroheight Design Systems Report 2026 (up from 84% in 2025).
 
-But no standalone DTCG validator CLI exists on npm. Terrazzo has `co check`, but it's bundled inside a full token compiler. This package is the first focused, standalone DTCG validator — the `npm audit` of design tokens.
+Most token checkers ship bundled inside full compilers such as Terrazzo (`co check`). `@designesy/tokens` is a zero-dependency, standalone DTCG 2025.10 CLI and programmatic validator built for CI pipelines and local token checks.
 
 ## Install
 
@@ -73,7 +73,7 @@ Result: PASS with 2 warning(s)
 npx @designesy/tokens https://www.designesy.org/export/dtcg
 ```
 
-### CI gate — fail if score below threshold
+### CI gate: fail if score falls below threshold
 
 ```bash
 npx @designesy/tokens tokens.json --min-score 80
@@ -96,26 +96,26 @@ npx @designesy/tokens tokens.json --quiet
 
 | ID | Check | PASS | WARN | FAIL |
 |----|-------|------|------|------|
-| t01 | Every token has `$type` (direct or inherited) | All typed | — | Any missing |
-| t02 | Every token has `$value` | All valued | — | Any missing |
+| t01 | Every token has `$type` (direct or inherited) | All typed | none | Any missing |
+| t02 | Every token has `$value` | All valued | none | Any missing |
 | t03 | Semantic tokens have `$description` | All described | Primitive missing | Semantic missing |
 | t04 | Color tokens use OKLCH or Display-P3 | All structured | Legacy hex primitives | Semantic uses bare hex |
-| t05 | Custom types namespaced under `$extensions` | Namespaced | — | Bare custom type |
-| t06 | Aliases resolve to valid typed tokens | All resolve | — | Dangling reference |
-| t07 | `$schema` property present | Present | Missing (no editor validation) | — |
-| t08 | DTCG 2025.10 structural validation | Passes | — | Schema violation |
-| t09 | No type drift between themes | Consistent | — | Drift detected |
-| t10 | Dimension units are px or rem only | Valid units | — | Invalid unit |
+| t05 | Custom types namespaced under `$extensions` | Namespaced | none | Bare custom type |
+| t06 | Aliases resolve to valid typed tokens | All resolve | none | Dangling reference |
+| t07 | `$schema` property present | Present | Missing (no editor validation) | none |
+| t08 | DTCG 2025.10 structural validation | Passes | none | Schema violation |
+| t09 | No type drift between themes | Consistent | none | Drift detected |
+| t10 | Dimension units are px or rem only | Valid units | none | Invalid unit |
 | t11 | `$type` is one of 13 DTCG types plus 2 extensions (`string`, `boolean`) | All DTCG types | Extension type used | Invalid type name |
-| t12 | Token names don't start with `$` (except `$root`) | All valid | — | Name starts with `$` |
-| t13 | Token names don't contain `{`, `}`, or `.` | All valid | — | Forbidden character |
-| t14 | `$value` matches `$type` structure (primitives) | All conform | — | Value/type mismatch |
-| t15 | Color value well-formedness | All well-formed | — | Malformed color |
-| t16 | Composite type structure | All valid | — | Missing required child |
-| t17 | Canonical `$value:"{ref}"` alias syntax | All valid | — | Invalid alias syntax |
-| t18 | Alias type compatibility | All compatible | — | Type mismatch |
-| t19 | Circular reference detection | No cycles | — | Circular chain detected |
-| t20 | `$deprecated` value valid | All valid | — | Invalid value type |
+| t12 | Token names don't start with `$` (except `$root`) | All valid | none | Name starts with `$` |
+| t13 | Token names don't contain `{`, `}`, or `.` | All valid | none | Forbidden character |
+| t14 | `$value` matches `$type` structure (primitives) | All conform | none | Value/type mismatch |
+| t15 | Color value well-formedness | All well-formed | none | Malformed color |
+| t16 | Composite type structure | All valid | none | Missing required child |
+| t17 | Canonical `$value:"{ref}"` alias syntax | All valid | none | Invalid alias syntax |
+| t18 | Alias type compatibility | All compatible | none | Type mismatch |
+| t19 | Circular reference detection | No cycles | none | Circular chain detected |
+| t20 | `$deprecated` value valid | All valid | none | Invalid value type |
 
 ## Token types
 
@@ -165,8 +165,8 @@ if ('error' in result2) {
 ## GitHub Actions
 
 Use this package as a CI gate to validate your design tokens on every PR.
-The example below uses SHA-pinned actions — the 2026 supply-chain security
-best practice. Dependabot bumps the SHAs when new versions land.
+The example below uses SHA-pinned actions for supply-chain security;
+Dependabot bumps the SHAs when new versions land.
 
 ```yaml
 name: Validate design tokens

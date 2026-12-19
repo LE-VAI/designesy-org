@@ -48,25 +48,25 @@ const SCOPE = [
   },
   {
     title: 'Chrome (shared)',
-    meta: 'Topbar wordmark, primary nav, sound toggle, footer links',
+    meta: 'Topbar wordmark, primary nav, Find, Tune senses menu, Score a site CTA, footer links',
   },
 ];
 
 const TAB_ORDER = [
   {
     step: '01',
-    title: 'Topbar wordmark',
-    meta: 'Link · home · focus-visible ring',
+    title: 'Skip to content and topbar wordmark',
+    meta: 'Skip link → wordmark link · home · focus-visible ring',
   },
   {
     step: '02',
     title: 'Primary nav · each link focusable',
-    meta: 'Score → Leaderboard → Contract → Kits → Docs',
+    meta: 'Score → Contract → Kits → Docs',
   },
   {
     step: '03',
-    title: 'Topbar sound toggle',
-    meta: 'Button · aria-pressed · label flips mute/enable',
+    title: 'Topbar utilities and CTA',
+    meta: 'Find → Tune senses (contains Sound toggle, aria-pressed) → Score a site',
   },
   {
     step: '04',

@@ -46,10 +46,10 @@ const FORMATS = [
 ];
 
 const SEVERITY = [
-  ['designesy', 'PASS', 'pass'],
-  ['designesy', 'FAIL', 'error'],
-  ['designesy', 'WARN', 'warning'],
-  ['designesy', 'SKIP', 'skip'],
+  ['Designesy', 'PASS', 'pass'],
+  ['Designesy', 'FAIL', 'error'],
+  ['Designesy', 'WARN', 'warning'],
+  ['Designesy', 'SKIP', 'skip'],
   ['Google design.md', 'error', 'error'],
   ['Google design.md', 'warning', 'warning'],
   ['Google design.md', 'info', 'info'],
@@ -64,9 +64,9 @@ const SEVERITY = [
 
 const WHY = [
   { t: 'One shape to aggregate', d: 'Agents reading findings from several verifiers need one schema to combine, compare and act on them.' },
-  { t: 'The union of the tools', d: 'Lighthouse, axe, Google design.md and designesy each emit their own JSON; this schema holds all of it.' },
+  { t: 'The union of the tools', d: 'Lighthouse, axe, Google design.md and Designesy each emit their own JSON; this schema holds all of it.' },
   { t: 'Nothing lost', d: 'The raw field keeps each tool’s native output, for a lossless round trip where the canonical shape drops detail.' },
-  { t: 'Routed by source', d: 'The tool field lets a consumer route: designesy for contract conformance, Lighthouse for performance, axe for accessibility.' },
+  { t: 'Routed by source', d: 'The tool field lets a consumer route: Designesy for contract conformance, Lighthouse for performance, axe for accessibility.' },
   { t: 'One verdict for CI', d: 'The verdict field gives a gate one answer: pass, fail, block or needs-changes.' },
   { t: 'One severity vocabulary', d: 'Severity is normalised across tools, so an agent can triage everything with one scale.' },
 ];
@@ -234,7 +234,7 @@ export default function SpecsPage() {
           items={[
             { title: 'Score a site', desc: 'Run the engine on any URL and read its findings in any of the four formats.', route: '/score' },
             { title: 'The methodology', desc: 'How each finding is decided, and how the score is made from them.', route: '/methodology' },
-            { title: 'Benchmarks', desc: 'designesy beside hallmark and slop-eval, and the wider field.', route: '/benchmarks' },
+            { title: 'Benchmarks', desc: 'Designesy beside hallmark and slop-eval, and the wider field.', route: '/benchmarks' },
           ]}
         />
       </main>

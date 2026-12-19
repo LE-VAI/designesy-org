@@ -8,7 +8,7 @@ export default function OpenGraphImage() {
   return renderOgCard({
     eyebrow: 'Benchmarks',
     title: 'Designesy vs hallmark vs slop-eval',
-    lede: 'Three tools, three questions: hallmark prevents slop, slop-eval scores slop, designesy verifies contracts.',
+    lede: 'Three tools, three questions: hallmark prevents slop, slop-eval scores slop, Designesy verifies contracts.',
     path: 'designesy.org/benchmarks',
   });
 }

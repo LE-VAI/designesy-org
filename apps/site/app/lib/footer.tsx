@@ -15,6 +15,7 @@ const SURFACE_LINKS = [
   { href: '/benchmarks', label: 'Benchmarks' },
   { href: '/open', label: 'Open' },
   { href: '/docs', label: 'Docs' },
+  { href: '/learn', label: 'Learn' },
   { href: '/labs', label: 'Labs' },
   { href: '/kits', label: 'Kits' },
   { href: '/review', label: 'Review' },

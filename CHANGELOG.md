@@ -6379,7 +6379,7 @@ ships in the npm CLI's bundled engine; the PyPI `designesy_score` tool passes
 
 ### Changed
 
-- **Accuracy true-up, AnySearch-verified:** v24 target-size citation
+- **Accuracy true-up (primary-source verified):** v24 target-size citation
   corrected to WCAG 2.5.5 Target Size (Enhanced) with the 2.5.8 24px AA
   minimum stated alongside; APCA Lc role mapping corrected (Lc 75 body
   minimum, Lc 90 body preferred, Lc 60 non-body); 84% token-adoption stat
