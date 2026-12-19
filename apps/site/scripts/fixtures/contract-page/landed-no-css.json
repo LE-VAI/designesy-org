@@ -6,7 +6,7 @@
   "mode": "own-contract",
   "scope": "own-contract",
   "contractVersion": "v0.4.10",
-  "engineVersion": "1.5.4",
+  "engineVersion": "1.5.5",
   "score": null,
   "grade": null,
   "fidelity": {
@@ -262,7 +262,7 @@
    "omitted": [],
    "linter": {
     "package": "@google/design.md",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "errors": 0,
     "warnings": 3,
     "infos": 1
@@ -674,9 +674,9 @@
   "tokensExtracted": 0,
   "receipt": {
    "subject": "https://notes.studio.example.com/",
-   "retrieved_at": "2026-12-14T20:03:28.893Z",
+   "retrieved_at": "2026-12-19T17:19:34.716Z",
    "contract_version": "v0.4.10",
-   "engine_version": "1.5.4",
+   "engine_version": "1.5.5",
    "scope": "own-contract",
    "digest": "cc728b0a030247708ca0485855b0443eef3e75a6e7750674f91ddaf234446a4a",
    "verify": {
@@ -688,7 +688,7 @@
     "digest": "14baf4d83ae0d54027352acad759e72b15b8e35dfd3c8d2550aa33208a129c64",
     "format": "design.md",
     "source": "inline",
-    "linter": "@google/design.md@0.4.0"
+    "linter": "@google/design.md@0.5.0"
    }
   }
  }
