@@ -48,7 +48,8 @@
     "@vai/motion": "^0.1.0"
   },
   "scripts": {
-    "demo": "node demo/serve.mjs"
+    "demo": "node demo/serve.mjs",
+    "test": "node --test"
   },
   "private": false,
   "type": "module"

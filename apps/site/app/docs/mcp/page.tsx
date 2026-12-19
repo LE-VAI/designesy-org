@@ -87,7 +87,7 @@ const TOOLS = [
   {
     name: 'designesy_score',
     kind: 'Executable',
-    desc: `The ${ENGINE_CHECK_COUNT}-check verification engine. Fetches the page HTML, extracts all CSS, parses :root custom properties, and runs ${ENGINE_CHECK_COUNT} automated checks with provenance back to contract tokens. Returns overall score, letter grade, and per-check breakdown. Browser-only checks (Core Web Vitals, viewport overflow, sound toggle) return MANUAL; run the full audit (/api/score/audit) to resolve them. Checks that are not applicable to the site (no tokens, no buttons, no DESIGN.md) return SKIP (N/A).`,
+    desc: `The ${ENGINE_CHECK_COUNT}-check verification engine. Fetches the page HTML, extracts all CSS, parses :root custom properties, and evaluates ${ENGINE_CHECK_COUNT} checks (${ENGINE_SCORED_CHECK_COUNT} automated, ${ENGINE_MANUAL_CHECK_COUNT} browser-manual) with provenance back to contract tokens. Returns overall score, letter grade, and per-check breakdown. Browser-only checks (Core Web Vitals, viewport overflow, sound toggle) return MANUAL; run the full audit (/api/score/audit) to resolve them. Checks that do not apply to the site (no tokens, no buttons, no DESIGN.md) return SKIP (does not apply).`,
     args: 'url?: string (defaults to designesy.org), format?: designesy, canonical, review or google, scope?: contract or universal',
     source: '/api/score',
   },
@@ -150,7 +150,7 @@ const TOOLS = [
   {
     name: 'designesy_report',
     kind: 'Executable · MCP App',
-    desc: `Generate a unified design-intelligence report for a single URL, the synthesis capstone. Fires /score (${ENGINE_CHECK_COUNT}-check audit), /drift (12-check drift radar), and /readiness (10-check AI readiness) in parallel, then computes a weighted composite: score × 0.5 + drift × 0.3 + readiness × 0.2. One input, one output, one composite grade. Use this when you need a single holistic assessment instead of three separate scans, or when sharing a design-intelligence verdict. MCP App: hosts that support io.modelcontextprotocol/ui (Claude Desktop, Cursor v2.6+, VS Code, Goose) render an interactive dashboard inline: composite dial, sub-engine cards, tabbed check breakdown. Legacy clients get the JSON payload plus an appUrl link to the standalone dashboard. The full payload runs to about 75 to 100 KB of JSON; detail "summary" keeps the composite, each engine\'s score and grade, the totals and only the checks that did not PASS.`,
+    desc: `Generate a unified design-intelligence report for a single URL, the synthesis capstone. Fires /score (${ENGINE_CHECK_COUNT}-check audit), /drift (12-check drift radar), and /readiness (10-check AI readiness) in parallel, then computes a weighted composite: score × 0.5 + drift × 0.3 + readiness × 0.2. One input, one output, one composite grade. Use this when you need one combined assessment across all three engines, or when sharing a design-intelligence verdict. MCP App: hosts that support io.modelcontextprotocol/ui (Claude Desktop, Cursor v2.6+, VS Code, Goose) render an interactive dashboard inline: composite dial, sub-engine cards, tabbed check breakdown. Legacy clients get the JSON payload plus an appUrl link to the standalone dashboard. The full payload runs to about 75 to 100 KB of JSON; detail "summary" keeps the composite, each engine\'s score and grade, the totals and only the checks that did not PASS.`,
     args: 'url: string, detail?: "summary" | "full" (default "full")',
     source: '/api/report + /api/report/app',
   },

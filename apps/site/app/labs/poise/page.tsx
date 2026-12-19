@@ -46,7 +46,7 @@ const REVIEW_CHECKS = [
   'Does the response clarify contact, or decorate it?',
   'Is press feedback felt within a single short settle (~160ms)?',
   'Does the wordmark mark stay a heartbeat, never a glow or blob?',
-  'Does sound default off under reduced motion, and stay optional always?',
+  'Does sound stay muted by default (including under reduced motion), and optional always?',
   'Can every interactive control be used with keyboard and focus-visible?',
   'Would removing the motion still leave a complete, usable interface?',
   'Does every value cite a contract token or an open tension?',
@@ -202,7 +202,7 @@ export default function PoiseLabPage() {
 
             <DemoCell
               label="Sound preference"
-              note="Designesy owns preference; audio only applies it. Defaults off under reduced motion."
+              note="Designesy owns preference; audio only applies it. Muted by default until you turn it on."
             >
               <SoundSwitch readout />
             </DemoCell>

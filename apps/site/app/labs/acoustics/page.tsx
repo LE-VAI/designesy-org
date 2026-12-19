@@ -127,8 +127,8 @@ export default function AcousticsLabPage() {
           <div className="cue-pref">
             <SoundSwitch />
             <p className="cue-pref-note">
-              Preference stored under <code>designesy:sound</code>. Defaults off
-              under reduced motion.
+              Preference stored under <code>designesy:sound</code>. Muted by
+              default until you turn it on.
             </p>
           </div>
 

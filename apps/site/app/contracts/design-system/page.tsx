@@ -152,7 +152,7 @@ export default function DesignSystemContractPage() {
         data={creativeWorkJsonLd({
           name: `${c.name} contract`,
           description:
-            `A reference format for AI-readable design contracts — tokens, motion, components, ${ENGINE_CHECK_COUNT} verification checks, acoustic cues, takt, copywriting, and adopted Poise + Takt + Cadence + Acoustics rules. Richer than DESIGN.md.`,
+            `A reference format for AI-readable design contracts: tokens, motion, components, ${ENGINE_CHECK_COUNT} verification checks, acoustic cues, takt, copywriting, and adopted Poise + Takt + Cadence + Acoustics rules. Richer than DESIGN.md.`,
           url: c.public_url,
           version: c.version,
           related: [c.machine_url, 'https://www.designesy.org/open', 'https://www.designesy.org/score'],

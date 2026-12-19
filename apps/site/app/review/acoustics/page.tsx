@@ -54,7 +54,7 @@ const DIMENSIONS = [
     num: '04',
     title: 'Inclusion',
     observation:
-      'Sound is opt-in via a single toggle; preference stored in localStorage under designesy:sound. Reduced motion defaults sound off. No focus-event sounds, so screen reader users navigate without acoustic bombardment. Toggle is keyboard-accessible with aria-pressed. Silent fallback when Web Audio is blocked. Volume is fixed; mute is the only control.',
+      'Sound is opt-in via a single toggle and muted by default for every visitor; preference is stored in localStorage under designesy:sound. Reduced motion also keeps sound off until enabled. No focus-event sounds, so screen reader users navigate without acoustic bombardment. Toggle is keyboard-accessible with aria-pressed. Silent fallback when Web Audio is blocked. Volume is fixed; mute is the only control.',
     judgment:
       'Structural inclusion is strong. The accessibility section documents five protections: reduced-motion proxy, no focus sounds, keyboard toggle, silent fallback, and fixed gain. Every protection is a deliberate design decision.',
     action: 'Keep all five accessibility protections. Do not add volume sliders; mute is the contract.',
@@ -98,9 +98,9 @@ const DIMENSIONS = [
 ];
 
 const HOLDS = [
-  'Thesis is sharp: sound is a token rather than a decoration',
+  'Thesis is sharp: sound is a token, never unmapped decoration',
   'Live artifact (cue grid) demonstrates every token with the Sound switch',
-  'Ten tokens, ten roles, one documented engine; no unmapped sounds',
+  'Nineteen tokens, nineteen roles, one documented engine; no unmapped sounds',
   'Full lab anatomy shipped (thesis through verification)',
   'Public name is human and premium: Acoustics',
   'Nine mapping rules adopted into design system contract v0.3.0',
@@ -138,14 +138,14 @@ const CORRECTIONS = [
   },
   {
     title: 'Keep machine export and live cue grid aligned',
-    meta: 'acoustic-tokens.ts, /acoustic-tokens.json, and the cue grid on /labs/acoustics must show the same ten tokens',
+    meta: 'acoustic-tokens.ts, /acoustic-tokens.json, and the cue grid on /labs/acoustics must show the same nineteen tokens',
   },
 ];
 
 const VERIFICATION = [
   'Live route inspected: /labs/acoustics structure, cue grid, the Sound switch, status language',
   'Cuelume data-cuelume-* attributes confirmed on every interactive element in the cue grid',
-  'Sound defaults off under prefers-reduced-motion; the toggle still works when enabled',
+  'Sound is muted by default (including under prefers-reduced-motion); the toggle still works when enabled',
   'No focus-event sounds: keyboard navigation through the cue grid is silent',
   'Silent fallback when Web Audio is blocked (no errors, no visual change)',
   'Compared to design system contract v0.3.0 acoustic section: nine mapping rules match',
@@ -157,7 +157,7 @@ const VERIFICATION = [
 const REVIEWED = '2026-08-01';
 
 const SUMMARY =
-  'Acoustics is a considered lab. The cue grid confirms all ten tokens fire their named Cuelume sounds on hover (fine pointer) and press. Sound defaults off under reduced motion; the toggle remains functional. No focus-event sounds fire during keyboard navigation. Silent fallback handles blocked Web Audio without errors. Nine mapping rules are adopted into design system contract v0.3.0. Five accessibility protections are documented and verified. Eight anti-patterns are explicitly prohibited. Two tensions remain: this field check page did not exist until now (resolved by this page), and Cuelume engine coupling is a durability risk. Acoustic rules are adopted; remaining work is engine maintenance and synchronization.';
+  'Acoustics is a considered lab. The cue grid confirms all nineteen tokens fire their named Cuelume sounds on hover (fine pointer) and press. Sound is muted by default (including under reduced motion); the toggle remains functional. No focus-event sounds fire during keyboard navigation. Silent fallback handles blocked Web Audio without errors. Nine mapping rules are adopted into design system contract v0.3.0. Five accessibility protections are documented and verified. Eight anti-patterns are explicitly prohibited. Two tensions remain: this field check page did not exist until now (resolved by this page), and Cuelume engine coupling is a durability risk. Acoustic rules are adopted; remaining work is engine maintenance and synchronization.';
 
 const SOURCES = [
   {

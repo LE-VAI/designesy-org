@@ -27,11 +27,11 @@ const SCOPE = [
   },
   {
     title: 'Shared chrome',
-    meta: 'Wordmark, primary nav, sound toggle, footer wayfinding',
+    meta: 'Wordmark, primary nav, Find palette, Tune senses menu, Score a site CTA, footer wayfinding',
   },
   {
     title: 'Surface routes',
-    meta: 'Score, Leaderboard, Contract, Kits, Docs, home',
+    meta: 'Score, Contract, Kits, Docs, home',
   },
   {
     title: 'In-page row links',
@@ -61,12 +61,12 @@ const TAB_ORDER = [
   {
     step: '03',
     title: 'Primary nav',
-    meta: 'Score → Leaderboard → Contract → Kits → Docs',
+    meta: 'Score → Contract → Kits → Docs',
   },
   {
     step: '04',
-    title: 'Sound toggle',
-    meta: 'Button · aria-pressed · no audio on focus alone',
+    title: 'Topbar utilities and CTA',
+    meta: 'Find (Ctrl+K) → Tune senses (motion, sound aria-pressed, haptics, dark mode) → Score a site',
   },
   {
     step: '05',
@@ -81,7 +81,7 @@ const TAB_ORDER = [
   {
     step: '07',
     title: 'Footer wayfinding',
-    meta: 'Score, Leaderboard, Contract, Kits, Docs, mail',
+    meta: 'Flame-flip keys, Scored by Designesy badge, Surfaces and Machine docks, mail',
   },
 ];
 
@@ -185,9 +185,9 @@ const METHOD = [
   { step: 'Open any public route on https://www.designesy.org', uses: 'Any route' },
   { step: 'Press Tab once, then confirm Skip to content appears and is first', uses: 'Tab' },
   { step: 'Activate the skip link; focus should land at main content', uses: 'Enter' },
-  { step: 'Tab through wordmark, primary nav, sound toggle, then body controls', uses: 'Tab' },
+  { step: 'Tab through wordmark, primary nav, Find, Tune senses, then body controls', uses: 'Tab' },
   { step: 'Confirm focus-visible rings on each interactive control', uses: 'Every stop' },
-  { step: 'On sound toggle: Space/Enter flips aria-pressed; no audio on focus alone', uses: 'Space · Enter' },
+  { step: 'Open Tune senses: Space/Enter on Sound flips aria-pressed; no audio on focus alone', uses: 'Space · Enter' },
   { step: 'Enable prefers-reduced-motion and re-check that controls remain usable', uses: 'OS setting' },
   { step: 'For Lab One demo buttons, also run /review/poise/keyboard', uses: 'Lab One packet' },
 ];
