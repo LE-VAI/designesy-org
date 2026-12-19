@@ -200,7 +200,7 @@ export default function ReviewPage() {
                 Kit One output format on the interface-feel lab.
               </p>
               <p className="lab-card-desc">
-                Radii, press scale, outlines, hit areas, and stagger: five takt
+                Radii, press scale, outlines, hit areas, and stagger: eight takt
                 rules adopted into contract v0.1.2.
               </p>
               <span className="lab-card-arrow">Open field check →</span>

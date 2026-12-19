@@ -46,10 +46,10 @@ const DIMENSIONS = [
     num: '03',
     title: 'Context',
     observation:
-      'Self-contained single index.html, no framework, no CDN, no backend. Follows the Tile and Continuity deployment pattern exactly. Built and verified locally. Pending hosting on GitHub Pages.',
+      'Self-contained single index.html, no framework, no CDN, no backend. Follows the Tile and Continuity deployment pattern. Pending hosting at the July review; now live on GitHub Pages at le-vai.github.io/compile.',
     judgment:
-      'Context is ready. The deployment pattern is proven. The only blocker is hosting; no technical barrier remains.',
-    action: 'Host it as a static page with its share image.',
+      'Context is ready. The zero-dependency static deployment pattern holds up across desktop and mobile.',
+    action: 'Keep the static page and its share image live.',
   },
   {
     num: '04',
@@ -76,7 +76,7 @@ const DIMENSIONS = [
       'A full brief documents intent, thesis, feel, what it does, the seven-domain engine and the substitute test. A status log tracks every build item (all built) and what remained at review (share image, hosting).',
     judgment:
       'Durable as a built artifact. The documentation is the most complete of any tool in the set.',
-    action: 'Host it with its share image. The tool is built; the packaging is what remains.',
+    action: 'Keep the hosted static page, brief, and share image aligned.',
   },
   {
     num: '07',
@@ -119,8 +119,8 @@ const TENSIONS = [
 
 const CORRECTIONS = [
   {
-    title: 'Host as a static page',
-    meta: 'Deploy the single index.html with its share image',
+    title: 'Host as a static page · APPLIED',
+    meta: 'Deployed the single index.html with its share image at le-vai.github.io/compile',
   },
   {
     title: 'Update compilation engine to ' + CONTRACT_VERSION,

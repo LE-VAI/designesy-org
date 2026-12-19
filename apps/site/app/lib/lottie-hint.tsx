@@ -24,7 +24,7 @@
     <LottieHint type="loading" size={32} />
 
   For contextual tip bubbles:
-    <LottieTip text="Try scoring your site — it takes 3 seconds" />
+    <LottieTip text="Try scoring your site: it takes 3 seconds" />
 */
 
 import { useEffect, useRef, useState } from 'react';

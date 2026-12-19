@@ -265,7 +265,7 @@ function roleList(body) {
         .filter(Boolean);
       if (!parts.length) return null;
       const abs = href.startsWith('http') ? href : 'https://www.designesy.org' + href;
-      return '- [' + parts.join(' \u2014 ') + '](' + abs + ')';
+      return '- [' + parts.join(': ') + '](' + abs + ')';
     })
     .filter(Boolean);
 }
@@ -436,7 +436,7 @@ function main() {
     const header =
       '<!-- Generated from /' + routePath + ' at build time. Do not edit by hand. -->\n' +
       '<!-- Source of truth: the rendered page. A hand edit here is overwritten on the next build. -->\n\n' +
-      '# Designesy \u2014 /' + routePath + '\n\n' +
+      '# Designesy · /' + routePath + '\n\n' +
       'Canonical page: https://www.designesy.org/' + routePath + '\n\n---\n\n';
     const body = header + md + '\n';
     const outFile = path.join(OUT_DIR, route + '.md');

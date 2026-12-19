@@ -303,7 +303,7 @@ function EngineTile({
 }) {
   const ok = result?.ok && typeof result.score === 'number';
   const score = ok ? result.score! : 0;
-  const grade = ok ? result.grade || 'F' : '—';
+  const grade = ok ? result.grade || 'F' : '–';
   const warn = result?.warn || 0;
   const fail = result?.fail || 0;
   // What needs attention, as the category lines say it; "All passed" if nothing.
@@ -667,7 +667,7 @@ export function VerifyForm({
     if (activeChecks.length > 0) {
       lines.push(``, `## ${activeEngine} checks`);
       for (const c of activeChecks) {
-        lines.push(`[${c.status}] ${c.id}: ${c.item} — ${c.detail}`);
+        lines.push(`[${c.status}] ${c.id}: ${c.item}: ${c.detail}`);
       }
     }
     navigator.clipboard.writeText(lines.join('\n'));
@@ -1040,7 +1040,7 @@ export function VerifyForm({
                     title="Copy the shareable link"
                   >
                     <BrandIcon name="share" size={14} />
-                    {linkCopied ? 'Link copied!' : 'Copy link'}
+                    {linkCopied ? 'Link copied' : 'Copy link'}
                   </button>
                   {shareUrl && (
                     <a

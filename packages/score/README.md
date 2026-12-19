@@ -58,7 +58,7 @@ console.log(result.checks);  // [{ id: 'v01', status: 'PASS', detail: '...' }, .
 
 | Category | Checks | Weight |
 |---|---|---|
-| cadence | v14, v15, v16, v17, v18, v19, v20, v26, v28, x01, x02, x03 | 18 |
+| cadence | v14, v15, v16, v17, v18, v19, v20, v26, v28, v46, x01, x02, x03 | 18 |
 | accessibility | v06, v22, v24, v25, v27, v35, v44 | 15 |
 | semantic | v42, v43 | 12 |
 | motion | v05, v11, v12, v23, v45 | 10 |
@@ -80,8 +80,8 @@ Plus 12 anti-slop deductions (S1 to S12) and 7 originality lifts (O1 to O7).
 - Weighted per-category scoring (PASS = 1.0, WARN = 0.5, FAIL = 0, SKIP/MANUAL excluded)
 - Anti-slop deductions (up to -20pts for generic AI patterns)
 - Originality lifts (up to +8pts for bespoke craft signals)
-- Accessibility floor (score capped at C/70 when any a11y FAIL exists)
-- Hard-fail ceilings (critical issues cap the score further)
+- Accessibility floor (score capped at C / 70 when the accessibility category score is under 60%)
+- No A with any FAIL (any failed check caps the final score at 89.9, Grade B; critical hard-fail ceilings cap further)
 
 ## Scope system
 
