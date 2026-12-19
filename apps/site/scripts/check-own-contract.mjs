@@ -244,7 +244,7 @@ await check('DM-1 full: accepted, every color form, both line-height forms, feat
   assert.ok(!c.spacing.some((t) => t.path === 'spacing.ratio'), 'unitless spacing is skipped, not scored');
   assert.equal(byPath(c.radii, 'components.card.rounded').nested, true);
   assert.equal(c.linter.package, '@google/design.md');
-  assert.equal(c.linter.version, '0.4.0');
+  assert.equal(c.linter.version, '0.5.0');
   assert.ok(c.problems.every((p) => p.severity === 'warning'));
   golden('DM-1', c);
 });
@@ -360,7 +360,7 @@ await check('DM-10 invalid color and unit (probe P6): VALUE_INVALID per path, th
 await check('a rejected DESIGN.md cites the linter totals as reported and marks the problems that absorbed its findings', async () => {
   const r = await readFix('DM-10.md');
   const own = lint(fixture('DM-10.md')).summary;
-  assert.deepEqual(r.linter, { package: '@google/design.md', version: '0.4.0', errors: own.errors, warnings: own.warnings, infos: own.infos });
+  assert.deepEqual(r.linter, { package: '@google/design.md', version: '0.5.0', errors: own.errors, warnings: own.warnings, infos: own.infos });
   assert.ok(own.errors >= 2, `the linter reports ${own.errors} errors for DM-10`);
   assert.deepEqual(only(r, 'VALUE_INVALID').map((p) => p.linterFinding), [true, true]);
   const prose = await readFix('DM-3e.md');
@@ -1544,7 +1544,7 @@ await check('a contract run answers 200 with the documented shape, no-store, ver
   const dsc = h.load('app/lib/design-system-contract.ts');
   assert.equal(b.contractVersion, dsc.CONTRACT_VERSION);
   assert.equal(b.engineVersion, defs.ENGINE_VERSION);
-  assert.equal(b.engineVersion, '1.5.4');
+  assert.equal(b.engineVersion, '1.5.5');
   assert.equal(b.score, b.fidelity.score);
   assert.equal(b.grade, b.fidelity.grade);
   for (const k of ['score', 'grade', 'scored', 'total', 'pass', 'warn', 'fail', 'skip', 'manual', 'categoryScores', 'ceilingApplied', 'ceilingReason', 'uncappedScore', 'nullReason']) {
@@ -1564,8 +1564,8 @@ await check('a contract run answers 200 with the documented shape, no-store, ver
   const rc = h.load('app/lib/receipt.ts');
   assert.equal(b.receipt.digest, rc.verdictDigest(b.checks));
   assert.equal(b.receipt.scope, 'own-contract');
-  assert.equal(b.receipt.engine_version, '1.5.4');
-  assert.deepEqual(b.receipt.own_contract, { digest: b.ownContract.digest, format: 'design.md', source: 'inline', linter: '@google/design.md@0.4.0' });
+  assert.equal(b.receipt.engine_version, '1.5.5');
+  assert.deepEqual(b.receipt.own_contract, { digest: b.ownContract.digest, format: 'design.md', source: 'inline', linter: '@google/design.md@0.5.0' });
   assert.match(b.receipt.verify.instructions, /Compare own_contract\.digest first/);
 });
 await check('a contract that cannot be scored answers 422 contract_not_scoreable with its problems', async () => {

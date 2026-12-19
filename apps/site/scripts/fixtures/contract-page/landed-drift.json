@@ -6,7 +6,7 @@
   "mode": "own-contract",
   "scope": "own-contract",
   "contractVersion": "v0.4.10",
-  "engineVersion": "1.5.4",
+  "engineVersion": "1.5.5",
   "score": 70,
   "grade": "C",
   "fidelity": {
@@ -256,7 +256,7 @@
    "omitted": [],
    "linter": {
     "package": "@google/design.md",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "errors": 0,
     "warnings": 35,
     "infos": 1
@@ -1633,9 +1633,9 @@
   "tokensExtracted": 227,
   "receipt": {
    "subject": "https://designesy.org/",
-   "retrieved_at": "2026-12-14T20:03:28.024Z",
+   "retrieved_at": "2026-12-19T17:19:30.214Z",
    "contract_version": "v0.4.10",
-   "engine_version": "1.5.4",
+   "engine_version": "1.5.5",
    "scope": "own-contract",
    "digest": "abe9546b7e0c92b6165514da1efb8cc05a699f7f5437721267356a06777a0ea5",
    "verify": {
@@ -1647,7 +1647,7 @@
     "digest": "a42d130ba8bb3e1baee88b94ce8565343b426b2022625345f4dd284e0cd99e4d",
     "format": "design.md",
     "source": "inline",
-    "linter": "@google/design.md@0.4.0"
+    "linter": "@google/design.md@0.5.0"
    }
   }
  }

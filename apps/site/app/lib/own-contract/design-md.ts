@@ -35,7 +35,7 @@ export interface LintReportLike {
   };
 }
 
-export const LINTER_VERSION = '0.4.0';
+export const LINTER_VERSION = '0.5.0';
 
 const PRIMARY_ACTION = new Set(['button-primary', 'button', 'primary-button', 'cta']);
 const INTERACTIVE_WORDS = ['button', 'btn', 'input', 'field', 'select', 'chip', 'tab', 'link', 'toggle', 'checkbox', 'radio', 'switch'];

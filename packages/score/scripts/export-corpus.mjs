@@ -86,6 +86,8 @@ const OUT = join(HERE, '..', 'corpus.json');
  * 1.5.4 (2026-10-24) changes the fetch layer (the href base, content decoding
  * and href-first links), pinned in test/engine-1-5-4.test.mjs; the corpus is
  * scored from parts and never fetches, so no verdict, detail or score moves.
+ * Engine 1.5.5 (2026-12-19) changes REMEDIATION prose (v36, v37, v40) and
+ * own-contract LINTER_VERSION (0.5.0) only; no verdict, detail or score moves.
  */
 const CORPUS_VERSION = '1.4.0';
 
@@ -95,7 +97,7 @@ const CORPUS_VERSION = '1.4.0';
  * against the fixtures' observed behavior. Kept explicit rather than omitted:
  * an unpinned version would make the artifact unattributable.
  */
-const ENGINE_VERSION = '1.5.4';
+const ENGINE_VERSION = '1.5.5';
 
 async function build() {
   const rows = await runCorpus();

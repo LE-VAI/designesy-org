@@ -6,7 +6,7 @@
   "mode": "own-contract",
   "scope": "own-contract",
   "contractVersion": "v0.4.10",
-  "engineVersion": "1.5.4",
+  "engineVersion": "1.5.5",
   "score": null,
   "grade": null,
   "fidelity": {
@@ -70,7 +70,7 @@
    "omitted": [],
    "linter": {
     "package": "@google/design.md",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "errors": 0,
     "warnings": 0,
     "infos": 1
@@ -99,9 +99,9 @@
   "tokensExtracted": 0,
   "receipt": {
    "subject": "https://unreachable.invalid/",
-   "retrieved_at": "2026-12-14T20:03:28.475Z",
+   "retrieved_at": "2026-12-19T17:19:32.073Z",
    "contract_version": "v0.4.10",
-   "engine_version": "1.5.4",
+   "engine_version": "1.5.5",
    "scope": "own-contract",
    "digest": null,
    "digest_absent_reason": "the target could not be read, so no checks ran and there is no verdict set to attest to",
@@ -114,7 +114,7 @@
     "digest": "44e7118d545f4d764d3de6784b999d825a8ae9f5dc10aac3c6b39ac9c337aa78",
     "format": "design.md",
     "source": "inline",
-    "linter": "@google/design.md@0.4.0"
+    "linter": "@google/design.md@0.5.0"
    }
   }
  }
