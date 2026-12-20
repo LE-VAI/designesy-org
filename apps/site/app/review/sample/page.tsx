@@ -223,7 +223,7 @@ export default function SampleReviewPage() {
                 loading="lazy"
               />
               <figcaption>
-                marionschools.net · 1440x900 capture. On-load Alerts modal opens with ReactModal__Body--open and aria-hidden="true" on body.
+                marionschools.net · 1440x900 capture. On-load Alerts modal opens with ReactModal__Body--open and <code>{'aria-hidden="true"'}</code> on body.
               </figcaption>
             </figure>
           </div>
