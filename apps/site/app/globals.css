@@ -11841,6 +11841,22 @@ html[data-motion="paused"] .pricing-card::after {
 
 /* --- Report floor note --- */
 
+.report-page-hero {
+  padding-block: var(--space-40) var(--space-24);
+}
+
+.site-shell .report-page-hero::before {
+  display: none;
+}
+
+.report-page-body {
+  padding-top: var(--space-24);
+}
+
+.site-shell .report-page-body::before {
+  margin-bottom: var(--space-24);
+}
+
 .report-hero-floor {
   font-size: var(--text-label);
   color: var(--warn-ink);

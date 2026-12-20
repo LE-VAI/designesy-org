@@ -60,7 +60,7 @@ export default async function ScoreReportPage({
     <>
       <Topbar scrolled />
       <main id="main-content" data-pagefind-body className="site-shell">
-        <section className="section">
+        <section className="section report-page-hero">
           <p className="eyebrow">Verification Report</p>
           <h1
             className=" doctrine-heading"
@@ -74,7 +74,7 @@ export default async function ScoreReportPage({
             contract rule it verifies.
           </p>
         </section>
-        <section className="section">
+        <section className="section report-page-body">
           <ScoreReport initialUrl={initialUrl} />
         </section>
       </main>
