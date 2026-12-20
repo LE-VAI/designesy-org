@@ -120,6 +120,7 @@ const ROUTES = [
   'review/keyboard',
   'review/poise',
   'review/poise/keyboard',
+  'review/sample',
   'review/takt',
   'score/bolt',
   'score/lovable',

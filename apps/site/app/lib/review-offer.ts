@@ -31,7 +31,7 @@ export const REVIEW_CHECKOUT_URL = 'https://buy.stripe.com/bJeeVf6Lh2q28ypc1Mdby
  * A published sample Review. While this is null the "See a sample Review"
  * slot on the offer page does not render at all, so it cannot link nowhere.
  */
-export const REVIEW_SAMPLE_URL: string | null = null;
+export const REVIEW_SAMPLE_URL: string | null = '/review/sample';
 
 /** The offer page. It lives under /pricing because /review is the method. */
 export const REVIEW_OFFER_PATH = '/pricing/review';
