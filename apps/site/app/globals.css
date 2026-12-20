@@ -4019,10 +4019,10 @@ html[data-motion="paused"] :is(.definition, .principle, .text-cell, .lab-card, .
   background:
     radial-gradient(
       ellipse 70% 85% at 50% 100%,
-      rgb(1 40 76 / 0.09) 0%,
-      rgb(1 40 76 / 0.052) 28%,
-      rgb(1 40 76 / 0.02) 56%,
-      rgb(1 40 76 / 0.006) 78%,
+      rgb(1 40 76 / 0.065) 0%,
+      rgb(1 40 76 / 0.038) 28%,
+      rgb(1 40 76 / 0.015) 56%,
+      rgb(1 40 76 / 0.004) 78%,
       transparent 100%
     ) bottom / 100% 100% no-repeat,
     var(--mat-instrument) var(--surface-raised);
