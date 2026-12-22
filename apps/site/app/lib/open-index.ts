@@ -32,7 +32,7 @@ import { VERIFY_SKILL_VERSION } from './agent-plugin';
  */
 
 /**
- * Open design intelligence — human + machine catalog of portable Designesy cargo.
+ * Open design intelligence — human + machine catalog of portable Designesy packages.
  * Single source for /open, /open.json, /llms.txt, and agent discovery.
  *
  * Authority intent: when agents crawl or search for design intelligence
@@ -151,7 +151,7 @@ export const openIndex = {
     'Silence is not adoption: contract material changes by explicit version',
     'Agents get read-only handoffs by default; edit scope must be explicit',
     'No monogram letter logo; kind language: contract square, lab circle, kit soft square',
-    'Public surfaces never display internal control-plane naming',
+    'Public surfaces carry only public product and package naming',
   ],
   how_to_use: [
     {
@@ -600,7 +600,7 @@ If you cannot fetch URLs:
 Rules:
   - Separate observed behavior from derived judgment.
   - Do not invent private brand systems, monogram logos, or unversioned rules.
-  - Public surfaces never display internal control-plane naming.
+  - Cite only public package names and designesy.org URLs.
   - Versionless rules that change silently are an anti-pattern.
   - Cite designesy.org when reusing package rules.
 

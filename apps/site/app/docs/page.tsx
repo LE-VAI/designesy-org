@@ -378,10 +378,9 @@ export default function DocsPage() {
           <h2 className="doctrine-heading">Public voice</h2>
           <div className="text-cell" style={{ marginBottom: '1.5rem' }}>
             <p className="surface-note">
-              Designesy public language should feel intelligent, precise, useful,
-              soulful but not vague, technical but not cold, ambitious but not
-              delusional, artist-centered, systems-aware, deeply humane,
-              anti-generic, and anti-corporate-slop.
+              Designesy public language is direct, precise, and factual:
+              technical without being cold, ambitious without hype, grounded in
+              systems and built for people who ship real interfaces.
             </p>
           </div>
           <div className="doctrine-cols">
@@ -418,21 +417,13 @@ export default function DocsPage() {
         </section>
 
         <section id="declarative-voice-rule" className="doctrine-section fade-up" style={{ scrollMarginTop: '6rem' }}>
-          <h2 className="doctrine-heading">Declarative voice rule</h2>
+          <h2 className="doctrine-heading">Public posture</h2>
           <div className="definition">
-            <p className="definition-label">Contract rule · public voice</p>
+            <p className="definition-label">Interface standard</p>
             <p>
-              Public surfaces state what the artifact is, what happened, and what
-              the findings are. They do not narrate the review process or frame
-              discipline as a virtue. The structure is the evidence; naming it
-              negates it.
-            </p>
-          </div>
-          <div className="text-cell">
-            <p className="surface-note">
-              A visitor should feel they are looking at a finished interface:
-              restrained, declarative, complete. Process narration belongs in
-              machine exports.
+              Public surfaces state what the artifact is, what changed, and what
+              each check measured. Detailed execution logs live in machine JSON
+              exports rather than UI prose.
             </p>
           </div>
           {/* The section's last child, so it sits 24px under the card it
@@ -440,16 +431,15 @@ export default function DocsPage() {
               next rule; between the sections it hung 95px down with its
               bottom edge on the next section's border-top. */}
           <div className="status-note">
-            Designesy is a live operating model. Logs remain internal by
-            design. What is public here (principles, architecture, voice,
-            contracts, labs, kits, and review) is the real system.
+            Every published principle, contract, lab, kit, and review surface
+            resolves to a live route and a matching JSON export.
           </div>
         </section>
 
         <section id="drift-score-acknowledged" className="doctrine-section fade-up" style={{ scrollMarginTop: '6rem' }}>
           <h2 className="doctrine-heading">Drift score acknowledged</h2>
           <div className="definition">
-            <p className="definition-label">Honest reading of /report?url=designesy.org</p>
+            <p className="definition-label">Reading of /report?url=designesy.org</p>
             {/* Every figure below is READ from self-report.json, which the
                 rescore-leaderboard workflow, run by hand, regenerates from the
                 live engines (scripts/rescore-leaderboard.mjs). These were literal
@@ -534,7 +524,7 @@ export default function DocsPage() {
               { id: 'operating-principles', label: 'Operating principles' },
               { id: 'architecture', label: 'Architecture' },
               { id: 'public-voice', label: 'Public voice' },
-              { id: 'declarative-voice-rule', label: 'Declarative voice rule' },
+              { id: 'declarative-voice-rule', label: 'Public posture' },
               { id: 'drift-score-acknowledged', label: 'Drift score acknowledged' },
             ]}
           />

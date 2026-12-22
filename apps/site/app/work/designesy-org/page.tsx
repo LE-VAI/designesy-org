@@ -14,7 +14,7 @@ import { CaseTitle, ScoreDelta, SourceList, StateMove, type Source } from '../ca
 export const metadata: Metadata = pageMeta({
   title: 'designesy.org: D to A case study',
   description:
-    'The publisher scored itself, got a D, fixed the gaps, and published the grade. Real before/after scores from the live /api/score endpoint: D 67.4 → A 96.3 in one session.',
+    'The publisher scored itself, got a D, fixed the gaps, and published the grade. Before and after scores from /api/score: D 67.4 to A 96.3.',
   path: '/work/designesy-org',
   type: 'article',
   ogTitle: 'designesy.org · D to A · Designesy',
@@ -42,7 +42,7 @@ const DELTA = [
 ];
 
 const SUMMARY =
-  'designesy.org was scored by its own engine and got a D. The failures were concentrated in four areas: token discipline (raw hex, magic numbers), keyboard affordance (no focus-visible rings), reduced-motion handling (a kill switch rather than tiered), and Cadence typography (no text-wrap, no tabular-nums, no font-synthesis guards). One session resolved all 9 failures and 2 warnings. The score moved from D 67.4 to A 96.3, a 28.9-point gain in a single working session.';
+  'designesy.org was scored by its own engine and received a D. Failures clustered in four areas: token discipline (raw hex values, unscaled spacing), keyboard affordance (missing focus-visible rings), reduced-motion handling (a global disable instead of tiered motion), and Cadence typography (missing text-wrap, tabular-nums, and font-synthesis guards). Resolving all 9 failures and 2 warnings moved the score from D 67.4 to A 96.3 (+28.9 points).';
 
 const SOURCES: Source[] = [
   {
@@ -69,10 +69,10 @@ const SOURCES: Source[] = [
 
 const LESSONS = [
   'A score counts once it is public: running the engine against the publisher is the only honest test',
-  '9 failures in one session is recoverable; the contract is reachable from a low baseline',
-  'The biggest single jump came from token discipline: replacing raw hex and magic numbers moved 4 checks at once',
-  'A SKIP is not a pass waiting to happen: the 3 browser-only checks stayed SKIP through the whole session, because no amount of static work can run a browser check',
-  'The 3 SKIPs are honest: v02/v04 need a browser, v21 needs PSI or CDP; each is shown as unrun',
+  '9 failures is recoverable; the contract is reachable from a low baseline',
+  'The largest single jump came from token discipline: replacing raw hex values and unscaled spacing moved 4 checks at once',
+  'A SKIP is not a pass: the 3 browser-only checks remained SKIP because static HTML/CSS analysis cannot run a browser check',
+  'v02 and v04 require a browser, and v21 requires PSI or CDP; each is reported as unrun',
 ];
 
 export default function DesignesyOrgCaseStudy() {
@@ -133,7 +133,7 @@ export default function DesignesyOrgCaseStudy() {
                 </div>
                 <div>
                   <dt>Gain</dt>
-                  <dd>+{(AFTER_SCORE - BEFORE_SCORE).toFixed(1)} in one session</dd>
+                  <dd>+{(AFTER_SCORE - BEFORE_SCORE).toFixed(1)} points</dd>
                 </div>
                 <div>
                   <dt>Scored</dt>
@@ -161,10 +161,10 @@ export default function DesignesyOrgCaseStudy() {
                 <span className="sr-only">
                   Grade D, {BEFORE_SCORE}, to grade A, {AFTER_SCORE}:{' '}
                 </span>
-                <b>+{(AFTER_SCORE - BEFORE_SCORE).toFixed(1)}</b> points in one session.{' '}
+                <b>+{(AFTER_SCORE - BEFORE_SCORE).toFixed(1)}</b> points.{' '}
                 +{AFTER_COUNTS.pass - BEFORE_COUNTS.pass} pass, -{BEFORE_COUNTS.fail - AFTER_COUNTS.fail} fail,
-                -{BEFORE_COUNTS.warn - AFTER_COUNTS.warn} warn; the {AFTER_COUNTS.skip} skips are
-                unchanged (browser-only checks, honestly labeled).
+                -{BEFORE_COUNTS.warn - AFTER_COUNTS.warn} warn; the {AFTER_COUNTS.skip} browser-only checks remain
+                SKIP (unrun).
               </>
             }
           />
@@ -216,14 +216,14 @@ export default function DesignesyOrgCaseStudy() {
         <section className="doctrine-section fade-up" id="remaining">
           <h2 className="doctrine-heading">What is still open</h2>
           <div className="definition">
-            <p className="definition-label">Honest skips</p>
+            <p className="definition-label">Unrun checks</p>
             <p>
               Three checks remain SKIP: v02 (responsive overflow at 4
               viewports), v04 (sound toggle aria-pressed flip), and v21
-              (Core Web Vitals). All three need a browser path. The audit
-              endpoint at /api/score/audit returns honest SKIPs with
-              diagnostic strings until ENABLE_BROWSER_AUDIT=1 and PSI_API_KEY
-              are set on the deployment. Each one is labeled as unrun.
+              (Core Web Vitals). All three require a browser path. The audit
+              endpoint at /api/score/audit returns SKIP with diagnostic strings
+              until ENABLE_BROWSER_AUDIT=1 and PSI_API_KEY are configured on the
+              deployment.
             </p>
           </div>
         </section>
@@ -234,9 +234,9 @@ export default function DesignesyOrgCaseStudy() {
         </section>
 
         <div className="status-note">
-          Case study · designesy.org · D to A. Real before/after scores from
-          /api/score, captured 2026-07-25. Three honest SKIPs remain:
-          browser-only checks, unrun on the current deployment.
+          Case study · designesy.org · D to A. Before and after scores from
+          /api/score, captured 2026-07-25. Three browser-only checks remain
+          SKIP (unrun on the current deployment).
         </div>
       </main>
 
