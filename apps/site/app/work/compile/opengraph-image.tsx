@@ -8,7 +8,7 @@ export default function OpenGraphImage() {
   return renderOgCard({
     eyebrow: 'Work',
     title: 'Compile',
-    lede: 'A principle compiled into tokens, a test, and a checklist. Built, verified, pending hosting.',
+    lede: 'A principle compiled into tokens, a test, and a checklist. Live at le-vai.github.io/compile.',
     path: 'designesy.org/work/compile',
     kind: 'review',
     badge: 'case study',

@@ -164,7 +164,7 @@ const DONTS = [
   { title: 'Recolour the dot', body: 'The dot is Azure, or the flame for something live. Never another colour.' },
   { title: 'Crop the dot', body: 'Any crop or frame includes the whole dot. It reaches past the body on the right.' },
   { title: 'Re-type the name', body: 'The logotype is drawn artwork. Never set “designesy.” in a font.' },
-  { title: 'Use the flame for static things', body: 'A filled Orange means happening now: a score running, a live monitor. A warning takes it only as a ring.' },
+  { title: 'Static flame fills', body: 'A filled flame means happening now: a score running, a live monitor. A warning takes it only as a ring.' },
   { title: 'Stretch, rotate or outline', body: 'Scale the lockup proportionally. No effects, shadows or gradients.' },
   { title: 'Put it on noise', body: 'Place the mark on ink, white, or a calm surface with clear space.' },
 ];
@@ -465,7 +465,7 @@ export default function BrandPage() {
         </section>
 
         <section className="brand-section" aria-labelledby="brand-donts">
-          <h2 id="brand-donts">Please don&apos;t</h2>
+          <h2 id="brand-donts">Misuse</h2>
           <ul className="brand-donts" role="list">
             {DONTS.map((d) => (
               <li className="brand-dont" key={d.title}>

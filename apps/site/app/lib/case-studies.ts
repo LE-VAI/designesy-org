@@ -96,7 +96,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     badge: 'A · 96.3',
     artifact: 'designesy.org',
     date: '2026-07-25',
-    metrics: 'D 67.4 → A 96.3 · +28.9 in one session',
+    metrics: 'D 67.4 → A 96.3 · +28.9 points',
     summary:
       'Designesy scored its own public surface and got a D. The same engine that grades every other site graded the publisher. The gaps were real: missing focus-visible, no reduced-motion tiering, raw hex values, magic numbers in spacing. The fixes were real too, and the score is now A, verified on the same terms as everyone else.',
     beforeScore: 67.4,

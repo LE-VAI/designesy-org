@@ -109,7 +109,7 @@ export const graph = {
         'designesy.org (live, ' + CONTRACT_VERSION + ', ' + openIndex.packages.length +
           ' packages, ' + openIndex.machine_exports.length + ' machine exports)',
         'Tile: interactive series composer (617 views on X)',
-        'Compile: principle compiler (built, pending hosting)',
+        'Compile: principle compiler (live at le-vai.github.io/compile)',
         'Continuity: founder narrative (shipped, underperformed, failure documented)',
       ],
     },
