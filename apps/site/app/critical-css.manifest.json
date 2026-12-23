@@ -435,6 +435,7 @@
   "@supports not (((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))) or (-webkit-backdrop-filter:blur(1px)))|.nav-scrim",
   "@supports not (((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))) or (-webkit-backdrop-filter:blur(1px)))|.topbar .topbar-inner:before",
   "@supports not (((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))) or (-webkit-backdrop-filter:blur(1px)))|.topbar .topbar-right:after,.topbar .topbar-right:before",
+  "@supports not (animation-timeline:scroll())|.scroll-progress-fill",
   "|#score,h2[id],h3[id],section[id]",
   "|*,:after,:before",
   "|.agent-action",

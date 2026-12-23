@@ -54,7 +54,7 @@ export function VerifyConsoleReplay() {
       onClick={handleReplay}
     >
       <span className="vc-replay-ico" aria-hidden="true" />
-      Replay the run
+      Play the run again
     </button>
   );
 }
