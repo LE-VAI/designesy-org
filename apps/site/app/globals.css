@@ -1096,7 +1096,6 @@ p {
   transform: scaleX(0);
   background: var(--signal);
   opacity: 0.85;
-  will-change: transform;
 }
 
 .topbar-right {
@@ -14756,6 +14755,16 @@ html[data-motion="paused"] .topbar .topbar-right::before {
   opacity: 0.9;
 }
 
+/* Compositing hint only where a transform animation actually runs: the JS
+   fallback path below. Scroll-driven animations ride the document timeline
+   and gain nothing from the hint; clearing it explicitly there read as a
+   bare will-change declaration with a non-animatable value (check v12). */
+@supports not (animation-timeline: scroll()) {
+  .scroll-progress-fill {
+    will-change: transform;
+  }
+}
+
 @supports (animation-timeline: scroll()) {
   @keyframes topbar-progress {
     from { transform: scaleX(0); }
@@ -14764,7 +14773,6 @@ html[data-motion="paused"] .topbar .topbar-right::before {
   .topbar .scroll-progress-fill {
     animation: topbar-progress linear both;
     animation-timeline: scroll(root block);
-    will-change: auto;
   }
   /* Deterministic scroll-position reading indicator stays active even when
      decorative motion is paused (never auto-plays; moves 1:1 with user scroll). */

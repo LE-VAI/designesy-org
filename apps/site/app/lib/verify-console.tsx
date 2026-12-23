@@ -23,8 +23,8 @@ import { VerifyConsoleReplay } from './verify-console-replay';
  * enters from scale(0.94) on --ease-out with zero overshoot; the verdict and
  * the headline proof underline land together on one beat and stay permanently
  * lit (zero dissolve, zero withdrawal). Only transform and opacity animate, so
- * the browser runs all of it on the compositor. Pressing "Replay the run" in
- * the caption restarts the console and the headline underline on one frame.
+ * the browser runs all of it on the compositor. Pressing "Play the run again"
+ * in the caption restarts the console and the headline underline on one frame.
  *
  * AT REST (REDUCED MOTION AND PAUSE)
  * Every element's static style is its landed state: cells lit, verdict shown,
