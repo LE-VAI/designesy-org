@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**Engine 1.5.6** (the site and the package sources; `@designesy/score` stays
+0.9.4 and `designesy-mcp` stays 1.13.11 until the next package publish).
+Adds `'replay'` to the `v38` recognised button commands, so a label that
+leads with "Replay" ("Replay the animation", "Replay video") reads as the
+imperative it is instead of warning; the suffix heuristic in `isVerbLike`
+misses it because `-play` matches none of its suffixes. Pages whose buttons
+lead with "Replay" move from WARN to PASS; no other check, rule, weight,
+ceiling or verdict changed; corpus, golden and contract-page fixtures are
+re-recorded offline.
+
 **Engine 1.5.5** (the site and the package sources; `@designesy/score` stays
 0.9.4 and `designesy-mcp` stays 1.13.11 until the next package publish).
 Updates `REMEDIATION` prose on three checks (`v36` drops an unbacked

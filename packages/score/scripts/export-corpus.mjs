@@ -88,6 +88,9 @@ const OUT = join(HERE, '..', 'corpus.json');
  * scored from parts and never fetches, so no verdict, detail or score moves.
  * Engine 1.5.5 (2026-12-19) changes REMEDIATION prose (v36, v37, v40) and
  * own-contract LINTER_VERSION (0.5.0) only; no verdict, detail or score moves.
+ * Engine 1.5.6 (2026-12-22) adds 'replay' to the v38 button-label lexicon;
+ * no corpus fixture's label leads with it, so no verdict, detail or score
+ * moves.
  */
 const CORPUS_VERSION = '1.4.0';
 
@@ -97,7 +100,7 @@ const CORPUS_VERSION = '1.4.0';
  * against the fixtures' observed behavior. Kept explicit rather than omitted:
  * an unpinned version would make the artifact unattributable.
  */
-const ENGINE_VERSION = '1.5.5';
+const ENGINE_VERSION = '1.5.6';
 
 async function build() {
   const rows = await runCorpus();

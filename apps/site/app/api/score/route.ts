@@ -5888,6 +5888,11 @@ const RECOGNIZED_BUTTON_COMMANDS = new Set([
   // Left out on purpose: switch and watch, which are common nouns ("Switch",
   // a toggle's name; "Watch", a product) as well as verbs.
   'flip', 'learn', 'sign', 'join', 'expand', 'select', 'read',
+  // Engine 1.5.6. replay: "Replay the animation", "Replay video". re- +
+  // play is an imperative verb at the head of a button label; isVerbLike
+  // misses it (-play matches none of its suffixes), and the noun reading
+  // ("a replay") does not lead a button label.
+  'replay',
 ]);
 
 function isVerbLike(word: string): boolean {

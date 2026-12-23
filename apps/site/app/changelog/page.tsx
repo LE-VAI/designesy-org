@@ -959,6 +959,20 @@ const CHANGELOG: ChangelogEntry[] = [
       'Remediation guidance and own-contract receipts now state the exact @google/design.md version the runtime executes and cite live routes.',
     source: 'engine 1.5.5 entry in CHANGELOG.md; @google/design.md 0.5.0',
   },
+  // ── v0.4.10 (engine 1.5.6): v38 recognises Replay as a button command ──
+  {
+    version: 'v0.4.10 · engine 1.5.6',
+    date: '2026-12-22',
+    dimension: 'verification',
+    change: 'modified',
+    title: 'Engine 1.5.6: v38 recognises Replay as a button command',
+    description:
+      'Adds replay to the recognised button commands v38 accepts at the head of a button label, so "Replay the animation" and "Replay video" read as the imperatives they are instead of warning. The suffix heuristic in isVerbLike still governs every label outside the set, and the set still leaves out switch and watch, which lead labels as nouns. Pages whose buttons lead with "Replay" move from WARN to PASS; no other check, weight, ceiling or verdict moved.',
+    checks: ['v38'],
+    rationale:
+      're- + play is an imperative verb at the head of a label; the heuristic misses it because -play matches none of its suffixes, and the noun reading ("a replay") does not lead a button label.',
+    source: 'engine 1.5.6 entry in CHANGELOG.md',
+  },
 ];
 
 // ── Sorted by date descending ───────────────────────────────────────────────
@@ -1001,6 +1015,7 @@ const VERSIONS: { version: string; date: string; checks: number; title: string; 
   { version: 'v0.4.9', date: '2026-12-14', checks: 45, title: 'Obsidian ground restoration', summary: 'Dark surfaces return to the Obsidian ladder (#010102 to #16161b), ambient radial hero washes are removed, and redundant hover halos and tap shake are retired. No check, weight or verdict changed.' },
   { version: 'v0.4.10', date: '2026-12-16', checks: 45, title: 'Identity v1 status colours', summary: 'Pass is Azure with grade A, a warning is an Orange ring, fail is grade F red, and grades run Azure, Light Azure, grey, rose and red. No status or grade is yellow, lime or green. No check, weight or verdict changed.' },
   { version: 'v0.4.10 · engine 1.5.5', date: '2026-12-19', checks: 45, title: 'Remediation copy and linter 0.5.0', summary: 'v36, v37 and v40 remediation prose and own-contract receipts align with @google/design.md 0.5.0 and live routes. No check, weight or verdict changed.' },
+  { version: 'v0.4.10 · engine 1.5.6', date: '2026-12-22', checks: 45, title: 'Replay is a button command', summary: 'v38 accepts button labels that lead with "Replay". No other check, weight or verdict moved.' },
 ];
 
 const CHANGE_COLORS: Record<string, string> = {

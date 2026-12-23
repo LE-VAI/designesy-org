@@ -6,7 +6,7 @@
   "mode": "own-contract",
   "scope": "own-contract",
   "contractVersion": "v0.4.10",
-  "engineVersion": "1.5.5",
+  "engineVersion": "1.5.6",
   "score": 0,
   "grade": "F",
   "fidelity": {
@@ -2373,9 +2373,9 @@
   "tokensExtracted": 227,
   "receipt": {
    "subject": "https://www.designesy.org/",
-   "retrieved_at": "2026-12-19T17:19:31.710Z",
+   "retrieved_at": "2026-12-22T14:22:34.469Z",
    "contract_version": "v0.4.10",
-   "engine_version": "1.5.5",
+   "engine_version": "1.5.6",
    "scope": "own-contract",
    "digest": "8cdd84d7bedf2cdce29e764fdba1bfcd84323aced18cf175c283fd6c38ee07b9",
    "verify": {

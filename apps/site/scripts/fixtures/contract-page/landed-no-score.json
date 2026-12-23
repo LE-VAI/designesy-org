@@ -6,7 +6,7 @@
   "mode": "own-contract",
   "scope": "own-contract",
   "contractVersion": "v0.4.10",
-  "engineVersion": "1.5.5",
+  "engineVersion": "1.5.6",
   "score": null,
   "grade": null,
   "fidelity": {
@@ -653,9 +653,9 @@
   "tokensExtracted": 0,
   "receipt": {
    "subject": "https://pamphlet.studio.example.com/",
-   "retrieved_at": "2026-12-19T17:19:34.564Z",
+   "retrieved_at": "2026-12-22T14:22:40.034Z",
    "contract_version": "v0.4.10",
-   "engine_version": "1.5.5",
+   "engine_version": "1.5.6",
    "scope": "own-contract",
    "digest": "1bb29c9c123ca4db6ef01fa572b382a7ae5eedf9a95f9c8060b5e0796921e70c",
    "verify": {

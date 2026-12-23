@@ -262,5 +262,10 @@ export const ENGINE_MANUAL_CHECK_COUNT = CHECKS.filter((c) => c.type === 'manual
  *                      with "Read the methodology", and own-contract reports
  *                      LINTER_VERSION 0.5.0. No check, rule, weight, ceiling
  *                      or verdict moved.
+ *   1.5.6  2026-12-22  the v38 button-label lexicon gains 'replay' ("Replay
+ *                      the animation"), an imperative verb the suffix heuristic in
+ *                      isVerbLike misses. Pages whose buttons lead with
+ *                      "Replay" move from WARN to PASS; no other check,
+ *                      weight, ceiling or verdict moved.
  */
-export const ENGINE_VERSION = '1.5.5';
+export const ENGINE_VERSION = '1.5.6';
