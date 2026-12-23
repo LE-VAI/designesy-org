@@ -218,6 +218,57 @@ export function runStopped(status?: number): string {
   return `The scoring engine stopped without a result${status ? ` (HTTP ${status})` : ''}. Run it again in a minute.`;
 }
 
+// ── No contract (engine 2.0.0) ────────────────────────────────────────────────────────
+// A site other than designesy.org that sends no contract gets the baseline
+// checks as findings, with no score and no grade (lib/own-contract/no-contract.ts).
+// Every result surface says so in these words and offers the contract run,
+// against the site's own DESIGN.md when the engine found one.
+
+export type NoContractInput = {
+  mode?: string;
+  total?: number;
+  fail?: number;
+  warn?: number;
+  /** The page builds itself in the browser, or has no CSS the engine could read. */
+  pageNote?: { detail: string } | null;
+  /** The site's own /DESIGN.md, as the engine found it. */
+  designMd?: { found: boolean; usable: boolean; url: string } | null;
+};
+
+export function isNoContract(r: { mode?: string } | null | undefined): boolean {
+  return r?.mode === 'no-contract';
+}
+
+export const NO_CONTRACT_EYEBROW = 'No grade';
+export const NO_CONTRACT_TITLE = 'No contract, so no grade';
+
+export function noContractReason(r: NoContractInput): string {
+  const base = `Designesy grades a site against a design contract, and none was sent, so the ${r.total ?? 0} baseline checks below are findings, with no score and no grade.`;
+  return r.pageNote?.detail ? `${base} ${r.pageNote.detail}` : base;
+}
+
+/** The DESIGN.md the site publishes, when the engine found one. */
+export function noContractFound(r: NoContractInput): string | undefined {
+  if (!r.designMd?.found) return undefined;
+  return r.designMd.usable
+    ? `This site publishes a DESIGN.md at ${r.designMd.url}.`
+    : `This site publishes a DESIGN.md at ${r.designMd.url}, larger than a contract may be.`;
+}
+
+/** Where the visitor goes next: the contract run, against the site's own DESIGN.md when it can be sent. */
+export function noContractAction(r: NoContractInput, url: string): { label: string; href: string } {
+  const run = `/score/contract?url=${encodeURIComponent(url)}`;
+  return r.designMd?.usable
+    ? { label: 'Score it against its DESIGN.md', href: `${run}&contract=${encodeURIComponent(r.designMd.url)}` }
+    : { label: 'Score it against a contract', href: run };
+}
+
+/** What a result's live region reads for this answer. */
+export function noContractAnnouncement(r: NoContractInput): string {
+  const parts = [r.fail ? statusCount('FAIL', r.fail) : '', r.warn ? statusCount('WARN', r.warn) : ''].filter(Boolean);
+  return `${NO_CONTRACT_TITLE}. ${r.total ?? 0} baseline findings${parts.length ? `: ${parts.join(', ')}` : ', none failed'}.`;
+}
+
 function joinWords(words: string[]): string {
   if (words.length <= 1) return words.join('');
   return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;

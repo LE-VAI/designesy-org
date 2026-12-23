@@ -1,6 +1,6 @@
 # Contract mode: engine specification
 
-This document describes contract mode as shipped in engine 1.5.x: how `POST /api/score` reads a team's own DESIGN.md or DTCG token file, finds those tokens on a live page, and scores the page against them. The code is authoritative. Where this text and the code disagree, the code is right and this document is out of date; please open an issue or a pull request. The code lives in `apps/site/app/lib/own-contract/`, and `GET /api/score/checks/own-contract` serves the machine-readable form of sections 6 to 9 (the published formula). Source comments cite this document as "contract-mode spec §x.y".
+This document describes contract mode as shipped in engine 2.0.0: how `POST /api/score` reads a team's own DESIGN.md or DTCG token file, finds those tokens on a live page, and scores the page against them. The code is authoritative. Where this text and the code disagree, the code is right and this document is out of date; please open an issue or a pull request. The code lives in `apps/site/app/lib/own-contract/`, and `GET /api/score/checks/own-contract` serves the machine-readable form of sections 6 to 9 (the published formula). Source comments cite this document as "contract-mode spec §x.y".
 
 Paths in this document are relative to `apps/site/` unless they say otherwise.
 
@@ -18,7 +18,7 @@ Contract mode adds one optional request field, `contract`, to `POST /api/score`.
 6. returns both, with coverage, the contract's digest and a receipt that names the contract (sections 10 and 11);
 7. caches nothing and stores nothing about the contract or the page (sections 11 and 13).
 
-The Designesy-specific checks, the slop deduction and the originality lift do not run in this mode. Requests without `contract` are unchanged (section 10.5).
+The Designesy-specific checks, the slop deduction and the originality lift do not run in this mode. Engine 2.0.0 grades a site against a contract only: a request without `contract` for any host except designesy.org returns the 18 baseline checks as findings with no score and no grade, and `scope: "universal"` is retired (section 16). designesy.org without a contract keeps Strict rules (section 10.5).
 
 ---
 
@@ -688,8 +688,8 @@ Not returned in this mode: top-level `slop`, `originality`, `categoryScores`, `a
 
 ### 10.5 Versioning and compatibility
 
-1. A request without `contract` returns exactly what it returned before contract mode shipped (engine 1.4.1), apart from timestamps and the engine version. The compatibility test (section 15.4) pins this.
-2. `ENGINE_VERSION` became `'1.5.0'` in the release that added this mode. Legacy verdicts did not move. Any later change to a fidelity threshold, weight, extractor or rule that can move a verdict for the same input bumps it again.
+1. A request without `contract` for designesy.org returns exactly what it returned before contract mode shipped (engine 1.4.1), apart from timestamps and the engine version. Every other host without `contract` returns the no-contract answer of section 16. The compatibility test (section 15.4) pins the no-contract answers recorded from engine 2.0.0.
+2. `ENGINE_VERSION` became `'1.5.0'` in the release that added this mode, and `'2.0.0'` in the release that made grading contract-only (section 16): the same request for an outside site now gets a different answer, so the major version moves on purpose and the compatibility promise of point 1 changes with it. Any later change to a fidelity threshold, weight, extractor or rule that can move a verdict for the same input bumps it again.
 3. The published formula: the static route `GET /api/score/checks/own-contract` serves `ownContractFormula()` from `app/lib/own-contract/formula.ts`: the 14 fidelity checks with their categories, `reads`, minimums and criteria; the weights, ceilings and thresholds; the baseline checks, groups, static maximum, floor, any-FAIL cap and ceilings; the null rules; and the intake minimum, limits, error and warning codes and problem fields. It carries its own `version` and `date`, and the `engineVersion`. Any change to a threshold, weight, title or rule in it bumps the formula version. The checks, the scorer and the route read the same constants, so the page, the API and the engine cannot state different rules.
 4. No URL versioning. The mode is opt-in by field; older clients never send `contract`.
 
@@ -776,11 +776,11 @@ A contract-mode run stores nothing about the contract or the page.
 
 ### 14.1 GitHub Action
 
-The GitHub Action does not send a contract in engine 1.5.x. It scores against Designesy's contract or universal rules, as before.
+The GitHub Action v1 does not send a contract. Against engine 2.0.0 it is told to update with 400 `contract_required` (section 16.6); v2, with a contract input, ships in a later PR of this release.
 
 ### 14.2 MCP tool `designesy_score`
 
-The MCP tools do not send a contract in engine 1.5.x. `designesy_score` keeps its schema.
+`designesy_score` keeps its schema and still sends no contract. designesy-mcp 1.13.11 and older get 400 `contract_required` from engine 2.0.0 (section 16.6); the same rule in the offline engine and tool ships in a later PR of this release.
 
 ### 14.3 CLI
 
@@ -854,14 +854,14 @@ Format detection; normalization (every DESIGN.md color form, WCAG contrast refer
 
 ### 15.4 Compatibility
 
-`scripts/fixtures/own-contract/legacy-snapshot.json` holds responses without a contract, recorded from engine 1.4.1: 40 pages, both scopes, every format. The test asserts every later engine answers the same, apart from timestamps and the engine version.
+`scripts/fixtures/own-contract/legacy-snapshot.json` holds the no-contract responses recorded from engine 2.0.0: 40 pages, no scope and `scope: "contract"`, every format; the answer does not depend on the date. The test asserts every later engine answers the same, apart from timestamps and the engine version. `scope: "universal"` is excluded from the snapshot because its answer changes at the sunset; section 19 pins the deprecation window and the refusal with fixed clocks.
 
 ### 15.5 Privacy and security
 
 - A contract run never calls the cached scoring path; a run without a contract does.
 - Console output is captured across intake; nothing may be printed.
 - Usage: a contract run that answers 200 counts under `score-contract:<client>`, a key from the closed list.
-- Request errors: 400 `scope_conflict`, 400 `contract_shape`, 400 `format_unsupported`, 413 `body_too_large`, 413 `contract_too_large`. The mode limiter answers 429 with `Retry-After`.
+- Request errors: 400 `scope_conflict`, 400 `contract_shape`, 400 `format_unsupported`, 413 `body_too_large`, 413 `contract_too_large`. Without a contract: 400 `scope_retired` after the sunset, 400 `contract_required` for clients that read every answer as a grade (section 16.6). The mode limiter answers 429 with `Retry-After`.
 - Linked contracts: every fetch failure maps to its `why`; a stalled URL aborts at 8 s; over 256 KB, declared or read, is 413; the real URL guard refuses loopback and the cloud metadata address.
 - Every parser that sees caller input reads 1 MB of pathological input in under 200 ms; a 2 MB stylesheet of nested blocks reads in linear time.
 
@@ -879,3 +879,115 @@ Run both from `apps/site`:
 node scripts/check-own-contract.mjs
 node scripts/check-contract-copy.mjs
 ```
+
+---
+
+## 16. Requests without a contract (engine 2.0.0)
+
+Engine 2.0.0 grades a site against a design contract only. Code: `app/lib/own-contract/no-contract.ts`, called from the `POST` handler in `app/api/score/route.ts`. Rulings D116, D166 and D171.
+
+### 16.1 The rule
+
+| Host | `contract` sent | Answer |
+|---|---|---|
+| designesy.org or www.designesy.org | present | own-contract mode (sections 2 to 13), unchanged |
+| designesy.org or www.designesy.org | absent | Strict rules against Designesy's own contract, unchanged from engine 1.4.1; `scope: "contract"` or no scope |
+| any other host | present | own-contract mode, unchanged |
+| any other host | absent | the no-contract answer: the 18 baseline checks (section 7) as findings, `score` and `grade` null, reason `no_contract` |
+
+- "No contract, no grade": a site without a contract is never given a score or a letter. The 18 findings are the baseline layer's checks only, each with its status (`PASS`, `WARN`, `FAIL`, `SKIP` or `MANUAL`), detail and remediation, in registry order and marked `layer: "baseline"`.
+- `scope: "contract"` (Strict) applies to designesy.org only. Sent for another host without a contract, it gets the no-contract answer with a `hint` sentence telling the caller to send `https://www.designesy.org/DESIGN.md` as `contract.url` to measure the site against Designesy's contract.
+- Anyone can still measure an outside site against Designesy's contract by sending it as the contract; nothing was lost.
+- Every answer is fetched fresh, is `Cache-Control: no-store`, never uses the cached `scoreUrl` path, and stores or logs nothing.
+
+### 16.2 `scope: "universal"` is retired
+
+`UNIVERSAL_RETIREMENT` in `app/lib/own-contract/no-contract.ts`:
+
+- `since: "2026-12-23"`, `sunset: "2027-01-22"` (30 days later), `docs`: this section's anchor.
+- **During the window** (`now < 2027-01-22T00:00:00Z`): a request that names `scope: "universal"`, for any host, gets the no-contract answer with:
+  - `Deprecation: @1797984000` (RFC 9745: Unix seconds of `since`),
+  - `Sunset: Fri, 22 Jan 2027 00:00:00 GMT` (RFC 8594),
+  - `Link: <...contract-mode-spec.md#16-requests-without-a-contract>; rel="deprecation"; type="text/html"`,
+  - body `deprecation: { field: "scope", value: "universal", since: "2026-12-23", sunset: "2027-01-22", detail: <NO_CONTRACT_COPY.universal> }`.
+  - The same three headers ride on any other answer to a request that named the scope, including the 400 errors and a contract run.
+- **From the sunset on**: 400 `{ ok: false, code: "scope_retired", error: <NO_CONTRACT_COPY.retired> }`.
+- Without `scope`, or with any other value, an outside host gets the no-contract answer and designesy.org gets Strict rules.
+
+### 16.3 Response, `format=designesy`
+
+Status 200. Code: `noContractRun()`.
+
+```ts
+interface NoContractBody {
+  ok: true;
+  mode: 'no-contract';
+  scope: 'no-contract';
+  contractVersion: string;          // CONTRACT_VERSION
+  engineVersion: string;            // '2.0.0'
+  score: null;
+  grade: null;
+  nullReason: { code: 'no_contract'; detail: string };  // NO_CONTRACT_COPY.detail
+  hint?: string;                    // scope: "contract" named for another host (16.1)
+  deprecation?: { field: 'scope'; value: 'universal'; since: string; sunset: string; detail: string };
+  pageNote: { code: 'empty_shell' | 'no_css'; detail: string } | null;  // the section 9 conditions, as a note
+  designMd: DesignMdDiscovery | null; // 16.4; null when the page could not be read
+  site: { requestedUrl: string; htmlBytes: number; cssBytes: number; stylesheetsFetched: number; stylesheetsTotal: number; stylesheetsTruncated: boolean };
+  unreachable?: true;
+  unreachableReason?: 'http_error' | 'timeout' | 'network' | 'empty_body';
+  unreachableDetail?: string;
+  checks: Array<BaselineInput & { layer: 'baseline'; remediation?: string }>;  // 18 checks, or [] when unreachable
+  pass: number; warn: number; fail: number; skip: number; manual: number;
+  total: number;                    // 18, or 0 when unreachable
+  scored: number;                   // pass + warn + fail
+  receipt: Receipt;                 // scope: 'no-contract', engine_version '2.0.0', digest over the findings
+}
+```
+
+- `pageNote` carries the null-score page conditions (`empty_shell` first, then `no_css`) because there is no score to withhold.
+- An unreachable page answers 200 with `unreachable: true`, the reason and `unreachableDetail` (`NO_CONTRACT_COPY.unreachable`), `checks: []`, zero counts and `designMd: null`. A page the engine cannot fetch has no findings.
+
+### 16.4 `/DESIGN.md` discovery
+
+`discoverDesignMd(pageUrl, fetcher)` looks at `${protocol}//${host}/DESIGN.md` through the same fetch a linked contract takes (`safeFetch`, 5 s timeout, 256 KB cap; section 4.2). It reads the file; it does not parse or lint it (a run against the file reports its problems).
+
+```ts
+interface DesignMdDiscovery {
+  url: string;        // where the engine looked
+  found: boolean;     // a DESIGN.md is served there
+  usable: boolean;    // found and within MAX_CONTRACT_BYTES, so it can be sent as contract.url
+  bytes: number | null;
+  detail: string;     // one sentence, from NO_CONTRACT_COPY
+}
+```
+
+- Found: the read succeeds, the content does not start with `<`, and `detectFormat` reads it as `design.md`. `detail` is `NO_CONTRACT_COPY.found(url)`.
+- Answers with something else: `found: false`, `detail: NO_CONTRACT_COPY.notDesignMd(url)`.
+- Over the size cap (413): `found: true, usable: false, bytes: null, detail: NO_CONTRACT_COPY.tooLarge(url)`.
+- Not served: `found: false`, `detail: NO_CONTRACT_COPY.notServed(url)`. Any other failed read: `found: false`, `detail: NO_CONTRACT_COPY.unread(url)`.
+- The sentence says how to use it: send the address as `contract.url` to score the page against it.
+
+### 16.5 Other formats without a contract
+
+`format=canonical`, `google` and `review` answer the same no-contract result, 200, with no score and no grade (`noContractCanonical`, `noContractGoogle`, `noContractReview`):
+
+- **canonical:** the review-findings schema with the 18 findings; `summary.score` and `summary.grade` null, `summary.nullReason` set, counts by status and severity, `verdict: "not-scored"`, and the receipt.
+- **google:** the `@google/design.md` shape with the 18 findings; `summary.score` and `summary.grade` null, `designSystem: null`.
+- **review:** the markdown report (scope table, findings table, verdict). The verdict reads `**Not scored**: <detail>` and ends with the counts line `**No grade** (...)`; there is no score line. When the site publishes a DESIGN.md its discovery sentence is printed too.
+
+### 16.6 Clients that read every answer as a grade
+
+`outdatedClient(userAgent, format)` refuses a client released before engine 2.0.0 that would read the no-contract answer as a grade, with 400 `{ ok: false, code: "contract_required", error: NO_CONTRACT_COPY.outdatedClient }`, only for the formats that client parses:
+
+- the v1 GitHub Action (`User-Agent: designesy-contract-check/1`): format `designesy` or `canonical`;
+- `designesy-mcp/MAJOR.MINOR.PATCH` at 1.13.11 or older: format `designesy`.
+
+Other formats reach those clients as text and are answered as usual; every other client, including newer `designesy-mcp` versions, gets the no-contract answer.
+
+### 16.7 Tests and the snapshot
+
+`scripts/check-own-contract.mjs` section 19 pins the rule: self-host detection, the retirement dates and headers, the 18 findings with `score`/`grade` null and `no_contract`, `/DESIGN.md` discovery (found, not a DESIGN.md, too large, not served, unread), the `scope: "contract"` hint, the deprecation window and the sunset refusal with fixed clocks, designesy.org keeping Strict, the three other formats, the outdated-client refusals, unreachable pages and the page notes. `scripts/fixtures/own-contract/legacy-snapshot.json` holds the no-contract responses recorded from engine 2.0.0 for 40 pages (no scope and `scope: "contract"`, every format); the test asserts every later engine answers the same apart from timestamps and the engine version. `scope: "universal"` is excluded from the snapshot because its answer changes at the sunset; the clock is fixed for those assertions.
+
+### 16.8 Versioning
+
+This is engine 2.0.0 (`ENGINE_VERSION`): the same input now gets a different answer, so the compatibility promise in section 10.5 changed on purpose. No check, threshold, weight or ceiling moved, contract mode answers as before, and designesy.org's own score is unchanged. The score cache needs no migration because its key carries the commit SHA. The npm package, designesy-mcp, the GitHub Action v2 and the release follow in later PRs of the same release.

@@ -6,7 +6,7 @@
   "mode": "own-contract",
   "scope": "own-contract",
   "contractVersion": "v0.4.10",
-  "engineVersion": "1.5.5",
+  "engineVersion": "2.0.0",
   "score": 100,
   "grade": "A",
   "fidelity": {
@@ -1114,7 +1114,7 @@
    "subject": "https://designesy.org/",
    "retrieved_at": "2026-12-19T17:19:29.374Z",
    "contract_version": "v0.4.10",
-   "engine_version": "1.5.5",
+   "engine_version": "2.0.0",
    "scope": "own-contract",
    "digest": "0e8600610732e379ad2143efbf906f3c12e4a97d1fda74898c774f5c360aab06",
    "verify": {

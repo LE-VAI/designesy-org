@@ -45,7 +45,7 @@ const emitWarning = process.emitWarning;
 process.emitWarning = (warning, ...rest) =>
   String(warning).includes('Module type of') ? undefined : emitWarning.call(process, warning, ...rest);
 
-const { verdictLine, isEmptyRun, emptyRunReason, readEvidence, describeCss, categoryChips, resultAnnouncement, topCategories, categoryOrder } = await import(
+const { verdictLine, isEmptyRun, emptyRunReason, readEvidence, describeCss, categoryChips, resultAnnouncement, topCategories, categoryOrder, isNoContract, noContractReason, noContractFound, noContractAction, noContractAnnouncement, NO_CONTRACT_TITLE } = await import(
   pathToFileURL(path.join(APP, 'app', 'score', 'verdict.ts')).href
 );
 
@@ -116,6 +116,28 @@ check('graded verdicts: failed checks named by where they are, then what needs w
   for (const r of [{ total: 42, fail: 3, warn: 1 }, { total: 42, fail: 0, warn: 12 }]) {
     assert.doesNotMatch(verdictLine(r), /contract violation|weakest/);
   }
+});
+
+check('no-contract results say no contract, so no grade, and offer the contract run', () => {
+  assert.equal(isNoContract({ mode: 'no-contract' }), true);
+  assert.equal(isNoContract({ mode: 'own-contract' }), false);
+  assert.equal(isNoContract(null), false);
+  const base = { mode: 'no-contract', total: 18, pass: 12, fail: 1, warn: 1, manual: 2, skip: 2 };
+  assert.equal(NO_CONTRACT_TITLE, 'No contract, so no grade');
+  assert.match(noContractReason(base), /^Designesy grades a site against a design contract, and none was sent, so the 18 baseline checks below are findings, with no score and no grade\.$/);
+  assert.equal(noContractReason({ ...base, pageNote: { detail: 'No CSS was read.' } }), `${noContractReason(base)} No CSS was read.`);
+  assert.equal(noContractFound({ ...base, designMd: null }), undefined);
+  assert.equal(noContractFound({ ...base, designMd: { found: false, usable: false, url: 'https://example.com/DESIGN.md' } }), undefined);
+  assert.equal(noContractFound({ ...base, designMd: { found: true, usable: true, url: 'https://example.com/DESIGN.md' } }), 'This site publishes a DESIGN.md at https://example.com/DESIGN.md.');
+  assert.equal(noContractFound({ ...base, designMd: { found: true, usable: false, url: 'https://example.com/DESIGN.md' } }), 'This site publishes a DESIGN.md at https://example.com/DESIGN.md, larger than a contract may be.');
+  assert.deepEqual(noContractAction({ ...base, designMd: null }, 'https://example.com/a b'), { label: 'Score it against a contract', href: '/score/contract?url=https%3A%2F%2Fexample.com%2Fa%20b' });
+  assert.deepEqual(noContractAction({ ...base, designMd: { found: true, usable: true, url: 'https://example.com/DESIGN.md' } }, 'https://example.com'), {
+    label: 'Score it against its DESIGN.md',
+    href: '/score/contract?url=https%3A%2F%2Fexample.com&contract=https%3A%2F%2Fexample.com%2FDESIGN.md',
+  });
+  assert.equal(noContractAnnouncement(base), 'No contract, so no grade. 18 baseline findings: 1 failed, 1 needs work.');
+  assert.equal(noContractAnnouncement({ ...base, fail: 0, warn: 0 }), 'No contract, so no grade. 18 baseline findings, none failed.');
+  assert.equal(noContractAnnouncement({ ...base, fail: 0, warn: 2, total: 0 }), 'No contract, so no grade. 0 baseline findings: 2 need work.');
 });
 
 check('every scored category is listed, heaviest first', () => {
