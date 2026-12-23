@@ -143,7 +143,7 @@ export function ReportForm({
   return (
     <div className="eg-bench">
       <EngineBar
-        fields={[{ value: url, onChange: setUrl, label: 'URL to report on', placeholder: 'Any public URL, like stripe.com' }]}
+        fields={[{ value: url, onChange: setUrl, label: 'URL to report on', placeholder: 'Any public URL, like example.com' }]}
         onSubmit={() => start(url)}
         busy={phase === 'running'}
         go="Build the report"
@@ -160,7 +160,7 @@ export function ReportForm({
         target={host}
         outcomes={synthesis}
         verdict={
-          r && phase === 'done'
+          r && phase === 'done' && typeof r.compositeGrade === 'string' && typeof r.compositeScore === 'number'
             ? {
                 score: r.compositeScore ?? 0,
                 grade: r.compositeGrade ?? 'F',

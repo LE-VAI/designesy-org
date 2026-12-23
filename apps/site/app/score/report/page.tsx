@@ -3,7 +3,8 @@ import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { pageMeta, SITE_BASE } from '../../lib/site-meta';
 import { ScoreReport } from './score-report';
-import { ENGINE_SCORED_CHECK_COUNT } from '../../lib/check-definitions';
+import { BASELINE_IDS } from '../../lib/own-contract/baseline';
+import { FIDELITY_DEFS } from '../../lib/own-contract/formula';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 
 export const dynamic = 'force-dynamic';
@@ -24,13 +25,13 @@ export async function generateMetadata({
   const base = pageMeta({
     title: 'Score Report',
     description:
-      `Full verification report: ${ENGINE_SCORED_CHECK_COUNT} deterministic checks against the Designesy design system contract, ${CONTRACT_VERSION}.`,
+      `Page report: ${FIDELITY_DEFS.length} fidelity checks against your own DESIGN.md or DTCG tokens and ${BASELINE_IDS.length} baseline checks every page is held to. No grade without a contract.`,
     path: '/score/report',
   });
 
   if (scoredUrl) {
     // /score/report/og reads ?url= (a metadata image route cannot; app/score/report/og/route.ts).
-    const ogImageUrl = `${SITE_BASE}/score/report/og?url=${encodeURIComponent(scoredUrl)}`;
+    const ogImageUrl = `${SITE_BASE}/score/report/og?url=${encodeURIComponent(scoredUrl)}&v=2`;
     const twImageUrl = ogImageUrl;
     return {
       ...base,
@@ -69,9 +70,9 @@ export default async function ScoreReportPage({
             {initialUrl ? `Report: ${initialUrl}` : 'Score Report'}
           </h1>
           <p className="lede">
-            {ENGINE_SCORED_CHECK_COUNT} deterministic checks against the
-            Designesy design system contract {CONTRACT_VERSION}. Each check cites the
-            contract rule it verifies.
+            {FIDELITY_DEFS.length} fidelity checks against your own DESIGN.md or DTCG tokens, and{' '}
+            {BASELINE_IDS.length} baseline checks every page is held to under the {CONTRACT_VERSION}{' '}
+            design system contract. A site with no contract gets its baseline findings and no grade.
           </p>
         </section>
         <section className="section report-page-body">

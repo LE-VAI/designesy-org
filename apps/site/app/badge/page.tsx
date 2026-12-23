@@ -5,7 +5,6 @@ import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
 import { pageMeta } from '../lib/site-meta';
 import { AgentActions } from '../lib/agent-actions';
-import { ENGINE_CHECK_COUNT } from '../lib/check-definitions';
 import { GRADE_BANDS } from '../score/verdict';
 import { SnippetCopy } from './snippet-copy';
 import { LiveBadgeBuilder } from './live-badge-builder';
@@ -17,10 +16,10 @@ import { LiveBadgeBuilder } from './live-badge-builder';
 
 export const metadata: Metadata = pageMeta({
   title: 'Badge',
-  description: `Embed your site's live Designesy score: the grade, the score and the date of the run, from ${ENGINE_CHECK_COUNT} deterministic checks. An automated score; it does not certify, attest compliance or endorse.`,
+  description: 'Embed the live Designesy badge: a contract score for designesy.org, and "No contract" for any other site. An automated score; it does not certify, attest compliance or endorse.',
   path: '/badge',
   ogTitle: 'Scored by Designesy',
-  ogDescription: 'Embed your live score: the grade, the score and the date it was measured.',
+  ogDescription: 'Embed the live badge: a contract score for designesy.org, no contract for sites without one.',
 });
 
 // The specimen papers. Light-site badges sit on a soft light grey, not pure
@@ -75,11 +74,11 @@ export default function BadgePage() {
             Scored by Designesy
           </h1>
           <p className="surface-lede">
-            Embed your site&apos;s live score: the grade, the score and the date it was measured, linked to the
-            full report.
+            Embed the live badge: a contract score for designesy.org (the grade, the score and the date it was
+            measured), and &quot;No contract&quot; for sites without one, linked to the report.
           </p>
           <p className="surface-note">
-            An automated score from {ENGINE_CHECK_COUNT} deterministic checks against the{' '}
+            For designesy.org, an automated score from the checks against the{' '}
             <Link href="/contracts/design-system" className="text-link">
               published contract
             </Link>
@@ -96,9 +95,10 @@ export default function BadgePage() {
             Live badge
           </h2>
           <p className="surface-note">
-            One image per site, at <code className="inline-code">/api/badge?url=</code>. It shows the site, its grade
-            and score, and the date of the run, and links to the site&apos;s report. A site that cannot be read
-            shows &quot;Not scored&quot;.
+            One image per site, at <code className="inline-code">/api/badge?url=</code>. For designesy.org it shows
+            the grade, the score and the date of the run. For any other site it reads &quot;No contract&quot;: an
+            embed cannot carry a contract, and a site is graded only against its own contract. A site that cannot
+            be read shows &quot;Not scored&quot;.
           </p>
           <LiveBadgeBuilder initial="designesy.org" />
         </section>
@@ -109,23 +109,23 @@ export default function BadgePage() {
           <div className="definition">
             <ol className="badge-steps">
               <li>
-                <strong>The badge reads the score cache.</strong> It shows the score the cache holds for your
-                site and the date that score was measured: the same run
-                your <Link href="/score" className="text-link">/score</Link> report shows.
+                <strong>designesy.org reads its score cache.</strong> The badge shows the score the cache holds
+                for designesy.org and the date that score was measured: the same run
+                its <Link href="/score" className="text-link">/score</Link> report shows.
               </li>
               <li>
-                <strong>A site with no score in the cache is scored once</strong>, by the
-                same {ENGINE_CHECK_COUNT} checks the score page runs, and later views read that result. New
-                scores started by badges are rate limited; at the limit the badge reads &quot;Not
-                scored&quot; for a minute, then tries again.
+                <strong>Any other site is not scored by the badge.</strong> An <code className="inline-code">img</code>{' '}
+                embed cannot send a contract, so the badge reads &quot;No contract&quot;, cached for a day, with
+                no fetch and no limiter. Score your site against your own contract at{' '}
+                <Link href="/score/contract" className="text-link">/score/contract</Link>.
               </li>
               <li>
-                <strong>The badge names the site it scored</strong>, and its link opens that site&apos;s
+                <strong>The badge names the site it is for</strong>, and its link opens that site&apos;s
                 report.
               </li>
               <li>
-                <strong>When the site cannot be read</strong> (blocked, unreachable, or an address the engine
-                refuses), the badge reads &quot;Not scored&quot; and shows no grade.
+                <strong>A designesy.org badge that cannot be read</strong> (blocked, unreachable, or over the
+                badge miss limit), reads &quot;Not scored&quot; for a minute, then tries again.
               </li>
             </ol>
           </div>
@@ -147,8 +147,9 @@ export default function BadgePage() {
               ))}
             </div>
             <p className="definition-note">
-              The score is out of 100: a weighted average of the {ENGINE_CHECK_COUNT} checks, adjusted by an
-              anti-slop deduction, an originality lift and two caps. The{' '}
+              A site without a contract has no grade: its badge says &quot;No contract&quot;. For designesy.org
+              the score is out of 100: a weighted average of the checks, adjusted by an anti-slop deduction, an
+              originality lift and two caps. The{' '}
               <Link href="/methodology" className="text-link">
                 methodology
               </Link>{' '}

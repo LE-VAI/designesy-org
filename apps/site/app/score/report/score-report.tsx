@@ -3,7 +3,6 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { ENGINE_SCORED_CHECK_COUNT } from '../../lib/check-definitions';
 import Link from 'next/link';
 import { EngineBar } from '../../lib/engine/command-bar';
 import { ShareButton } from '../../lib/share-button';
@@ -22,9 +21,12 @@ import {
   STATUS_LABEL,
   RUN_UNREACHABLE,
   runStopped,
+  isNoContract,
+  noContractAnnouncement,
 } from '../verdict';
 import { ResultReadout, ResultScale, CategoryList } from '../result-parts';
 import { ScoreEmptyRun } from '../score-empty-run';
+import { NoContractResult } from '../no-contract-result';
 type CheckResult = {
   id: string;
   item: string;
@@ -61,6 +63,10 @@ type SlopResult = {
 
 type ScoreResponse = {
   ok: boolean;
+  /** Engine 2.0.0: 'no-contract' carries the baseline findings and no grade. */
+  mode?: string;
+  pageNote?: { code: string; detail: string } | null;
+  designMd?: { url: string; found: boolean; usable: boolean; bytes: number | null; detail: string } | null;
   /** null when the target could not be read: there is no score to report. */
   score?: number | null;
   grade?: string | null;
@@ -141,7 +147,7 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
         res = await fetch('/api/score', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: normalized, format: 'designesy', scope: 'auto' }),
+          body: JSON.stringify({ url: normalized, format: 'designesy' }),
         });
       } catch {
         fail(RUN_UNREACHABLE);
@@ -212,7 +218,10 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
   // A run that read nothing is not a score: the same empty-run card the score
   // form shows, never a grade. The report used to default a missing score to 0
   // and a missing grade to F, so a site that refused the fetch read "F 0.0%".
-  const emptyRun = status === 'ok' && !!result && (isEmptyRun(result) || result.score == null || !result.grade);
+  // Engine 2.0.0: an answered run with no contract has total 18 and no grade,
+  // so it is its own outcome, checked before the empty-run card and the graded card.
+  const noContract = status === 'ok' && !!result && isNoContract(result) && !isEmptyRun(result);
+  const emptyRun = status === 'ok' && !!result && !noContract && (isEmptyRun(result) || result.score == null || !result.grade);
   // A screen reader announces a change to a live region, never the text it
   // was mounted with: the page starts loading, so the loading line was in the
   // region from the server render and was never read, and on success the
@@ -224,14 +233,16 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
     status === 'idle'
       ? ''
       : status === 'loading'
-        ? `Evaluating ${ENGINE_SCORED_CHECK_COUNT} contract checks against ${initialUrl}…`
+        ? `Checking ${initialUrl}…`
         : status === 'error'
           ? `Score failed. ${error ?? ''}`
-          : emptyRun && result
-            ? `Could not read this site. ${emptyRunReason(result, scoredUrl)}`
-            : result
-              ? resultAnnouncement(result)
-              : '';
+          : noContract && result
+            ? noContractAnnouncement(result)
+            : emptyRun && result
+              ? `Could not read this site. ${emptyRunReason(result, scoredUrl)}`
+              : result
+                ? resultAnnouncement(result)
+                : '';
   useEffect(() => {
     const id = window.setTimeout(() => setLiveText(message), 150);
     return () => window.clearTimeout(id);
@@ -251,11 +262,10 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
       <div key="idle" className="report-start">
         <h2>Name a site to report on</h2>
         <p>
-          The report runs on the address in its link. Enter one and the{' '}
-          {ENGINE_SCORED_CHECK_COUNT} checks run here.
+          The report runs on the address in its link. Enter one and the run starts here.
         </p>
         <EngineBar
-          fields={[{ value: draft, onChange: setDraft, label: 'Site URL to report on', placeholder: 'Any public URL, like stripe.com' }]}
+          fields={[{ value: draft, onChange: setDraft, label: 'Site URL to report on', placeholder: 'Any public URL, like example.com' }]}
           onSubmit={() => router.push(`/score/report?url=${encodeURIComponent(draft.trim())}`)}
           busy={false}
           go="Open the report"
@@ -329,6 +339,18 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
   }
 
   if (!result) return null;
+
+  // No contract, no grade: the baseline findings and the contract run action.
+  if (noContract) {
+    return (
+      <>
+      {live}
+      <div key="no-contract" className="report-no-contract">
+        <NoContractResult url={scoredUrl} result={result} />
+      </div>
+      </>
+    );
+  }
 
   if (emptyRun || result.score == null || !result.grade) {
     return (

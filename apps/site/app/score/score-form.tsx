@@ -2,7 +2,7 @@
 // v2026-07-25-history — free-tier local score history (5 most-recent per browser)
 'use client';
 
-import { useState, useRef, useMemo, useEffect, type ReactNode } from 'react';
+import { useState, useRef, useMemo, useEffect, type ReactNode, type RefObject } from 'react';
 import {
   readScoreHistory,
   saveScore,
@@ -12,7 +12,9 @@ import {
   type ScoreHistoryEntry,
 } from '../lib/score-history';
 import { ENGINE_CHECK_COUNT } from '../lib/check-definitions';
-import { EngineBar, Segmented } from '../lib/engine/command-bar';
+import { BASELINE_IDS } from '../lib/own-contract/baseline';
+import { FIDELITY_DEFS } from '../lib/own-contract/formula';
+import { EngineBar } from '../lib/engine/command-bar';
 import { bringIntoView, userJustActed } from '../lib/engine/bring-into-view';
 import { useSegmentIndicator } from '../lib/engine/use-segment-indicator';
 import { playGradeReveal, playExtended } from '../lib/cuelume-extend';
@@ -33,7 +35,13 @@ import {
   statusCountWords,
   STATUS_LABEL,
   STATUS_GROUP,
+  isNoContract,
+  runStopped,
 } from './verdict';
+import { requestError, type ContractProblem } from './contract/copy';
+import { ContractAttach, EMPTY_CONTRACT_DRAFT, attachedOf, contractPayload, type ContractDraft } from './contract-attach';
+import { NoContractResult } from './no-contract-result';
+import { SAMPLE_CONTRACT, SAMPLE_CONTRACT_URL } from './sample-contract';
 import { ResultReadout, ResultScale, CategoryList } from './result-parts';
 import { ScoreEmptyRun } from './score-empty-run';
 import { ReviewPrompt } from '../lib/review-prompt';
@@ -69,17 +77,46 @@ type CategoryScore = {
   manual?: number;
 };
 
+/** One layer of a contract run (fidelity or baseline): api.ts 143-195. */
+type ContractLayer = {
+  score: number | null;
+  grade: string | null;
+  scored: number;
+  total: number;
+  ceilingApplied?: boolean;
+  ceilingReason?: string | null;
+  uncappedScore?: number | null;
+  nullReason?: { code: string; detail?: string } | null;
+};
+
 type ScoreResponse = {
   ok: boolean;
-  score?: number;
-  grade?: string;
+  /** Engine 2.0.0: 'no-contract' (baseline findings, no grade), 'own-contract' (the visitor's contract). */
+  mode?: string;
+  score?: number | null;
+  grade?: string | null;
   pass?: number;
   fail?: number;
   warn?: number;
   skip?: number;
   manual?: number;
   total?: number;
-  scope?: 'contract' | 'universal';
+  scope?: 'contract' | 'universal' | 'no-contract' | 'own-contract';
+  /** No-contract answer: the page note, the site's /DESIGN.md, the no-grade reason. */
+  pageNote?: { code: string; detail: string } | null;
+  designMd?: { url: string; found: boolean; usable: boolean; bytes: number | null; detail: string } | null;
+  nullReason?: { code: string; detail?: string } | null;
+  /** Own-contract answer: the two layers, the contract, the receipt. */
+  fidelity?: ContractLayer;
+  baseline?: ContractLayer;
+  ownContract?: { name?: string | null; format?: string; source?: 'inline' | 'url'; url?: string; digest?: string; tokens?: Record<string, number> };
+  coverage?: unknown;
+  unreachableReason?: string;
+  /** 422 / 413 / 400 failures. */
+  code?: string;
+  problems?: ContractProblem[];
+  warnings?: ContractProblem[];
+  hint?: string;
   a11yFloorApplied?: boolean;
   hardFailCeilingApplied?: boolean;
   hardFailCeilingReason?: string | null;
@@ -157,21 +194,68 @@ function normalizeInput(input: string): string {
   return clean;
 }
 
-type ScopeMode = 'auto' | 'universal' | 'contract';
+/** The two starter chips (C1 plan 3.2): designesy.org stays; stripe.com and
+    linear.app are gone (named third parties with no contract on file); the
+    "Sample contract" chip runs a bundled example DESIGN.md against the
+    existing /score/contract page (Commander ruling D187). */
+const STARTERS = [
+  { label: 'designesy.org', host: 'designesy.org' },
+  { label: 'Sample contract', sample: true },
+] as const;
 
-// The rules a run is scored under. The values are the API's
-// (?scope=auto|universal|contract); the labels are their visitor names,
-// Standard and Strict (verdict.ts scopeLabel). Each carries its reading,
-// shown under the control for the one selected and read with each option.
-const SCOPE_OPTIONS: { value: ScopeMode; label: string; hint: string }[] = [
-  { value: 'auto', label: 'Auto', hint: 'designesy.org is held to Strict rules; every other site gets Standard rules.' },
-  {
-    value: 'universal',
-    label: 'Standard',
-    hint: "Optional polish a site leaves out (sound, font synthesis, a selection color) does not apply instead of failing, and neither do the checks tied to Designesy's own token names.",
-  },
-  { value: 'contract', label: 'Strict', hint: `All ${ENGINE_CHECK_COUNT} checks count an absence against the site: the strictest reading.` },
-];
+/** A compact own-contract result in the score bar: the two numbers, never
+    blended, with a link to the full bench (W5 option b). The lists and the
+    receipt stay on /score/contract, which owns the full contract result. */
+function ContractRunCard({
+  result,
+  url,
+  titleRef,
+}: {
+  result: ScoreResponse;
+  url: string;
+  titleRef: RefObject<HTMLParagraphElement | null>;
+}) {
+  const f = result.fidelity;
+  const b = result.baseline;
+  const linked = result.ownContract?.source === 'url' && result.ownContract.url;
+  const bench = `/score/contract?url=${encodeURIComponent(url)}${linked ? `&contract=${encodeURIComponent(result.ownContract!.url!)}` : ''}`;
+  const name = result.ownContract?.name || 'your contract';
+  const num = (label: string, l: ContractLayer | undefined) => (
+    <div className="sf-pair-cell">
+      <p className="sf-pair-label">{label}</p>
+      {l && typeof l.score === 'number' && l.grade ? (
+        <p className="sf-pair-num">
+          {fmtScore(l.score)} <span>/100</span> <span className={`sf-pair-grade is-${l.grade.toLowerCase()}`}>{l.grade}</span>
+        </p>
+      ) : (
+        <p className="sf-pair-num is-none">No score</p>
+      )}
+      {l && (
+        <p className="sf-pair-count">
+          {l.scored} of {l.total} checks scored
+        </p>
+      )}
+    </div>
+  );
+  return (
+    <div className="score-hero-card sf-contract-card">
+      <p className="score-empty-run-eyebrow">Your contract</p>
+      <p className="score-verdict-line" tabIndex={-1} ref={titleRef}>
+        Read against {name}: fidelity reads your contract, baseline reads none, and the two are never blended.
+      </p>
+      <div className="sf-pair">
+        {num('Contract fidelity', f)}
+        {num('Baseline', b)}
+      </div>
+      <div className="score-hero-actions">
+        <a className="score-action-btn" href={bench} data-cuelume-press="tick">
+          Open the full contract bench →
+        </a>
+      </div>
+      <p className="score-note">Contract runs are not cached and the contract is discarded after the run.</p>
+    </div>
+  );
+}
 
 /**
  * initialUrl is a deep link (/score?url=stripe.com): the form scores it once on
@@ -194,7 +278,9 @@ export function ScoreForm({
 }: { initialUrl?: string; prefillUrl?: string; noteAfter?: ReactNode; hero?: boolean } = {}) {
   const [status, setStatus] = useState<Status>('idle');
   const [url, setUrl] = useState(initialUrl || prefillUrl);
-  const [scopeMode, setScopeMode] = useState<ScopeMode>('auto');
+  const [draft, setDraft] = useState<ContractDraft>(EMPTY_CONTRACT_DRAFT);
+  const [attachOpen, setAttachOpen] = useState(false);
+  const [attachError, setAttachError] = useState<string | null>(null);
   const [result, setResult] = useState<ScoreResponse | null>(null);
   const [scoredUrl, setScoredUrl] = useState('');
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('ALL');
@@ -373,9 +459,25 @@ export function ScoreForm({
     });
   }, [status]);
 
-  async function runScore(targetUrl: string) {
+  async function runScore(targetUrl: string, attachedOverride?: ContractDraft) {
     if (status === 'loading') return;
     if (!targetUrl) return;
+
+    // The contract goes in the POST body only, never in the URL or storage.
+    // No `scope` key is ever sent: Standard is retired, and scope "contract"
+    // with a visitor's own contract is a 400 (scope_conflict).
+    const attachedDraft = attachedOverride ?? draft;
+    let requestBody: { url: string; contract?: { content?: string; url?: string; format: 'auto'; tokenMap?: Record<string, string> } } = { url: targetUrl };
+    if (attachedOf(attachedDraft).kind !== 'none') {
+      const payload = contractPayload(attachedDraft);
+      if (!payload.ok) {
+        setAttachError(payload.error);
+        setAttachOpen(true);
+        return;
+      }
+      requestBody = { url: targetUrl, contract: payload.contract };
+    }
+    setAttachError(null);
 
     setStatus('loading');
     lastTarget.current = targetUrl;
@@ -398,31 +500,54 @@ export function ScoreForm({
       const resp = await fetch('/api/score', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: targetUrl, scope: scopeMode }),
+        body: JSON.stringify(requestBody),
       });
-      const data: ScoreResponse = await resp.json();
+      let data: ScoreResponse;
+      try {
+        data = (await resp.json()) as ScoreResponse;
+      } catch {
+        data = { ok: false, error: runStopped(resp.status) };
+      }
       // Stop the processing loop regardless of outcome.
       playExtended('processing-stop');
-      if (!data.ok) {
-        setStatus('error');
-        setResult(data);
-        // Play a feedback cue matched to the error type:
-        // - blocked: rate limit / access denied (HTTP 403/429 analogues)
-        // - warning: soft errors (invalid URL, unknown format)
-        // - retry: fetch failures (502 — could not reach target)
+      const httpOk = resp.ok !== false;
+      if (!httpOk || !data.ok) {
+        // 422 rejected contract, 413 too large, 429 rate limited, 400 bad
+        // request or 502: one plain title and message from contract/copy.ts.
         const errMsg = typeof data.error === 'string' ? data.error : '';
-        if (/rate limit|access|forbidden/i.test(errMsg)) {
-          playExtended('blocked');
-        } else if (/could not reach|fetch|timeout/i.test(errMsg)) {
-          playExtended('retry');
-        } else {
-          playExtended('warning');
-        }
+        const status = typeof resp.status === 'number'
+          ? resp.status
+          : /rate limit|access|forbidden/i.test(errMsg) ? 429 : httpOk ? 400 : 502;
+        const retryHeader = resp.headers && typeof resp.headers.get === 'function' ? resp.headers.get('retry-after') : null;
+        const retryAfter = Number(retryHeader) || undefined;
+        const req = requestError(
+          { status, code: data.code, retryAfter, error: data.error },
+          targetUrl.replace(/^https?:\/\//i, '').replace(/\/$/, ''),
+        );
+        const problems = data.problems ?? [];
+        const message = problems.length
+          ? `${req.title}. ${problems.slice(0, 3).map((p) => p.message).join(' ')}${problems.length > 3 ? ` And ${problems.length - 3} more.` : ''}`
+          : `${req.title}. ${req.message}`;
+        if (status === 422 || status === 413) setAttachOpen(true);
+        setStatus('error');
+        setResult({ ...data, ok: false, error: message });
+        if (status === 429 || /rate limit|access|forbidden/i.test(errMsg)) playExtended('blocked');
+        else if (status === 502 || status === 0 || /could not reach|fetch|timeout/i.test(errMsg)) playExtended('retry');
+        else playExtended('warning');
         return;
       }
       setStatus('ok');
       setScoredUrl(targetUrl);
       setResult(data);
+      // No contract, no grade: the baseline findings answer the run. When the
+      // site publishes a usable /DESIGN.md, the form fills it in as a linked
+      // contract; the visitor runs against it in one click (no second POST).
+      if (isNoContract(data)) {
+        if (data.designMd?.usable) {
+          setDraft((d) => ({ ...d, source: 'link', link: data.designMd!.url }));
+        }
+        return;
+      }
       // A run that read nothing is answered, not scored: no history entry
       // (an F at 0% would sit in Recent scores as if it were a grade), and
       // the retry cue the fetch-failure path uses.
@@ -430,11 +555,14 @@ export function ScoreForm({
         playExtended('retry');
         return;
       }
+      // An own-contract run is answered by the two readouts; it is not a
+      // graded self-host run and never enters the graded history.
+      if (data.mode === 'own-contract') return;
       // Persist to free-tier local history. saveScore is SSR-safe and
       // dedupes by URL (most-recent wins), caps at 5 entries. The entry
       // carries prevScore so we can show a delta chip ("▲ +3.8 since last").
       if (typeof data.score === 'number' && typeof data.grade === 'string') {
-        const next = saveScore(targetUrl, data);
+        const next = saveScore(targetUrl, { ...data, score: data.score, grade: data.grade });
         setHistory(next);
         setHistoryCleared(false);
         const mine = next.find((e) => e.url === targetUrl);
@@ -560,9 +688,13 @@ export function ScoreForm({
   // the url param in the X/LinkedIn intent URLs. Including the bare scored URL
   // in the text causes X's crawler to attach a card for the scored brand instead
   // of the Designesy grade card.
-  const shareText = result?.grade
-    ? `Designesy contract score: Grade ${result.grade}, ${fmtScore(result.score ?? 0)} /100. See the full design-system audit`
-    : `Score any site against the Designesy design system contract`;
+  const shareText = result?.grade && typeof result.score === 'number'
+    ? `Designesy contract score: Grade ${result.grade}, ${fmtScore(result.score)} /100. See the full design-system audit`
+    : result && isNoContract(result)
+      ? 'Designesy baseline findings for this site: no contract on file, so no grade'
+      : result?.mode === 'own-contract' && result.fidelity && result.baseline
+        ? `Designesy contract check: fidelity ${result.fidelity.score !== null ? `${fmtScore(result.fidelity.score)} /100` : 'no score'}, baseline ${result.baseline.score !== null ? `${fmtScore(result.baseline.score)} /100` : 'no score'}`
+        : 'Check a live page against your own design contract';
 
   function copyShareLink() {
     if (!shareUrl) return;
@@ -609,9 +741,9 @@ export function ScoreForm({
     if (auditStatus === 'loading' || !scoredUrl || !result) return;
     setAuditStatus('loading');
     setAuditError(null);
-    // The scope the shown result was scored in, so the audit and the rescore
-    // read the same run even if the scope control changed since.
-    const scope = result.scope || scopeMode;
+    // Audit and rescore exist for the self-host graded run (scope contract) only;
+    // contract-mode and no-contract results have no rescore path in this API.
+    const scope = 'contract';
     try {
       const resp = await fetch('/api/score/audit', {
         method: 'POST',
@@ -647,32 +779,46 @@ export function ScoreForm({
   const runPhase: Phase = status === 'loading' ? 'running' : status === 'ok' ? 'done' : status === 'error' ? 'error' : 'idle';
   useIgnition(lampDot, lampHalo, runPhase, landed, true);
   const runHost = (status === 'loading' ? normalizeInput(url) : scoredUrl).replace(/^https?:\/\//i, '').replace(/\/$/, '');
+  const checkedNotScored = !!result && (isNoContract(result) || result.mode === 'own-contract');
+  const runVerb = status === 'loading' ? 'Scoring' : checkedNotScored ? 'Checked' : 'Scored';
+
+  function runSample() {
+    if (status === 'loading') return;
+    const sampleDraft: ContractDraft = { ...EMPTY_CONTRACT_DRAFT, source: 'paste', text: SAMPLE_CONTRACT };
+    setUrl(SAMPLE_CONTRACT_URL);
+    setDraft(sampleDraft);
+    setAttachOpen(false);
+    void runScore(SAMPLE_CONTRACT_URL, sampleDraft);
+  }
 
   return (
     <div className="score-form">
       <EngineBar
-        fields={[{ value: url, onChange: setUrl, label: 'Site URL to score', placeholder: 'Any URL, like stripe.com' }]}
+        fields={[{ value: url, onChange: setUrl, label: 'Site URL to score', placeholder: 'A public page, like example.com' }]}
         onSubmit={() => void runScore(normalizeInput(url))}
         busy={status === 'loading'}
         go={hero ? 'Score' : 'Score it'}
         goBusy="Scoring"
         buoyant={hero}
         hideArrow={hero}
-        starters={hero ? ['stripe.com', 'linear.app', 'designesy.org'] : undefined}
-        choices={
-          <Segmented<ScopeMode>
-            label="Scope"
-            value={scopeMode}
-            onChange={setScopeMode}
-            options={SCOPE_OPTIONS}
+        starters={STARTERS}
+        onSample={runSample}
+        extra={
+          <ContractAttach
+            draft={draft}
+            onChange={(next) => {
+              setAttachError(null);
+              setDraft(next);
+            }}
+            open={attachOpen}
+            onToggle={setAttachOpen}
             disabled={status === 'loading'}
-            compact={hero}
-            hideHint={hero}
+            error={attachError}
           />
         }
         note={
           <>
-            No login. {ENGINE_CHECK_COUNT} checks, a grade in seconds.
+            No login. Checked against your contract: {FIDELITY_DEFS.length} fidelity checks and {BASELINE_IDS.length} web baseline checks.
             {noteAfter && (
               <>
                 {' '}
@@ -723,7 +869,7 @@ export function ScoreForm({
             <i className="ig-halo" ref={lampHalo} />
             <i className="ig-dot" ref={lampDot} />
           </span>
-          {status === 'loading' ? 'Scoring' : 'Scored'} {runHost}
+          {runVerb} {runHost}
         </p>
       )}
 
@@ -746,6 +892,16 @@ export function ScoreForm({
         </div>
       )}
 
+      {/* Engine 2.0.0: a site with no contract gets the baseline findings and
+          no grade, never a ring, a letter or /100. Placed before the empty-run
+          card (an unreachable no-contract body has total 0 and falls through
+          to it) and before the graded card. */}
+      {status === 'ok' && result && result.ok && isNoContract(result) && !isEmptyRun(result) && (
+        <div className="score-results fade-up" ref={resultsRef}>
+          <NoContractResult url={scoredUrl} result={result} titleRef={verdictRef} />
+        </div>
+      )}
+
       {/* Nothing ran: the empty-run card stands in for the whole result, so
           no ring, no 0%, no counts, no signals, no filters and no list. */}
       {status === 'ok' && result && result.ok && isEmptyRun(result) && (
@@ -759,7 +915,15 @@ export function ScoreForm({
         </div>
       )}
 
-      {status === 'ok' && result && result.ok && !isEmptyRun(result) && (
+      {/* The visitor's own contract: two readouts, never blended, and the
+          link to the full contract bench for the lists and the receipt. */}
+      {status === 'ok' && result && result.ok && result.mode === 'own-contract' && !isEmptyRun(result) && (
+        <div className="score-results fade-up" ref={resultsRef}>
+          <ContractRunCard result={result} url={scoredUrl} titleRef={verdictRef} />
+        </div>
+      )}
+
+      {status === 'ok' && result && result.ok && !isEmptyRun(result) && !isNoContract(result) && result.mode !== 'own-contract' && (
         <div className="score-results fade-up" ref={resultsRef}>
           {/* Score Dashboard Card */}
           <div className={`score-hero-card is-${result.grade?.toLowerCase()}`}>
@@ -786,12 +950,8 @@ export function ScoreForm({
                     <span className="score-url-dot" />
                     <span className="score-url-text">{scoredUrl}</span>
                     <span className="score-url-time">{new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC</span>
-                    {result.scope && (
-                      <span className="score-scope-badge" title={
-                        result.scope === 'universal'
-                          ? 'Standard rules: optional polish a site leaves out does not apply instead of failing. What every site needs (accessibility, semantics) still counts.'
-                          : `Strict rules: all ${ENGINE_CHECK_COUNT} checks count an absence against the site. Designesy's own patterns are required.`
-                      }>
+                    {result.scope === 'contract' && (
+                      <span className="score-scope-badge" title={`Strict rules: all ${ENGINE_CHECK_COUNT} checks count an absence against the site. Designesy's own patterns are required.`}>
                         {scopeLabel(result.scope)}
                       </span>
                     )}
@@ -918,6 +1078,7 @@ export function ScoreForm({
                 {copied ? 'Receipt copied' : 'Copy verification receipt'}
               </button>
 
+              {result.scope === 'contract' && (
               <button
                 type="button"
                 onClick={handleRunAudit}
@@ -943,6 +1104,7 @@ export function ScoreForm({
                   'Run full browser audit'
                 )}
               </button>
+              )}
 
               <a
                 href={`/score/report?url=${encodeURIComponent(scoredUrl)}`}
@@ -993,6 +1155,7 @@ export function ScoreForm({
                     </svg>
                     Share on LinkedIn
                   </a>
+                  {result.scope === 'contract' && (
                   <button
                     type="button"
                     onClick={copyBadgeEmbed}
@@ -1007,6 +1170,7 @@ export function ScoreForm({
                     </svg>
                     {badgeCopied ? 'Badge copied' : 'Copy badge'}
                   </button>
+                  )}
                 </>
               )}
 
@@ -1397,11 +1561,12 @@ export function ScoreForm({
 
       {status === 'idle' && (
         <div className="score-welcome-card">
-          <p className="score-welcome-title">Contract score</p>
+          <p className="score-welcome-title">Score against a contract</p>
           <p className="score-hint">
-            Enter any public website URL above (no https:// needed). We fetch its CSS,
-            extract design tokens, and evaluate {ENGINE_CHECK_COUNT} verification checks against the Designesy
-            contract {CONTRACT_VERSION}. Real-time. No login required.
+            Enter a public page URL above (no https:// needed), and add your contract: a DESIGN.md or DTCG
+            tokens file, pasted, uploaded or linked. The run returns {FIDELITY_DEFS.length} fidelity checks
+            against your contract and {BASELINE_IDS.length} baseline checks that read no contract. A page
+            without a contract gets the baseline findings and no grade. No login required.
           </p>
         </div>
       )}
