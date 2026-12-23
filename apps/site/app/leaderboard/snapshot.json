@@ -2,11 +2,11 @@
   "https://www.designesy.org": {
     "score": 100,
     "grade": "A",
-    "pass": 36,
+    "pass": 39,
     "fail": 0,
-    "warn": 6,
+    "warn": 3,
     "skip": 0,
     "tokens": 287,
-    "scoredAt": "2026-12-18"
+    "scoredAt": "2026-12-22"
   }
 }

@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-18",
+  "generatedAt": "2026-12-22",
   "formula": "score * 0.5 + drift * 0.3 + readiness * 0.2",
   "engines": {
     "score": {
       "score": 100,
       "grade": "A",
-      "pass": 36,
-      "warn": 6,
+      "pass": 39,
+      "warn": 3,
       "fail": 0,
       "skip": 0,
       "checks": 42
@@ -23,7 +23,7 @@
         {
           "id": "d05",
           "status": "WARN",
-          "detail": "61 distinct base colors: moderate consistency"
+          "detail": "66 distinct base colors: moderate consistency"
         }
       ]
     },
