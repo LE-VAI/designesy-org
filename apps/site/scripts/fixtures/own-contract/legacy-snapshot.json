@@ -1,437 +1,437 @@
 {
-  "$comment": "Legacy /api/score responses (no contract) recorded from engine 1.4.1 (the checkout given to --record-legacy), timestamps and engine version taken out. scripts/check-own-contract.mjs section 19 asserts every later engine answers the same.",
-  "recordedFrom": "apps",
+  "$comment": "No-contract /api/score responses recorded from engine 2.0.0 (the checkout given to --record-legacy), timestamps and engine version taken out. scripts/check-own-contract.mjs section 19 asserts every later engine answers the same for the 18 baseline findings and no grade. Scope universal is excluded: section 19 pins its deprecation window and sunset with fixed clocks.",
+  "recordedFrom": "engine-2.0.0",
   "contractVersion": "v0.4.10",
   "runs": {
-    "corpus/good-baseline|designesy|universal": {
+    "corpus/good-baseline|designesy|no-scope": {
       "status": 200,
-      "sha256": "ce7abdf5033a4d18cef8d365f7e057de1192439bd19481c6975ab623bf713b8f",
-      "score": 96.8
+      "sha256": "ded17a58bc913b8352a2ea7a5180e68735abb99a4fe6dc2403536f284d82ca91",
+      "score": null
     },
     "corpus/good-baseline|designesy|contract": {
       "status": 200,
-      "sha256": "c6fb506dfa5ed8577b78cbe36f9fe6d33616f0a43cb353eef4947629e9458fca",
-      "score": 88.2
-    },
-    "corpus/good-baseline|canonical|universal": {
-      "status": 200,
-      "sha256": "4ba1e36e5384a03f663a5dc8f6596747321cf22a4e827cb300ab0c8081c830ba",
-      "score": 96.8
-    },
-    "corpus/good-baseline|google|universal": {
-      "status": 200,
-      "sha256": "b72356e2e988bad3bffbb6eb2308e87d790681087ff705a64ca42dc750a1ebd5",
-      "score": 96.8
-    },
-    "corpus/good-baseline|review|universal": {
-      "status": 200,
-      "sha256": "e4f4d081a0ff3c5c2c80689c099c945b3ce210182a4cffe08b21b03af4e9e72c",
+      "sha256": "d4e512679b232e55246687110e4c5c6226ae08fcb9f363286356652c64dc0d77",
       "score": null
     },
-    "corpus/broken-no-tokens|designesy|universal": {
+    "corpus/good-baseline|canonical|no-scope": {
       "status": 200,
-      "sha256": "97fddeb6ea2822cdb14df0a90e0b5a1c0b0cde4f844193eba7f8342abc5f175c",
-      "score": 62.9
+      "sha256": "119c660736ee1ebd48d139758ac1d8457b9177cb2a1519ac2ded678d93422d52",
+      "score": null
+    },
+    "corpus/good-baseline|google|no-scope": {
+      "status": 200,
+      "sha256": "9c800118aec97d4d656ff8fd28116f1536967740a2522aaf31e48e84e1c1e4f9",
+      "score": null
+    },
+    "corpus/good-baseline|review|no-scope": {
+      "status": 200,
+      "sha256": "2fecd950c92fa73cb7508a9211db65d019f90c5a9c7ac61b91d9fef8e814e5e3",
+      "score": null
+    },
+    "corpus/broken-no-tokens|designesy|no-scope": {
+      "status": 200,
+      "sha256": "807337a0b7b9c6be1d51fcab85842b18d29c4f2f01e85f910fb26abefe127e28",
+      "score": null
     },
     "corpus/broken-no-tokens|designesy|contract": {
       "status": 200,
-      "sha256": "55e5ee3276fe4bbc044ed1fea9e84b9746eb82d9963b3124735e29c8c730344b",
-      "score": 53.8
+      "sha256": "a2a18f52a2d4c063dfb9592d6ad2ac00106ccbc3efe73c38dca5e0973685da48",
+      "score": null
     },
-    "corpus/broken-transition-all|designesy|universal": {
+    "corpus/broken-transition-all|designesy|no-scope": {
       "status": 200,
-      "sha256": "95cc8efd82ffdc01b7160d94fce828e471951eda92902c0a59dbbb9a470cc2e3",
-      "score": 89.9
+      "sha256": "2ff8d382080f750f1f75d6d58c296b5d192eefcb9232355a513c8458efd2f2a4",
+      "score": null
     },
     "corpus/broken-transition-all|designesy|contract": {
       "status": 200,
-      "sha256": "a66d24c6ba85c2b06629275fddc0cff3d9c422aedd80628f0bc45382ef34635d",
-      "score": 85.8
+      "sha256": "c98dc5e13250ef28251af034b134b71bdae81020cd37a48ade245e45e66b7ca0",
+      "score": null
     },
-    "corpus/broken-reduced-motion-inverted|designesy|universal": {
+    "corpus/broken-reduced-motion-inverted|designesy|no-scope": {
       "status": 200,
-      "sha256": "eef46b38d81fc6923ccecc33c7ba8172131514b3a8f380d6e255acee4a114183",
-      "score": 95.6
+      "sha256": "aa7c42fe80775d10fd9279051bdf103c055d5b9347259f5ef2228572a820461a",
+      "score": null
     },
     "corpus/broken-reduced-motion-inverted|designesy|contract": {
       "status": 200,
-      "sha256": "647811a910086219d7dcfacdd0f1550517010abb1e530081ae7879afb8028e5b",
-      "score": 87
+      "sha256": "dea4593c60ebf527c1c2450cd184245981b2dbd5748977754fed37f6ddf38cf8",
+      "score": null
     },
-    "corpus/good-reduced-motion-opt-in|designesy|universal": {
+    "corpus/good-reduced-motion-opt-in|designesy|no-scope": {
       "status": 200,
-      "sha256": "b68bdc27ea8bbc097a47f2ead7855b67cbcbd0213575c6f16305e451ae55cc01",
-      "score": 85.4
+      "sha256": "71c26d93073841000daacc5519bc85f98da0825143d91f2550b74e0717f5dca3",
+      "score": null
     },
     "corpus/good-reduced-motion-opt-in|designesy|contract": {
       "status": 200,
-      "sha256": "908b296aae50c82c035db0ea87b0076f7f3013b96d438d7b09f5ce168fd330a5",
-      "score": 73.6
+      "sha256": "d3a05713908461f9fbf2dc5f427b6e9c48fdac99e98c51894269ff6fc9d66fa5",
+      "score": null
     },
-    "corpus/broken-reduced-motion-empty-opt-in|designesy|universal": {
+    "corpus/broken-reduced-motion-empty-opt-in|designesy|no-scope": {
       "status": 200,
-      "sha256": "07136e447291a421383824088b3defac4efed463c8c250494a2c72b906f4f9b6",
-      "score": 83.6
+      "sha256": "fbf9b76c081388411880d07873143540db0713886d3300f438e4f0d3552b3156",
+      "score": null
     },
     "corpus/broken-reduced-motion-empty-opt-in|designesy|contract": {
       "status": 200,
-      "sha256": "df4138c7331c5b14f1b7b5f4bad22cee0e486f4c8e2316bd1a40b374499b4a1b",
-      "score": 72.4
+      "sha256": "62085285a6b919730c52cd33bc2a916f457f0f992ca0dc4fea56b8811ada109e",
+      "score": null
     },
-    "corpus/edge-no-form-fields|designesy|universal": {
+    "corpus/edge-no-form-fields|designesy|no-scope": {
       "status": 200,
-      "sha256": "6bb801bdf179dd894fa06545d685620f244c5685e2bf67e104e8439686f7451b",
-      "score": 96.6
+      "sha256": "c736274cd5ed68fa685829ff5d2d84963d82a865b37747b1caf595327b067a48",
+      "score": null
     },
     "corpus/edge-no-form-fields|designesy|contract": {
       "status": 200,
-      "sha256": "d3328b4416138cc334f145f9ea725fcf089d52dfe41000a5138c2704cfa73549",
-      "score": 87.9
+      "sha256": "e3d7ae5a3143154410f02b2087702324ac12a5ae85095ca60aa8d1d6084ee268",
+      "score": null
     },
-    "corpus/edge-hidden-field-only|designesy|universal": {
+    "corpus/edge-hidden-field-only|designesy|no-scope": {
       "status": 200,
-      "sha256": "3e4a9868285e95001f7cbb57b8a1ce41a98184d7cc270f84a68e95bb86131444",
-      "score": 96.6
+      "sha256": "77b9222187e1c5a156eb49d12af8a438dd55d046e29ef1dba8340b53eb485096",
+      "score": null
     },
     "corpus/edge-hidden-field-only|designesy|contract": {
       "status": 200,
-      "sha256": "4328f692ae4074e983e44b50618165c481dadd3df7899dc4e9de066569d0111d",
-      "score": 87.9
+      "sha256": "2c6f1ffbe2b582194ae3706d301e595e503df2eb98a94c6c473ab4dbf6d10901",
+      "score": null
     },
-    "corpus/broken-field-without-floor|designesy|universal": {
+    "corpus/broken-field-without-floor|designesy|no-scope": {
       "status": 200,
-      "sha256": "763f5bf49bdfba504715391ae6b6007b4dac3b479d6b1a0ad84ae94e82be727b",
-      "score": 95.6
+      "sha256": "37a6bd26051c4c2e6e5fa6939f7f1525a41b5b3b664502bec8776415c29dd829",
+      "score": null
     },
     "corpus/broken-field-without-floor|designesy|contract": {
       "status": 200,
-      "sha256": "fc60ee1736306a0325f4f4241050a59c4a145d3885b2bbc54a15a3708e0a1e32",
-      "score": 87
+      "sha256": "d96a755fbed42b950def34eb355cbeca9d8ee154ae7f170f5bac826818eafd22",
+      "score": null
     },
-    "corpus/universal-cadence-taste-absent|designesy|universal": {
+    "corpus/universal-cadence-taste-absent|designesy|no-scope": {
       "status": 200,
-      "sha256": "2154624bdd6cfe4ca5437748f2a89beef9d8f9c20f445898d8cbbbe013b6ec2e",
-      "score": 96.8
+      "sha256": "ca40df59686c9f7f8d58682ddd0b1841278a0b3a4a73daade636e15d7a73a066",
+      "score": null
     },
     "corpus/universal-cadence-taste-absent|designesy|contract": {
       "status": 200,
-      "sha256": "a2130c632e0b962810b089e833259aa5d37e0ab48a5ccee505686a8a046dbc90",
-      "score": 88.2
+      "sha256": "7d41e657347b6f9c297fe730c484b3ed1733e8f74b2533e8bf87ff12330c9cf8",
+      "score": null
     },
-    "corpus/contract-cadence-taste-absent|designesy|universal": {
+    "corpus/contract-cadence-taste-absent|designesy|no-scope": {
       "status": 200,
-      "sha256": "6ab363249fe5e4328bc6c00c4ab066c05b316eb719bcd78b22c3b8ffac71a437",
-      "score": 96.8
+      "sha256": "77d323c63832877f093232ca8361eb738d862298d104b7364ec67dbfa73db98e",
+      "score": null
     },
     "corpus/contract-cadence-taste-absent|designesy|contract": {
       "status": 200,
-      "sha256": "8ebffec62fc18ce44c92271dcc05243782bbe6052db08d99679d4ba0f86c5987",
-      "score": 88.2
+      "sha256": "a7e71581d2dc6dee426671eb4b06f946da1ababccf768580d46fcaae4fec4d54",
+      "score": null
     },
-    "corpus/broken-reduced-motion-commented-out|designesy|universal": {
+    "corpus/broken-reduced-motion-commented-out|designesy|no-scope": {
       "status": 200,
-      "sha256": "20cf5eb8271676b32e0a7857f4de6227b75124ce2ced15ccc492059e9a84727c",
-      "score": 91.7
+      "sha256": "769030221ca0d85d9140f25ab99315993abb7037368acb614bf7d583f81514c4",
+      "score": null
     },
     "corpus/broken-reduced-motion-commented-out|designesy|contract": {
       "status": 200,
-      "sha256": "bc252ffbd898c9e7d97740d29363354d5ecd532c3d75772bb521fb78b12bd250",
-      "score": 82.9
+      "sha256": "dca4a0cb14bc03724e61bc8fab2a2b60da6da2ec7a5ff20f6863b6246a25977f",
+      "score": null
     },
-    "corpus/broken-multiple-h1|designesy|universal": {
+    "corpus/broken-multiple-h1|designesy|no-scope": {
       "status": 200,
-      "sha256": "6927dda6f66659c51826ff5fc7960e6d907107373da532a4d82a39073d1455e3",
-      "score": 94.2
+      "sha256": "ea62f2986d24ad4ecdbacc3aa949be3c308179b3ce4406fd265b0411972c1ee7",
+      "score": null
     },
     "corpus/broken-multiple-h1|designesy|contract": {
       "status": 200,
-      "sha256": "4cb5abaf65d4880aa9af47df8b16ecabad9d6390f93adb218e084796bc54b6b6",
-      "score": 85.5
+      "sha256": "80b244efa3383c7e8f87421f6674553bc5b37e5ff022285a6fdb9e8f7045f7ce",
+      "score": null
     },
-    "corpus/broken-no-heading-outline|designesy|universal": {
+    "corpus/broken-no-heading-outline|designesy|no-scope": {
       "status": 200,
-      "sha256": "314635e56e370565605fbdd608befcd4381031552517969080948774edfddb15",
-      "score": 89.4
+      "sha256": "ce4c1bb932ad1321dab39175f151ddbae516d0310009d11440a7c4477b5fbb3e",
+      "score": null
     },
     "corpus/broken-no-heading-outline|designesy|contract": {
       "status": 200,
-      "sha256": "63dff8e0d80cebdb98339392f527469468e57c32441f239b0255a360367f6315",
-      "score": 82.4
+      "sha256": "490a12e07e30a6b2ac10f7ad9fdbead84953e54377368103be65d2585f0d5f07",
+      "score": null
     },
-    "corpus/broken-input-zoom|designesy|universal": {
+    "corpus/broken-input-zoom|designesy|no-scope": {
       "status": 200,
-      "sha256": "d463e600e8c2de96527ab540546664af32e353e2278d86043b49dd1604ed866e",
-      "score": 89.9
+      "sha256": "7c53f248a52c9709fc5471f52bd447f2d1801306cf68b139e71e1665409c00f9",
+      "score": null
     },
     "corpus/broken-input-zoom|designesy|contract": {
       "status": 200,
-      "sha256": "f87f240644305df09e07a055fb33cea41f85fd56742acd7ce01006701c68676a",
-      "score": 85.8
+      "sha256": "5004e2ee3d1db183928256267cd28aca38d092af4c7e5b5303204739c4637d5d",
+      "score": null
     },
-    "corpus/broken-will-change-everything|designesy|universal": {
+    "corpus/broken-will-change-everything|designesy|no-scope": {
       "status": 200,
-      "sha256": "ecde4e1e532295aca653f32ff41815391d28c46f40c0fb96716abb450f0f4a39",
-      "score": 95.6
+      "sha256": "62be72fe46cea030076d48b15ef44c64c2098c765810d7b3a6d0b0805bed7516",
+      "score": null
     },
     "corpus/broken-will-change-everything|designesy|contract": {
       "status": 200,
-      "sha256": "5485ff6bf08ec1754b9f0b8516d4e3837b6afc54e468da9f2684a712a77e4533",
-      "score": 87
+      "sha256": "ea2fdf8115d1d50130fd1d34d9694a15e5053b20c95a2d751da8d289cf90473e",
+      "score": null
     },
-    "corpus/broken-trailing-period|designesy|universal": {
+    "corpus/broken-trailing-period|designesy|no-scope": {
       "status": 200,
-      "sha256": "4382449ad3e92a757b89c2622368ecd9ea0b5e86e0045acf3c003c2757529fa0",
-      "score": 95.9
+      "sha256": "0ef2c53ab7fcb6a6498b13141dcf2de57ca98bc119578249eb715ad3c7e746d9",
+      "score": null
     },
     "corpus/broken-trailing-period|designesy|contract": {
       "status": 200,
-      "sha256": "72982c240fc9a4031678358888721d3c2bd46d4f8ef2598bc4bfb6a1589d7eec",
-      "score": 87.2
+      "sha256": "307a24b059b8c8b46a20fa285b8eb87f3eb70c86e202b2a9d51aa88a9fb62282",
+      "score": null
     },
-    "corpus/broken-bare-noun-buttons|designesy|universal": {
+    "corpus/broken-bare-noun-buttons|designesy|no-scope": {
       "status": 200,
-      "sha256": "32a450cd973108a49ce39e783f37cabbd28e851e9339654145979616cc06223d",
-      "score": 95.9
+      "sha256": "432fc2dfe533f513433e43bb499b91ab397caaaa8c0c76e3c4ff6644e89f9a84",
+      "score": null
     },
     "corpus/broken-bare-noun-buttons|designesy|contract": {
       "status": 200,
-      "sha256": "e50c5f589390d3bafd7e67bdfcb6af6b0501a7a482a4724bdc0406c05b58ff00",
-      "score": 87.2
+      "sha256": "0deae4b0567126e7b774197f135966e3e2dab7b15ecc9bbec50b54dd52149e9d",
+      "score": null
     },
-    "corpus/edge-empty-page|designesy|universal": {
+    "corpus/edge-empty-page|designesy|no-scope": {
       "status": 200,
-      "sha256": "1813e39369ef1b5c355aa69505adf46657ae7d044aacfac38c227a40361c7edc",
-      "score": 63.1
+      "sha256": "59abcd4250076bafc96c24f50c2809f2be1bc7a41e4d521c1bad3955ede4a5d2",
+      "score": null
     },
     "corpus/edge-empty-page|designesy|contract": {
       "status": 200,
-      "sha256": "c46d3c9069ab3ca9adce609bb0b785be123ea02cad4604707735c770f3914ea9",
-      "score": 51.1
+      "sha256": "1a7782d73ccb3953976d25cce69cc1cd7f358c316521e2489d6bfd1ad77ad18c",
+      "score": null
     },
-    "corpus/broken-measure-on-non-prose|designesy|universal": {
+    "corpus/broken-measure-on-non-prose|designesy|no-scope": {
       "status": 200,
-      "sha256": "89529fb85a444cf8ef9d982f2d12d28b02a27aa4a725a3ed5b8266abad860088",
-      "score": 96
+      "sha256": "2891841f343ccf6a5ee71f126d89973194a8f43f73e72c8f9475806eaf776b98",
+      "score": null
     },
     "corpus/broken-measure-on-non-prose|designesy|contract": {
       "status": 200,
-      "sha256": "84b7a023bb7da4fe573c625085ed483c993c9818f74edc8fbb4655abab60d166",
-      "score": 88.2
+      "sha256": "0faf8c2570c874f45b3c0b668347952f0189ed6d4d593d311ded0ec7a08df38e",
+      "score": null
     },
-    "corpus/good-measure-on-prose|designesy|universal": {
+    "corpus/good-measure-on-prose|designesy|no-scope": {
       "status": 200,
-      "sha256": "04a0bba86b123bc5cb3de6f83cfca4a184d68dcae71aaac2a74cc7974af17e6a",
-      "score": 97.2
+      "sha256": "25c84452f83ad6a7da0f593ac2b3cd96451383d16730d570927e79a7ffe2ee52",
+      "score": null
     },
     "corpus/good-measure-on-prose|designesy|contract": {
       "status": 200,
-      "sha256": "ca568da62d43196636210ca0d8bdfbc5360de1415a05c2ef88a06f88ac32f060",
-      "score": 88.9
+      "sha256": "23c7b5049512487151be385a9a7e235859d1951d526c5fe9959e5b854be0d47b",
+      "score": null
     },
-    "corpus/broken-measure-too-wide|designesy|universal": {
+    "corpus/broken-measure-too-wide|designesy|no-scope": {
       "status": 200,
-      "sha256": "8cf736cf50a32a84e7abaab3bbb0dcb787a102a2801d59475e9a12d3ae0fa79e",
-      "score": 96
+      "sha256": "1d9ef600d7d0f703b5df55440f52821c2468077c8a168250bf1ac0500f402fae",
+      "score": null
     },
     "corpus/broken-measure-too-wide|designesy|contract": {
       "status": 200,
-      "sha256": "4ba9d1858829f0f0b65d9e562bf485c207265d916f850b1f3bb7c54a70fdf4b1",
-      "score": 88.2
+      "sha256": "ece93c415f5db0ce87c42eb8721ea341c433460b16403a84fcf48ad462a9159b",
+      "score": null
     },
-    "corpus/font-aliases-resolve-to-faces|designesy|universal": {
+    "corpus/font-aliases-resolve-to-faces|designesy|no-scope": {
       "status": 200,
-      "sha256": "6f14a048583beb201ffb656d6c9b90c52ff7cd04c3c49d223d3868a0101f2fa6",
-      "score": 95.4
+      "sha256": "81a831baaf82467d88ef417bd1144f412569261ba5e250b71e9b67c2607d562e",
+      "score": null
     },
     "corpus/font-aliases-resolve-to-faces|designesy|contract": {
       "status": 200,
-      "sha256": "d8b5571586c3545fce59a26564e1ae6314967af172ab6688421b089671ca564b",
-      "score": 87.5
+      "sha256": "01ef672b70f898e7b6fc5d8c5ea15b44dc5ad2abd516b67adb660c49acf8e467",
+      "score": null
     },
-    "corpus/font-alias-control-five-declared-directly|designesy|universal": {
+    "corpus/font-alias-control-five-declared-directly|designesy|no-scope": {
       "status": 200,
-      "sha256": "cf61b5055398a671ac9de45651295d88791e64bfa6067da923e1bb2fec7388ef",
-      "score": 95.4
+      "sha256": "f0bc94ed335745e6bf7a9006eedbc83cd85d1ae3279b06152b964bc3f1481c24",
+      "score": null
     },
     "corpus/font-alias-control-five-declared-directly|designesy|contract": {
       "status": 200,
-      "sha256": "dcb64ff9fc8e997b80d4a74ec6be83632f8934adc748d5610563abd87119c3b6",
-      "score": 87.5
+      "sha256": "dbe3dd6bfde91bfd0a60abc080fac4469e45618e01565e6c2a8a6f530f13adea",
+      "score": null
     },
-    "corpus/font-alias-two-hop-chain|designesy|universal": {
+    "corpus/font-alias-two-hop-chain|designesy|no-scope": {
       "status": 200,
-      "sha256": "626942d8acda434eaacb22f5cde3eec6439ff6b4e5ea993ff69e6784e579bddf",
-      "score": 96.8
+      "sha256": "be5eff02dc4b0f408cebcac568cda85480398f375a8c142c0f1f8057c3b44914",
+      "score": null
     },
     "corpus/font-alias-two-hop-chain|designesy|contract": {
       "status": 200,
-      "sha256": "0ca72714c1fa73f1edf1aa692bfac80134c5b20d91ddc8c65cf07b66189d4fe2",
-      "score": 88.2
+      "sha256": "663804e36cace10d3888e78d64ed01c74c2141f072bfe04efbe3a2de9cf2066a",
+      "score": null
     },
-    "corpus/broken-type-off-scale|designesy|universal": {
+    "corpus/broken-type-off-scale|designesy|no-scope": {
       "status": 200,
-      "sha256": "4625b42f6059e174713314544cdd5e7f14ed7ceeef9c5496d9a1efa96fcb77d0",
-      "score": 71.6
+      "sha256": "8401d398642e3db687d499f5e2d1ed1985cc4610ead113d64f5eda4e4978db1d",
+      "score": null
     },
     "corpus/broken-type-off-scale|designesy|contract": {
       "status": 200,
-      "sha256": "3878ca98a796a36090c39f2f16de91fbb73d672669eda10761c7351baacb7c5c",
-      "score": 59.1
+      "sha256": "402fa2a02c46bdc09f4a00df3bb906744074be0b75a26dc8bfd65837f61fd4fd",
+      "score": null
     },
-    "corpus/good-type-on-scale-fluid|designesy|universal": {
+    "corpus/good-type-on-scale-fluid|designesy|no-scope": {
       "status": 200,
-      "sha256": "c99771becbd132cefb6efbe4fad3fed060227dc3e59254a900c5cef2db193ede",
-      "score": 75.6
+      "sha256": "2fef46fb328b87a34cb769a35e7fda74a866936f19841b426da9454d200d0eb4",
+      "score": null
     },
     "corpus/good-type-on-scale-fluid|designesy|contract": {
       "status": 200,
-      "sha256": "7a5df7e410f04e95f3403a7650dff10867d8d7995b9027dcf35d62350b3d3091",
-      "score": 60.9
+      "sha256": "2f486b18976524e5f0cdf2eef9b4185a8b315292cbaa851567396ef961cda923",
+      "score": null
     },
-    "corpus/broken-status-hue-as-text|designesy|universal": {
+    "corpus/broken-status-hue-as-text|designesy|no-scope": {
       "status": 200,
-      "sha256": "9089406fc38f097a033585eeacd0a8f9f6fd4624d53d7ddd04d2676736bc298f",
-      "score": 65
+      "sha256": "a45b6894bc8ed5204e3557f689f46d68674f9b83f19f9c3c87c632aeffa17c26",
+      "score": null
     },
     "corpus/broken-status-hue-as-text|designesy|contract": {
       "status": 200,
-      "sha256": "581e63dc01d44acf44b64724f002e4b93fc8dabab858e567638262140335745b",
-      "score": 61.4
+      "sha256": "23fdbcb000b35a64d1eccc6e99f3827900767b8ffeb0cb8ad8584f5f7ba78283",
+      "score": null
     },
-    "corpus/good-status-ink-mix|designesy|universal": {
+    "corpus/good-status-ink-mix|designesy|no-scope": {
       "status": 200,
-      "sha256": "9e632800b367f389fef4d644b311836a0fbfb1e53985e0fbf91c93e0c6282fc9",
-      "score": 72
+      "sha256": "43db3946d4f871d0e15409fa6cc7bfd35ed38dd206ef9687101f31fbb3253afc",
+      "score": null
     },
     "corpus/good-status-ink-mix|designesy|contract": {
       "status": 200,
-      "sha256": "34f10b081ed66fd599d36d5d868cf8c8f8ef66997d0981f4d59147ac31bed8de",
-      "score": 63.4
+      "sha256": "9a8308c7f0ebff44617f04c29b75c8c17b7b79c5c9e801f890a66cc5837b0b47",
+      "score": null
     },
-    "corpus/broken-status-hue-dark-scheme|designesy|universal": {
+    "corpus/broken-status-hue-dark-scheme|designesy|no-scope": {
       "status": 200,
-      "sha256": "6af9ae9079a3648f94b61a0fe7a490443d4162a0399eaf72679dfcd35aadbd61",
-      "score": 65
+      "sha256": "7f1ffc343cac7f8977d53c7166e723c31a27b27edc92084e84115ddf9c6a2ba5",
+      "score": null
     },
     "corpus/broken-status-hue-dark-scheme|designesy|contract": {
       "status": 200,
-      "sha256": "f8459dda366c1f73645ad7c4e4fdaa7344659ad90e35b5e542498b921b536c6f",
-      "score": 65
+      "sha256": "13600264a1739f8cb276712229a77db15c0184b9c4d6c3c1b7a9373d309a79e0",
+      "score": null
     },
-    "corpus/good-status-hue-large-text|designesy|universal": {
+    "corpus/good-status-hue-large-text|designesy|no-scope": {
       "status": 200,
-      "sha256": "c1a4456169711c821e943f860c6c22550f24bc9f1b592c8af5f0de72cb0c7e90",
-      "score": 75.1
+      "sha256": "480931a1538fe2fd0b0d60507bbecb936c77586ee054b312adce0c0ade7f0beb",
+      "score": null
     },
     "corpus/good-status-hue-large-text|designesy|contract": {
       "status": 200,
-      "sha256": "b7928da85e0530885407fb69209f20977f09789dcc46ca213d679279c8591d86",
-      "score": 64.1
+      "sha256": "15b6925bc49861928849fdb584cdf0800cc96300b9ce1be181ed2b06061517de",
+      "score": null
     },
-    "corpus/broken-paused-entrance|designesy|universal": {
+    "corpus/broken-paused-entrance|designesy|no-scope": {
       "status": 200,
-      "sha256": "9fa4b976066648f9797ee8181025bc729498b48cd3e436894b02ec6482871b1b",
-      "score": 66.8
+      "sha256": "89df8c7cd3770306f46378c39d64c684f926246540cbe9777bc3c8534eecc177",
+      "score": null
     },
     "corpus/broken-paused-entrance|designesy|contract": {
       "status": 200,
-      "sha256": "c5e97586afa1b031f6566a6e696b18832296b0e725bec2acb70f87f3482b6445",
-      "score": 54.6
+      "sha256": "a9afd50e6aec34fa8325f0008836df57cc2b555021b118e28dd9e5e2271da653",
+      "score": null
     },
-    "corpus/good-paused-entrance-ended|designesy|universal": {
+    "corpus/good-paused-entrance-ended|designesy|no-scope": {
       "status": 200,
-      "sha256": "f80cafda69753efd62befdfad1419c842d4f27697ca266c4c0930b7e7d60c159",
-      "score": 70.2
+      "sha256": "727a2595e9b8264cb1bc4921be41dc9d1e0ce65f011da6090c504a030c39e8ce",
+      "score": null
     },
     "corpus/good-paused-entrance-ended|designesy|contract": {
       "status": 200,
-      "sha256": "30391327354cfa56054228fbe88d7ff0e31077c548ced888223b3092c60231f4",
-      "score": 56.8
+      "sha256": "780dda34c3c58b9e810708bf075d1cf2c8442871dd9efc803bcd0ce8d17bbb78",
+      "score": null
     },
-    "corpus/edge-no-pause-scope|designesy|universal": {
+    "corpus/edge-no-pause-scope|designesy|no-scope": {
       "status": 200,
-      "sha256": "90e21c45023840faf4f03862b3f91bd75b54aeedabd65dce6b38819b7ef8a983",
-      "score": 72.8
+      "sha256": "fa2598297bf51d1989abd4bf98ec681b3eb0b91ad144ee490e1daf0345f80673",
+      "score": null
     },
     "corpus/edge-no-pause-scope|designesy|contract": {
       "status": 200,
-      "sha256": "615211711210b727cc012bb340e76151b570cc50876a513f1ff37a6c96672c62",
-      "score": 58.3
+      "sha256": "1f2a21f132fd4738afd7c170f06ba62983a76a825c054d38d587765bb5f190d6",
+      "score": null
     },
-    "parity-page|designesy|universal": {
+    "parity-page|designesy|no-scope": {
       "status": 200,
-      "sha256": "a7aa2cbb1a300e0bdccf01b6543b2d2e4a236323dfe52579dec23a438c19a648",
-      "score": 65
+      "sha256": "2e25d4f17a354811b916eb04373dd2b5ff67c031eea8b40275e61816ba502867",
+      "score": null
     },
     "parity-page|designesy|contract": {
       "status": 200,
-      "sha256": "422ea97012583c750187612e6794247041091dedb1e8954f221cf71463288754",
-      "score": 65
-    },
-    "parity-page|canonical|universal": {
-      "status": 200,
-      "sha256": "912d237744cfd138303f108276e538c6c12220424877bd5ca66a874e42647fd0",
-      "score": 65
-    },
-    "parity-page|google|universal": {
-      "status": 200,
-      "sha256": "b00ab1f17c52897def96ab537ed1e9c251c2f1be072e8b150fc86355438f15a1",
-      "score": 65
-    },
-    "parity-page|review|universal": {
-      "status": 200,
-      "sha256": "193aa83835e2e36312450afe57cd4233ff6695fb2d64ad139e39055424b0fa31",
+      "sha256": "1fe66430b2e57af7744dd0f738902cb8cdd4b5bb6dec33d42d52d9126746811c",
       "score": null
     },
-    "site/S-1|designesy|universal": {
+    "parity-page|canonical|no-scope": {
       "status": 200,
-      "sha256": "61e0844389f64b2cc202932bbe3a703cbf73cb2be59edeabd756b02db5d42e1e",
-      "score": 91.8
+      "sha256": "3aa35c0b0a40d84c8687ae0aef78266a8445bbc73302f7f568fcd479a34a5295",
+      "score": null
+    },
+    "parity-page|google|no-scope": {
+      "status": 200,
+      "sha256": "cc818ffd05507aa404a93e5feaa8b170473d01164f8a80289e98fccd73d3988e",
+      "score": null
+    },
+    "parity-page|review|no-scope": {
+      "status": 200,
+      "sha256": "bfadf95a04c134643ad0724693149e47822086b0336ab1165b61add8db0b74d3",
+      "score": null
+    },
+    "site/S-1|designesy|no-scope": {
+      "status": 200,
+      "sha256": "b7e326268852d9769f3a7726a1aadf8c3fc89378b5fd6a22b5a89897bc134022",
+      "score": null
     },
     "site/S-1|designesy|contract": {
       "status": 200,
-      "sha256": "cd5ee93559bb5aa82b5f7a4452b53755a19fa56080d83b99d67ec1b9f06fe1c4",
-      "score": 83.3
+      "sha256": "80715f04798970763264ff13d1af6feca1c3d48056468c1e84df16936db2c77b",
+      "score": null
     },
-    "site/S-2|designesy|universal": {
+    "site/S-2|designesy|no-scope": {
       "status": 200,
-      "sha256": "dbb39619d3605cb317cfca0a7631c1c8d0f8b8a73d45447c0b198d9041c193b6",
-      "score": 91
+      "sha256": "c4eba19db1dc9d2e3bbca1df45d58a66368d2806991c05e885d4d93ffe172737",
+      "score": null
     },
     "site/S-2|designesy|contract": {
       "status": 200,
-      "sha256": "412bb25082c6340be658e43c78fa2db5d4b285b01598c6870dfad1212900569b",
-      "score": 82.5
+      "sha256": "12ac59a2cb90889d4caedb8bab9119a0438490da66987632ee57678afb68bce2",
+      "score": null
     },
-    "site/S-3|designesy|universal": {
+    "site/S-3|designesy|no-scope": {
       "status": 200,
-      "sha256": "0569af87e680973d4aa08aa5ed13ae725ce795551c6ddab442baf5ad7640e173",
-      "score": 78.8
+      "sha256": "29477d12908d954c398d30c6fbfb0178abeca23a3ed3d989b11cf282e47503e2",
+      "score": null
     },
     "site/S-3|designesy|contract": {
       "status": 200,
-      "sha256": "992b1c42368ef30a6ce6dd2e35be68e03f5d082e7289670bd7382d1b16a97881",
-      "score": 60.2
+      "sha256": "2b292574762ce1ddb676d3d5d04e9d44586e22f4d84b2953103a39c6750f5ff7",
+      "score": null
     },
-    "site/S-4|designesy|universal": {
+    "site/S-4|designesy|no-scope": {
       "status": 200,
-      "sha256": "d1a6b9810339e4da696c62f3be0c19f63eef9a7c4e96a03044feb6916aed6a56",
-      "score": 87.1
+      "sha256": "05411d118bb76faa988f590d37666a6ed8f9600cd863044ca06e2bee3321504a",
+      "score": null
     },
     "site/S-4|designesy|contract": {
       "status": 200,
-      "sha256": "66b5e1147e5105b0340e2044999565d4f71236392fe8d6e6c20ce521da07219e",
-      "score": 79.2
+      "sha256": "1966ae8ac43859b05e27b5f43087423a237f39177ebf54e48eeee094155da4f4",
+      "score": null
     },
-    "site/S-5|designesy|universal": {
+    "site/S-5|designesy|no-scope": {
       "status": 200,
-      "sha256": "a84cf05c03066f813814b2d8d2f524032d8f5d4f1ecdb12a0e30f6d4028c6c9b",
-      "score": 70.4
+      "sha256": "1774ca0abaab05041a51ea455a72e62a54d3ae78b7e7d6c8910c10843e628cf6",
+      "score": null
     },
     "site/S-5|designesy|contract": {
       "status": 200,
-      "sha256": "a8ea2325f95a4e4de22c5e26a02f9975ad1e427d2383428645e4bdf01821b9b7",
-      "score": 56.4
+      "sha256": "20f9b3c98010baf557363c0cbe331e6e6407359a54ecc74cb84148231f0a53b2",
+      "score": null
     }
   }
 }

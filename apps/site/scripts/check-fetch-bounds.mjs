@@ -2350,7 +2350,7 @@ const CONCURRENT = [
     },
   },
   {
-    name: `a server that sends nothing for ${QUIET_S} s before it answers is read by each caller whose signal ends at ${CALLER_DEADLINE_S} s: readiness r02 is PASS, the score route scores the page and page-fetch reads it`,
+    name: `a server that sends nothing for ${QUIET_S} s before it answers is read by each caller whose signal ends at ${CALLER_DEADLINE_S} s: readiness r02 is PASS, the score route returns its findings and page-fetch reads it`,
     run: async () => {
       const timed = async (work) => {
         const t0 = performance.now();
@@ -2369,8 +2369,11 @@ const CONCURRENT = [
           const { out: r, s } = await timed(() => h.post('app/api/score/route.ts', { url: 'https://score-quiet.example.com/' }));
           assert.equal(r.status, 200, `HTTP ${r.status}: ${r.body && r.body.error}`);
           assert.notEqual(r.body.unreachable, true, `unreachable after ${s.toFixed(2)} s: ${r.body.unreachableDetail}`);
-          assert.equal(typeof r.body.score, 'number', `score ${r.body.score}`);
-          return `score ${r.body.score} ${r.body.grade}, after ${s.toFixed(2)} s`;
+          // Engine 2.0.0: an outside site without a contract gets the 18 baseline findings, no grade.
+          assert.equal(r.body.mode, 'no-contract');
+          assert.equal(r.body.score, null, `score ${r.body.score}`);
+          assert.equal(r.body.total, 18);
+          return `${r.body.total} findings, no grade, after ${s.toFixed(2)} s`;
         }],
         ['page-fetch', async () => {
           const { out: page, s } = await timed(() => fetchPageResilient('https://page-quiet.example.com/'));

@@ -959,6 +959,34 @@ const CHANGELOG: ChangelogEntry[] = [
       'Remediation guidance and own-contract receipts now state the exact @google/design.md version the runtime executes and cite live routes.',
     source: 'engine 1.5.5 entry in CHANGELOG.md; @google/design.md 0.5.0',
   },
+
+  // ── v0.4.10 (engine 2.0.0): a site is graded against a contract only ──
+  {
+    version: 'v0.4.10 · engine 2.0.0',
+    date: '2026-12-23',
+    dimension: 'verification',
+    change: 'modified',
+    title: 'Engine 2.0.0: a site is graded against a contract only',
+    description:
+      'POST /api/score without a contract, for any site other than designesy.org, answers the 18 baseline checks as findings with no score and no grade, and names the site\'s own /DESIGN.md when it publishes one, so the page can be scored against it. designesy.org keeps its Strict score against Designesy\'s own contract. Contract mode and every check, threshold, weight and ceiling are unchanged.',
+    rationale:
+      'A grade measures a page against a design contract. A site that sends its own DESIGN.md or DTCG tokens is graded against its own system, and every site still gets the baseline findings every page needs.',
+    source: 'engine 2.0.0 entry in CHANGELOG.md; contract-mode spec §16',
+  },
+
+  // ── v0.4.10 (engine 2.0.0): the universal scope retires ──
+  {
+    version: 'v0.4.10 · engine 2.0.0',
+    date: '2026-12-23',
+    dimension: 'verification',
+    change: 'deprecated',
+    title: 'scope universal retires on 2027-01-22',
+    description:
+      'A request that names scope universal gets the answer without a grade, with Deprecation, Sunset and Link headers, until 2027-01-22, and 400 scope_retired from then on. Strict rules (scope contract) apply to designesy.org only.',
+    rationale:
+      'Standard rules graded every site against Designesy\'s own patterns with the absent ones set aside. A site\'s own contract measures it against the system it chose.',
+    source: 'engine 2.0.0 entry in CHANGELOG.md; contract-mode spec §16',
+  },
 ];
 
 // ── Sorted by date descending ───────────────────────────────────────────────
@@ -1001,6 +1029,7 @@ const VERSIONS: { version: string; date: string; checks: number; title: string; 
   { version: 'v0.4.9', date: '2026-12-14', checks: 45, title: 'Obsidian ground restoration', summary: 'Dark surfaces return to the Obsidian ladder (#010102 to #16161b), ambient radial hero washes are removed, and redundant hover halos and tap shake are retired. No check, weight or verdict changed.' },
   { version: 'v0.4.10', date: '2026-12-16', checks: 45, title: 'Identity v1 status colours', summary: 'Pass is Azure with grade A, a warning is an Orange ring, fail is grade F red, and grades run Azure, Light Azure, grey, rose and red. No status or grade is yellow, lime or green. No check, weight or verdict changed.' },
   { version: 'v0.4.10 · engine 1.5.5', date: '2026-12-19', checks: 45, title: 'Remediation copy and linter 0.5.0', summary: 'v36, v37 and v40 remediation prose and own-contract receipts align with @google/design.md 0.5.0 and live routes. No check, weight or verdict changed.' },
+  { version: 'v0.4.10 · engine 2.0.0', date: '2026-12-23', checks: 45, title: 'Graded against a contract only', summary: 'A site other than designesy.org that sends no contract gets the 18 baseline checks as findings with no grade, and scope universal retires on 2027-01-22. No check, weight or ceiling changed.' },
 ];
 
 const CHANGE_COLORS: Record<string, string> = {

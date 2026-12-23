@@ -6,6 +6,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**Engine 2.0.0** (the site; `@designesy/score` stays 0.9.4 and `designesy-mcp`
+stays 1.13.11 until the next package publish). A site is graded against a
+contract only. `POST /api/score` without a `contract`, for any site other than
+designesy.org, answers the 18 baseline checks as findings with `score` and
+`grade` null (`mode: "no-contract"`, `nullReason.code: "no_contract"`) and
+reports the site's own `/DESIGN.md` when it publishes one (`designMd`), so a
+client can offer to score the page against it. Every format answers the same
+way (`canonical` with verdict `not-scored`, `review` with no score line).
+`scope: "universal"` is retired: until 2027-01-22 it is ignored and the answer
+carries `Deprecation`, `Sunset` and `Link` headers; from then on it is refused
+with 400 `scope_retired`. `scope: "contract"` (Strict rules) applies to
+designesy.org only. The v1 GitHub Action and `designesy-mcp` 1.13.11 and older,
+which read every answer as a grade, get 400 `contract_required` with a sentence
+instead of an answer they cannot read. designesy.org's own score, contract
+mode, and every check, threshold, weight and ceiling are unchanged. The score
+form, `/score/report`, `/api/compare`, `/api/report`, the badge, the packages
+and the Action follow in later PRs of the same release. Contract-mode spec §16
+states the rules.
+
 **Engine 1.5.5** (the site and the package sources; `@designesy/score` stays
 0.9.4 and `designesy-mcp` stays 1.13.11 until the next package publish).
 Updates `REMEDIATION` prose on three checks (`v36` drops an unbacked

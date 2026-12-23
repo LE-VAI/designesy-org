@@ -131,10 +131,15 @@ const PAGE_UNREACHABLE = (r) => {
   assert.equal(r.body.unreachableReason, 'timeout');
   assert.equal(r.body.score, null);
 };
-const SCORED = (r) => {
+// Engine 2.0.0: a site other than designesy.org that sends no contract answers
+// the 18 baseline checks as findings, with score and grade null.
+const NO_CONTRACT = (r) => {
   assert.equal(r.status, 200);
   assert.equal(r.body.unreachable, undefined);
-  assert.equal(typeof r.body.score, 'number');
+  assert.equal(r.body.mode, 'no-contract');
+  assert.equal(r.body.score, null);
+  assert.equal(r.body.grade, null);
+  assert.equal(r.body.total, 18);
 };
 
 // expect: the seconds of read timeouts the run passes through before it answers.
@@ -143,8 +148,8 @@ const CASES = [
   { name: 'a linked contract redirected to a slow resolver, then a trickle, ends at 8 s (422, timeout)', body: { url: 'ok.example.com', contract: { url: 'https://c-redirect.example.com/DESIGN.md' } }, expect: 8, shape: CONTRACT_PROBLEM },
   { name: 'a page that trickles on both candidate URLs ends at 2 x 8 s (unreachable, timeout)', body: { url: 'www.p-trickle.example.com' }, expect: 16, shape: PAGE_UNREACHABLE },
   { name: 'a page redirected to a slow resolver, then a trickle, ends at 2 x 8 s (unreachable, timeout)', body: { url: 'www.p-redirect.example.com' }, expect: 16, shape: PAGE_UNREACHABLE },
-  { name: '/DESIGN.md redirected to a slow resolver, then a trickle, ends at its 5 s timeout and the page is scored', body: { url: 'd-redirect.example.com' }, expect: 5, shape: SCORED },
-  { name: 'a stylesheet redirected to a slow resolver, then a trickle, ends at its 8 s timeout and the page is scored', body: { url: 's-redirect.example.com' }, expect: 8, shape: SCORED },
+  { name: '/DESIGN.md redirected to a slow resolver, then a trickle, ends at its 5 s timeout and the page gets its findings', body: { url: 'd-redirect.example.com' }, expect: 5, shape: NO_CONTRACT },
+  { name: 'a stylesheet redirected to a slow resolver, then a trickle, ends at its 8 s timeout and the page gets its findings', body: { url: 's-redirect.example.com' }, expect: 8, shape: NO_CONTRACT },
 ];
 
 console.log(`Score read bounds (${path.relative(process.cwd(), APP) || '.'}, node ${process.version}, margin ${MARGIN_S} s, case deadline ${CASE_DEADLINE_S} s)`);

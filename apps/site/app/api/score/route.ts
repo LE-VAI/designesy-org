@@ -6,6 +6,17 @@ import { currentScoreMissGate } from '../../lib/score-miss-gate';
 import { buildReceipt } from '../../lib/receipt';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { handleOwnContract } from '../../lib/own-contract/api';
+import {
+  NO_CONTRACT_COPY,
+  isSelfHost,
+  noContractCanonical,
+  noContractGoogle,
+  noContractReview,
+  noContractRun,
+  outdatedClient,
+  universalDeprecationHeaders,
+  universalRetired,
+} from '../../lib/own-contract/no-contract';
 import { clientKey } from '../../lib/rate-limit';
 
 export const runtime = 'nodejs';
@@ -50,6 +61,14 @@ export const maxDuration = 120;
 // an "absence" outcome (feature not present) vs a "violation" outcome (feature
 // present but wrong). Only absence outcomes are converted to SKIP. This means
 // no check function needs to be modified — the filter is a single function.
+//
+// Engine 2.0.0: POST /api/score grades a page
+// against a contract only. designesy.org is held to Designesy's own contract
+// (scope=contract); every other site that sends no `contract` gets the 18
+// baseline checks as findings with no grade (lib/own-contract/no-contract.ts),
+// and `scope: "universal"` is retired there. The universal filter stays for
+// the callers that still read scoreUrl directly (the live badge, the share
+// images, the instruments), until each moves to the same rule.
 
 export type ScoreScope = 'contract' | 'universal';
 
@@ -7674,13 +7693,18 @@ export async function POST(request: Request) {
   const url = normalizeInputUrl(rawUrl);
   const format = typeof body.format === 'string' ? body.format.toLowerCase() : 'designesy';
 
-  // Scope: 'contract' (strict, all checks penalize absence) or 'universal'
-  // (fair to external sites — optional features SKIP on absence). If not
-  // provided, auto-detect: designesy.org → contract, everything else → universal.
+  // Scope (engine 2.0.0): 'contract' holds designesy.org to Designesy's own
+  // contract (Strict rules), and only designesy.org; with no scope,
+  // designesy.org is Strict. 'universal' is retired (UNIVERSAL_RETIREMENT in
+  // lib/own-contract/no-contract.ts): a request that names it gets the answer
+  // without a grade, with Deprecation, Sunset and Link headers, until the
+  // sunset, and 400 scope_retired from then on.
   const scopeRaw = typeof body.scope === 'string' ? body.scope.toLowerCase() : '';
   const scope: ScoreScope = scopeRaw === 'contract' || scopeRaw === 'universal'
     ? scopeRaw as ScoreScope
     : autoDetectScope(url);
+  const namesUniversal = scopeRaw === 'universal';
+  const deprecation: Record<string, string> = namesUniversal ? universalDeprecationHeaders() : {};
 
   if (!url || !isValidUrl(url)) {
     return NextResponse.json(
@@ -7697,17 +7721,51 @@ export async function POST(request: Request) {
     );
   }
 
+  if (namesUniversal && universalRetired(new Date())) {
+    return NextResponse.json(
+      { ok: false, error: NO_CONTRACT_COPY.retired, code: 'scope_retired' },
+      { status: 400, headers: { 'Cache-Control': 'no-store', ...deprecation } },
+    );
+  }
+
+  // The baseline layer's 18 checks on one page, called exactly as
+  // scoreUrlUncached calls them: own-contract mode scores them, and a request
+  // without a contract gets them as findings.
+  const baselineLegacyChecks = ({ html, css }: { html: string; css: string }): CheckResult[] => {
+    const rawTokens = extractRootTokens(css);
+    const tokens = inferTokensFromCss(css, rawTokens);
+    return sanitizeCheckDetails([
+      { id: 'v02', item: 'Routes render without horizontal overflow at 375px, 720px, 860px, 1080px+', category: 'responsive', status: 'MANUAL', detail: 'requires browser viewport trace: run the full audit to resolve' },
+      checkFocusVisible(css),
+      checkReducedMotion(css),
+      checkSemanticHtmlFoundation(html),
+      checkPoiseKeyboardPath(css, html),
+      checkTransitionAll(css),
+      checkWillChange(css),
+      { id: 'v21', item: 'Core Web Vitals plausible: LCP < 2.5s, INP < 200ms, CLS < 0.1', category: 'performance', status: 'MANUAL', detail: 'requires CDP trace: run the full audit to resolve' },
+      checkHeadingHierarchy(html),
+      checkInputFontFloor(css, html, rawTokens),
+      checkAiDisclosure(html),
+      checkForcedColors(css),
+      checkSecurityConfusables(css, tokens),
+      checkButtonTextVerb(html),
+      checkNoTrailingPeriod(html),
+      checkLinkTextDescriptive(html),
+      checkStatusTextContrast(css),
+      checkPausedEntrances(css),
+    ]);
+  };
+
   // Own-contract mode: a `contract` field scores the page against the caller's
   // own DESIGN.md or DTCG file (app/lib/own-contract/api.ts). It never goes
-  // through the cached scoreUrl and stores nothing; requests without the field
-  // take the path below, unchanged. The route hands over only what it holds:
-  // its page fetch, the baseline layer's checks (called exactly as
-  // scoreUrlUncached calls them), v36's confusable helper and the URL guard.
+  // through the cached scoreUrl and stores nothing. The route hands over only
+  // what it holds: its page fetch, the baseline layer's checks, v36's
+  // confusable helper and the URL guard.
   if (body.contract !== undefined) {
     if (format !== 'designesy') {
       return NextResponse.json(
         { ok: false, error: 'Scoring against your own contract answers in format designesy only.', code: 'format_unsupported' },
-        { status: 400, headers: { 'Cache-Control': 'no-store' } },
+        { status: 400, headers: { 'Cache-Control': 'no-store', ...deprecation } },
       );
     }
     try {
@@ -7715,37 +7773,14 @@ export async function POST(request: Request) {
         { body: body as Record<string, unknown>, bodyBytes, url, caller },
         {
           fetchPage: fetchPageResilient,
-          legacyChecks: ({ html, css }) => {
-            const rawTokens = extractRootTokens(css);
-            const tokens = inferTokensFromCss(css, rawTokens);
-            return sanitizeCheckDetails([
-              { id: 'v02', item: 'Routes render without horizontal overflow at 375px, 720px, 860px, 1080px+', category: 'responsive', status: 'MANUAL', detail: 'requires browser viewport trace: run the full audit to resolve' },
-              checkFocusVisible(css),
-              checkReducedMotion(css),
-              checkSemanticHtmlFoundation(html),
-              checkPoiseKeyboardPath(css, html),
-              checkTransitionAll(css),
-              checkWillChange(css),
-              { id: 'v21', item: 'Core Web Vitals plausible: LCP < 2.5s, INP < 200ms, CLS < 0.1', category: 'performance', status: 'MANUAL', detail: 'requires CDP trace: run the full audit to resolve' },
-              checkHeadingHierarchy(html),
-              checkInputFontFloor(css, html, rawTokens),
-              checkAiDisclosure(html),
-              checkForcedColors(css),
-              checkSecurityConfusables(css, tokens),
-              checkButtonTextVerb(html),
-              checkNoTrailingPeriod(html),
-              checkLinkTextDescriptive(html),
-              checkStatusTextContrast(css),
-              checkPausedEntrances(css),
-            ]);
-          },
+          legacyChecks: baselineLegacyChecks,
           safeFetch,
           findConfusables,
         },
       );
       // F7: one count per scored run under the mode's own key (never the URL or the contract).
       if (r.status === 200) after(() => recordUsage(scoreContractKey(scoreClientOf(request.headers.get('user-agent'))), request));
-      return NextResponse.json(r.body, { status: r.status, headers: r.headers });
+      return NextResponse.json(r.body, { status: r.status, headers: { ...r.headers, ...deprecation } });
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Unknown error';
       return NextResponse.json(
@@ -7755,7 +7790,42 @@ export async function POST(request: Request) {
     }
   }
 
+  // No contract (engine 2.0.0): a site other than
+  // designesy.org, or a request that names the retired universal scope, gets
+  // the baseline findings with no score and no grade, and the site's own
+  // /DESIGN.md when it publishes one (lib/own-contract/no-contract.ts). Fresh
+  // on every run, never through the cached scoreUrl.
+  if (!isSelfHost(url) || namesUniversal) {
+    const headers = { 'Cache-Control': 'no-store', ...deprecation };
+    // A client released before 2.0.0 that would read this answer as a grade
+    // (the v1 Action fails its step, designesy-mcp 1.13.11 raises) is told why instead.
+    if (outdatedClient(request.headers.get('user-agent'), format)) {
+      return NextResponse.json({ ok: false, error: NO_CONTRACT_COPY.outdatedClient, code: 'contract_required' }, { status: 400, headers });
+    }
+    try {
+      const answer = await noContractRun(
+        { url, scopeNamed: scopeRaw },
+        {
+          fetchPage: fetchPageResilient,
+          // Each finding carries its remediation, as the checks of a graded run do.
+          legacyChecks: (page) => baselineLegacyChecks(page).map((c) => ({ ...c, remediation: REMEDIATION[c.id] })),
+          safeFetch,
+        },
+      );
+      if (format === 'review') {
+        return new Response(noContractReview(answer), { status: 200, headers: { 'Content-Type': 'text/markdown; charset=utf-8', ...headers } });
+      }
+      if (format === 'google') return NextResponse.json(noContractGoogle(answer), { status: 200, headers });
+      if (format === 'canonical') return NextResponse.json(noContractCanonical(answer), { status: 200, headers });
+      return NextResponse.json(answer, { status: 200, headers });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Unknown error';
+      return NextResponse.json({ ok: false, error: `Could not reach ${url}: ${sanitizeErrorText(msg)}` }, { status: 502, headers });
+    }
+  }
+
   try {
+    // designesy.org, held to Designesy's own contract (Strict rules).
     const result = await scoreUrl(url, scope);
 
     // The run's own timestamp, carried on the result through the cache. On a
