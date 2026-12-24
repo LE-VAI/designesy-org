@@ -6,12 +6,37 @@
 // and score-delta (runs /score on both).
 //
 // Contract: /contracts/compare.json (designesy.compare; the version is lib/compare-contract's)
+//
+// No grade without a contract (engine 2.0.0 rule, C1 stage 2):
+//   designesy.org on both sides, no contract → Strict rules, graded (unchanged, cached)
+//   any other pair, no contract               → the 8 compare checks as findings on
+//                                               the diff, score and grade null,
+//                                               mode "no-contract" (fresh, no-store)
+//   any pair with a `contract` field          → contract mode: graded, fresh, contract
+//                                               validated as /api/score, score delta on
+//                                               both URLs against the same contract
+// `scope: "universal"` is retired: until UNIVERSAL_RETIREMENT.sunset it gets the
+// no-contract answer with Deprecation, Sunset and Link headers; from then on it
+// is refused with 400 scope_retired (contract-mode spec sections 16 and 20).
 
 import { NextResponse } from 'next/server';
 import { unstable_cache } from 'next/cache';
-import { normalizeInputUrl, isValidUrl } from '../../lib/url-guard';
+import { normalizeInputUrl, isValidUrl, safeFetch } from '../../lib/url-guard';
 import { fetchPageResilient } from '../../lib/page-fetch';
 import { clientKey } from '../../lib/rate-limit';
+import {
+  NO_CONTRACT_COPY,
+  UNIVERSAL_RETIREMENT,
+  discoverDesignMd,
+  isSelfHost,
+  universalDeprecationHeaders,
+  universalRetired,
+} from '../../lib/own-contract/no-contract';
+import {
+  COMPARE_NO_CONTRACT_DETAIL,
+  COMPARE_NO_CONTRACT_STRICT,
+} from '../../lib/compare-copy';
+import { resolveCompareContract, type CompareContractInfo } from '../../lib/compare-mode';
 
 // ── URL utilities (inlined — do not import from a route file) ─────────────────
 
@@ -152,7 +177,7 @@ function levenshtein(a: string, b: string): number {
 type CheckResult = {
   id: string;
   item: string;
-  status: 'PASS' | 'FAIL' | 'WARN';
+  status: 'PASS' | 'FAIL' | 'WARN' | 'SKIP';
   detail: string;
 };
 
@@ -183,11 +208,20 @@ type CompareResponse = {
   ok: boolean;
   urlA?: string;
   urlB?: string;
-  score?: number;
-  grade?: string;
+  mode?: 'no-contract';
+  scope?: 'contract' | 'no-contract';
+  score?: number | null;
+  grade?: string | null;
+  nullReason?: { code: 'no_contract'; detail: string };
+  hint?: string;
+  deprecation?: { field: 'scope'; value: 'universal'; since: string; sunset: string; detail: string };
+  designMd?: Awaited<ReturnType<typeof discoverDesignMd>> | null;
+  designMdB?: Awaited<ReturnType<typeof discoverDesignMd>> | null;
+  contract?: CompareContractInfo;
   pass?: number;
   warn?: number;
   fail?: number;
+  skip?: number;
   total?: number;
   tokensA?: number;
   tokensB?: number;
@@ -249,7 +283,13 @@ function isColorValue(value: string): boolean {
   return /#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\(|oklch\(/i.test(value);
 }
 
-async function scoreCompareUncached(urlA: string, urlB: string): Promise<CompareResponse> {
+type CompareKind = 'strict' | 'no-contract' | 'contract';
+
+async function runCompare(
+  urlA: string,
+  urlB: string,
+  opts: { kind: CompareKind; contract?: CompareContractInfo; rawContract?: unknown },
+): Promise<CompareResponse> {
   // Fetch both URLs in parallel
   const [resultA, resultB] = await Promise.all([
     fetchPageResilient(urlA),
@@ -458,66 +498,72 @@ async function scoreCompareUncached(urlA: string, urlB: string): Promise<Compare
     });
   }
 
-  // c08: Score delta — run /score on both URLs
+  // c08: Score delta — run /score on both URLs. Without a contract the score
+  // delta is not run (a no-contract /api/score has no number to diff), so the
+  // check SKIPs as a finding. In contract mode both URLs are scored against
+  // the same supplied contract.
   let scoreDelta: CompareResponse['scoreDelta'] = null;
-  try {
-    const [scoreAResp, scoreBResp] = await Promise.all([
-      fetch(new URL('/api/score', 'https://www.designesy.org'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: urlA }),
-      }),
-      fetch(new URL('/api/score', 'https://www.designesy.org'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: urlB }),
-      }),
-    ]);
-    const scoreA = await scoreAResp.json();
-    const scoreB = await scoreBResp.json();
-    if (scoreA.ok && scoreB.ok) {
-      // Rounded like every other computed number here (round2): a raw float
-      // difference printed as 15.400000000000006 for scores of 100 and 84.6.
-      const a = round2(scoreA.score);
-      const b = round2(scoreB.score);
-      const delta = round2(a - b);
-      scoreDelta = {
-        scoreA: a,
-        scoreB: b,
-        delta,
-        gradeA: scoreA.grade,
-        gradeB: scoreB.grade,
-      };
-      const summary = `A: ${scoreA.grade}/${a}, B: ${scoreB.grade}/${b}, Δ${delta > 0 ? '+' : ''}${delta}`;
-      if (a < 50 || b < 50) {
-        checks.push({ id: 'c08', item: 'Score delta', status: 'WARN', detail: `Score delta computed (${summary}): one or both scores are low` });
+  if (opts.kind === 'no-contract') {
+    checks.push({ id: 'c08', item: 'Score delta', status: 'SKIP', detail: 'skipped: no contract: score delta runs in contract mode' });
+  } else {
+    try {
+      const scoreBody = (url: string) =>
+        opts.kind === 'contract' && opts.rawContract !== undefined
+          ? JSON.stringify({ url, contract: opts.rawContract })
+          : JSON.stringify({ url });
+      const [scoreAResp, scoreBResp] = await Promise.all([
+        fetch(new URL('/api/score', 'https://www.designesy.org'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: scoreBody(urlA),
+        }),
+        fetch(new URL('/api/score', 'https://www.designesy.org'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: scoreBody(urlB),
+        }),
+      ]);
+      const scoreA = await scoreAResp.json();
+      const scoreB = await scoreBResp.json();
+      if (scoreA.ok && scoreB.ok && typeof scoreA.score === 'number' && typeof scoreB.score === 'number') {
+        // Rounded like every other computed number here (round2): a raw float
+        // difference printed as 15.400000000000006 for scores of 100 and 84.6.
+        const a = round2(scoreA.score);
+        const b = round2(scoreB.score);
+        const delta = round2(a - b);
+        scoreDelta = {
+          scoreA: a,
+          scoreB: b,
+          delta,
+          gradeA: scoreA.grade,
+          gradeB: scoreB.grade,
+        };
+        const summary = `A: ${scoreA.grade}/${a}, B: ${scoreB.grade}/${b}, Δ${delta > 0 ? '+' : ''}${delta}`;
+        if (a < 50 || b < 50) {
+          checks.push({ id: 'c08', item: 'Score delta', status: 'WARN', detail: `Score delta computed (${summary}): one or both scores are low` });
+        } else {
+          checks.push({ id: 'c08', item: 'Score delta', status: 'PASS', detail: `Score delta computed (${summary})` });
+        }
       } else {
-        checks.push({ id: 'c08', item: 'Score delta', status: 'PASS', detail: `Score delta computed (${summary})` });
+        checks.push({ id: 'c08', item: 'Score delta', status: 'FAIL', detail: 'Could not run /score on one or both URLs' });
       }
-    } else {
-      checks.push({ id: 'c08', item: 'Score delta', status: 'FAIL', detail: 'Could not run /score on one or both URLs' });
+    } catch {
+      checks.push({ id: 'c08', item: 'Score delta', status: 'FAIL', detail: 'Score API error: could not compute score delta' });
     }
-  } catch {
-    checks.push({ id: 'c08', item: 'Score delta', status: 'FAIL', detail: 'Score API error: could not compute score delta' });
   }
 
   // Compute compare score (diff completeness, not design quality)
   const pass = checks.filter((c) => c.status === 'PASS').length;
   const warn = checks.filter((c) => c.status === 'WARN').length;
   const fail = checks.filter((c) => c.status === 'FAIL').length;
+  const skip = checks.filter((c) => c.status === 'SKIP').length;
   const points = pass + warn * 0.5;
   const score = Math.round((points / checks.length) * 100);
 
-  return {
+  const diff = {
     ok: true,
     urlA,
     urlB,
-    score,
-    grade: computeGrade(score),
-    pass,
-    warn,
-    fail,
-    total: checks.length,
     tokensA: countA,
     tokensB: countB,
     added,
@@ -530,6 +576,116 @@ async function scoreCompareUncached(urlA: string, urlB: string): Promise<Compare
     scoreDelta,
     checks,
   };
+
+  // designesy.org on both sides without a contract: Strict rules, graded,
+  // response shape unchanged.
+  if (opts.kind === 'strict') {
+    return {
+      ...diff,
+      score,
+      grade: computeGrade(score),
+      pass,
+      warn,
+      fail,
+      total: checks.length,
+    };
+  }
+
+  if (opts.kind === 'contract') {
+    return {
+      ...diff,
+      scope: 'contract',
+      score,
+      grade: computeGrade(score),
+      pass,
+      warn,
+      fail,
+      skip,
+      total: checks.length,
+      contract: opts.contract,
+    };
+  }
+
+  // No contract, no grade: the 8 checks as findings on the diff, no score, no
+  // letter, no score delta.
+  return {
+    ...diff,
+    mode: 'no-contract',
+    scope: 'no-contract',
+    score: null,
+    grade: null,
+    pass,
+    warn,
+    fail,
+    skip,
+    total: checks.length,
+  };
+}
+
+/** designesy.org on both sides without a contract: Strict rules, graded, cached as before. */
+async function scoreCompareUncached(urlA: string, urlB: string): Promise<CompareResponse> {
+  return runCompare(urlA, urlB, { kind: 'strict' });
+}
+
+/** Contract mode: graded, fresh, contract metadata reported, score delta scored against the contract. */
+async function contractCompareRun(
+  urlA: string,
+  urlB: string,
+  contract: CompareContractInfo,
+  rawContract: unknown,
+): Promise<CompareResponse> {
+  return runCompare(urlA, urlB, { kind: 'contract', contract, rawContract });
+}
+
+export type CompareNoContractBody = CompareResponse & {
+  ok: true;
+  mode: 'no-contract';
+  scope: 'no-contract';
+  urlA: string;
+  urlB: string;
+  score: null;
+  grade: null;
+  nullReason: { code: 'no_contract'; detail: string };
+  designMd: Awaited<ReturnType<typeof discoverDesignMd>> | null;
+  designMdB: Awaited<ReturnType<typeof discoverDesignMd>> | null;
+};
+
+/** No-contract answer: the diff findings with score and grade null, fresh, never cached. */
+async function noContractCompareRun(urlA: string, urlB: string, scopeNamed: string): Promise<CompareResponse> {
+  const [result, designMd, designMdB] = await Promise.all([
+    runCompare(urlA, urlB, { kind: 'no-contract' }),
+    discoverDesignMd(urlA, safeFetch),
+    discoverDesignMd(urlB, safeFetch),
+  ]);
+  if (!result.ok) return result;
+  const extras: Pick<CompareNoContractBody, 'hint' | 'deprecation'> = {
+    ...(scopeNamed === 'contract' ? { hint: COMPARE_NO_CONTRACT_STRICT } : {}),
+    ...(scopeNamed === 'universal'
+      ? {
+          deprecation: {
+            field: 'scope' as const,
+            value: 'universal' as const,
+            since: UNIVERSAL_RETIREMENT.since,
+            sunset: UNIVERSAL_RETIREMENT.sunset,
+            detail: NO_CONTRACT_COPY.universal,
+          },
+        }
+      : {}),
+  };
+  return {
+    ...result,
+    ok: true,
+    mode: 'no-contract',
+    scope: 'no-contract',
+    urlA,
+    urlB,
+    score: null,
+    grade: null,
+    nullReason: { code: 'no_contract', detail: COMPARE_NO_CONTRACT_DETAIL },
+    ...extras,
+    designMd,
+    designMdB,
+  } as CompareNoContractBody;
 }
 
 // ── Cached wrapper ───────────────────────────────────────────────────────────
@@ -560,9 +716,12 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { urlA?: string; urlB?: string };
+  let body: { urlA?: unknown; urlB?: unknown; scope?: unknown; contract?: unknown };
+  let bodyBytes = 0;
   try {
-    body = await request.json();
+    const text = await request.text();
+    bodyBytes = Buffer.byteLength(text, 'utf8');
+    body = JSON.parse(text);
   } catch {
     return NextResponse.json(
       { ok: false, error: 'Invalid JSON body.' },
@@ -570,8 +729,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const targetA = normalizeInputUrl(body.urlA || '');
-  const targetB = normalizeInputUrl(body.urlB || '');
+  const targetA = normalizeInputUrl(typeof body.urlA === 'string' ? body.urlA : '');
+  const targetB = normalizeInputUrl(typeof body.urlB === 'string' ? body.urlB : '');
 
   if (!isValidUrl(targetA) || !isValidUrl(targetB)) {
     return NextResponse.json(
@@ -585,6 +744,47 @@ export async function POST(request: Request) {
       { ok: false, error: 'Both URLs are identical: comparison requires two different URLs.' },
       { status: 400, headers: { 'Cache-Control': 'no-store' } },
     );
+  }
+
+  const scopeRaw = typeof body.scope === 'string' ? body.scope.toLowerCase() : '';
+  const namesUniversal = scopeRaw === 'universal';
+  const deprecation: Record<string, string> = namesUniversal ? universalDeprecationHeaders() : {};
+
+  if (namesUniversal && universalRetired(new Date())) {
+    return NextResponse.json(
+      { ok: false, error: NO_CONTRACT_COPY.retired, code: 'scope_retired' },
+      { status: 400, headers: { 'Cache-Control': 'no-store', ...deprecation } },
+    );
+  }
+
+  // A contract supplied runs contract mode: validated as /api/score validates
+  // one, then the diff graded, with the score delta on both URLs scored
+  // against the same contract, fetched fresh.
+  if (body.contract !== undefined) {
+    const resolved = await resolveCompareContract(body.contract, { bodyBytes, scopeRaw, safeFetch });
+    if (!resolved.ok) {
+      return NextResponse.json(resolved.body, {
+        status: resolved.status,
+        headers: { 'Cache-Control': 'no-store', ...deprecation },
+      });
+    }
+    const result = await contractCompareRun(targetA, targetB, resolved.contract, resolved.raw);
+    return NextResponse.json(result, {
+      status: result.ok ? 200 : 502,
+      headers: { 'Cache-Control': 'no-store', ...deprecation },
+    });
+  }
+
+  // No contract, no grade: any pair with an outside host without a contract,
+  // and any request that names the retired universal scope (even designesy.org
+  // on both sides), gets the diff findings with score and grade null.
+  // designesy.org on both sides without one stays Strict and graded, cached.
+  if (!isSelfHost(targetA) || !isSelfHost(targetB) || namesUniversal) {
+    const result = await noContractCompareRun(targetA, targetB, scopeRaw);
+    return NextResponse.json(result, {
+      status: result.ok ? 200 : 502,
+      headers: { 'Cache-Control': 'no-store', ...deprecation },
+    });
   }
 
   const result = await scoreCompare(targetA, targetB);

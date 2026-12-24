@@ -766,8 +766,15 @@ async function monitorNoMail() {
 
 async function compareRounding() {
   const findings = [];
-  const h = siteHarness();
-  const c = await h.post('app/api/compare/route.ts', { urlA: FIXTURES.site.url, urlB: FIXTURES.compare.urlB });
+  // C1 stage 2: an outside pair without a contract returns no score and no
+  // grade, so the score delta (c08) only runs in contract mode. Send a valid
+  // contract so the rounding of scoreDelta.delta is still exercised. The
+  // contract intake loads the linter, which the CJS harness cannot require
+  // (import-only package export), so the real lint is stubbed in as elsewhere.
+  const { lint } = await import('@google/design.md/linter');
+  const h = siteHarness({ stubs: { '@google/design.md/linter': { lint } } });
+  const contract = fs.readFileSync(path.join(__dirname, 'fixtures', 'own-contract', 'DM-1.md'), 'utf8');
+  const c = await h.post('app/api/compare/route.ts', { urlA: FIXTURES.site.url, urlB: FIXTURES.compare.urlB, contract: { content: contract } });
   const loose = [];
   const visit = (v, at) => {
     // Judged by the printed form, which is what a reader sees: 15.400000000000006

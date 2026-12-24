@@ -7,6 +7,10 @@ import { Findings, type FindingsHandle } from '../lib/engine/findings';
 import { EngineShare } from '../lib/engine/engine-share';
 import { normalizeUrl, stamp, useAutoRun, useEngineRun } from '../lib/engine/use-engine-run';
 import { hostOf, toOutcomes, type RegistryView } from '../lib/engine/types';
+import { isNoContract } from '../score/verdict';
+import { ContractAttach, EMPTY_CONTRACT_DRAFT, attachedOf, contractPayload, type ContractDraft } from '../score/contract-attach';
+import { compareNoContractAnnouncement } from '../lib/compare-copy';
+import { CompareNoContractSide } from './compare-no-contract';
 
 type TokenDiffEntry = { token: string; valueA?: string; valueB?: string };
 type RenameCandidate = { from: string; to: string; distance: number; valueA: string; valueB: string };
@@ -16,11 +20,18 @@ type CompareResponse = {
   ok: boolean;
   urlA?: string;
   urlB?: string;
-  score?: number;
-  grade?: string;
+  mode?: 'no-contract';
+  scope?: 'contract' | 'no-contract';
+  score?: number | null;
+  grade?: string | null;
+  nullReason?: { code: string; detail: string };
+  designMd?: { url: string; found: boolean; usable: boolean; bytes: number | null; detail?: string } | null;
+  designMdB?: { url: string; found: boolean; usable: boolean; bytes: number | null; detail?: string } | null;
+  contract?: { name?: string | null; format?: string; source?: string; url?: string; digest?: string };
   pass?: number;
   warn?: number;
   fail?: number;
+  skip?: number;
   total?: number;
   tokensA?: number;
   tokensB?: number;
@@ -70,6 +81,9 @@ export function CompareForm({ initialA, initialB, registry }: { initialA: string
   const [urlA, setUrlA] = useState(initialA);
   const [urlB, setUrlB] = useState(initialB);
   const [view, setView] = useState<View>('changed');
+  const [draft, setDraft] = useState<ContractDraft>(EMPTY_CONTRACT_DRAFT);
+  const [attachOpen, setAttachOpen] = useState(false);
+  const [attachError, setAttachError] = useState<string | null>(null);
   const { phase, result, error, when, run } = useEngineRun<CompareResponse>('/api/compare', 'compare engine');
   const [pair, setPair] = useState({ a: '', b: '' });
   const findings = useRef<FindingsHandle>(null);
@@ -78,10 +92,26 @@ export function CompareForm({ initialA, initialB, registry }: { initialA: string
     const na = normalizeUrl(a);
     const nb = normalizeUrl(b);
     if (!na || !nb) return;
+    let body: Record<string, unknown> = { urlA: na, urlB: nb };
+    if (attachedOf(draft).kind !== 'none') {
+      const payload = contractPayload(draft);
+      if (!payload.ok) {
+        setAttachError(payload.error);
+        setAttachOpen(true);
+        return;
+      }
+      body = { urlA: na, urlB: nb, contract: payload.contract };
+    }
+    setAttachError(null);
     setPair({ a: na, b: nb });
-    run(na, { urlA: na, urlB: nb }).then((data) => {
+    run(`${na} ${nb}`, body).then((data) => {
       // Open on the first view that has rows, in order of how much each says.
       if (!data) return;
+      // No contract, no grade: when site A publishes a usable /DESIGN.md,
+      // fill it in as a linked contract so one click runs contract mode.
+      if (isNoContract(data) && data.designMd?.usable) {
+        setDraft((d) => (attachedOf(d).kind === 'none' ? { ...d, source: 'link', link: data.designMd!.url } : d));
+      }
       const order: [View, number][] = [
         ['changed', data.valueChanged?.length ?? 0],
         ['renamed', data.renamed?.length ?? 0],
@@ -99,6 +129,8 @@ export function CompareForm({ initialA, initialB, registry }: { initialA: string
   const hostA = pair.a ? hostOf(pair.a) : '';
   const hostB = pair.b ? hostOf(pair.b) : '';
   const r = result;
+  const noContract = !!r && phase === 'done' && isNoContract(r);
+  const modeLabel = noContract ? 'No grade' : 'Strict rules';
 
   const diffValues: Record<string, { a?: ReactNode; b?: ReactNode }> = r
     ? {
@@ -119,7 +151,9 @@ export function CompareForm({ initialA, initialB, registry }: { initialA: string
         c07: { a: `${r.contrastDrift?.length ?? 0} pairs`, b: `${r.contrastDrift?.length ?? 0} pairs` },
         c08: r.scoreDelta
           ? { a: `${r.scoreDelta.gradeA} ${num(r.scoreDelta.scoreA)}`, b: `${r.scoreDelta.gradeB} ${num(r.scoreDelta.scoreB)}` }
-          : { a: 'not run', b: 'not run' },
+          : noContract
+            ? { a: 'no contract', b: 'no contract' }
+            : { a: 'not run', b: 'not run' },
       }
     : {};
 
@@ -210,39 +244,45 @@ export function CompareForm({ initialA, initialB, registry }: { initialA: string
   }
 
   const verdictNode = r ? (
-    <>
-      <span className="eg-label">The diff</span>
-      <dl className="eg-figs">
-        <div><dt>Only on A</dt><dd>{counts.added}</dd></div>
-        <div><dt>Only on B</dt><dd>{counts.removed}</dd></div>
-        <div><dt>Value changed</dt><dd>{counts.changed}</dd></div>
-        <div><dt>Renamed</dt><dd>{counts.renamed}</dd></div>
-        {r.scoreDelta && (
-          <div>
-            <dt>Contract score</dt>
-            <dd>
-              {num(r.scoreDelta.scoreA)}<small> vs </small>{num(r.scoreDelta.scoreB)}
-            </dd>
-          </div>
+    noContract ? (
+      <CompareNoContractSide url={pair.a} result={r} />
+    ) : (
+      <>
+        <span className="eg-label">The diff</span>
+        <dl className="eg-figs">
+          <div><dt>Only on A</dt><dd>{counts.added}</dd></div>
+          <div><dt>Only on B</dt><dd>{counts.removed}</dd></div>
+          <div><dt>Value changed</dt><dd>{counts.changed}</dd></div>
+          <div><dt>Renamed</dt><dd>{counts.renamed}</dd></div>
+          {r.scoreDelta && (
+            <div>
+              <dt>Contract score</dt>
+              <dd>
+                {num(r.scoreDelta.scoreA)}<small> vs </small>{num(r.scoreDelta.scoreB)}
+              </dd>
+            </div>
+          )}
+          {r.scoreDelta && (
+            <div>
+              <dt>B against A</dt>
+              <dd className={r.scoreDelta.delta > 0 ? 'eg-delta-up' : r.scoreDelta.delta < 0 ? 'eg-delta-down' : ''}>
+                {signed(r.scoreDelta.delta)}
+              </dd>
+            </div>
+          )}
+        </dl>
+        {typeof r.grade === 'string' && typeof r.score === 'number' && (
+          <p className="eg-quiet">
+            Diff completeness {r.grade} {r.score}/100 · {r.pass} pass · {r.warn} warn · {r.fail} fail
+          </p>
         )}
-        {r.scoreDelta && (
-          <div>
-            <dt>B against A</dt>
-            <dd className={r.scoreDelta.delta > 0 ? 'eg-delta-up' : r.scoreDelta.delta < 0 ? 'eg-delta-down' : ''}>
-              {signed(r.scoreDelta.delta)}
-            </dd>
-          </div>
-        )}
-      </dl>
-      <p className="eg-quiet">
-        Diff completeness {r.grade} {r.score}/100 · {r.pass} pass · {r.warn} warn · {r.fail} fail
-      </p>
-      <EngineShare
-        path={`/compare?a=${encodeURIComponent(pair.a)}&b=${encodeURIComponent(pair.b)}`}
-        text={`Designesy compare: ${hostA} and ${hostB}`}
-        label="Share this comparison"
-      />
-    </>
+        <EngineShare
+          path={`/compare?a=${encodeURIComponent(pair.a)}&b=${encodeURIComponent(pair.b)}`}
+          text={`Designesy compare: ${hostA} and ${hostB}`}
+          label="Share this comparison"
+        />
+      </>
+    )
   ) : null;
 
   return (
@@ -256,7 +296,20 @@ export function CompareForm({ initialA, initialB, registry }: { initialA: string
         busy={phase === 'running'}
         go="Compare"
         goBusy="Comparing"
-        note="Each side is fetched fresh, then diffed token by token."
+        extra={
+          <ContractAttach
+            draft={draft}
+            onChange={(next) => {
+              setAttachError(null);
+              setDraft(next);
+            }}
+            open={attachOpen}
+            onToggle={setAttachOpen}
+            disabled={phase === 'running'}
+            error={attachError}
+          />
+        }
+        note="Each side is fetched fresh, then diffed token by token. Contract mode grades the diff and runs the score delta; with no contract the checks come back as findings."
       />
       <Instrument
         name="Compare"
@@ -271,6 +324,7 @@ export function CompareForm({ initialA, initialB, registry }: { initialA: string
         target={hostA && hostB ? `${hostA} and ${hostB}` : ''}
         outcomes={outcomes}
         verdictNode={verdictNode}
+        doneAnnouncement={noContract && r ? compareNoContractAnnouncement(r) : undefined}
         // The diff replaces the verdict when a run lands, so the side keeps
         // its reading guide at rest instead of an empty grade row.
         restGrade={false}
@@ -281,7 +335,7 @@ export function CompareForm({ initialA, initialB, registry }: { initialA: string
           </>
         }
         errorText={error}
-        scoring="the diff is the result · completeness grade: pass 1 · warn 0.5 · fail 0"
+        scoring="the diff is the result · completeness grade with a contract: pass 1 · warn 0.5 · fail 0"
         restNote="Name two sites and each dimension fills with both answers, A on the left and B on the right."
         restCard={
           <div className="eg-ref">
@@ -304,7 +358,7 @@ export function CompareForm({ initialA, initialB, registry }: { initialA: string
                 <dd>Steps of spacing, radius and color, counted on each side.</dd>
               </div>
             </dl>
-            <p className="eg-ref-note">The grade only says whether every dimension could be computed. The diff is the answer.</p>
+            <p className="eg-ref-note">With a contract, the grade says whether every dimension could be computed. The diff is the answer.</p>
           </div>
         }
         onOpen={(id) => findings.current?.open(id)}
@@ -340,7 +394,7 @@ export function CompareForm({ initialA, initialB, registry }: { initialA: string
           registry={registry}
           outcomes={outcomes}
           heading="Checks"
-          sub={[`${r.total ?? registry.checks.length} checks on the diff`, stamp(when)].filter(Boolean).join(' · ')}
+          sub={[`${r.total ?? registry.checks.length} checks on the diff`, modeLabel, stamp(when)].filter(Boolean).join(' · ')}
         />
       )}
     </div>

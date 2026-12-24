@@ -527,6 +527,7 @@ export function buildOpenApiSpec() {
           tags: ['Verification'],
           operationId: 'compareDesignSystems',
           summary: 'Diff two live URLs token by token across 8 dimensions',
+          description: 'Fetches two URLs, extracts their :root token systems and returns the 8 compare checks and the token diff. designesy.org on both sides is graded under Strict rules without a contract. Any other pair without a contract gets the 8 checks as findings on the diff with score and grade null (mode "no-contract") plus /DESIGN.md discovery for each side; send a DESIGN.md or DTCG file as contract to run contract mode and get a completeness grade and score delta. scope "universal" is retired.',
           requestBody: {
             required: true,
             content: {
@@ -536,6 +537,17 @@ export function buildOpenApiSpec() {
                   properties: {
                     urlA: { type: 'string', format: 'uri', example: 'https://www.designesy.org' },
                     urlB: { type: 'string', format: 'uri', example: 'https://example.com' },
+                    contract: {
+                      type: 'object',
+                      description: 'A DESIGN.md or DTCG file: exactly one of content or url, an optional format and token map. Its presence runs contract mode and returns a completeness grade and a score delta.',
+                      properties: {
+                        content: { type: 'string' },
+                        url: { type: 'string', format: 'uri' },
+                        format: { type: 'string', enum: ['auto', 'design.md', 'dtcg'] },
+                        tokenMap: { type: 'object', additionalProperties: { type: 'string' } },
+                      },
+                    },
+                    scope: { type: 'string', deprecated: true, description: '"universal" is retired (no-contract answer with deprecation headers until 2027-01-22, then 400 scope_retired). "contract" applies to designesy.org on both sides without a contract.' },
                   },
                   required: ['urlA', 'urlB'],
                 },
@@ -543,8 +555,44 @@ export function buildOpenApiSpec() {
             },
           },
           responses: {
-            '200': { description: 'Structured comparison diff' },
-            '400': { description: 'Invalid URL(s)', content: { 'application/json': { schema: errorSchema } } },
+            '200': {
+              description: 'Structured comparison diff: graded in contract mode (designesy.org on both sides or a supplied contract), findings only with score and grade null in no-contract mode',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      ok: { type: 'boolean' },
+                      urlA: { type: 'string' },
+                      urlB: { type: 'string' },
+                      mode: { type: 'string', enum: ['no-contract'] },
+                      scope: { type: 'string', enum: ['contract', 'no-contract'] },
+                      score: { type: ['integer', 'null'] },
+                      grade: { type: ['string', 'null'] },
+                      nullReason: {
+                        type: ['object', 'null'],
+                        properties: { code: { type: 'string' }, detail: { type: 'string' } },
+                      },
+                      designMd: { type: ['object', 'null'] },
+                      designMdB: { type: ['object', 'null'] },
+                      contract: { type: 'object' },
+                      scoreDelta: { type: ['object', 'null'] },
+                      pass: { type: 'integer' },
+                      warn: { type: 'integer' },
+                      fail: { type: 'integer' },
+                      skip: { type: 'integer' },
+                      total: { type: 'integer' },
+                      tokensA: { type: 'integer' },
+                      tokensB: { type: 'integer' },
+                      checks: { type: 'array', items: checkItemSchema },
+                    },
+                  },
+                },
+              },
+            },
+            '400': { description: 'Invalid or identical URL(s), or a refused request (contract_shape, scope_conflict, scope_retired)', content: { 'application/json': { schema: errorSchema } } },
+            '413': { description: 'Contract or request body too large', content: { 'application/json': { schema: errorSchema } } },
+            '422': { description: 'Contract not scoreable', content: { 'application/json': { schema: errorSchema } } },
             '429': { description: 'Rate limit exceeded', content: { 'application/json': { schema: errorSchema } } },
           },
         },
