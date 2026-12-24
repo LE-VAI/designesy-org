@@ -1,7 +1,30 @@
+// Browser audit (C1 stage 2 no-grade rule):
+//   designesy.org or www.designesy.org  → Strict rules, the three checks,
+//                                         graded by the run that requested
+//                                         them (unchanged response shape)
+//   any other host, no contract         → the three checks as findings, score
+//                                         and grade null, mode "no-contract"
+//                                         (fresh, Cache-Control: no-store)
+//   any host with a `contract` field    → contract mode: the Strict checks,
+//                                         contract validated as /api/score
+// `scope: "universal"` is retired: until UNIVERSAL_RETIREMENT.sunset it gets the
+// no-contract answer with Deprecation, Sunset and Link headers; from then on it
+// is refused with 400 scope_retired (contract-mode spec sections 16 and 18).
+
 import { NextResponse } from 'next/server';
-import { normalizeInputUrl, isPublicUrl } from '../../../lib/url-guard';
+import { normalizeInputUrl, isPublicUrl, safeFetch } from '../../../lib/url-guard';
 import { createUrlVerdict, guardBrowser, type GuardedBrowser, type UrlVerdict } from '../../../lib/browser-guard';
 import { clientKey } from '../../../lib/rate-limit';
+import {
+  NO_CONTRACT_COPY,
+  UNIVERSAL_RETIREMENT,
+  discoverDesignMd,
+  isSelfHost,
+  universalDeprecationHeaders,
+  universalRetired,
+} from '../../../lib/own-contract/no-contract';
+import { AUDIT_NO_CONTRACT_DETAIL, AUDIT_NO_CONTRACT_STRICT } from '../../../lib/audit-copy';
+import { resolveAuditContract, type AuditContractInfo } from '../../../lib/audit-mode';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -543,22 +566,22 @@ async function checkResponsiveOverflow(targetUrl: string, shared?: GuardedBrowse
 //     that nothing opens is MANUAL and is not clicked.
 //  3. Click it, waiting at most V04_PRESS_MS for it to be visible, enabled and
 //     still. A control that does not take the click is MANUAL.
-//  4. Judge. In every scope its aria-pressed, or its aria-checked when it has
-//     no aria-pressed, must move within V04_SETTLE_MS of the click; with
-//     scope=contract, which a designesy.org address gets by default, the
-//     stored preference, designesy:sound, then gets as long again to follow
-//     it. Other sites keep their preference where they choose, so with
-//     scope=universal it is never read. The state is read again once,
-//     V04_HOLD_MS after those waits end, and judged on that reading; with
-//     scope=universal that is V04_HOLD_MS after the state is seen to move. A
-//     state that is back where it was is FAIL, so a toggle that goes back
-//     before that reading fails and one that goes back later passes. With
-//     scope=contract designesy:sound is read before the click, just after the
+//  4. Judge. In every mode its aria-pressed, or its aria-checked when it has
+//     no aria-pressed, must move within V04_SETTLE_MS of the click; in contract
+//     mode, which designesy.org gets by default and any host gets with a
+//     supplied contract, the stored preference, designesy:sound, then gets as
+//     long again to follow it. Other sites keep their preference where they
+//     choose, so without a contract it is never read. The state is read again
+//     once, V04_HOLD_MS after those waits end, and judged on that reading;
+//     without a contract that is V04_HOLD_MS after the state is seen to move.
+//     A state that is back where it was is FAIL, so a toggle that goes back
+//     before that reading fails and one that goes back later passes. In
+//     contract mode designesy:sound is read before the click, just after the
 //     state, and again at the moment of that reading, and one that is what it
 //     was before the click is FAIL.
 //
-// No sound control is SKIP when scope=universal (a site without sound is not
-// broken, it does not use audio) and WARN when scope=contract (the contract
+// No sound control is SKIP without a contract (a site without sound is not
+// broken, it does not use audio) and WARN in contract mode (the contract
 // expects one on designesy.org). A pressed control that is neither marked nor
 // named for sound, a Bold toggle say, is never taken for the sound control or
 // judged; the element that opens a hidden sound control is clicked to open
@@ -716,7 +739,7 @@ async function clickSoundControl(page: Page, contract: boolean): Promise<CheckRe
   const opener = (await probe.getProperty('opener')).asElement();
   if (!control) {
     const none = `no sound control on the page (buttons and switches with a pressed or checked state: ${info.toggles}, none named for sound)`;
-    return contract ? v04('WARN', none) : v04('SKIP', `${none}; skipped: scope=universal, sound is optional`);
+    return contract ? v04('WARN', none) : v04('SKIP', `${none}; skipped: no contract, sound is optional`);
   }
   const what = `the sound control ${quoted(info.name)} (found by ${info.found})`;
   if (!info.state) return v04('FAIL', `${what} has neither aria-pressed nor aria-checked`);
@@ -756,7 +779,7 @@ async function clickSoundControl(page: Page, contract: boolean): Promise<CheckRe
   return v04('PASS', `${what}: ${moved}, ${SOUND_KEY} ${JSON.stringify(storedBefore)}→${JSON.stringify(storedAfter)}`);
 }
 
-async function checkSoundToggle(targetUrl: string, scope?: 'contract' | 'universal', shared?: GuardedBrowser): Promise<CheckResult> {
+async function checkSoundToggle(targetUrl: string, strict: boolean, shared?: GuardedBrowser): Promise<CheckResult> {
   // No browser is launched here: the route hands the checks its one browser.
   if (!browserAuditEnabled() || !shared) {
     return v04('MANUAL', 'this check needs a live browser session, which this deployment does not run, so no result is reported rather than a guessed one');
@@ -773,7 +796,7 @@ async function checkSoundToggle(targetUrl: string, scope?: 'contract' | 'univers
       await page.goto(targetUrl, { waitUntil: 'load', timeout: 8000 });
     }
     stage = 'check';
-    return await clickSoundControl(page, scope === 'contract');
+    return await clickSoundControl(page, strict);
   } catch (e) {
     const where = stage === 'page' ? 'the browser could not open a page' : stage === 'load' ? 'the page did not load' : 'the check stopped';
     return v04('MANUAL', `${where}: ${firstLine(e)}`);
@@ -784,6 +807,75 @@ async function checkSoundToggle(targetUrl: string, scope?: 'contract' | 'univers
 
 // ── POST Handler ───────────────────────────────────────────────────────────
 
+type AuditRun = {
+  checks: CheckResult[];
+  pass: number;
+  warn: number;
+  fail: number;
+  skip: number;
+  manual: number;
+  total: number;
+};
+
+// The three live-page checks, on one caller-owned browser: v21 (PageSpeed
+// Insights) runs alongside v02 and v04, which share the browser serially.
+// `strict` is contract mode: v04 expects the sound control and reads
+// designesy:sound; without a contract the sound control is optional and the
+// stored preference is never read.
+async function runAuditChecks(url: string, strict: boolean): Promise<AuditRun> {
+  // Run all three audit checks in parallel for the lowest total latency.
+  // v21 is a network call (PageSpeed Insights), so it runs alongside the
+  // browser work. v02 and v04 are SERIALIZED on one caller-owned browser:
+  // running them concurrently against one browser exhausted the 2GB function
+  // and the browser process died. The route owns the browser lifecycle so the
+  // first check to finish cannot close it out from under the second.
+  const v21Promise = checkCoreWebVitals(url);
+  const browser = browserAuditEnabled() ? await openAuditBrowser(createUrlVerdict()) : undefined;
+  let v02: CheckResult;
+  let v04: CheckResult;
+  try {
+    v02 = await checkResponsiveOverflow(url, browser);
+    v04 = await checkSoundToggle(url, strict, browser);
+  } finally {
+    if (browser) await browser.close();
+  }
+  const v21 = await v21Promise;
+  const checks = [v02, v04, v21];
+  const count = (s: CheckResult['status']) => checks.filter((c) => c.status === s).length;
+  return {
+    checks,
+    pass: count('PASS'),
+    warn: count('WARN'),
+    fail: count('FAIL'),
+    skip: count('SKIP'),
+    manual: count('MANUAL'),
+    total: checks.length,
+  };
+}
+
+// No-contract answer (engine 2.0.0 rule, C1 stage 2): the three browser checks
+// as findings, with score and grade null, the reason stated, and the site's own
+// /DESIGN.md when it publishes one. Fresh on every request, never cached.
+export type AuditNoContractBody = {
+  ok: true;
+  mode: 'no-contract';
+  scope: 'no-contract';
+  url: string;
+  score: null;
+  grade: null;
+  nullReason: { code: 'no_contract'; detail: string };
+  hint?: string;
+  deprecation?: { field: 'scope'; value: 'universal'; since: string; sunset: string; detail: string };
+  designMd: Awaited<ReturnType<typeof discoverDesignMd>> | null;
+  pass: number;
+  warn: number;
+  fail: number;
+  skip: number;
+  manual: number;
+  total: number;
+  checks: CheckResult[];
+};
+
 export async function POST(request: Request) {
   const caller = await clientKey(request.headers);
   if (rateLimited(caller)) {
@@ -793,31 +885,18 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { url?: unknown; scope?: unknown };
+  let body: { url?: unknown; scope?: unknown; contract?: unknown };
+  let bodyBytes = 0;
   try {
-    body = await request.json();
+    const text = await request.text();
+    bodyBytes = Buffer.byteLength(text, 'utf8');
+    body = JSON.parse(text);
   } catch {
     return NextResponse.json({ ok: false, error: 'Invalid JSON body' }, { status: 400 });
   }
 
   const rawUrl = typeof body.url === 'string' ? body.url : '';
   const url = normalizeInputUrl(rawUrl);
-
-  // Scope: auto-detect from URL (designesy.org → contract, else → universal).
-  const scopeRaw = typeof body.scope === 'string' ? body.scope.toLowerCase() : '';
-  const scope: 'contract' | 'universal' = scopeRaw === 'contract' || scopeRaw === 'universal'
-    ? scopeRaw as 'contract' | 'universal'
-    : (() => {
-      try {
-        const host = new URL(url).hostname.toLowerCase();
-        if (host === 'designesy.org' || host === 'www.designesy.org') return 'contract' as const;
-      } catch { /* ignore */ }
-      return 'universal' as const;
-    })();
-
-  // The shared guard's string checks, then a DNS lookup of the host with every
-  // resolved address public. Runs before the URL reaches PageSpeed Insights or
-  // a browser. Same 400 and wording as /api/score for a refused address.
   if (!url || !(await isPublicUrl(url))) {
     return NextResponse.json(
       { ok: false, error: 'Invalid URL. Enter a valid domain like designesy.org or nike.com.' },
@@ -825,50 +904,82 @@ export async function POST(request: Request) {
     );
   }
 
-  try {
-    // Run all three audit checks in parallel for the lowest total latency.
-    // v21 is a network call (PageSpeed Insights) — it can run alongside the
-    // browser work. v02 and v04 are SERIALIZED.
-    //
-    // They both drive Chromium, and running them concurrently against one
-    // shared browser meant two contexts loading a heavy page at once. On a
-    // 2GB function that exhausted memory and the browser process died:
-    // v02 reported "browserContext.close: Target page, context or browser has
-    // been closed" with "Browser logs:" attached, which is the signature of a
-    // crashed process rather than a closed context. Two Chromium launches (the
-    // original shape) was worse still. One browser driving one context at a
-    // time is the reliable configuration at this memory ceiling; the wall-clock
-    // cost is a few seconds and the audit is not latency-critical.
-    // v21 is a network call (PageSpeed Insights) — it runs alongside the
-    // browser work. v02 and v04 are SERIALIZED on ONE caller-owned browser.
-    //
-    // They both drive Chromium. Running them concurrently against a shared
-    // browser meant two contexts loading a heavy page at once; on a 2GB
-    // function that exhausted memory and the process died (v02 reported
-    // "browserContext.close: Target page, context or browser has been closed"
-    // with "Browser logs:" attached — the signature of a crashed browser, not
-    // a closed context). Two separate Chromium launches, the original shape,
-    // was worse still. One browser, one context at a time is the reliable
-    // configuration at this memory ceiling; the wall-clock cost is seconds and
-    // the audit is not latency-critical.
-    //
-    // The route owns the browser lifecycle so the first check to finish cannot
-    // close it out from under the second.
-    const v21Promise = checkCoreWebVitals(url);
-    const browser = browserAuditEnabled() ? await openAuditBrowser(createUrlVerdict()) : undefined;
-    let v02: CheckResult;
-    let v04: CheckResult;
-    try {
-      v02 = await checkResponsiveOverflow(url, browser);
-      v04 = await checkSoundToggle(url, scope, browser);
-    } finally {
-      if (browser) await browser.close();
-    }
-    const v21 = await v21Promise;
-    const checks = [v02, v04, v21];
+  const scopeRaw = typeof body.scope === 'string' ? body.scope.toLowerCase() : '';
+  const namesUniversal = scopeRaw === 'universal';
+  const deprecation = namesUniversal ? universalDeprecationHeaders() : {};
+  const headers = (extra: Record<string, string> = {}) => ({ 'Cache-Control': 'no-store', ...deprecation, ...extra });
+
+  if (namesUniversal && universalRetired(new Date())) {
     return NextResponse.json(
-      { ok: true, url, checks },
-      { status: 200, headers: { 'Cache-Control': 'no-store' } }
+      { ok: false, error: NO_CONTRACT_COPY.retired, code: 'scope_retired' },
+      { status: 400, headers: headers() },
+    );
+  }
+
+  try {
+    // A contract supplied runs contract mode: validated as /api/score validates
+    // one, then the Strict browser checks with the contract's metadata reported,
+    // fresh on every run.
+    if (body.contract !== undefined) {
+      const resolved = await resolveAuditContract(body.contract, { bodyBytes, scopeRaw, safeFetch });
+      if (!resolved.ok) {
+        return NextResponse.json(resolved.body, { status: resolved.status, headers: headers() });
+      }
+      const run = await runAuditChecks(url, true);
+      const contract: AuditContractInfo = resolved.contract;
+      return NextResponse.json(
+        { ok: true, url, scope: 'contract', contract, pass: run.pass, warn: run.warn, fail: run.fail, skip: run.skip, manual: run.manual, total: run.total, checks: run.checks },
+        { status: 200, headers: headers() },
+      );
+    }
+
+    // No contract, no grade: any outside host without a contract, and any
+    // request that names the retired universal scope (even designesy.org),
+    // gets the three browser checks as findings with score and grade null.
+    // designesy.org without one of those stays Strict, unchanged.
+    if (!isSelfHost(url) || namesUniversal) {
+      const [run, designMd] = await Promise.all([
+        runAuditChecks(url, false),
+        discoverDesignMd(url, safeFetch),
+      ]);
+      const answer: AuditNoContractBody = {
+        ok: true,
+        mode: 'no-contract',
+        scope: 'no-contract',
+        url,
+        score: null,
+        grade: null,
+        nullReason: { code: 'no_contract', detail: AUDIT_NO_CONTRACT_DETAIL },
+        ...(scopeRaw === 'contract' ? { hint: AUDIT_NO_CONTRACT_STRICT } : {}),
+        ...(namesUniversal
+          ? {
+              deprecation: {
+                field: 'scope' as const,
+                value: 'universal' as const,
+                since: UNIVERSAL_RETIREMENT.since,
+                sunset: UNIVERSAL_RETIREMENT.sunset,
+                detail: NO_CONTRACT_COPY.universal,
+              },
+            }
+          : {}),
+        designMd,
+        pass: run.pass,
+        warn: run.warn,
+        fail: run.fail,
+        skip: run.skip,
+        manual: run.manual,
+        total: run.total,
+        checks: run.checks,
+      };
+      return NextResponse.json(answer, { status: 200, headers: headers() });
+    }
+
+    // designesy.org, held to Designesy's own contract (Strict rules): the
+    // response shape is unchanged.
+    const run = await runAuditChecks(url, true);
+    return NextResponse.json(
+      { ok: true, url, checks: run.checks },
+      { status: 200, headers: headers() }
     );
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'Unknown error';

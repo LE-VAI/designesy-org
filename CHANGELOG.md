@@ -6,6 +6,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**Browser audit (C1 stage 2)**. The no-grade-without-a-contract rule reaches
+the browser audit, the second stage 2 instrument. `POST /api/score/audit`
+without a `contract` answers any host other than designesy.org with the three
+live-page checks (`v02` overflow, `v04` sound control, `v21` Core Web Vitals)
+as findings, `score` and `grade` null, `mode: "no-contract"` and
+`nullReason.code: "no_contract"`, plus the site's own `/DESIGN.md` when it
+publishes one (`designMd`), fresh and `Cache-Control: no-store`. designesy.org
+keeps Strict rules and its response shape unchanged. A `contract` field (the
+same DESIGN.md or DTCG shape and intake as `/api/score`) runs contract mode:
+the Strict checks with the contract's name, format, source and digest reported.
+`scope: "universal"` is retired on the audit too: the no-contract answer with
+`Deprecation`, `Sunset` and `Link` headers until 2027-01-22, then 400
+`scope_retired`; `scope: "contract"` for an outside host without a contract
+gets the no-contract answer with a hint. The score form's no-contract card
+keeps no grade, no score and no scale marker, and its browser-audit control
+merges the findings in place without a rescore. Contract-mode spec §18,
+OpenAPI and `scripts/check-audit-no-contract.mjs` state and pin the rule.
+
 **Drift Radar (C1 stage 2)**. The no-grade-without-a-contract rule reaches the
 first stage 2 instrument. `POST /api/drift` without a `contract` answers any
 host other than designesy.org with the 12 drift checks as findings, `score` and

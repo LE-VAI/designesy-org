@@ -162,8 +162,15 @@ type OriginalityResult = {
 
 type AuditResponse = {
   ok: boolean;
+  mode?: 'no-contract' | string;
+  scope?: 'contract' | 'no-contract' | string;
   url?: string;
+  score?: number | null;
+  grade?: string | null;
+  nullReason?: { code: string; detail?: string } | null;
+  designMd?: { url: string; found: boolean; usable: boolean; bytes: number | null; detail: string } | null;
   checks?: CheckResult[];
+  contract?: { name?: string | null; format?: string; source?: string; url?: string; digest?: string };
   error?: string;
 };
 
@@ -741,19 +748,45 @@ export function ScoreForm({
     if (auditStatus === 'loading' || !scoredUrl || !result) return;
     setAuditStatus('loading');
     setAuditError(null);
-    // Audit and rescore exist for the self-host graded run (scope contract) only;
-    // contract-mode and no-contract results have no rescore path in this API.
+    // A no-contract result has findings, never a score or a grade: the audit
+    // sends no scope and merges its verdicts into the findings in place, with
+    // no rescore. A graded self-host run (scope contract) keeps the audit and
+    // rescore path. Contract-mode results have no rescore path in this API.
+    const noContractRun = isNoContract(result);
     const scope = 'contract';
     try {
       const resp = await fetch('/api/score/audit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: scoredUrl, scope }),
+        body: JSON.stringify(noContractRun ? { url: scoredUrl } : { url: scoredUrl, scope }),
       });
       const data: AuditResponse = await resp.json();
       if (!data.ok || !data.checks) {
         setAuditStatus('error');
         setAuditError(data.error || 'Audit failed.');
+        return;
+      }
+      if (noContractRun || data.mode === 'no-contract') {
+        // No contract, no grade: replace only the checks the findings already
+        // list, keep the counts exact, and never add a score or a grade.
+        const verdicts = new Map(data.checks.map((c) => [c.id, c]));
+        const merged = (result.checks || []).map((c) => {
+          const v = verdicts.get(c.id);
+          return v ? { ...c, status: v.status, detail: v.detail } : c;
+        });
+        const count = (s: CheckResult['status']) => merged.filter((c) => c.status === s).length;
+        setResult((prev) => (prev ? {
+          ...prev,
+          checks: merged,
+          pass: count('PASS'),
+          fail: count('FAIL'),
+          warn: count('WARN'),
+          skip: count('SKIP'),
+          manual: count('MANUAL'),
+          total: merged.length,
+          ...(data.designMd ? { designMd: data.designMd } : {}),
+        } : prev));
+        setAuditStatus('ok');
         return;
       }
       const rescoreResp = await fetch('/api/score/rescore', {
@@ -898,7 +931,14 @@ export function ScoreForm({
           to it) and before the graded card. */}
       {status === 'ok' && result && result.ok && isNoContract(result) && !isEmptyRun(result) && (
         <div className="score-results fade-up" ref={resultsRef}>
-          <NoContractResult url={scoredUrl} result={result} titleRef={verdictRef} />
+          <NoContractResult
+            url={scoredUrl}
+            result={result}
+            titleRef={verdictRef}
+            onAudit={() => void handleRunAudit()}
+            auditStatus={auditStatus}
+            auditError={auditError}
+          />
         </div>
       )}
 

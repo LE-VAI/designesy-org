@@ -165,6 +165,7 @@ const SURFACES = [
   'app/badge/page.tsx',
   'app/badge/live-badge-builder.tsx',
   'app/lib/engine/instrument.tsx',
+  'app/lib/audit-copy.ts',
   'app/lib/drift-copy.ts',
   'app/drift/page.tsx',
   'app/drift/drift-form.tsx',
