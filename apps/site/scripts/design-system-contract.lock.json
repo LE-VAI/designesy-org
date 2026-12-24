@@ -1,9 +1,9 @@
 {
   "$comment": "Written by `npm run update-contract-lock` in apps/site. Do not edit by hand: scripts/check-contract-lock.js says what the hash covers and excludes. A new hash goes with a new version.",
   "contract": "designesy.design-system",
-  "version": "0.4.10",
+  "version": "0.4.11",
   "scheme": 1,
-  "sha256": "37b026eece9f093b89ac5b80419ee1c8ad51bd5d7797c975d7c3c946cd63c0ce",
+  "sha256": "f12d05c65e2b1f690796808d317e9533e37593fbdc7d502b90b7d6bc2740fa99",
   "excluded": [
     "adoption_history",
     "full_contract_url",
@@ -30,7 +30,7 @@
     "implementation": "38b471e9f4c68b99a22d7a5c590c32a650c11e59d446247457cdde13b462ae74",
     "interaction": "2980c6e2f0e315c1c0c843caf77ceebb3efdd3685700ef1e5f469fda64ab09a3",
     "layout": "90afb251ef86e3ffebc0feb7946711a31f2a0063ba5fa2f5d0d9b43935bc5f2d",
-    "materials": "9ed9c0e497b3f2d4caf0291c0603c72572e30a2605faefef46cf8854de3df177",
+    "materials": "802ab5e10e0a99bdd96670610bce578f28a98742e35094394496854496ebaf82",
     "motion": "484739773a68baeab771059a39829ac1ee8f1be3a09a72d31214b67dbaf151a8",
     "open_tensions": "fd5d1e98eb7b6af128fb28ce971b93a3e9a49016167603569ef226513ed35b4e",
     "rounded": "981f97d7c807abaefe2ef1a832f6ad748b90928b5c463e725f64c2db01405e5e",

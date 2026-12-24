@@ -93,7 +93,7 @@ A new run on an element stops the run already on it, on its next frame, and the 
 
 ## Contract backing
 
-Every principle cites the designesy.org design-system contract v0.4.10, the machine-readable contract scored by the designesy.org verification engine:
+Every principle cites the designesy.org design-system contract v0.4.11, the machine-readable contract scored by the designesy.org verification engine:
 
 - **motion §ten_standards**: easing is deliberate; properties are explicit (transform/opacity only); entrances have opacity (never scale(0)); reduced-motion is handled
 - **--duration tokens**: 150/250/350/400/600ms; UI stays ≤300ms unless justified

@@ -123,9 +123,11 @@ The server also exposes 7 MCP resources (read-only URIs):
 | `designesy://llms` | Short agent brief (text) |
 | `designesy://llms-full` | Full agent brief (text) |
 
-## The 45-check verification engine
+## The verification engine
 
-`designesy_score` runs 45 deterministic checks across 14 weighted categories:
+`designesy_score` checks a live URL against its own design contract. With a contract (a DESIGN.md or DTCG file) it runs 14 fidelity checks against the contract you supply and 18 baseline checks that read no contract, returning contract fidelity, baseline and a re-runnable receipt, with a grade only when a contract is present. Without a contract it returns the 18 baseline checks as findings, with score and grade null. designesy.org is held to its own design contract automatically, under Strict rules.
+
+The registry holds 45 checks across 14 weighted categories (42 automated and 3 browser-manual on the Strict path):
 
 | Category | Weight | What it measures |
 |---|---|---|

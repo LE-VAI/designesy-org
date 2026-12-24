@@ -562,16 +562,24 @@
   --elev-2: 0 1px 1px rgb(0 0 0 / 0.28), 0 4px 8px -2px rgb(0 0 0 / 0.3), 0 12px 24px -8px rgb(0 0 0 / 0.36);
   --elev-3: 0 2px 2px rgb(0 0 0 / 0.26), 0 8px 16px -4px rgb(0 0 0 / 0.32), 0 24px 48px -12px rgb(0 0 0 / 0.42), 0 48px 96px -32px rgb(0 0 0 / 0.55);
   --elev-4: 0 2px 4px rgb(0 0 0 / 0.3), 0 16px 32px -8px rgb(0 0 0 / 0.4), 0 40px 80px -16px rgb(0 0 0 / 0.5), 0 80px 140px -40px rgb(0 0 0 / 0.6);
+  /* Floor wash bases and topbar mask stops. --floor-bounce is the dark-theme
+     signal-hued light; --floor-navy is the light-theme navy shadow (rgb(1 40
+     76), the elevation tokens' navy). The floor gradients mix these at each
+     stop's alpha; the topbar fade mask reads --mask-opaque and --mask-mid. */
+  --floor-bounce: oklch(0.55 0.2 251);
+  --floor-navy: rgb(1 40 76);
+  --mask-opaque: #000;
+  --mask-mid: rgb(0 0 0 / 0.5);
   /* Floor under a standing object, on an ::after ellipse (inset-inline: 10%;
      bottom: -7%; height: 18%; z-index: -1; rest opacity .7). A dark pool
      cannot be seen on #010102, so in dark mode the floor is luminous: a faint
      signal-hued bounce light. One per viewport. */
   --floor-pool: radial-gradient(
     ellipse 58% 66% at 50% 42%,
-    oklch(0.55 0.2 251 / 0.14) 0%,
-    oklch(0.55 0.2 251 / 0.088) 26%,
-    oklch(0.55 0.2 251 / 0.038) 54%,
-    oklch(0.55 0.2 251 / 0.01) 78%,
+    color-mix(in oklch, var(--floor-bounce) 14%, transparent) 0%,
+    color-mix(in oklch, var(--floor-bounce) 8.8%, transparent) 26%,
+    color-mix(in oklch, var(--floor-bounce) 3.8%, transparent) 54%,
+    color-mix(in oklch, var(--floor-bounce) 1%, transparent) 78%,
     transparent 100%
   );
   /* Coloured light means a state, and is gone at rest. --glow-signal: this
@@ -783,10 +791,10 @@ read-along {
   --elev-4: 0 2px 4px rgb(1 40 76 / 0.06), 0 16px 32px -8px rgb(1 40 76 / 0.1), 0 40px 80px -16px rgb(1 40 76 / 0.14), 0 80px 140px -40px rgb(1 40 76 / 0.18);
   --floor-pool: radial-gradient(
     ellipse 58% 66% at 50% 42%,
-    rgb(1 40 76 / 0.16) 0%,
-    rgb(1 40 76 / 0.095) 26%,
-    rgb(1 40 76 / 0.04) 54%,
-    rgb(1 40 76 / 0.01) 78%,
+    color-mix(in srgb, var(--floor-navy) 16%, transparent) 0%,
+    color-mix(in srgb, var(--floor-navy) 9.5%, transparent) 26%,
+    color-mix(in srgb, var(--floor-navy) 4%, transparent) 54%,
+    color-mix(in srgb, var(--floor-navy) 1%, transparent) 78%,
     transparent 100%
   );
   --glow-contact: radial-gradient(240px circle at var(--spot-x, 50%) var(--spot-y, 0%), color-mix(in srgb, var(--signal-access) 8%, transparent), transparent 62%);
@@ -4004,10 +4012,10 @@ html[data-motion="paused"] :is(.definition, .principle, .text-cell, .lab-card, .
   background:
     radial-gradient(
       ellipse 70% 85% at 50% 100%,
-      oklch(0.55 0.2 251 / 0.11) 0%,
-      oklch(0.55 0.2 251 / 0.068) 28%,
-      oklch(0.55 0.2 251 / 0.028) 56%,
-      oklch(0.55 0.2 251 / 0.008) 78%,
+      color-mix(in oklch, var(--floor-bounce) 11%, transparent) 0%,
+      color-mix(in oklch, var(--floor-bounce) 6.8%, transparent) 28%,
+      color-mix(in oklch, var(--floor-bounce) 2.8%, transparent) 56%,
+      color-mix(in oklch, var(--floor-bounce) 0.8%, transparent) 78%,
       transparent 100%
     ) bottom / 100% 100% no-repeat,
     var(--mat-instrument) var(--surface-raised);
@@ -4018,10 +4026,10 @@ html[data-motion="paused"] :is(.definition, .principle, .text-cell, .lab-card, .
   background:
     radial-gradient(
       ellipse 70% 85% at 50% 100%,
-      rgb(1 40 76 / 0.065) 0%,
-      rgb(1 40 76 / 0.038) 28%,
-      rgb(1 40 76 / 0.015) 56%,
-      rgb(1 40 76 / 0.004) 78%,
+      color-mix(in srgb, var(--floor-navy) 6.5%, transparent) 0%,
+      color-mix(in srgb, var(--floor-navy) 3.8%, transparent) 28%,
+      color-mix(in srgb, var(--floor-navy) 1.5%, transparent) 56%,
+      color-mix(in srgb, var(--floor-navy) 0.4%, transparent) 78%,
       transparent 100%
     ) bottom / 100% 100% no-repeat,
     var(--mat-instrument) var(--surface-raised);
@@ -14522,13 +14530,13 @@ button.rs-row:focus-visible {
   height: calc(max(var(--space-12), env(safe-area-inset-top)) + var(--radius-xl) + var(--space-6));
   background-color: var(--paper);
   -webkit-mask-image: linear-gradient(
-    #000 calc(100% - var(--space-12)),
-    rgb(0 0 0 / 0.5) calc(100% - var(--space-6)),
+    var(--mask-opaque) calc(100% - var(--space-12)),
+    var(--mask-mid) calc(100% - var(--space-6)),
     transparent
   );
   mask-image: linear-gradient(
-    #000 calc(100% - var(--space-12)),
-    rgb(0 0 0 / 0.5) calc(100% - var(--space-6)),
+    var(--mask-opaque) calc(100% - var(--space-12)),
+    var(--mask-mid) calc(100% - var(--space-6)),
     transparent
   );
   pointer-events: none;

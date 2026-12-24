@@ -51,6 +51,10 @@
  *   F's red, and C is mid grey; no status or grade is yellow, lime or green.
  *   Four tokens no rendered element used are retired. No check, weight or
  *   verdict changed.
+ * v0.4.11 is the floor and mask token pass (2026-12-24): --floor-bounce,
+ *   --floor-navy, --mask-opaque and --mask-mid join :root and this contract,
+ *   and the floor gradients and topbar mask read them. Rendered output is
+ *   unchanged; no check, weight or verdict changed.
  */
 
 import {
@@ -64,13 +68,13 @@ import {
 
 export const designSystemContract = {
   id: 'designesy.design-system',
-  version: '0.4.10',
+  version: '0.4.11',
   status: 'public',
   name: 'Designesy design system',
   public_url: 'https://www.designesy.org/contracts/design-system',
   full_contract_url: 'https://www.designesy.org/contracts#design-system-contract',
   machine_url: 'https://www.designesy.org/contracts/design-system.json',
-  updated: '2026-12-14',
+  updated: '2026-12-24',
   schema_hints: {
     colors: 'primitive + semantic color roles',
     typography: 'type rules and stacks',
@@ -695,8 +699,28 @@ export const designSystemContract = {
     },
     floor_pool: {
       token: '--floor-pool',
-      value: 'radial-gradient(closest-side, oklch(0.55 0.2 251 / 0.16), transparent) · light: radial-gradient(closest-side, rgb(1 40 76 / 0.2), transparent)',
+      value: 'radial-gradient(ellipse 58% 66% at 50% 42%, color-mix(in oklch, var(--floor-bounce) 14%, transparent) 0%, color-mix(in oklch, var(--floor-bounce) 8.8%, transparent) 26%, color-mix(in oklch, var(--floor-bounce) 3.8%, transparent) 54%, color-mix(in oklch, var(--floor-bounce) 1%, transparent) 78%, transparent 100%) · light: radial-gradient(ellipse 58% 66% at 50% 42%, color-mix(in srgb, var(--floor-navy) 16%, transparent) 0%, color-mix(in srgb, var(--floor-navy) 9.5%, transparent) 26%, color-mix(in srgb, var(--floor-navy) 4%, transparent) 54%, color-mix(in srgb, var(--floor-navy) 1%, transparent) 78%, transparent 100%)',
       role: 'Floor under a standing object, one per viewport. Luminous in dark mode, where a dark pool cannot be seen; a navy shadow in light mode',
+    },
+    floor_bounce: {
+      token: '--floor-bounce',
+      value: 'oklch(0.55 0.2 251)',
+      role: 'Dark-theme floor wash base: the signal-hued bounce light --floor-pool and the verdict-card floor gradient mix at each stop alpha',
+    },
+    floor_navy: {
+      token: '--floor-navy',
+      value: 'rgb(1 40 76)',
+      role: 'Light-theme floor wash base: the material-system navy --floor-pool and the verdict-card floor gradient mix at each stop alpha',
+    },
+    mask_opaque: {
+      token: '--mask-opaque',
+      value: '#000',
+      role: 'Opaque stop of the topbar fade mask; masks read alpha only',
+    },
+    mask_mid: {
+      token: '--mask-mid',
+      value: 'rgb(0 0 0 / 0.5)',
+      role: 'Half-alpha mid stop of the topbar fade mask',
     },
     glow_signal: {
       token: '--glow-signal',
@@ -1849,6 +1873,17 @@ export const designSystemContract = {
       date: '2026-12-16',
       summary:
         'Status and grade colours follow identity v1, and no status or grade is yellow, lime or green. Pass takes Azure #0A94FF with grade A (light #016ABB, text #005AA0); a warning is an Activated Orange #F56B00 ring, the ember #B04D00 on light, and a filled Orange still means live; fail is grade F\'s red #ef4444 in dark. Grades run A Azure, B Light Azure #36A7FF (light #058ce2), C mid grey with an ink letter, D rose and F red. Status words pass, warn and fail on the engine pages are ink, with the colour on the lamp. The live badge letters and the shields colours recolour for every site that embeds them. --grade-b-light, --grade-d-glow, --text-metric and --text-report-grade, which no rendered element used, are retired. No check, weight or verdict changed.',
+      evidence: [
+        'https://www.designesy.org/contracts/design-system.json',
+        'https://www.designesy.org/DESIGN.md',
+        'https://www.designesy.org/changelog',
+      ],
+    },
+    {
+      version: '0.4.11',
+      date: '2026-12-24',
+      summary:
+        'Floor and mask token pass. Four tokens join :root and the contract: --floor-bounce (oklch(0.55 0.2 251)) and --floor-navy (rgb(1 40 76)) are the dark-theme signal-hued light and the light-theme navy shadow that --floor-pool and the verdict-card floor gradient mix at each stop alpha with color-mix(); --mask-opaque (#000) and --mask-mid (rgb(0 0 0 / 0.5)) are the topbar fade mask stops. The gradients and the mask read the tokens, and rendered output is unchanged. No check, weight or verdict changed.',
       evidence: [
         'https://www.designesy.org/contracts/design-system.json',
         'https://www.designesy.org/DESIGN.md',

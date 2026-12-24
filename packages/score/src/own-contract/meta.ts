@@ -2,7 +2,7 @@
 // The site registry is the source of truth; packages/score/test/contract-source.test.mjs
 // compares these eighteen entries with the site file so they cannot drift.
 
-export const CONTRACT_VERSION = 'v0.4.10';
+export const CONTRACT_VERSION = 'v0.4.11';
 export const ENGINE_VERSION = '2.0.0';
 
 export interface BaselineCheckDef {
