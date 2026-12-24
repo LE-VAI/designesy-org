@@ -684,7 +684,7 @@ section('4. drift, guardrails, monitor and compare (app/lib/page-fetch.ts)');
 const ROUTES_4 = [
   ['drift', 'app/api/drift/route.ts', (url) => ({ url }), (b) => b.tokensExtracted],
   ['guardrails', 'app/api/guardrails/route.ts', (url) => ({ url }), (b) => b.tokensExtracted],
-  ['monitor', 'app/api/monitor/route.ts', (url) => ({ url }), (b) => b.currentSnapshot && b.currentSnapshot.tokensExtracted],
+  ['monitor', 'app/api/monitor/route.ts', (url) => ({ url }), (b) => b.tokensExtracted ?? (b.currentSnapshot && b.currentSnapshot.tokensExtracted)],
   ['compare', 'app/api/compare/route.ts', (url) => ({ urlA: url, urlB: 'https://plain-compare.fl.example.test/' }), (b) => b.tokensA],
 ];
 route('plain-compare.fl.example.test/', 200, {}, INLINE_PAGE);

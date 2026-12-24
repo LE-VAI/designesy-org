@@ -6,6 +6,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**Monitor (C1 stage 2)**. The no-grade-without-a-contract rule reaches the drift
+monitor, the fifth stage 2 instrument. `POST /api/monitor` without a `contract`
+answers any host other than designesy.org with the 10 monitor checks (`m01` to
+`m10`) and the 12 drift checks (`d01` to `d12`) as findings, `score` and `grade`
+null, `mode: "no-contract"` and `nullReason.code: "no_contract"`, no
+`currentSnapshot`, and the three score-based monitor checks skipped (`m03`, `m04`
+and `m07`, each with `skipped: no contract: ... runs in contract mode`), plus the
+site's own `/DESIGN.md` when it publishes one (`designMd`), fresh and
+`Cache-Control: no-store`. designesy.org keeps Strict rules, the cached
+`scoreMonitor` wrapper and its response shape unchanged. A `contract` field (the
+same DESIGN.md or DTCG shape and intake as `/api/score`) runs contract mode: the
+strict checks with a score and grade, `currentSnapshot`, and the contract's name,
+format, source and digest reported. `scope: "universal"` is retired on the
+monitor too: the no-contract answer with `Deprecation`, `Sunset` and `Link`
+headers until 2027-01-22, then 400 `scope_retired`; `scope: "contract"` for an
+outside host without a contract gets the no-contract answer with a hint. The
+`/monitor` page adds "Add your contract" and draws a no-contract side column
+with no grade, no `/100` and no scale marker, hides the score trend and the
+stored-runs grade table for a no-contract result, and never stores a no-contract
+run as history. Contract-mode spec 21, OpenAPI and
+`scripts/check-monitor-no-contract.mjs` state and pin the rule.
+
 **Compare (C1 stage 2)**. The no-grade-without-a-contract rule reaches Compare,
 the fourth stage 2 instrument. `POST /api/compare` without a `contract` answers
 any pair where at least one URL is a host other than designesy.org with the 8

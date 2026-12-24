@@ -616,6 +616,7 @@ export function buildOpenApiSpec() {
           tags: ['Verification'],
           operationId: 'scoreMonitor',
           summary: 'Run temporal drift monitoring against caller-supplied snapshots',
+          description: 'Re-runs the 12 drift checks (d01 to d12) on a URL and computes 10 monitor checks (m01 to m10) against the history supplied in the request. designesy.org is graded under Strict rules without a contract. Any other host without a contract gets the monitor and drift checks as findings with score and grade null (mode "no-contract"); send a DESIGN.md or DTCG file as contract to run contract mode and get a score and grade. scope "universal" is retired.',
           requestBody: {
             required: true,
             content: {
@@ -630,6 +631,17 @@ export function buildOpenApiSpec() {
                       description: 'Prior currentSnapshot objects returned by earlier monitor runs.',
                       items: { type: 'object' },
                     },
+                    contract: {
+                      type: 'object',
+                      description: 'A DESIGN.md or DTCG file: exactly one of content or url, an optional format and token map. Its presence runs contract mode and returns a score and grade.',
+                      properties: {
+                        content: { type: 'string' },
+                        url: { type: 'string', format: 'uri' },
+                        format: { type: 'string', enum: ['auto', 'design.md', 'dtcg'] },
+                        tokenMap: { type: 'object', additionalProperties: { type: 'string' } },
+                      },
+                    },
+                    scope: { type: 'string', deprecated: true, description: '"universal" is retired (no-contract answer with deprecation headers until 2027-01-22, then 400 scope_retired). "contract" applies to designesy.org only without a contract.' },
                   },
                   required: ['url'],
                 },
@@ -637,8 +649,57 @@ export function buildOpenApiSpec() {
             },
           },
           responses: {
-            '200': { description: 'Monitor evaluation with currentSnapshot and alerts[]' },
-            '400': { description: 'Invalid body or history shape', content: { 'application/json': { schema: errorSchema } } },
+            '200': {
+              description: 'Monitor evaluation: graded in contract mode (designesy.org or a supplied contract), findings only with score and grade null in no-contract mode',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      ok: { type: 'boolean' },
+                      url: { type: 'string' },
+                      mode: { type: 'string', enum: ['no-contract'] },
+                      scope: { type: 'string', enum: ['contract', 'no-contract'] },
+                      score: { type: ['integer', 'null'] },
+                      grade: { type: ['string', 'null'] },
+                      nullReason: {
+                        type: ['object', 'null'],
+                        properties: { code: { type: 'string' }, detail: { type: 'string' } },
+                      },
+                      designMd: { type: ['object', 'null'] },
+                      contract: { type: 'object' },
+                      tokensExtracted: { type: 'integer' },
+                      pass: { type: 'integer' },
+                      warn: { type: 'integer' },
+                      fail: { type: 'integer' },
+                      skip: { type: 'integer' },
+                      total: { type: 'integer' },
+                      currentSnapshot: { type: ['object', 'null'] },
+                      baseline: { type: ['object', 'null'] },
+                      previous: { type: ['object', 'null'] },
+                      driftChecks: { type: 'array', items: checkItemSchema },
+                      monitorChecks: {
+                        type: 'array',
+                        items: {
+                          type: 'object',
+                          properties: {
+                            id: { type: 'string', example: 'm01' },
+                            item: { type: 'string' },
+                            status: { type: 'string', enum: ['PASS', 'WARN', 'FAIL', 'SKIP'] },
+                            detail: { type: 'string' },
+                          },
+                          required: ['id', 'item', 'status', 'detail'],
+                        },
+                      },
+                      alerts: { type: 'array', items: { type: 'string' } },
+                    },
+                  },
+                },
+              },
+            },
+            '400': { description: 'Invalid URL or body, or a refused request (contract_shape, scope_conflict, scope_retired)', content: { 'application/json': { schema: errorSchema } } },
+            '413': { description: 'Contract or request body too large', content: { 'application/json': { schema: errorSchema } } },
+            '422': { description: 'Contract not scoreable', content: { 'application/json': { schema: errorSchema } } },
             '429': { description: 'Rate limit exceeded', content: { 'application/json': { schema: errorSchema } } },
           },
         },

@@ -162,6 +162,21 @@ function siteHarness(extra = {}) {
   return h;
 }
 
+// C1 stage 2: /api/monitor grades an outside host only in contract mode, so
+// the monitor checks below send a valid contract (fixture.test is an outside
+// host). The contract intake loads the linter, which the CJS harness cannot
+// require (import-only package export), so the real lint is stubbed in as
+// elsewhere.
+function monitorContractBody(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return body;
+  const contract = fs.readFileSync(path.join(__dirname, 'fixtures', 'own-contract', 'DM-1.md'), 'utf8');
+  return { ...body, contract: { content: contract } };
+}
+async function monitorHarness(extra = {}) {
+  const { lint } = await import('@google/design.md/linter');
+  return siteHarness({ ...extra, stubs: { '@google/design.md/linter': { lint }, ...(extra.stubs || {}) } });
+}
+
 /** Every token in a DTCG document: { path, token }, $root tokens included. */
 function dtcgTokens(doc) {
   const out = [];
@@ -457,9 +472,9 @@ async function guardrailsDtcg() {
 
 async function monitorM09() {
   const findings = [];
-  const h = siteHarness();
+  const h = await monitorHarness();
   const version = h.load('app/lib/design-system-contract.ts').CONTRACT_VERSION;
-  const m = await h.post('app/api/monitor/route.ts', { url: FIXTURES.site.url });
+  const m = await h.post('app/api/monitor/route.ts', monitorContractBody({ url: FIXTURES.site.url }));
   const m09 = (m.body.monitorChecks || []).find((c) => c.id === 'm09');
   if (!m09) {
     findings.push({ id: 'monitor-m09:missing', why: `The monitor result has no m09 (${JSON.stringify(m.body).slice(0, 200)}).` });
@@ -477,8 +492,8 @@ async function monitorM01() {
   // the earlier runs. It must PASS only with history, and SKIP a first run,
   // which then is not scored.
   const findings = [];
-  const h = siteHarness();
-  const first = await h.post('app/api/monitor/route.ts', { url: FIXTURES.site.url });
+  const h = await monitorHarness();
+  const first = await h.post('app/api/monitor/route.ts', monitorContractBody({ url: FIXTURES.site.url }));
   const m01First = (first.body.monitorChecks || []).find((c) => c.id === 'm01');
   if (!m01First || m01First.status !== 'SKIP') {
     findings.push({ id: 'monitor-m01:first-run', why: `With no history m01 is ${m01First ? `${m01First.status} ("${m01First.detail}")` : 'missing'}; nothing was supplied to compare against, so it must SKIP.` });
@@ -488,7 +503,7 @@ async function monitorM01() {
   if (scored.length && first.body.score !== Math.round((points / scored.length) * 100)) {
     findings.push({ id: 'monitor-m01:skip-scored', why: `The first-run score ${first.body.score} counts the SKIP; over the ${scored.length} scored checks it is ${Math.round((points / scored.length) * 100)}.` });
   }
-  const second = await h.post('app/api/monitor/route.ts', { url: FIXTURES.site.url, history: [first.body.currentSnapshot] });
+  const second = await h.post('app/api/monitor/route.ts', monitorContractBody({ url: FIXTURES.site.url, history: [first.body.currentSnapshot] }));
   const m01Second = (second.body.monitorChecks || []).find((c) => c.id === 'm01');
   if (!m01Second || m01Second.status !== 'PASS') {
     findings.push({ id: 'monitor-m01:with-history', why: `With one earlier run m01 is ${m01Second ? m01Second.status : 'missing'}; it must PASS.` });
@@ -500,9 +515,9 @@ async function monitorM02() {
   // m02 PASSed on every call ("This run is happening now"), which measured
   // nothing. It now ages the newest run the caller kept against the cadence.
   const findings = [];
-  const h = siteHarness();
+  const h = await monitorHarness();
   const url = FIXTURES.site.url;
-  const first = await h.post('app/api/monitor/route.ts', { url });
+  const first = await h.post('app/api/monitor/route.ts', monitorContractBody({ url }));
   const snap = first.body.currentSnapshot;
   const ago = (days) => ({ ...snap, timestamp: new Date(Date.now() - days * 86400000).toISOString() });
   const cases = [
@@ -516,7 +531,7 @@ async function monitorM02() {
   ];
   const seen = [];
   for (const [label, extra, want] of cases) {
-    const r = await h.post('app/api/monitor/route.ts', { url, ...extra });
+    const r = await h.post('app/api/monitor/route.ts', monitorContractBody({ url, ...extra }));
     const checks = r.body.monitorChecks || [];
     const m02 = checks.find((c) => c.id === 'm02');
     seen.push(`${label} ${m02 ? m02.status : 'missing'}`);
@@ -531,7 +546,7 @@ async function monitorM02() {
       findings.push({ id: `monitor-m02:tally-${label.replace(/[^a-z0-9]+/gi, '-')}`, why: `${label}: the result says score ${r.body.score} (${r.body.pass}/${r.body.warn}/${r.body.fail}); its checks give ${want2} (${counts.join('/')}).` });
     }
   }
-  const bad = await h.post('app/api/monitor/route.ts', { url, history: [ago(1)], cadence: 'hourly' });
+  const bad = await h.post('app/api/monitor/route.ts', monitorContractBody({ url, history: [ago(1)], cadence: 'hourly' }));
   if (bad.status !== 400) findings.push({ id: 'monitor-m02:cadence-400', why: `cadence "hourly" returned ${bad.status}; an unknown cadence must be a 400.` });
   return { findings, measured: seen.join('; ') };
 }
@@ -572,11 +587,11 @@ async function monitorNoMail() {
   process.env.RESEND_BASE_URL = 'https://api.resend.test';
   const seen = [];
   try {
-    const h = siteHarness({ api: resendApi });
+    const h = await monitorHarness({ api: resendApi });
     const url = FIXTURES.site.url;
     const post = async (label, body, headers) => {
       try {
-        return await h.post('app/api/monitor/route.ts', body, headers);
+        return await h.post('app/api/monitor/route.ts', monitorContractBody(body), headers);
       } catch (e) {
         push(`${label}:threw`, `${label}: the route threw (${e && e.message ? e.message : e}); it must answer.`);
         return null;
@@ -672,8 +687,9 @@ async function monitorNoMail() {
 
     // A malformed request is a 400 that names the field.
     const run = { timestamp: 't', score: 50, grade: 'C', tokensExtracted: 0, checks: [] };
-    // The largest history of empty runs a 512 KB body holds.
-    const prefix = JSON.stringify({ url, history: [] }).length;
+    // The largest history of empty runs a 512 KB body holds (with the contract
+    // this gate attaches, so the body lands just under the cap).
+    const prefix = Buffer.byteLength(JSON.stringify(monitorContractBody({ url, history: [] })));
     const emptyRuns = Math.floor((512 * 1024 - prefix + 1) / 3);
     const bad = [
       ['history [{}]', { url, history: [{}] }, 'history[0].score'],
