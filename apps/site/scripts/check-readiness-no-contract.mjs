@@ -70,7 +70,9 @@ const h = createHarness({
   app: APP,
   pages,
   api: (url) => {
-    if (url.startsWith('https://down.example.com')) throw new Error('network down');
+    let host = '';
+    try { host = new URL(url).hostname; } catch { }
+    if (host === 'down.example.com') throw new Error('network down');
     return undefined;
   },
   lookup: async () => [{ address: '93.184.215.14', family: 4 }],
