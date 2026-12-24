@@ -74,8 +74,13 @@ function headings(lines: string[], from: number): Array<{ level: number; text: s
     const t = lines[i].trim();
     if (t.startsWith('```')) { fenced = !fenced; continue; }
     if (fenced) continue;
-    const m = /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(t);
-    if (m) out.push({ level: m[1].length, text: m[2], line: i + 1 });
+    let h = 0;
+    while (h < t.length && t[h] === '#') h++;
+    if (h >= 1 && h <= 6 && h < t.length && /\s/.test(t[h])) {
+      let label = t.slice(h).trim();
+      while (label.endsWith('#')) label = label.slice(0, -1).trimEnd();
+      if (label) out.push({ level: h, text: label, line: i + 1 });
+    }
   }
   return out;
 }
@@ -93,8 +98,9 @@ export function proseTables(text: string, bodyStartLine: number): { colorRows: n
     const t = lines[i].trim();
     if (t.startsWith('```')) { fenced = !fenced; continue; }
     if (fenced) continue;
-    const h = /^#{1,6}\s+(.+)$/.exec(t);
-    if (h) { section = h[1].toLowerCase(); continue; }
+    let h = 0;
+    while (h < t.length && t[h] === '#') h++;
+    if (h >= 1 && h <= 6 && h < t.length && /\s/.test(t[h])) { section = t.slice(h).trim().toLowerCase(); continue; }
     if (!t.startsWith('|')) continue;
     if (/^\|[\s|:-]+\|?$/.test(t)) continue; // separator row
     const next = (lines[i + 1] || '').trim();
