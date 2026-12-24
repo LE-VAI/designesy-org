@@ -1174,7 +1174,7 @@
     "contract_version": "0.1.3",
     "contract_status": "provisional",
     "url": "(inline dtcg_file)",
-    "total_tokens": 54,
+    "total_tokens": 53,
     "score": 100,
     "grade": "A",
     "pass_count": 9,
@@ -1199,13 +1199,13 @@
         "id": "t03",
         "name": "Every token has $type (direct or inherited)",
         "status": "PASS",
-        "detail": "54/54 tokens have $type (direct or inherited)"
+        "detail": "53/53 tokens have $type (direct or inherited)"
       },
       {
         "id": "t04",
         "name": "Every token has exactly one of $value and $ref, and a JSON Pointer $ref names a location in the file",
         "status": "PASS",
-        "detail": "54/54 tokens have one $value or $ref"
+        "detail": "53/53 tokens have one $value or $ref"
       },
       {
         "id": "t05",

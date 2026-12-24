@@ -945,6 +945,20 @@ const CHANGELOG: ChangelogEntry[] = [
     source: 'Designesy design system contract v0.4.10',
   },
 
+  // ── v0.4.11: floor and mask token pass ──
+  {
+    version: 'v0.4.11',
+    date: '2026-12-24',
+    dimension: 'tokens',
+    change: 'added',
+    title: 'Floor and mask token pass',
+    description:
+      'Four tokens join :root and the contract: --floor-bounce (oklch(0.55 0.2 251)) and --floor-navy (rgb(1 40 76)) are the dark-theme signal-hued light and the light-theme navy shadow that --floor-pool and the verdict-card floor gradient mix at each stop alpha with color-mix(); --mask-opaque (#000) and --mask-mid (rgb(0 0 0 / 0.5)) are the topbar fade mask stops. The gradients and the mask read the tokens, and rendered output is unchanged. No check, weight or verdict changed.',
+    rationale:
+      'The floor washes and the topbar fade mask wrote their colors inline. Naming their bases and stops as role tokens keeps the rendered values identical while the tokens stay the only place a color is written.',
+    source: 'Designesy design system contract v0.4.11',
+  },
+
   // ── v0.4.10 (engine 1.5.5): remediation copy and DESIGN.md linter version ──
   {
     version: 'v0.4.10 · engine 1.5.5',
@@ -1030,6 +1044,7 @@ const VERSIONS: { version: string; date: string; checks: number; title: string; 
   { version: 'v0.4.10', date: '2026-12-16', checks: 45, title: 'Identity v1 status colours', summary: 'Pass is Azure with grade A, a warning is an Orange ring, fail is grade F red, and grades run Azure, Light Azure, grey, rose and red. No status or grade is yellow, lime or green. No check, weight or verdict changed.' },
   { version: 'v0.4.10 · engine 1.5.5', date: '2026-12-19', checks: 45, title: 'Remediation copy and linter 0.5.0', summary: 'v36, v37 and v40 remediation prose and own-contract receipts align with @google/design.md 0.5.0 and live routes. No check, weight or verdict changed.' },
   { version: 'v0.4.10 · engine 2.0.0', date: '2026-12-23', checks: 45, title: 'Graded against a contract only', summary: 'A site other than designesy.org that sends no contract gets the 18 baseline checks as findings with no grade, and scope universal retires on 2027-01-22. No check, weight or ceiling changed.' },
+  { version: 'v0.4.11', date: '2026-12-24', checks: 45, title: 'Floor and mask token pass', summary: 'Four tokens join :root and the contract for the floor wash bases and the topbar fade mask stops, and the gradients and mask read them. Rendered output is unchanged. No check, weight or verdict changed.' },
 ];
 
 const CHANGE_COLORS: Record<string, string> = {
