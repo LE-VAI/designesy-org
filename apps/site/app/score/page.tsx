@@ -5,43 +5,25 @@ import './score.css';
 import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
 import { pageMeta, SITE_BASE } from '../lib/site-meta';
-import { VerifyForm } from './verify-form';
+import { ScoreForm } from './score-form';
 import { CONTRACT_VERSION } from '../lib/design-system-contract';
-import { ENGINE_CHECK_COUNT } from '../lib/check-definitions';
-import { DRIFT_CHECK_COUNT } from '../lib/drift-contract';
-import { READINESS_CHECK_COUNT } from '../lib/readiness-contract';
-import { GUARDRAILS_CHECK_COUNT } from '../lib/guardrails-contract';
-import { registry } from '../lib/engine/registry';
+import { BASELINE_IDS, BASELINE_STATIC_MAX } from '../lib/own-contract/baseline';
+import { FIDELITY_DEFS, FIDELITY_WEIGHTS, FIDELITY_CEILINGS } from '../lib/own-contract/formula';
 import { EngineHead, EngineMethod, EngineNext, GradeLine } from '../lib/engine/engine-page';
 
-// Static /score route — the entire page body is static and prerendered at
-// build time, served from the CDN edge (TTFB 20-80ms instead of 300-800ms).
+// Static /score route — the page body is static and prerendered at build
+// time. C1 (plan 3.2): /score moves to the contract-first flow. The score bar
+// (ScoreForm) is the same component the home hero renders: the URL plus "Add
+// your contract" (paste, upload or link a DESIGN.md or DTCG file), the two
+// readouts, and the no-contract findings when no contract was sent. Drift,
+// readiness and guardrails keep their own pages (/drift, /readiness,
+// /guardrails); verify-form.tsx is left in place, unused, for a later sweep.
 //
-// The page used to be `export const dynamic = 'force-dynamic' + revalidate = 0`
-// — forcing full SSR on every visit. That was necessary only because the
-// page body read searchParams.url to pass to VerifyForm. But VerifyForm is
-// already 'use client' — it can read the URL from window.location.search on
-// mount, the same pattern it already uses for the auto-run-on-deep-link
-// useEffect. So the page body has NO dynamic data dependency and can be
-// fully static.
-//
-// Only generateMetadata stays dynamic (it reads searchParams to set OG
-// images for ?url= deep links). Next.js handles metadata generation as a
-// separate render path from the page body — the page itself stays static.
-//
-// Note on PPR: Partial Prerendering would achieve the same result (static
-// shell + dynamic searchParams in Suspense), but PPR is canary-only in
-// Next.js 15.5.x (it ships as stable in Next.js 16 via cacheComponents).
-// This approach gets the TTFB win on stable Next.js 15.5.23 today.
-
-// When ?url= is present, the auto-wired opengraph-image.tsx does NOT receive
-// the parent page's searchParams — Next.js file-convention OG images get their
-// own searchParams, so the auto-wired meta tag points to /score/opengraph-image
-// with a build hash, NOT the url param. This means Twitterbot/crawlers fetch
-// the default card (no grade) even when sharing /score?url=stripe.com.
-//
-// generateMetadata lets us explicitly set og:image and twitter:image to the
-// dynamic OG route WITH the url param so the scored card renders in previews.
+// Only generateMetadata is dynamic (it reads searchParams to set the OG image
+// for ?url= deep links); the page body stays static. When ?url= is present the
+// explicit og:image points at /score/og?url= (app/score/og/route.ts), which
+// draws the contract result for designesy.org and the no-contract card for
+// every other host, never a letter for a site with no contract.
 export async function generateMetadata({
   searchParams,
 }: {
@@ -52,47 +34,28 @@ export async function generateMetadata({
   const scoredUrl = rawUrl.trim();
 
   const base = pageMeta({
-    // Was 'Verify'. Thirty-one inbound CTAs — the nav item, the command
-    // palette, every "Score a site" / "Start scoring" button across /pricing,
-    // /methodology, /continuity, /maturity and the homepage —
-    // all say Score, and the URL is /score. Not one inbound link said
-    // "Verify". The destination was the only surface using different
-    // vocabulary for the same thing, so clicking "Start scoring" landed on a
-    // page headed "Verify any site" and the reader had to work out whether
-    // they had arrived where they aimed. Aligned to the majority term its own
-    // URL already uses.
-    //
-    // The badge product is worded "Scored by Designesy" since 2026-10-11:
-    // "Verified by Designesy" read as a seal on every site,
-    // F included.
     title: 'Score',
     description:
-      `Four engines. One combined score. Contract score (${ENGINE_CHECK_COUNT} checks), drift (12), AI readiness (10), and guardrails (6), all on one URL. Real-time. No login.`,
+      `Score a live page against your own DESIGN.md or DTCG design tokens: ${FIDELITY_DEFS.length} fidelity checks against your contract and ${BASELINE_IDS.length} baseline checks every page is held to. No login.`,
     path: '/score',
-    ogTitle: 'Score any site · Designesy',
-    // The total is COMPUTED from the four engines' own check lists. This string
-    // read "68 automated checks" while the engines actually sum to 70
-    // (42+12+10+6) — a literal that had drifted from the engines it described,
-    // on the page whose job is to count them. Deriving it means adding a check
-    // to any engine updates this line automatically.
-    ogDescription: `${ENGINE_CHECK_COUNT + DRIFT_CHECK_COUNT + READINESS_CHECK_COUNT + GUARDRAILS_CHECK_COUNT} checks across 4 engines: score, drift, AI readiness, guardrails. Enter a URL, get a combined score.`,
+    ogTitle: 'Score against a contract · Designesy',
+    ogDescription: `${FIDELITY_DEFS.length} fidelity checks against your contract plus ${BASELINE_IDS.length} baseline checks every page is held to. A site with no contract gets its baseline findings and no grade.`,
   });
 
-  // When a URL is being scored, explicitly point social images to the dynamic
-  // OG route with the url param so the grade card renders in link previews.
+  // When a URL is being scored, point social images at the dynamic OG route
+  // (v=2: the C1 card, never a cached pre-C1 grade for an outside site).
   if (scoredUrl) {
-    // /score/og reads ?url= (a metadata image route cannot; app/score/og/route.ts).
-    const ogImageUrl = `${SITE_BASE}/score/og?url=${encodeURIComponent(scoredUrl)}`;
+    const ogImageUrl = `${SITE_BASE}/score/og?url=${encodeURIComponent(scoredUrl)}&v=2`;
     const twImageUrl = ogImageUrl;
     return {
       ...base,
       openGraph: {
         ...base.openGraph,
-        images: [{ url: ogImageUrl, width: 1200, height: 630, alt: 'Designesy contract score and grade' }],
+        images: [{ url: ogImageUrl, width: 1200, height: 630, alt: 'Designesy contract score' }],
       },
       twitter: {
         ...base.twitter,
-        images: [{ url: twImageUrl, width: 1200, height: 630, alt: 'Designesy contract score and grade' }],
+        images: [{ url: twImageUrl, width: 1200, height: 630, alt: 'Designesy contract score' }],
       },
     };
   }
@@ -101,25 +64,8 @@ export async function generateMetadata({
 }
 
 export default function ScorePage() {
-  // The page body is fully static. VerifyForm (a 'use client' component)
-  // reads ?url= from window.location.search on mount — the same pattern
-  // it already uses for its auto-run-on-deep-link useEffect. No searchParams
-  // read here means no dynamic data dependency → the page prerenders at
-  // build time and is served from the CDN edge.
-  const parts = (['score', 'drift', 'readiness', 'guardrails'] as const).map((k) => registry(k));
-  const view = {
-    checks: parts.flatMap((r) => r.checks),
-    groups: parts.flatMap((r) => r.groups),
-    machine: '/contracts/design-system.json',
-  };
-  const names = { score: 'Contract score', drift: 'Drift radar', readiness: 'AI readiness', guardrails: 'Guardrails' };
-  const blocks = parts.map((r) => ({
-    key: r.key,
-    name: names[r.key as keyof typeof names],
-    count: r.count,
-    ids: r.checks.map((c) => c.id),
-  }));
-  const total = ENGINE_CHECK_COUNT + DRIFT_CHECK_COUNT + READINESS_CHECK_COUNT + GUARDRAILS_CHECK_COUNT;
+  const weights = Object.entries(FIDELITY_WEIGHTS).sort((a, b) => b[1] - a[1]);
+  const cap = (id: string) => FIDELITY_CEILINGS.find((c) => c.check === id)?.cap;
 
   return (
     <>
@@ -127,35 +73,47 @@ export default function ScorePage() {
       <main id="main-content" data-pagefind-body className="eg" data-pagefind-meta="priority:high">
         <EngineHead
           route="/score"
-          name="Score any site"
-          thesis={`All four engines on one URL: the ${ENGINE_CHECK_COUNT}-check contract score, drift, AI readiness and guardrails, with one combined score and every finding a click away.`}
-          facts={['4 engines', `${total} checks`, 'no login']}
+          name="Score against a contract"
+          thesis={`Check a live page against your own DESIGN.md or DTCG design tokens. Fidelity reads your contract, baseline reads none, and the two numbers are never blended. A site that sends no contract gets its ${BASELINE_IDS.length} baseline findings and no grade.`}
+          facts={[`${FIDELITY_DEFS.length} fidelity checks`, `${BASELINE_IDS.length} baseline checks`, 'DESIGN.md or DTCG', 'no login']}
           contract={{ href: '/contracts/design-system', label: `contract ${CONTRACT_VERSION}` }}
         />
 
-        <VerifyForm view={view} blocks={blocks} />
+        {/* The score bar keeps the contract-first landing layout (/score/lovable,
+            /score/bolt, /score/v0): inside a doctrine section the 680px column
+            cap is lifted and, from 64rem, the bar, the notices and Recent
+            scores end on the 7-line, with a graded result taking the full
+            section as list plus inspector. Plain inside main.eg the form was
+            held to 680px (edge contract E6/E2). */}
+        <section className="doctrine-section">
+          <ScoreForm />
+        </section>
 
         <EngineMethod
           steps={[
-            { title: 'Fire four engines', text: 'In parallel, each fetching the page itself: contract score, drift, readiness, guardrails.' },
-            { title: 'Weigh three', text: 'The combined score is the contract score at 50%, drift at 30% and readiness at 20%.' },
-            { title: 'Keep one apart', text: 'Guardrails grades the bundle it writes for agents, so it reports beside the combined score.' },
-            { title: 'Remember the last run', text: 'Your previous combined score for the site is kept in this browser, and the change shows on the next run.' },
+            { title: 'Add your contract', text: 'Paste, upload or link a DESIGN.md or a DTCG tokens file. A site that publishes its own DESIGN.md has it filled in.' },
+            { title: 'Find your tokens', text: "Each declared value is looked for in the page's HTML and CSS, by value and by CSS variable name. A token map joins names that differ." },
+            { title: 'Score two numbers', text: `Fidelity from the ${FIDELITY_DEFS.length} checks that read your contract. Baseline from the ${BASELINE_IDS.length} checks that read no contract. Each stands on its own and they are never blended.` },
+            { title: 'Keep nothing', text: 'Your contract is discarded after the run; only anonymous usage counts remain. A site that sends no contract gets the baseline findings and no grade.' },
           ]}
           formula={
             <>
-              <span><b>combined score</b> = contract score × 0.5 + drift × 0.3 + readiness × 0.2</span>
+              <span>
+                <b>fidelity</b> = {weights.map(([k, w]) => `${k} ${w}`).join(' · ')}
+              </span>
               <GradeLine />
-              <span>Checks that need a browser run are left out of every score.</span>
+              <span>
+                Fidelity caps at {cap('f09')} on a failing contrast pair and at {cap('f10')} on a failing primary action pair. Baseline scores its web checks out of {BASELINE_STATIC_MAX}; checks that need a browser run are left out.
+              </span>
             </>
           }
         />
 
         <EngineNext
           items={[
-            { title: 'Read the contract behind the checks', desc: `The ${CONTRACT_VERSION} design system contract, with every rule the ${ENGINE_CHECK_COUNT} checks enforce.`, route: '/contracts/design-system' },
+            { title: 'Read the contract behind the checks', desc: `The ${CONTRACT_VERSION} design system contract, with every rule the ${BASELINE_IDS.length} baseline checks enforce.`, route: '/contracts/design-system' },
             { title: 'Read how a score is made', desc: 'Every check, its weight and the math behind the grade.', route: '/methodology' },
-            { title: 'Track a site over time', desc: 'Each Monitor run re-checks drift and compares the result with your earlier runs, kept in your browser.', route: '/monitor' },
+            { title: 'Open the contract bench', desc: 'The full contract run: both check lists, the coverage meter and a re-runnable receipt.', route: '/score/contract' },
           ]}
         />
       </main>

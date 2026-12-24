@@ -132,7 +132,7 @@ const INDEX_ANCHORS = [
   {
     href: '/score',
     label: 'Score',
-    desc: 'Grade any live page against the contract.',
+    desc: 'Check a live page against your contract.',
   },
   {
     href: '/contracts',
@@ -180,7 +180,7 @@ const SURFACES = [
   {
     href: '/badge',
     label: 'Badge',
-    desc: 'Embed your live score: the grade, the score and the date it was measured',
+    desc: 'Embed the live badge: a contract score for designesy.org, no contract for sites without one',
   },
   {
     href: '/open',
@@ -222,7 +222,7 @@ const FIELD = [
     href: 'https://designesy.ai.studio/',
     meta: 'Director chat',
     title: 'Try the Studio',
-    lede: 'The contract, conversational. Ask about type, motion, or spacing, or score any site.',
+    lede: 'The contract, conversational. Ask about type, motion, or spacing, or check a page against a contract.',
     desc: 'A conversational instance of the Designesy Director. It answers from the designesy.org contract: tokens, principles, and open tensions.',
     arrow: 'Open the chat →',
     kind: 'kit' as const,
@@ -317,7 +317,7 @@ const LEDGER: LedgerRow[] = [
   },
   {
     fact: `Verification engine · ${ENGINE_CHECK_COUNT} checks`,
-    evidence: 'Live on /score · scores any URL against the contract in real time',
+    evidence: 'Live on /score · checks a page against a contract, or reports baseline findings',
     state: 'available',
     href: '/score',
   },
@@ -462,8 +462,9 @@ export default function HomePage() {
             </h1>
 
             <p className="hero-sub">
-              Designesy publishes design judgment as a versioned contract, then verifies any live
-              page against it. One grade, with evidence you can cite.
+              Designesy publishes design judgment as a versioned contract, then checks a live
+              page against your contract: what follows your system, and what every page owes the
+              web.
             </p>
 
             {/* THE PRODUCT: the URL input, as one command bar. The version line

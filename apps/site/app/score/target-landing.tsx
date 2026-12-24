@@ -3,32 +3,33 @@ import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
 import { ScoreForm } from './score-form';
 import { AgentActions } from '../lib/agent-actions';
-import { ENGINE_CHECK_COUNT } from '../lib/check-definitions';
+import { BASELINE_IDS } from '../lib/own-contract/baseline';
+import { FIDELITY_DEFS } from '../lib/own-contract/formula';
 import { CONTRACT_VERSION } from '../lib/design-system-contract';
 
 // The landings show no other site's grade: the Proof pane that carried a
 // third-party case study's snapshot is removed with the public leaderboard
-// (decided 2026-10-23). The form scores whatever URL the visitor enters.
+// (decided 2026-10-23). The form checks whatever URL the visitor enters
+// against the visitor's own contract (C1 plan 3.2).
 
 // The copy payload of THE OUTPUT card: its sentence, without the side key.
+// It must match the visible paragraph word for word (check-results-language
+// and the data-copy gate read it back).
 //
-// What is kept, from the code: /api/score caches each result by URL and scope
-// for 24 hours (SCORE_TTL_SECONDS, unstable_cache, keyed per deploy); the
-// engine counts calls per day and per client with no URL or address, and those
-// counts expire after 400 days (lib/usage.ts, USAGE_TTL_DAYS); the form keeps
-// the visitor's last five scores in their own browser (lib/score-history.ts).
-// This card used to say "No backend. No data kept."
+// What is kept, from the code: own-contract runs are never cached (api.ts) and
+// the contract is discarded after the run; the engine counts calls per day and
+// per client with no URL or address, and those counts expire after 400 days
+// (lib/usage.ts, USAGE_TTL_DAYS); the form keeps the visitor's last five graded
+// scores in their own browser (lib/score-history.ts).
 const OUTPUT_TEXT =
-  "A letter grade, a per-check breakdown (pass, fail, needs work, does not apply), the tokens extracted from your site's :root, and a copyable receipt citing the contract version. No login. The server serves each result from a cache for 24 hours before it scores that URL again, and it counts calls per day, with no URL or address, keeping those counts for 400 days. Your last five scores stay in this browser. The score is the artifact.";
+  "Two numbers from one run: contract fidelity, from the checks that read your own DESIGN.md or DTCG tokens, and baseline, from the web checks that read no contract. Each check is pass, fail, needs work or does not apply, and a copyable receipt cites the contract digest. A site with no contract gets the baseline findings and no grade. No login. Contract runs are not cached and the contract is discarded after the run; the server counts calls per day, with no URL or address, keeping those counts for 400 days. The score is the artifact.";
 
 /**
  * Shared shell for target-specific score landing pages
- * (/score/lovable, /score/v0, /score/bolt). Each landing page supplies
- * its own copy + example URL; this component keeps the layout consistent.
- *
- * The example URL only fills the ScoreForm field (prefillUrl): nothing runs
- * until the visitor presses Score, on the example or on their own URL. A
- * landing with no example leaves the field empty.
+ * (/score/lovable, /score/v0, /score/bolt). Each landing page supplies its
+ * own copy; this component keeps the layout consistent. The score bar is the
+ * same contract-first form as the home hero: URL, "Add your contract", the
+ * two readouts, and the no-contract findings when no contract was sent.
  */
 export type TargetLandingProps = {
   /** Platform name, e.g. 'Lovable' */
@@ -43,8 +44,6 @@ export type TargetLandingProps = {
   lede: string;
   /** Body paragraph expanding the value prop */
   body: string;
-  /** Example URL to prefill into the ScoreForm (not scored until the visitor asks) */
-  exampleUrl?: string;
 };
 
 export function TargetLanding({
@@ -54,7 +53,6 @@ export function TargetLanding({
   headline,
   lede,
   body,
-  exampleUrl,
 }: TargetLandingProps) {
   return (
     <>
@@ -75,11 +73,12 @@ export function TargetLanding({
 
         <section className="doctrine-section fade-up fade-up-delay-1">
           <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Score your <strong>{platform}</strong> site below: the engine
-            runs the same {ENGINE_CHECK_COUNT} checks against your URL as it
-            does against any other.
+            Check your <strong>{platform}</strong> site below against your own contract: the
+            engine runs {FIDELITY_DEFS.length} fidelity checks against the DESIGN.md or DTCG
+            tokens you add, and {BASELINE_IDS.length} baseline checks that read no contract.
+            A site without a contract gets the baseline findings and no grade.
           </p>
-          <ScoreForm prefillUrl={exampleUrl} />
+          <ScoreForm />
         </section>
 
         <section className="doctrine-section fade-up fade-up-delay-2">
@@ -91,32 +90,34 @@ export function TargetLanding({
             <div className="score-output-face">
               <p className="definition-label">The output</p>
               <p>
-                A letter grade, a per-check breakdown (pass, fail, needs work, does not apply),
-                the tokens extracted from your site&rsquo;s <code>:root</code>,
-                and a copyable receipt citing the contract version. No login.
-                The server serves each result from a cache for 24 hours before it
-                scores that URL again, and it counts calls per day, with no URL or
-                address, keeping those counts for 400 days. Your last five scores
-                stay in this browser. The score is the artifact.
+                Two numbers from one run: contract fidelity, from the checks that read your own
+                DESIGN.md or DTCG tokens, and baseline, from the web checks that read no contract.
+                Each check is pass, fail, needs work or does not apply, and a copyable receipt
+                cites the contract digest. A site with no contract gets the baseline findings and
+                no grade. No login. Contract runs are not cached and the contract is discarded
+                after the run; the server counts calls per day, with no URL or address, keeping
+                those counts for 400 days. The score is the artifact.
               </p>
             </div>
             <dl className="score-output-side">
               <div>
                 <dt>Grade</dt>
-                <dd>A to F, with the score out of 100</dd>
+                <dd>Contract fidelity and baseline, each A to F out of 100</dd>
               </div>
               <div>
                 <dt>Checks</dt>
-                <dd>{ENGINE_CHECK_COUNT}, each pass, fail, needs work or does not apply</dd>
+                <dd>
+                  {FIDELITY_DEFS.length} fidelity against your contract, {BASELINE_IDS.length} baseline on the web
+                </dd>
               </div>
               <div>
                 <dt>Receipt</dt>
-                <dd>Cites contract {CONTRACT_VERSION}</dd>
+                <dd>Cites the contract digest</dd>
               </div>
               <div>
                 <dt>Kept</dt>
                 <dd>
-                  Results by URL, 24 hours · daily call counts, 400 days ·{' '}
+                  The contract is discarded after the run · daily call counts, 400 days ·{' '}
                   <Link href="/privacy" className="text-link">
                     Privacy
                   </Link>
@@ -125,9 +126,13 @@ export function TargetLanding({
             </dl>
           </div>
           <p className="surface-note">
-            The contract the engine runs against is public at{' '}
+            The baseline runs the {CONTRACT_VERSION} design system contract, public at{' '}
             <Link href="/contracts/design-system" className="text-link">
               /contracts/design-system
+            </Link>
+            . The full contract bench is at{' '}
+            <Link href="/score/contract" className="text-link">
+              /score/contract
             </Link>
             . The category it defines is explained at{' '}
             <Link href="/learn/what-is-design-verification" className="text-link">

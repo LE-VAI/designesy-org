@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { scoreUrl, normalizeInputUrl, isValidUrl } from '../api/score/route';
+import { isSelfHost } from '../lib/own-contract/no-contract';
 import { ENGINE_CHECK_COUNT } from '../lib/check-definitions';
 import { OG_ENDORSEMENT, OG_T as T, OgLockup, ogFonts, renderOgCard } from '../lib/og-card';
 import { fmtScore, scopeLabel } from './verdict';
@@ -49,12 +50,18 @@ export default async function ScoreOpenGraphImage({
   const rawUrl = typeof params?.url === 'string' ? params.url : '';
 
   if (!rawUrl) {
-    return plainCard('Score any site', `${ENGINE_CHECK_COUNT} checks against a real design contract. One grade.`);
+    return plainCard('Score against a contract', 'Check a live page against your own design contract, or see the baseline findings it meets on its own.');
   }
 
   const url = normalizeInputUrl(rawUrl);
   if (!url || !isValidUrl(url)) {
-    return plainCard('Invalid URL', 'Enter a valid domain like designesy.org or nike.com.');
+    return plainCard('Invalid URL', 'Enter a valid domain like designesy.org or example.com.');
+  }
+
+  // Engine 2.0.0: only designesy.org is graded without a contract. A shared
+  // link for any other host draws the no-contract card, never a letter or /100.
+  if (!isSelfHost(url)) {
+    return plainCard('No contract, so no grade', 'Designesy grades a site against its own contract. This site sent none: its baseline findings await at designesy.org/score/contract.', 'No grade');
   }
 
   try {
