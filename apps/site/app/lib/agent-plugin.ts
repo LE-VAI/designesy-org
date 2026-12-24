@@ -602,11 +602,67 @@ export function buildOpenApiSpec() {
           tags: ['Verification'],
           operationId: 'generateGuardrails',
           summary: 'Extract a frozen 6-part agent build-contract bundle from a live URL',
-          description: 'Emits DTCG 2025.10 tokens, Stylelint config, AGENTS.md rules, component contract, anti-pattern report, and DESIGN.md.',
-          requestBody: urlBody,
+          description: 'Emits DTCG 2025.10 tokens, Stylelint config, AGENTS.md rules, component contract, anti-pattern report, and DESIGN.md. designesy.org is graded under Strict rules without a contract. Any other host without a contract still gets the six files and the six emission checks (g01 to g06) as findings, with score and grade null (mode "no-contract"); send a DESIGN.md or DTCG file as contract to run contract mode and get a score and grade. scope "universal" is retired.',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    url: { type: 'string', format: 'uri', example: 'https://www.designesy.org' },
+                    contract: {
+                      type: 'object',
+                      description: 'A DESIGN.md or DTCG file: exactly one of content or url, an optional format and token map. Its presence runs contract mode and returns a score and grade.',
+                      properties: {
+                        content: { type: 'string' },
+                        url: { type: 'string', format: 'uri' },
+                        format: { type: 'string', enum: ['auto', 'design.md', 'dtcg'] },
+                        tokenMap: { type: 'object', additionalProperties: { type: 'string' } },
+                      },
+                    },
+                    scope: { type: 'string', deprecated: true, description: '"universal" is retired (no-contract answer with deprecation headers until 2027-01-22, then 400 scope_retired). "contract" applies to designesy.org only without a contract.' },
+                  },
+                  required: ['url'],
+                },
+              },
+            },
+          },
           responses: {
-            '200': { description: 'Guardrails bundle' },
-            '400': { description: 'Invalid URL', content: { 'application/json': { schema: errorSchema } } },
+            '200': {
+              description: 'Guardrails bundle and emission checks: graded in contract mode (designesy.org or a supplied contract), findings only with score and grade null in no-contract mode',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      ok: { type: 'boolean' },
+                      url: { type: 'string' },
+                      mode: { type: 'string', enum: ['no-contract'] },
+                      scope: { type: 'string', enum: ['contract', 'no-contract'] },
+                      score: { type: ['integer', 'null'] },
+                      grade: { type: ['string', 'null'] },
+                      nullReason: {
+                        type: ['object', 'null'],
+                        properties: { code: { type: 'string' }, detail: { type: 'string' } },
+                      },
+                      designMd: { type: ['object', 'null'], description: 'The site own /DESIGN.md as discovered for a no-contract answer (the emitted DESIGN.md file lives in bundle.designMd).' },
+                      contract: { type: 'object' },
+                      tokensExtracted: { type: 'integer' },
+                      pass: { type: 'integer' },
+                      warn: { type: 'integer' },
+                      fail: { type: 'integer' },
+                      total: { type: 'integer' },
+                      bundle: { type: ['object', 'null'] },
+                      checks: { type: 'array', items: checkItemSchema },
+                    },
+                  },
+                },
+              },
+            },
+            '400': { description: 'Invalid URL or body, or a refused request (contract_shape, scope_conflict, scope_retired)', content: { 'application/json': { schema: errorSchema } } },
+            '413': { description: 'Contract or request body too large', content: { 'application/json': { schema: errorSchema } } },
+            '422': { description: 'Contract not scoreable', content: { 'application/json': { schema: errorSchema } } },
             '429': { description: 'Rate limit exceeded', content: { 'application/json': { schema: errorSchema } } },
           },
         },

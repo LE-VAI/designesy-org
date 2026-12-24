@@ -1257,7 +1257,7 @@ interface CompareNoContractBody {
 
 ## 21. Stage 2: Drift monitor (the no-grade rule on /api/monitor)
 
-C1 stage 2 applies the same rule to the drift monitor, the fifth instrument, one instrument per PR. Code: `app/api/monitor/route.ts`, `app/lib/monitor-mode.ts`, `app/lib/monitor-copy.ts`, `app/monitor/monitor-form.tsx`, `app/monitor/monitor-no-contract.tsx` and `app/monitor/page.tsx`. Gate: `scripts/check-monitor-no-contract.mjs`. The remaining stage 2 instrument (guardrails) follows in its own PR.
+C1 stage 2 applies the same rule to the drift monitor, the fifth instrument, one instrument per PR. Code: `app/api/monitor/route.ts`, `app/lib/monitor-mode.ts`, `app/lib/monitor-copy.ts`, `app/monitor/monitor-form.tsx`, `app/monitor/monitor-no-contract.tsx` and `app/monitor/page.tsx`. Gate: `scripts/check-monitor-no-contract.mjs`. The remaining stage 2 instrument (guardrails) follows in its own PR (section 22).
 
 ### 21.1 The rule
 
@@ -1322,3 +1322,79 @@ interface MonitorNoContractBody {
 - A no-contract result (`mode: "no-contract"`) draws `MonitorNoContractSide` in place of the verdict: "No grade", "No contract, so no grade", the reason, the counts (monitor findings, failed, needs work, do not apply, drift findings), the DESIGN.md sentence and the contract-run action. It draws no grade, no `/100`, no scale marker and no verdict row; the governance and drift findings are listed below the instrument with the mode label "No grade". The score trend and the stored-runs table (the grade history) are not drawn for a no-contract result, and its live region reads `monitorNoContractAnnouncement`. designesy.org and contract-mode runs keep the verdict on the grade scale and store snapshots in history as before.
 - The page copy and metadata state the rule: score and grade apply in contract mode, designesy.org always or any site that sends a contract, and without a contract the checks come back as findings. The `/contracts/monitor` "Run it" line says "Watch a URL for drift over time". `check-voice`, `check-jsx-glue`, `check-results-language` and `check-retired-literals` hold the copy.
 - Out of scope for this PR and unchanged: `/api/score`, `/api/score/rescore`, `/api/score/audit`, `/api/drift`, `/api/readiness`, `/api/compare`, `/api/guardrails` and `/api/report`.
+
+---
+
+## 22. Stage 2: Guardrails (the no-grade rule on /api/guardrails)
+
+C1 stage 2 applies the same rule to Guardrails, the sixth and last instrument, one instrument per PR. Code: `app/api/guardrails/route.ts`, `app/lib/guardrails-mode.ts`, `app/lib/guardrails-copy.ts`, `app/guardrails/guardrails-form.tsx`, `app/guardrails/guardrails-no-contract.tsx` and `app/guardrails/page.tsx`. Gate: `scripts/check-guardrails-no-contract.mjs`.
+
+### 22.1 What "the universal scope" means on this instrument
+
+`/api/guardrails` is the emitter, not a URL scorer: it fetches a page's `:root` tokens, writes six files (tokens, lintConfig, agentRules, componentContract, antiPatterns, designMd) and runs six emission checks (`g01` to `g06`) that record whether each file was written. It never had a `scope` field or a contract input; before this section it returned `score` and `grade` for every URL, which is the same "universal" behaviour the plan (section 3.6) retires on the other five instruments. Applying the rule here therefore means:
+
+- The bundle is still written for every host. It is the product, and the six checks still report what was written.
+- A `score` and a letter `grade` are returned only where the contract rule applies: designesy.org or www.designesy.org (Strict rules, unchanged), or any host that sends a `contract` (contract mode).
+- Any other host without a contract gets the six files and the six emission checks as findings, with `score` and `grade` null, `mode: "no-contract"`, `scope: "no-contract"` and `nullReason.code: "no_contract"`.
+- Contract mode validates the contract by the same intake as `/api/score` and reports its metadata. Guardrails grades emission completeness (files written of six), not conformance to the contract: the six checks are unchanged by the contract's tokens, and the contract's presence is what switches the grade on. This mirrors monitor and compare, where the contract's presence selects Strict rules and turns the grade on without changing what the checks read.
+
+### 22.2 The rule
+
+| Host | `contract` sent | Answer |
+|---|---|---|
+| designesy.org or www.designesy.org | absent (no scope, or `scope: "contract"`) | Strict rules: the six files, the six checks, score and grade, cached as before, response shape unchanged |
+| designesy.org or www.designesy.org | present | contract mode: the contract is validated as `/api/score` validates one, then the six files and six checks with `scope: "contract"`, a score and grade, and the contract metadata reported |
+| any other host | present | contract mode: the six files and six checks with `scope: "contract"`, a score and grade, and the contract metadata reported |
+| any other host | absent | the no-contract answer: the six files and the six emission checks as findings, `score` and `grade` null, reason `no_contract`, mode `no-contract` |
+| any host | `scope: "universal"` named | the no-contract answer with the section 16.2 deprecation (see 22.3) |
+
+- "No contract, no grade": an outside host without a contract is never given a guardrails score or letter. The six checks `g01` to `g06` are returned with their status, detail and counts (`pass`, `warn`, `fail`, `total` 6, or 0 when the page cannot be read). The bundle is returned as before.
+- `scope: "contract"` (Strict) applies to designesy.org only without a contract. Sent for another host without a contract, it gets the no-contract answer with the `GUARDRAILS_NO_CONTRACT_STRICT` hint telling the caller to send the site's contract, or `https://www.designesy.org/DESIGN.md` as `contract.url`.
+- `contract` takes the same shape as `/api/score` (section 10.1): exactly one of `contract.content` and `contract.url`, an optional `format` (`auto`, `design.md`, `dtcg`) and `tokenMap`, the 300 KB body cap and the 256 KB contract cap. Intake is `readContract` (sections 4 to 5) and returns the same problem codes and sentences, with `readContractField` shape errors and `fetchContract` for a linked URL. An accepted contract answers with `scope: "contract"`, `contract: { name, format, formatVersion, source, url?, digest }`, the six files, the six checks, `tokensExtracted` and a score and grade.
+- No-contract and contract-mode runs are fetched fresh on every request, carry `Cache-Control: no-store`, never use the cached `emitGuardrails` path, and store or log nothing. designesy.org without a contract keeps its cached path and its response shape unchanged (`{ ok, url, score, grade, pass, warn, fail, total, tokensExtracted, bundle, checks }`).
+- Body validation: the request body is read capped at 512 KB (413 over it) and parsed as JSON (400 when invalid); a contract request error answers as `/api/score` does: 413 `body_too_large` or `contract_too_large`, 400 `contract_shape` or `scope_conflict`, 422 `contract_not_scoreable` with `problems`, `warnings` and `linter`. An invalid or non-public URL still answers 400 with the shared guard's wording before any fetch.
+
+### 22.3 `scope: "universal"` on /api/guardrails
+
+The same retirement as section 16.2 (`UNIVERSAL_RETIREMENT`: since 2026-12-23, sunset 2027-01-22):
+
+- During the window, a guardrails request that names `scope: "universal"` gets the no-contract answer with the `Deprecation`, `Sunset` and `Link` headers and the body `deprecation` object (`detail: NO_CONTRACT_COPY.universal`), for any host including designesy.org.
+- From the sunset on it is refused with 400 `{ ok: false, code: "scope_retired", error: NO_CONTRACT_COPY.retired }`.
+
+### 22.4 No-contract response
+
+Status 200. `GuardrailsNoContractBody` in `app/api/guardrails/route.ts`:
+
+```ts
+interface GuardrailsNoContractBody {
+  ok: true;
+  mode: 'no-contract';
+  scope: 'no-contract';
+  url: string;
+  score: null;
+  grade: null;
+  nullReason: { code: 'no_contract'; detail: GUARDRAILS_NO_CONTRACT_DETAIL };
+  hint?: string;              // scope: "contract" named for another host
+  deprecation?: { field: 'scope'; value: 'universal'; since: string; sunset: string; detail: string };
+  designMd: DesignMdDiscovery | null;  // the site's own /DESIGN.md (section 16.4); null when the page could not be read
+  unreachable?: true;
+  unreachableDetail?: string;  // guardrailsNoContractUnreachable(url)
+  pass: number; warn: number; fail: number;
+  total: number;               // 6, or 0 when unreachable
+  tokensExtracted: number;
+  bundle: Bundle | null;       // the six emitted files, or null when unreachable
+  checks: Array<CheckResult>;  // g01 to g06, or [] when unreachable
+}
+```
+
+- The top-level `designMd` is the `/DESIGN.md` discovery object, as on the other five instruments. The emitted DESIGN.md file is `bundle.designMd`, unchanged.
+- The graded guardrails response is unchanged for designesy.org: `{ ok: true, url, score, grade, pass, warn, fail, total, tokensExtracted, bundle, checks }`. Contract mode adds `scope: "contract"` and `contract`.
+- An unreachable page answers 200 with `unreachable: true`, `unreachableDetail` (`No findings are reported...`), `checks: []`, `bundle: null`, zero counts, `designMd: null`, `score` and `grade` null and `tokensExtracted: 0`. In the graded paths (designesy.org or contract mode) an unreachable page still answers 502 `{ ok: false, error }` as before.
+
+### 22.5 The /guardrails page and no-contract findings
+
+- The form adds `ContractAttach` ("Add your contract") and sends `contract` when one is attached. When a no-contract answer reports a usable `/DESIGN.md`, it fills it in as a linked contract so one click runs contract mode.
+- A no-contract result (`mode: "no-contract"`) draws `GuardrailsNoContractSide` in place of the verdict: "No grade", "No contract, so no grade", the reason, the counts (emission findings, failed, needs work), the DESIGN.md sentence and the contract-run action. It draws no grade, no `/100`, no scale marker and no verdict row; the bundle viewer and the six emission findings are listed below the instrument with the mode label "No grade". Its live region reads `guardrailsNoContractAnnouncement`. designesy.org and contract-mode runs keep the verdict on the grade scale.
+- The page copy and metadata state the rule: score and grade apply in contract mode, designesy.org always or any site that sends a contract, and without a contract the checks come back as findings. The `/contracts/guardrails` "Run it" line says a contract runs the six checks with a score and a grade, and without one they come back as findings. `check-voice`, `check-jsx-glue`, `check-results-language` and `check-retired-literals` hold the copy.
+- The guardrails contract module (`app/lib/guardrails-contract.ts`, v0.1.3) and `/contracts/guardrails.json` were not version-bumped: as with the five earlier stage 2 PRs, the change is pinned in this spec section, CHANGELOG, OpenAPI and the gate, not in the instrument contract.
+- Out of scope for this PR and unchanged: `/api/score`, `/api/score/rescore`, `/api/score/audit`, `/api/drift`, `/api/readiness`, `/api/compare`, `/api/monitor` and `/api/report`.

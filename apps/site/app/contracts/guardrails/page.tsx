@@ -163,7 +163,7 @@ export default function GuardrailsContractPage() {
         <section className="doctrine-section fade-up">
           <h2 className="doctrine-heading">Run it</h2>
           <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Generate a guardrail bundle for any URL:
+            Generate a guardrail bundle for a URL. A contract runs the six checks with a score and a grade; without one they come back as findings:
           </p>
           <div className="hero-actions">
             <Link href="/guardrails" className="button primary" data-cuelume-hover="tick" data-cuelume-press="tick">
