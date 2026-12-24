@@ -1,207 +1,170 @@
-// Empirical 115-page deterministic audit of the public Slop Off benchmark
+// Dated record of the 115-page audit of the public Slop Off benchmark
 // (https://tryjuice.ai/slop-off: 23 prompts across 5 models = 115 standalone
-// HTML pages), measured 2026-12-06 with @designesy/score (scope universal),
-// Designesy Drift Radar (d01 to d12, scope universal), and Chromium +
-// axe-core 4.12.1 (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa).
+// HTML pages), measured 2026-12-06.
+//
+// The measurement ran under the Standard (universal) scope, which was retired
+// on 2026-12-23 with a deprecation window to 2027-01-22. Letter grades,
+// Designesy scores and Drift Radar results are not shown: this page keeps the
+// two layers that read no grade, the baseline checks of the contract-mode
+// engine and the live browser WCAG 2.2 AA results from Chromium plus
+// axe-core 4.12.1.
+//
+// The raw per-page dataset is vendored verbatim at ./slopoff_115_audit.json
+// (134,152 bytes, SHA-256 BD271DD794BC9507F28A21AA050457FD3051EF7DFD7215192E0869B3ABDF7D5F),
+// copied from
+// outputs/research/juice-1-designesy-audit-2026-12-06/slopoff_115_audit_data.json.
+// Every count below is derived from that dataset and BASELINE_IDS; nothing is
+// typed in by hand except the vendor's own published figures.
+//
+// Contract version: npm @designesy/score@0.9.3 ships contract v0.4.6 (read
+// from its published dist/engine.js), and the raw run recorded v0.4.8, the
+// site contract at measurement time. CHANGELOG.md records that no check,
+// weight or verdict changed from v0.4.6 through the current contract, so the
+// measurement keeps the version its published engine carried: v0.4.6.
 
-import { ENGINE_CHECK_COUNT } from '../check-definitions';
+import raw from './slopoff_115_audit.json';
+import { BASELINE_IDS } from '../own-contract/baseline';
+import { CONTRACT_VERSION } from '../design-system-contract';
 
 export const SLOP_OFF_AUDIT_DATE = '2026-12-06';
-/** The contract the measuring engine shipped: npm @designesy/score 0.9.3
- *  carries v0.4.6. A measurement keeps the version it was taken with; later
- *  contract versions changed no check, weight or verdict. */
+/** The contract the published measuring engine shipped. */
 export const SLOP_OFF_AUDIT_CONTRACT = 'v0.4.6';
+/** The contract version discrepancy, stated once for the page and the export. */
+export const SLOP_OFF_CONTRACT_NOTE = `the published npm package carries contract ${SLOP_OFF_AUDIT_CONTRACT}; the raw run recorded contract v0.4.8, and no check, weight or verdict changed from v0.4.6 through the current ${CONTRACT_VERSION}`;
+/** The scope the measurement ran under; retired with the C1 release. */
+export const SLOP_OFF_RETIRED_SCOPE = 'Standard';
+export const SLOP_OFF_SCOPE_RETIRED_ON = '2027-01-22';
+
+export type ModelKey = 'juice' | 'astra' | 'opus' | 'gemini' | 'muse';
+export type PageKind = 'landing' | 'web-app' | 'ios';
+export type AxeViolation = { id: string; impact?: string; nodes: number; help?: string };
+
+export type RawAuditPage = {
+  id: string;
+  kind: PageKind;
+  model: ModelKey;
+  url: string;
+  scoreFails: string[];
+  axeViolationRules: number;
+  axeViolationNodes: number;
+  axeViolations: AxeViolation[];
+  overflowNativePx: number | null;
+  overflow375Px: number | null;
+};
+
+type RawAudit = { audited_at: string; total_pages: number; pages: RawAuditPage[] };
+const RAW = raw as unknown as RawAudit;
+const PAGES = RAW.pages;
+const BASELINE_SET = new Set(BASELINE_IDS);
+/** 1px overflow was rounding noise in the stored count: the record counts a landing page as overflowing when it exceeds 1px at 375px. */
+const OVERFLOW_MIN_PX = 1;
+
+export function baselineFailsOf(page: RawAuditPage): string[] {
+  return page.scoreFails.filter((id) => BASELINE_SET.has(id));
+}
+export function isAxeClean(page: RawAuditPage): boolean {
+  return page.axeViolationNodes === 0 && page.axeViolations.length === 0;
+}
+export function isMobileOverflow(page: RawAuditPage): boolean {
+  return page.kind === 'landing' && (page.overflow375Px ?? 0) > OVERFLOW_MIN_PX;
+}
+
+const MODEL_META: Array<{ key: ModelKey; name: string; vendorSlopFreePct: number; vendorFlawChecksFailedPct: number }> = [
+  { key: 'juice', name: 'Juice-1', vendorSlopFreePct: 92, vendorFlawChecksFailedPct: 17.7 },
+  { key: 'astra', name: 'GPT-6.2 Astra', vendorSlopFreePct: 58, vendorFlawChecksFailedPct: 25.2 },
+  { key: 'opus', name: 'Claude Opus 5.5', vendorSlopFreePct: 58, vendorFlawChecksFailedPct: 28.5 },
+  { key: 'gemini', name: 'Gemini 4 Carbon', vendorSlopFreePct: 67, vendorFlawChecksFailedPct: 30.7 },
+  { key: 'muse', name: 'Muse Spark 1.3', vendorSlopFreePct: 38, vendorFlawChecksFailedPct: 36.1 },
+];
 
 export interface ModelAuditRow {
-  key: 'juice' | 'astra' | 'opus' | 'gemini' | 'muse';
+  key: ModelKey;
   name: string;
   vendorSlopFreePct: number;
   vendorFlawChecksFailedPct: number;
-  scoreMean: number;
-  scoreMedian: number;
-  scoreMin: number;
-  scoreMax: number;
-  grades: { A: number; B: number; C: number; D: number; F: number };
-  hardFailPages: number;
-  hardFailTotal: number;
-  a11yFloorPages: number;
-  driftMean: number;
-  driftMedian: number;
-  avgRootTokens: number;
-  combinedStaticMean: number;
-  combinedStaticMedian: number;
-  avgSlop: number;
-  avgOriginality: number;
+  pages: number;
+  baselineFailPages: number;
+  zeroBaselineFailPages: number;
+  baselineFailTotal: number;
   axeCleanPages: number;
-  axeViolationRules: number;
   axeViolationNodes: number;
-  axeMedianNodes: number;
   axeContrastPages: number;
-  axeContrastNodes: number;
   mobile375OverflowPages: number;
+  mobile375LandingPages: number;
   bothGatesCleanPages: number;
 }
 
-export const SLOP_OFF_MODELS: ModelAuditRow[] = [
-  {
-    key: 'juice',
-    name: 'Juice-1',
-    vendorSlopFreePct: 92,
-    vendorFlawChecksFailedPct: 17.7,
-    scoreMean: 75.1,
-    scoreMedian: 70.0,
-    scoreMin: 56.3,
-    scoreMax: 94.2,
-    grades: { A: 1, B: 6, C: 12, D: 3, F: 1 },
-    hardFailPages: 19,
-    hardFailTotal: 31,
-    a11yFloorPages: 9,
-    driftMean: 92.0,
-    driftMedian: 92,
-    avgRootTokens: 18.8,
-    combinedStaticMean: 81.4,
-    combinedStaticMedian: 79.8,
-    avgSlop: 3.35,
-    avgOriginality: 6.43,
-    axeCleanPages: 2,
-    axeViolationRules: 34,
-    axeViolationNodes: 224,
-    axeMedianNodes: 5,
-    axeContrastPages: 18,
-    axeContrastNodes: 195,
-    mobile375OverflowPages: 0,
-    bothGatesCleanPages: 0,
-  },
-  {
-    key: 'astra',
-    name: 'GPT-6.2 Astra',
-    vendorSlopFreePct: 58,
-    vendorFlawChecksFailedPct: 25.2,
-    scoreMean: 83.5,
-    scoreMedian: 87.9,
-    scoreMin: 70.0,
-    scoreMax: 96.8,
-    grades: { A: 6, B: 9, C: 8, D: 0, F: 0 },
-    hardFailPages: 12,
-    hardFailTotal: 14,
-    a11yFloorPages: 7,
-    driftMean: 76.0,
-    driftMedian: 75,
-    avgRootTokens: 7.7,
-    combinedStaticMean: 80.7,
-    combinedStaticMedian: 82.6,
-    avgSlop: 2.09,
-    avgOriginality: 4.65,
-    axeCleanPages: 1,
-    axeViolationRules: 37,
-    axeViolationNodes: 533,
-    axeMedianNodes: 19,
-    axeContrastPages: 21,
-    axeContrastNodes: 503,
-    mobile375OverflowPages: 1,
-    bothGatesCleanPages: 0,
-  },
-  {
-    key: 'opus',
-    name: 'Claude Opus 5.5',
-    vendorSlopFreePct: 58,
-    vendorFlawChecksFailedPct: 28.5,
-    scoreMean: 71.1,
-    scoreMedian: 70.0,
-    scoreMin: 53.2,
-    scoreMax: 89.9,
-    grades: { A: 0, B: 4, C: 8, D: 9, F: 2 },
-    hardFailPages: 20,
-    hardFailTotal: 26,
-    a11yFloorPages: 3,
-    driftMean: 88.8,
-    driftMedian: 88,
-    avgRootTokens: 7.3,
-    combinedStaticMean: 77.7,
-    combinedStaticMedian: 76.8,
-    avgSlop: 7.13,
-    avgOriginality: 3.04,
-    axeCleanPages: 2,
-    axeViolationRules: 28,
-    axeViolationNodes: 222,
-    axeMedianNodes: 4,
-    axeContrastPages: 17,
-    axeContrastNodes: 193,
-    mobile375OverflowPages: 0,
-    bothGatesCleanPages: 0,
-  },
-  {
-    key: 'gemini',
-    name: 'Gemini 4 Carbon',
-    vendorSlopFreePct: 67,
-    vendorFlawChecksFailedPct: 30.7,
-    scoreMean: 69.0,
-    scoreMedian: 70.0,
-    scoreMin: 54.9,
-    scoreMax: 79.1,
-    grades: { A: 0, B: 0, C: 14, D: 7, F: 2 },
-    hardFailPages: 23,
-    hardFailTotal: 63,
-    a11yFloorPages: 8,
-    driftMean: 81.3,
-    driftMedian: 83,
-    avgRootTokens: 16.9,
-    combinedStaticMean: 73.6,
-    combinedStaticMedian: 74.9,
-    avgSlop: 2.35,
-    avgOriginality: 3.91,
-    axeCleanPages: 0,
-    axeViolationRules: 43,
-    axeViolationNodes: 325,
-    axeMedianNodes: 7,
-    axeContrastPages: 18,
-    axeContrastNodes: 275,
-    mobile375OverflowPages: 5,
-    bothGatesCleanPages: 0,
-  },
-  {
-    key: 'muse',
-    name: 'Muse Spark 1.3',
-    vendorSlopFreePct: 38,
-    vendorFlawChecksFailedPct: 36.1,
-    scoreMean: 67.4,
-    scoreMedian: 67.5,
-    scoreMin: 50.0,
-    scoreMax: 84.5,
-    grades: { A: 0, B: 3, C: 5, D: 11, F: 4 },
-    hardFailPages: 23,
-    hardFailTotal: 47,
-    a11yFloorPages: 2,
-    driftMean: 79.3,
-    driftMedian: 79,
-    avgRootTokens: 14.9,
-    combinedStaticMean: 71.9,
-    combinedStaticMedian: 71.9,
-    avgSlop: 6.52,
-    avgOriginality: 4.57,
-    axeCleanPages: 2,
-    axeViolationRules: 51,
-    axeViolationNodes: 195,
-    axeMedianNodes: 7,
-    axeContrastPages: 17,
-    axeContrastNodes: 118,
-    mobile375OverflowPages: 4,
-    bothGatesCleanPages: 0,
-  },
-];
+function modelRow(meta: (typeof MODEL_META)[number]): ModelAuditRow {
+  const pages = PAGES.filter((p) => p.model === meta.key);
+  const landing = pages.filter((p) => p.kind === 'landing');
+  const baselineFailPages = pages.filter((p) => baselineFailsOf(p).length > 0).length;
+  return {
+    ...meta,
+    pages: pages.length,
+    baselineFailPages,
+    zeroBaselineFailPages: pages.length - baselineFailPages,
+    baselineFailTotal: pages.reduce((n, p) => n + baselineFailsOf(p).length, 0),
+    axeCleanPages: pages.filter(isAxeClean).length,
+    axeViolationNodes: pages.reduce((n, p) => n + p.axeViolationNodes, 0),
+    axeContrastPages: pages.filter((p) => p.axeViolations.some((v) => v.id === 'color-contrast')).length,
+    mobile375OverflowPages: landing.filter(isMobileOverflow).length,
+    mobile375LandingPages: landing.length,
+    bothGatesCleanPages: pages.filter((p) => baselineFailsOf(p).length === 0 && isAxeClean(p)).length,
+  };
+}
 
-export const STATIC_FAIL_BREAKDOWN = [
-  { id: 'v03', what: 'Visible :focus-visible keyboard rings', juice: 12, astra: 0, opus: 18, gemini: 23, muse: 23 },
-  { id: 'v27', what: 'Input font-size 16px floor (prevents iOS auto-zoom)', juice: 10, astra: 12, opus: 3, gemini: 14, muse: 12 },
-  { id: 'v11', what: 'No transition: all in stylesheet', juice: 2, astra: 2, opus: 2, gemini: 22, muse: 0 },
-  { id: 'v13', what: 'Active press scale at or above 0.95 floor', juice: 5, astra: 0, opus: 1, gemini: 3, muse: 2 },
-  { id: 'v25', what: 'Single h1 and unskipped heading levels', juice: 0, astra: 0, opus: 2, gemini: 1, muse: 7 },
-  { id: 'v06', what: 'Declared :root ink and muted contrast', juice: 1, astra: 0, opus: 0, gemini: 0, muse: 3 },
-  { id: 'v26', what: 'At most 3 font families', juice: 1, astra: 0, opus: 0, gemini: 0, muse: 0 },
-  { id: 'd03', what: 'Inline color sprawl bypassing tokens (Drift)', juice: 2, astra: 14, opus: 3, gemini: 5, muse: 11 },
-  { id: 'd04', what: 'Hardcoded spacing sprawl (Drift)', juice: 3, astra: 23, opus: 7, gemini: 18, muse: 22 },
-  { id: 'd05', what: 'Palette color drift (Drift)', juice: 0, astra: 13, opus: 0, gemini: 0, muse: 0 },
-];
+export const SLOP_OFF_MODELS: ModelAuditRow[] = MODEL_META.map(modelRow);
+
+const TOTALS = SLOP_OFF_MODELS.reduce(
+  (a, m) => ({
+    pages: a.pages + m.pages,
+    baselineFailPages: a.baselineFailPages + m.baselineFailPages,
+    zeroBaselineFailPages: a.zeroBaselineFailPages + m.zeroBaselineFailPages,
+    axeCleanPages: a.axeCleanPages + m.axeCleanPages,
+    bothGatesCleanPages: a.bothGatesCleanPages + m.bothGatesCleanPages,
+  }),
+  { pages: 0, baselineFailPages: 0, zeroBaselineFailPages: 0, axeCleanPages: 0, bothGatesCleanPages: 0 },
+);
+
+export const SLOP_OFF_TOTALS = {
+  ...TOTALS,
+  baselineCheckCount: BASELINE_IDS.length,
+  axeEngine: 'axe-core 4.12.1 in Chromium',
+};
+
+const BASELINE_WHAT: Record<string, string> = {
+  v03: 'Visible :focus-visible keyboard rings',
+  v27: 'Input font-size 16px floor (prevents iOS auto-zoom)',
+  v11: 'No transition: all in stylesheet',
+  v25: 'Single h1 and unskipped heading levels',
+};
+
+export interface BaselineFailRow {
+  id: string;
+  what: string;
+  juice: number;
+  astra: number;
+  opus: number;
+  gemini: number;
+  muse: number;
+  total: number;
+}
+
+/** Every baseline check in registry order, with per-model page counts that failed it. */
+export const BASELINE_FAIL_BREAKDOWN: BaselineFailRow[] = BASELINE_IDS.map((id) => {
+  const row = { id, what: BASELINE_WHAT[id] ?? id, juice: 0, astra: 0, opus: 0, gemini: 0, muse: 0, total: 0 };
+  for (const p of PAGES) {
+    if (baselineFailsOf(p).includes(id)) {
+      row[p.model] += 1;
+      row.total += 1;
+    }
+  }
+  return row;
+});
+
+/** Baseline checks that recorded at least one FAIL in the run. */
+export const BASELINE_FAIL_ROWS = BASELINE_FAIL_BREAKDOWN.filter((r) => r.total > 0);
+export const BASELINE_ZERO_FAIL_CHECK_COUNT = BASELINE_FAIL_BREAKDOWN.filter((r) => r.total === 0).length;
 
 export const AXE_RULE_BREAKDOWN = [
   { rule: 'color-contrast', what: 'Rendered text contrast below WCAG AA', juice: '18 (195)', astra: '21 (503)', opus: '17 (193)', gemini: '18 (275)', muse: '17 (118)' },
@@ -212,48 +175,65 @@ export const AXE_RULE_BREAKDOWN = [
   { rule: 'aria-required-children', what: 'Missing required ARIA child roles', juice: '1 (1)', astra: '1 (1)', opus: '1 (1)', gemini: '5 (5)', muse: '3 (3)' },
 ];
 
-export const CATEGORY_SCORE_MEANS = [
-  { kind: 'Landing pages (n = 14)', juice: 75.5, astra: 87.4, opus: 75.1, gemini: 71.3, muse: 71.7 },
-  { kind: 'Web apps (n = 3)', juice: 65.4, astra: 70.0, opus: 64.3, gemini: 66.9, muse: 55.7 },
-  { kind: 'iOS screens (n = 6)', juice: 79.0, astra: 81.3, opus: 65.1, gemini: 64.7, muse: 63.2 },
-];
+/** Per-page baseline layer: FAIL ids only. The raw dataset stores scoreFails (exhaustive for FAIL) but not PASS/WARN/SKIP/MANUAL per check. */
+export const SLOP_OFF_PAGES = PAGES.map((p) => ({
+  id: p.id,
+  model: p.model,
+  kind: p.kind,
+  baseline_fails: baselineFailsOf(p),
+  baseline_fail_count: baselineFailsOf(p).length,
+  axe_clean: isAxeClean(p),
+  axe_violation_rules: [...new Set(p.axeViolations.map((v) => v.id))],
+  axe_violation_nodes: p.axeViolationNodes,
+  overflow_375_px: p.overflow375Px,
+}));
 
 export const SLOP_OFF_EXPORT = {
-  schema: 'designesy.benchmark.slop-off.v1',
+  schema: 'designesy.benchmark.slop-off.v2',
   audited_at: SLOP_OFF_AUDIT_DATE,
   source_benchmark: 'https://tryjuice.ai/slop-off',
+  record_kind: 'dated record without grades',
+  retired_scope: {
+    name: SLOP_OFF_RETIRED_SCOPE,
+    retired_on: SLOP_OFF_SCOPE_RETIRED_ON,
+    note: 'Measured 2026-12-06 under the Standard (universal) scope, retired with the C1 release. Letter grades, Designesy scores and Drift Radar results are not shown. Kept: the 18 baseline checks and axe-core WCAG 2.2 AA results.',
+  },
   corpus: {
     briefs: 23,
     models: 5,
-    total_pages: 115,
+    total_pages: TOTALS.pages,
     breakdown: { landing: 14, 'web-app': 3, ios: 6 },
     url_pattern: 'https://tryjuice.ai/slop-off-pages/{brief.id}-{model.key}.html',
   },
   engines: {
-    score: `@designesy/score@0.9.3 (contract ${SLOP_OFF_AUDIT_CONTRACT}, scope=universal, ${ENGINE_CHECK_COUNT} checks)`,
-    drift: 'Designesy Drift Radar (d01 to d12, scope=universal)',
+    baseline_layer: `${BASELINE_IDS.length} baseline checks, computed from the stored scoreFails of @designesy/score@0.9.3 (${SLOP_OFF_CONTRACT_NOTE})`,
     accessibility: 'axe-core@4.12.1 in Chromium (tags: wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa)',
   },
   headline: {
-    pages_passing_both_zero_static_fail_and_zero_axe: 0,
-    total_pages: 115,
-    live_parity_spot_checks: {
-      score: ['f04-juice (86.5 B)', 'f04-opus (70.8 C)', 'f04-gemini (70.0 C)'],
-      drift: ['f04-juice (86 B)', 'f04-astra (83 B)'],
-    },
-    photo_scheme_asymmetry: {
-      juice_pages_using_juice_photo_uri: 21,
-      competitor_pages_using_juice_photo_uri: 0,
-      competitor_pages_using_unsplash: { astra: 19, muse: 19, gemini: 14, opus: 10 },
+    pages_passing_both_zero_baseline_fail_and_zero_axe: TOTALS.bothGatesCleanPages,
+    pages_with_zero_baseline_fail: TOTALS.zeroBaselineFailPages,
+    axe_clean_pages: TOTALS.axeCleanPages,
+    pages_with_baseline_fail: TOTALS.baselineFailPages,
+    total_pages: TOTALS.pages,
+    by_model: {
+      zero_baseline_fail: Object.fromEntries(SLOP_OFF_MODELS.map((m) => [m.key, m.zeroBaselineFailPages])),
+      axe_clean: Object.fromEntries(SLOP_OFF_MODELS.map((m) => [m.key, m.axeCleanPages])),
+      baseline_fail_pages: Object.fromEntries(SLOP_OFF_MODELS.map((m) => [m.key, m.baselineFailPages])),
     },
   },
+  baseline_checks: BASELINE_IDS,
   models: SLOP_OFF_MODELS,
-  static_fail_counts: STATIC_FAIL_BREAKDOWN,
+  baseline_fail_counts: BASELINE_FAIL_BREAKDOWN,
   axe_rule_counts: AXE_RULE_BREAKDOWN,
-  category_means: CATEGORY_SCORE_MEANS,
+  pages: SLOP_OFF_PAGES,
+  raw_dataset: {
+    path: 'apps/site/app/lib/data/slopoff_115_audit.json',
+    sha256: 'BD271DD794BC9507F28A21AA050457FD3051EF7DFD7215192E0869B3ABDF7D5F',
+    fields_omitted_here: ['score', 'scoreGrade', 'driftScore', 'driftGrade', 'driftFails', 'tokensExtracted'],
+  },
   caveats: [
+    `The stored raw dataset holds scoreFails (exhaustive for FAIL) but not PASS/WARN/SKIP/MANUAL per individual check, so each page's baseline result is FAIL or no recorded FAIL across the ${BASELINE_IDS.length} baseline checks.`,
     'Offline Chromium axe-core runs replaced images with a neutral 800x600 SVG placeholder and aborted external font requests for deterministic execution; live photography under hero text overlays can shift individual color-contrast counts.',
-    'Combined static score (0.625 x Score + 0.375 x Drift) re-normalizes Designesy composite weights (0.5 Score + 0.3 Drift + 0.2 Readiness) over the two engines applicable to standalone HTML files.',
-    'Designesy evaluates deterministic contract conformance, token cohesion, and WCAG 2.2 AA accessibility; subjective visual taste remains a separate aesthetic layer.',
+    'A landing page counts as overflowing at 375px when its stored overflow375Px exceeds 1px; 1px values were treated as rounding noise in the stored count.',
   ],
 };

@@ -1,4 +1,5 @@
-import { ENGINE_CHECK_COUNT } from '../lib/check-definitions';
+import { BASELINE_IDS } from '../lib/own-contract/baseline';
+import { FIDELITY_IDS } from '../lib/own-contract/formula';
 
 // The three tiers, as /pricing lists them. Data only, so the page and its
 // share card read one list.
@@ -7,11 +8,11 @@ export const TIERS = [
     name: 'Open',
     price: 'Free',
     suffix: 'forever',
-    sub: `Score any URL with the full ${ENGINE_CHECK_COUNT}-check engine, drift radar, AI readiness, DTCG validation, and gate your CI on the result.`,
+    sub: `Check any URL against your own contract (${FIDELITY_IDS.length} fidelity checks, ${BASELINE_IDS.length} baseline checks), with drift radar, AI readiness, DTCG validation, and gate your CI on the result.`,
     bullets: [
-      `${ENGINE_CHECK_COUNT}-check score on any URL`,
+      `Contract conformance check on any URL: ${FIDELITY_IDS.length} fidelity checks, ${BASELINE_IDS.length} baseline checks`,
       'CI gate (GitHub Action or CLI) + public score API, no key',
-      'Your own DESIGN.md or tokens as the contract (coming)',
+      'Your own DESIGN.md or tokens as the contract',
       '12-check drift radar',
       '10-check AI readiness score',
       'DTCG token file validation',

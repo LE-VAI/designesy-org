@@ -12,15 +12,17 @@
 </picture>
 <p><sub>Recorded from the homepage verification console. Plays once, rests on the verdict, and shows a still frame under reduced motion. <a href="https://www.designesy.org/">Watch it run on designesy.org</a>.</sub></p>
 
-Design quality gate for AI-generated UI: score any URL on 45 deterministic checks, A–F grade. Live at [designesy.org](https://www.designesy.org).
+Design quality gate for AI-generated UI: check a live URL against its own design contract, or read the 18 baseline checks. Live at [designesy.org](https://www.designesy.org).
 
 ## Quick Start
 
-**Score any URL in 5 seconds, with no install:**
+**Check any URL against the 18 baseline checks in 5 seconds, with no install:**
 
 ```bash
 npx @designesy/score@latest https://your-site.com
 ```
+
+To check a live page against your own system, paste or link your DESIGN.md or DTCG file at [designesy.org/score/contract](https://www.designesy.org/score/contract): 14 fidelity checks against your contract and 18 baseline checks, with a re-runnable receipt.
 
 **Add to Claude Desktop, Cursor, or any MCP client:**
 
@@ -47,11 +49,11 @@ pip install designesy-mcp && designesy-mcp
 
 The same 45-check engine powers an MCP server (17 tools for AI agents), a CLI with no required dependencies (`npx @designesy/score`), and a GitHub Action.
 
-**Designesy Contract Check** is a GitHub Action that scores any URL against a **45-check design-system contract** (tokens, motion, accessibility, cadence, takt, poise, identity, interaction, performance, responsive, semantic, security, spec, copywriting) and fails your CI workflow when the score or grade drops below your threshold. No LLM in the loop: every check is a published, deterministic rule, so the same page gives the same verdicts.
+**Designesy Contract Check** is a GitHub Action that checks a URL against your design contract (14 fidelity checks) and the 18 baseline checks, and fails your CI workflow when contract conformance drops below your threshold. Pass your DESIGN.md or DTCG contract with the contract input; without one it reports baseline findings and no grade. No LLM in the loop: every check is a published, deterministic rule, so the same page gives the same verdicts.
 
 ## Tools
 
-- `designesy_score`: Score a live URL against the 45-check design contract. Returns score, grade (A to F), and per-check breakdown.
+- `designesy_score`: Check a live URL against its own design contract (14 fidelity checks) and the 18 baseline checks. Returns the 18 baseline findings without a contract; with one it returns both layers and a receipt.
 - `designesy_tokens_score`: Validate a DTCG design-token file. 10 conformance checks against W3C DTCG 2025.10.
 - `designesy_a11y_score`: Get the WCAG 2.2 AA accessibility framework and Playwright/axe-core script template.
 - `designesy_motion_score`: Validate a Lottie animation file. 10 checks against Lottie spec v1.0.1 and §16 motion standards.
@@ -73,7 +75,7 @@ The same 45-check engine powers an MCP server (17 tools for AI agents), a CLI wi
 
 | Tool | Description |
 |---|---|
-| `designesy_score` | Score a live URL against the 45-check design contract: returns score, grade (A to F), and per-check breakdown |
+| `designesy_score` | Check a live URL against its own design contract (14 fidelity checks) and the 18 baseline checks; returns the 18 baseline findings without a contract, and both layers plus a receipt with one |
 | `designesy_tokens_score` | Validate a DTCG design-token file (10 conformance checks, W3C DTCG 2025.10) |
 | `designesy_a11y_score` | Get the WCAG 2.2 AA accessibility framework + Playwright/axe-core script template |
 | `designesy_motion_score` | Validate a Lottie animation file (10 checks, Lottie spec v1.0.1 + §16 motion standards) |
@@ -191,7 +193,7 @@ Designesy is deterministic design-intelligence infrastructure: versioned contrac
 
 ## Related tools
 
-- **[Lyse](https://github.com/lyse-labs/lyse)**: 258-check design system health scoring from your codebase (6 axes). Designesy scores any public URL; Lyse scores your repo. Complementary.
+- **[Lyse](https://github.com/lyse-labs/lyse)**: 258-check design system health scoring from your codebase (6 axes). Designesy checks any public URL against its own contract (or reports the 18 baseline checks); Lyse scores your repo. Complementary.
 - **[axe-core](https://github.com/dequelabs/axe-core)**: WCAG accessibility testing in a live DOM. Designesy checks design-contract compliance (tokens, motion, typography, copy, drift) across shipped HTML and CSS. Complementary.
 - **[Lighthouse](https://github.com/GoogleChrome/lighthouse)**: Performance, accessibility, and SEO auditing. Designesy verifies token architecture, motion discipline, typography cadence, and contract conformance alongside runtime vitals.
 

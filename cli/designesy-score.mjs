@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// designesy-score — CLI for the Designesy 45-check design-contract engine.
+// designesy-score — CLI for the contract-first Designesy engine.
 // Superseded by @designesy/score; kept working for existing installs.
 //
 // v1.0.0 BREAKING CHANGE: the engine now runs LOCALLY — no server required.
-// Fetches the target URL, extracts CSS + :root tokens, runs all 45 checks
+// Fetches the target URL, extracts CSS + :root tokens, runs the checks
 // in-process, and prints a formatted report. Zero dependencies (Node built-ins only).
 //
 // The --api flag and $SCORE_API env var remain as a REMOTE FALLBACK for anyone
@@ -20,7 +20,7 @@
 //
 // Options:
 //   --format <f>      Emission format: designesy (default), canonical, review, google
-//   --scope <s>       Scoring scope: contract (strict) or universal (fair, default auto)
+//   --scope <s>       Scoring scope: contract (Designesy contract, for designesy.org) or universal (deprecated)
 //                     [NEW in 1.0.0 — only for local engine]
 //   --api <url>       Remote fallback: use a scoring server instead of local engine
 //                     (default: $SCORE_API or disabled. Set to use the old API client mode)
@@ -133,18 +133,18 @@ function parseArgs(argv) {
 
 function printUsage() {
   console.log(`
-designesy-score v${VERSION} — 45-check design-contract scoring engine.
+designesy-score v${VERSION} — contract-first design scoring engine.
 Superseded by @designesy/score: npx @designesy/score@latest <url>
 
-Runs LOCALLY — no server required. Fetches the URL, extracts CSS + tokens,
-and runs all 45 checks in one process. Zero dependencies.
+Runs LOCALLY - no server required. Fetches the URL, extracts CSS + tokens,
+and runs the checks in one process. Without a contract it returns the 18 baseline findings and no grade. Zero dependencies.
 
 Usage:
   designesy-score <url> [options]
 
 Options:
   --format <f>      Emission format: designesy (default), canonical, review, google
-  --scope <s>       Scoring scope: contract (strict) or universal (fair, default auto)
+  --scope <s>       Scoring scope: contract (Designesy contract, for designesy.org) or universal (deprecated)
                     [NEW in 1.0.0]
   --api <url>       Remote fallback: use a scoring server instead of local engine
                     (default: $SCORE_API or disabled — set to use old API client mode)
@@ -162,14 +162,14 @@ Examples:
   designesy-score linear.app --min-score 70 --min-grade B
   designesy-score vercel.com --format canonical --json
   designesy-score stripe.com --format review
-  designesy-score example.com --scope universal
+  designesy-score designesy.org --scope contract
 
 Subcommands:
   verify <url>     Run the v37 DESIGN.md spec-layer check
 
 What's new in 1.0.0:
   • Local engine — no server dependency, no rate limits, works offline*
-  • --scope flag (contract vs universal) for strict or fair scoring
+  • --scope flag (contract for designesy.org; universal is deprecated)
   • Anti-slop deductions + originality lifts in the report
   • Zero dependencies (Node built-ins only)
   * The target URL is fetched over the network; the engine itself runs locally.
@@ -472,7 +472,7 @@ async function main() {
   if (args.scope === 'contract' || args.scope === 'universal') scope = args.scope;
 
   if (!args.quiet) {
-    console.log(`${DIM}Scoring ${normalized} locally (45-check engine, scope=${scope || 'auto'})…${RESET}`);
+    console.log(`${DIM}Scoring ${normalized} locally (engine, scope=${scope || 'auto'})…${RESET}`);
   }
 
   let result;

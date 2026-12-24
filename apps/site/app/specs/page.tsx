@@ -232,7 +232,7 @@ export default function SpecsPage() {
 
         <EngineNext
           items={[
-            { title: 'Score a site', desc: 'Run the engine on any URL and read its findings in any of the four formats.', route: '/score' },
+            { title: 'Check a site', desc: 'Run the engine on a URL against your own contract and read its findings in any of the four formats.', route: '/score' },
             { title: 'The methodology', desc: 'How each finding is decided, and how the score is made from them.', route: '/methodology' },
             { title: 'Benchmarks', desc: 'Designesy beside hallmark and slop-eval, and the wider field.', route: '/benchmarks' },
           ]}

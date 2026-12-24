@@ -1,6 +1,6 @@
 # @designesy/score
 
-Design quality gate for AI-generated UI: score any URL on 45 deterministic checks, A–F grade. This is the standalone engine: it fetches a URL, extracts CSS + `:root` tokens, and runs every check that needs no browser locally, with **no Designesy server required**; the browser checks return MANUAL. No required dependencies.
+Design quality gate for AI-generated UI: check a live URL against its own design contract, or read the 18 baseline checks. This is the standalone engine: it fetches a URL, extracts CSS + `:root` tokens, and runs every check that needs no browser locally, with **no Designesy server required**; the browser checks return MANUAL. No required dependencies. With a contract (DESIGN.md or DTCG) it runs 14 fidelity checks against your contract and 18 baseline checks that read no contract; without one it returns the 18 baseline findings and no grade.
 
 ## Install
 
@@ -25,7 +25,7 @@ npx @designesy/score vercel.com --json
 # Markdown review format (jakubkrehel-compatible)
 npx @designesy/score stripe.com --format review
 
-# Scoring scope: contract (strict, all checks penalize absence) or universal (fair to external sites)
+# Scoring scope: contract (Designesy contract, for designesy.org); universal is deprecated
 npx @designesy/score designesy.org --scope contract
 ```
 
@@ -34,7 +34,7 @@ npx @designesy/score designesy.org --scope contract
 | Flag | Description |
 |---|---|
 | `--format <f>` | Emission format: `designesy` (default), `canonical`, `review`, `google` |
-| `--scope <s>` | Scoring scope: `contract` (strict) or `universal` (fair, default auto-detect) |
+| `--scope <s>` | Deprecated. `contract` applies to designesy.org; `universal` is retired and returns the baseline findings with no grade. The contract input for your own DESIGN.md or DTCG file ships in the next release |
 | `--min-score <n>` | Exit 1 if score < n |
 | `--min-grade <g>` | Exit 1 if grade worse than g (A/B/C/D/F) |
 | `--json` | Output raw JSON (no formatted report) |
@@ -83,12 +83,15 @@ Plus 12 anti-slop deductions (S1 to S12) and 7 originality lifts (O1 to O7).
 - Accessibility floor (score capped at C / 70 when the accessibility category score is under 60%)
 - No A with any FAIL (any failed check caps the final score at 89.9, Grade B; critical hard-fail ceilings cap further)
 
-## Scope system
+## Contract and baseline
 
-- **contract** (default for designesy.org): All 45 checks active. Absence = WARN/FAIL.
-- **universal** (default for external sites): Optional features SKIP on absence instead of penalizing.
+- **Contract mode:** check a live page against your own system. Pass a DESIGN.md or DTCG file at [designesy.org/score/contract](https://www.designesy.org/score/contract) or `/api/score`: 14 fidelity checks against your contract and 18 baseline checks that read no contract, with a re-runnable receipt.
+- **Baseline only:** without a contract, the engine returns the 18 baseline checks as findings with no score and no grade.
+- **designesy.org:** held to its own contract automatically, in contract mode.
+- `scope: "universal"` is deprecated until 2027-01-22, then rejected. The npm CLI `--scope` flag follows the same rule; the `--contract` option ships in the next release.
 
-Auto-detect: `designesy.org` → contract, everything else → universal.
+The registry holds the full 45 checks across 14 weighted categories; contract mode runs the 32 that read the contract or the page (14 fidelity and 18 baseline).
+
 
 ## Dependencies
 

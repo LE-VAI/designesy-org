@@ -1,7 +1,7 @@
 {
   "name": "@designesy/score",
   "version": "0.9.4",
-  "description": "Design quality gate for AI-generated UI: score any URL on 45 deterministic checks, A–F grade. Runs locally; browser checks return MANUAL. No required dependencies.",
+  "description": "Design quality gate for AI UI: check a URL against its own contract, or read the 18 baseline checks. Runs locally; browser checks return MANUAL. No required dependencies.",
   "license": "MIT",
   "author": "Designesy <hello@designesy.org>",
   "homepage": "https://www.designesy.org/score",

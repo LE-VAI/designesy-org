@@ -45,7 +45,7 @@ const PRACTICES = [
     name: 'Design verification',
     question: 'Does the live site keep the contract?',
     input: 'A live URL: the HTML and CSS its server sends',
-    output: 'A letter grade and per-check findings',
+    output: 'Per-check contract findings, with a fidelity grade when a contract is provided',
     scope: 'Tokens, rules, behavior, and verification: all four contract layers',
     fails: 'It cannot inspect what it cannot fetch. Pages behind auth, paywalls, or bot challenges are scored on what the verifier can receive.',
   },
@@ -130,7 +130,7 @@ export default function ComparisonPage() {
             earlier. A visitor, a reviewer, a procurement team, or a design
             system author evaluating someone else&rsquo;s site usually has only
             the URL. Of the three practices, verification is the one that takes
-            a URL alone and returns a grade.
+            a URL alone and returns findings; with a contract it returns a grade.
           </p>
         </section>
 
@@ -165,7 +165,7 @@ export default function ComparisonPage() {
                 <span className="row-index">02</span>
                 <span className="row-body">
                   <span className="row-title">Why a public score</span>
-                  <span className="row-meta">The argument for publishing the grade</span>
+                  <span className="row-meta">The argument for publishing designesy.org&rsquo;s own grade</span>
                 </span>
                 <span className="row-side">
                   <span className="row-side-line">/learn/why-we-built-a-public-design-score</span>

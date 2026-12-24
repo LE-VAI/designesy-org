@@ -1,6 +1,6 @@
 # designesy-score
 
-> **Deprecated.** `designesy-score` is superseded by [`@designesy/score`](https://www.npmjs.com/package/@designesy/score), which runs the same 45-check engine. The `designesy-score` package on npm is deprecated: its last release, 1.0.5, carries an older engine and gets no updates.
+> **Deprecated.** `designesy-score` is superseded by [`@designesy/score`](https://www.npmjs.com/package/@designesy/score), which runs the contract-first engine. The `designesy-score` package on npm is deprecated: its last release, 1.0.5, carries an older engine and gets no updates.
 
 ## Use @designesy/score instead
 
@@ -41,15 +41,15 @@ node cli/designesy-score.mjs verify linear.app --json
 | **FAIL** | `/DESIGN.md` served, lint errors | `1` |
 | **SKIP** | `/DESIGN.md` not served (no public convention requires it) | `0` |
 
-This checks the **spec layer** (file format). For the full 45-check
-design-system contract score, score the URL itself.
+This checks the **spec layer** (file format). For a full contract check
+(14 fidelity checks and the 18 baseline checks), score the URL itself.
 
 ## Options
 
 | Flag | Default | Description |
 |---|---|---|
 | `--format <f>` | `designesy` | Emission format: `designesy` (native), `canonical` (review-findings.json), `review` (markdown), `google` (design.md-compatible) |
-| `--scope <s>` | `auto` | Scoring scope: `contract` (strict, penalizes absence), `universal` (fair, SKIPs optional features). `auto` detects Designesy tokens. |
+| `--scope <s>` | `auto` | Deprecated. `contract` applies to designesy.org; `universal` is retired and returns the 18 baseline findings with no grade. |
 | `--api <url>` | disabled | Remote fallback: send the URL to a scoring server instead of scoring locally. Also reads the `SCORE_API` env var. Off unless you set it. |
 | `--min-score <n>` | `0` | Exit 1 if score < n. `0` disables the score floor. |
 | `--min-grade <g>` | `""` | Exit 1 if grade is worse than g (`A`/`B`/`C`/`D`/`F`). Empty disables. |

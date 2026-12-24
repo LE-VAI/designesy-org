@@ -1,6 +1,6 @@
 # Designesy Contract Check (GitHub Action)
 
-Score a URL against the **Designesy design-system contract** (45 deterministic checks covering tokens, motion, accessibility, cadence, takt, typography, and copywriting) and fail your workflow when the score or grade drops below your threshold. A design-contract quality gate for CI, enforcing design compliance alongside your test thresholds.
+Check a URL against your own **design contract** (14 fidelity checks covering tokens, motion, accessibility, cadence, takt, typography, and copywriting) and the **18 baseline checks**, and fail your workflow when contract conformance drops below your threshold. A design-contract quality gate for CI, enforcing design compliance alongside your test thresholds. Contract mode against your own DESIGN.md or DTCG file ships as the contract input in Action v2; without a contract the Action reports the 18 baseline findings and no grade.
 
 Supports **4 emission formats** so the result integrates with any downstream tool: `designesy` (default native shape), `canonical` (the [review-findings.json schema](https://www.designesy.org/specs/review-findings.json) for design verification findings), `review` (jakubkrehel better-interface markdown), and `google` (`@google/design.md`-compatible `{findings, summary, designSystem}`).
 
@@ -134,9 +134,9 @@ jobs:
 |---|---|---|---|
 | `url` | yes | none | URL to score against the design contract |
 | `min-score` | no | `0` | Minimum acceptable score (0 to 100). `0` disables the score floor. |
-| `min-grade` | no | `""` | Minimum letter grade: `A`, `B`, `C`, `D`, or `F`. Empty disables the grade floor. |
+| `min-grade` | no | `""` | Minimum letter grade: `A`, `B`, `C`, `D`, or `F`. Applies only when a contract grade exists. Empty disables the grade floor. |
 | `format` | no | `designesy` | Emission format: `designesy` (native shape with score/grade/checks), `canonical` (review-findings.json schema), `review` (jakubkrehel markdown, no gating), `google` (design.md-compatible, no gating). |
-| `scope` | no | `universal` | Scoring scope: `universal` (default; scores any URL, and absence of Designesy-specific features is SKIP) or `contract` (strict, for Designesy-owned sites; absence of contract tokens is WARN/FAIL). |
+| `scope` | no | `universal` | Deprecated. `universal` is accepted with a Deprecation header until 2027-01-22 and then rejected with 400 `scope_retired`; without a contract the engine returns the 18 baseline findings and no grade. `contract` applies to Designesy-owned sites. Contract mode against your own DESIGN.md or DTCG file is the contract input in Action v2. |
 | `api` | no | `https://www.designesy.org` | Base URL of the scoring engine (`/api/score` is appended). |
 | `fail-on-error` | no | `true` | Fail the step when the engine is unreachable. Set `false` to warn instead. |
 | `post-comment` | no | `true` | Post a summary comment on the pull request with the score and gate verdict. Only acts on `pull_request` events. Requires `pull-requests: write` permission. |
@@ -153,7 +153,7 @@ Leave both `min-score` at `0` and `min-grade` empty to report the score without 
 | output | description |
 |---|---|
 | `score` | Numeric design-contract score (0 to 100). Available for `designesy` and `canonical` formats. |
-| `grade` | Letter grade (`A` to `F`). Available for `designesy` and `canonical` formats. |
+| `grade` | Letter grade (`A` to `F`). Present only when a contract grade exists. Available for `designesy` and `canonical` formats. |
 | `pass-count` | Checks that returned PASS (designesy/canonical formats). |
 | `fail-count` | Checks that returned FAIL (designesy/canonical formats). |
 | `result` | Full scoring result as a JSON string (or markdown text for `review` format). Format depends on the `format` input. |
@@ -163,13 +163,13 @@ The step writes a markdown summary (score, grade, pass/warn/fail/skip, gate verd
 
 ## How it works
 
-The Action calls the public Designesy scoring engine at `/api/score`, the same deterministic 45-check engine that powers [designesy.org](https://www.designesy.org). There is no LLM in the scoring loop: each check is grounded in the published design-system contract and returns PASS/FAIL/WARN/SKIP with remediation guidance. An accessibility floor applies: accessibility below 60% caps the grade at C.
+The Action calls `/api/score`. With a contract it runs 14 fidelity checks and 18 baseline checks on the deterministic engine that powers [designesy.org](https://www.designesy.org) and applies the score gate; without one it reports the 18 baseline findings and the grade is empty. There is no LLM in the scoring loop: each check is grounded in the published design-system contract and returns PASS/FAIL/WARN/SKIP with remediation guidance. An accessibility floor applies: accessibility below 60% caps a contract grade at C.
 
 When triggered on a `pull_request` event with `post-comment: true` (default), the action posts a summary comment on the PR with the score, grade, and gate verdict. This requires `pull-requests: write` permission in the workflow.
 
 ### SARIF integration
 
-When `sarif-output` is set, the action converts the 45-check results into a SARIF v2.1.0 file:
+When `sarif-output` is set, the action converts the check results into a SARIF v2.1.0 file:
 
 - Each check becomes a **rule** (with id, name, shortDescription, defaultConfiguration.level, tags, precision, help/remediation)
 - Each FAIL check becomes an **error-level result**; each WARN becomes a **warning-level result**

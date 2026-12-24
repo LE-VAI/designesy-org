@@ -7,7 +7,8 @@ import { CheckGrid } from '../../lib/check-grid';
 import { checkItemsFromStrings } from '../../lib/check-items';
 import { pageMeta } from '../../lib/site-meta';
 import { AgentActions } from '../../lib/agent-actions';
-import { ENGINE_CHECK_COUNT } from '../../lib/check-definitions';
+import { BASELINE_IDS } from '../../lib/own-contract/baseline';
+import { FIDELITY_IDS } from '../../lib/own-contract/formula';
 
 export const metadata: Metadata = pageMeta({
   title: 'Why we built a public design score',
@@ -26,17 +27,17 @@ const REASONS = [
   {
     num: '01',
     title: 'A private score is not a score',
-    desc: 'A score kept inside a tool, a team, or a vendor dashboard is a metric. A score that anyone can run against any URL (including the one that published the score) is a contract. The first one can drift; the second one cannot.',
+    desc: `A score kept inside a tool, a team, or a vendor dashboard is a metric. A contract that anyone can run against their own site, and that designesy.org runs against its own, is public. The first one can drift; the second one cannot. Other sites are checked against the contract they publish or paste; without one, they get the ${BASELINE_IDS.length} baseline findings and no grade.`,
   },
   {
     num: '02',
     title: 'The same checks grade everyone',
-    desc: `The ${ENGINE_CHECK_COUNT}-check engine that scores your site scores designesy.org. The same thresholds. The same letter grade. The same honest MANUALs when a browser path is not enabled, and N/A when a convention is not met. If we ever fail our own contract, the score says so on the same surface.`,
+    desc: `The engine that checks your site against your contract (${FIDELITY_IDS.length} fidelity checks and ${BASELINE_IDS.length} baseline checks) is the engine designesy.org runs against its own contract. The same thresholds, the same check definitions, the same findings. designesy.org's own grade is public; an outside site gets a grade only when it supplies a contract. If we ever fail our own contract, the score says so on the same surface.`,
   },
   {
     num: '03',
     title: 'A grade is comparable; a diff is not',
-    desc: 'Visual regression returns a pixel delta that only means something against a baseline. A letter grade returns a number that means the same thing at nike.com, stripe.com, and designesy.org. Comparability is the whole point of a public score.',
+    desc: 'Visual regression returns a pixel delta that only means something against a baseline. A contract check returns findings against the system a site chose, so the result is comparable where the contract is comparable; a grade only exists where a contract exists.',
   },
   {
     num: '04',
@@ -58,10 +59,10 @@ export default function WhyPublicScorePage() {
             A score is a contract you can run.
           </p>
           <p className="surface-note">
-            The /score engine is a verifier that returns the same letter grade
-            for any URL, including the one
-            it lives on. This article is the short version of why we made that
-            choice, and what it costs.
+            The /score engine checks a page against a contract: designesy.org&rsquo;s own
+            contract for designesy.org, the contract you supply for your site, or
+            the {BASELINE_IDS.length} baseline checks when no contract is present.
+            This article is the short version of why we made that choice, and what it costs.
           </p>
           <AgentActions mdPath="/learn/why-we-built-a-public-design-score.md" label="the public score article" />
         </section>
@@ -160,8 +161,8 @@ export default function WhyPublicScorePage() {
               >
                 <span className="row-index">02</span>
                 <span className="row-body">
-                  <span className="row-title">Score any URL</span>
-                  <span className="row-meta">Run the {ENGINE_CHECK_COUNT}-check engine against your own site</span>
+                  <span className="row-title">Check a page against your contract</span>
+                  <span className="row-meta">Run the {FIDELITY_IDS.length} fidelity and {BASELINE_IDS.length} baseline checks against your own site</span>
                 </span>
                 <span className="row-side">
                   <span className="row-side-line">/score</span>

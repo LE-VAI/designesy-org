@@ -5538,26 +5538,33 @@ TOOLS = [
     {
         "name": "designesy_score",
         "description": (
-            "Score a live URL against the Designesy design contract with "
-            "the deterministic 45-check verification engine at "
-            "https://www.designesy.org/api/score. Returns a numeric score, "
-            "a letter grade (A-F), and the check results. "
-            "Use this to audit whether a website or AI-generated UI "
-            "complies with a real design contract (tokens, motion, "
+            "Check a live URL against its own design contract with "
+            "the deterministic verification engine at "
+            "https://www.designesy.org/api/score. With a contract (a "
+            "DESIGN.md or DTCG file) it runs 14 fidelity checks against "
+            "the contract you supply and 18 baseline checks that read no "
+            "contract, returning contract fidelity, baseline, a "
+            "re-runnable receipt, and a grade only when a contract is "
+            "present. Without a contract it returns the 18 baseline "
+            "checks as findings, with score and grade null. designesy.org "
+            "is held to its own contract automatically. "
+            "Use this to check whether a website or AI-generated UI "
+            "conforms to a real design contract (tokens, motion, "
             "accessibility, cadence, takt, typography, copywriting). When "
             "NOT to use: for token-file validation only, use "
             "designesy_tokens_score; for a Lottie file, use "
             "designesy_motion_score; for a qualitative critique, use "
             "designesy_design_review. The engine fetches the URL "
-            "server-side, extracts its CSS, and runs 45 checks. Results "
+            "server-side, extracts its CSS, and runs the registry's 45 "
+            "checks (42 scored, 3 that need a browser). Results "
             "are cached ~24h server-side per URL and scope. Checks that "
             "need a live browser (Core Web Vitals, sound toggle, overflow) "
             "return MANUAL; the full audit (/api/score/audit) resolves "
             "them. Checks that do not apply to the site (no tokens, no "
-            "buttons, no DESIGN.md) return SKIP (N/A). "
+            "buttons, no DESIGN.md) return SKIP (does not apply). "
             "format selects the output. designesy (the default) returns "
             "JSON: { url, contract_version, summary { total, pass, fail, "
-            "warn, skip, manual, score (0-1), score_percent (0-100), "
+            "warn, skip, manual, score (0-1 or null), score_percent (0-100 or null), "
             "grade }, tokens_extracted, checks[{ id, item, category, "
             "status, detail }], note }. canonical returns the engine's "
             "review-findings.json schema JSON unchanged. review returns "
@@ -5565,9 +5572,12 @@ TOOLS = [
             "a findings table of the FAIL and WARN checks, and a verdict). "
             "google returns the "
             "engine's @google/design.md-compatible JSON unchanged. "
-            "scope sets the scoring scope: contract or universal. Omit it "
-            "and the engine auto-detects: contract for designesy.org, "
-            "universal for every other site. If the network fails before "
+            "scope sets the scoring scope: contract or universal. scope "
+            "\"universal\" is deprecated: accepted with a Deprecation "
+            "header until 2027-01-22, then rejected with 400 "
+            "scope_retired. scope \"contract\" applies to designesy.org; "
+            "omitting scope gives contract for designesy.org and the "
+            "baseline-only no-grade answer for every other site. If the network fails before "
             "the request reaches the engine (no DNS, no route, a refused "
             "connection), format designesy falls back to the offline "
             "engine: 27 of the 45 checks run locally, each mirroring the "
@@ -5590,7 +5600,7 @@ TOOLS = [
             "properties": {
                 "url": {
                     "type": "string",
-                    "description": "URL to score. Defaults to https://www.designesy.org/ if not provided.",
+                    "description": "URL to check. Defaults to https://www.designesy.org/ if not provided.",
                 },
                 "format": {
                     "type": "string",
@@ -5607,12 +5617,12 @@ TOOLS = [
                     "type": "string",
                     "enum": list(SCORE_SCOPES),
                     "description": (
-                        "Scoring scope. contract: every check counts "
-                        "absence against the site. universal: optional "
-                        "features and Designesy-specific token checks "
-                        "return SKIP when absent. Omit to auto-detect: "
-                        "contract for designesy.org, universal for every "
-                        "other site."
+                        "Scoring scope. contract: the Designesy contract, "
+                        "for designesy.org. universal: deprecated; accepted "
+                        "with a Deprecation header until 2027-01-22, then "
+                        "rejected with 400 scope_retired. Omit for contract "
+                        "on designesy.org and the baseline-only answer "
+                        "(no score, no grade) for every other site."
                     ),
                 },
             },
