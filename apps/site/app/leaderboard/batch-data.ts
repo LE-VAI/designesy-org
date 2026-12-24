@@ -11,14 +11,14 @@ import type { CategoryBreakdown } from './seed';
 
 /** The day the batch below was run: the date every per-category figure on the
     data pages carries. */
-export const BATCH_RUN_DATE = '2026-12-18';
+export const BATCH_RUN_DATE = '2026-12-22';
 
 export const BATCH_CATEGORY_SCORES: Record<string, Record<string, CategoryBreakdown>> = {
   "https://www.designesy.org": {
     "cadence": { score: 88.5, weight: 18, pass: 10, fail: 0, warn: 3, skip: 0 },
     "accessibility": { score: 100, weight: 15, pass: 7, fail: 0, warn: 0, skip: 0 },
     "semantic": { score: 100, weight: 12, pass: 2, fail: 0, warn: 0, skip: 0 },
-    "motion": { score: 80, weight: 10, pass: 3, fail: 0, warn: 2, skip: 0 },
+    "motion": { score: 100, weight: 10, pass: 5, fail: 0, warn: 0, skip: 0 },
     "tokens": { score: 100, weight: 9, pass: 2, fail: 0, warn: 0, skip: 0 },
     "takt": { score: 100, weight: 8, pass: 2, fail: 0, warn: 0, skip: 0 },
     "poise": { score: 100, weight: 7, pass: 2, fail: 0, warn: 0, skip: 0 },
@@ -27,7 +27,7 @@ export const BATCH_CATEGORY_SCORES: Record<string, Record<string, CategoryBreakd
     "performance": { score: null, weight: 6, pass: 0, fail: 0, warn: 0, skip: 0 },
     "responsive": { score: null, weight: 3, pass: 0, fail: 0, warn: 0, skip: 0 },
     "security": { score: 100, weight: 5, pass: 1, fail: 0, warn: 0, skip: 0 },
-    "copywriting": { score: 87.5, weight: 8, pass: 3, fail: 0, warn: 1, skip: 0 },
+    "copywriting": { score: 100, weight: 8, pass: 4, fail: 0, warn: 0, skip: 0 },
     "spec": { score: 100, weight: 4, pass: 1, fail: 0, warn: 0, skip: 0 },
   },
 };

@@ -5,10 +5,10 @@
  * Imported by corpus.test.mjs, which asserts the pinned expectations.
  *
  * This is intentionally a thin harness. It must call the SAME engine entry
- * point the production path uses (scoreFromParts), or the corpus would verify
+ * point the production path uses (scoreRawFromParts), or the corpus would verify
  * a copy rather than the shipped behavior.
  */
-import { scoreFromParts } from '../../dist/engine.js';
+import { scoreRawFromParts } from '../../dist/engine.js';
 import { FIXTURES } from './corpus.mjs';
 
 /** Score every fixture offline and return the observed results. */
@@ -19,7 +19,7 @@ export async function runCorpus() {
     // network. The offline matrix skips them; they are asserted in
     // corpus.test.mjs instead, where a real unreachable host is used.
     if (fx.fetchOnly) continue;
-    const result = await scoreFromParts({
+    const result = await scoreRawFromParts({
       html: fx.html,
       css: fx.css,
       // Scope is explicit per fixture — see the note in corpus.mjs. Letting it

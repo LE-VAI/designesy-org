@@ -39,7 +39,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { scoreFromParts } from '../dist/engine.js';
+import { scoreRawFromParts } from '../dist/engine.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIXTURE = join(HERE, 'fixtures', 'parity-page.json');
@@ -59,7 +59,7 @@ function loadFixture() {
 }
 
 async function scoreFixture(fx) {
-  return scoreFromParts({ html: fx.html, css: fx.css, scope: fx.scope, offline: true });
+  return scoreRawFromParts({ html: fx.html, css: fx.css, scope: fx.scope, offline: true });
 }
 
 describe('engine parity — 45-check engine, offline', () => {

@@ -244,7 +244,7 @@ const CHECKS: CheckDef[] = [
     id: 'v14',
     item: 'Cadence typography rules match live CSS and contract.cadence',
     category: 'cadence',
-    how: 'Checks for the Cadence rule set: font-synthesis: none, text-underline-position: from-font, text-decoration-skip-ink: auto, -webkit-font-smoothing: antialiased, -moz-osx-font-smoothing: grayscale, root font-size: 16px, all sizes in rem. PASS if all present. These are Designesy Cadence rules, so on an external site (scope=universal) their absence is N/A.',
+    how: 'Checks for the Cadence rule set: font-synthesis: none, text-underline-position: from-font, text-decoration-skip-ink: auto, -webkit-font-smoothing: antialiased, -moz-osx-font-smoothing: grayscale, root font-size: 16px, all sizes in rem. PASS if all present. These are Designesy Cadence rules, so without a contract their absence is SKIP in the baseline layer.',
   },
   {
     id: 'v15',
@@ -268,7 +268,7 @@ const CHECKS: CheckDef[] = [
     id: 'v18',
     item: 'text-wrap: balance + pretty both present in live CSS',
     category: 'cadence',
-    how: 'Searches for text-wrap: balance (headings) and text-wrap: pretty (paragraphs). PASS if both are present. Progressive enhancement: unsupported browsers ignore them. A Designesy Cadence rule, so on an external site (scope=universal) its absence is N/A.',
+    how: 'Searches for text-wrap: balance (headings) and text-wrap: pretty (paragraphs). PASS if both are present. Progressive enhancement: unsupported browsers ignore them. A Designesy Cadence rule, so without a contract its absence is SKIP in the baseline layer.',
   },
   {
     id: 'v19',

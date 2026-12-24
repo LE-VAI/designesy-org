@@ -494,11 +494,19 @@ control('a HEAD request resolves, with nothing decoded', async () => {
 section('2. POST /api/score, universal mode (app/api/score/route.ts)');
 
 const SCORE = 'app/api/score/route.ts';
-const scored = (r) => {
+// Engine 2.0.0: an outside site without a contract gets the 18 baseline checks
+// as findings, with score and grade null. The fetch behavior (decoding, sheet
+// budgets, redirects) is the same and is read from site.cssBytes and designMd.
+const SCORED = (r) => {
   assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 300));
   assert.equal(r.body.unreachable, undefined, r.body.unreachableDetail);
-  assert.equal(typeof r.body.score, 'number');
+  assert.equal(r.body.mode, 'no-contract');
+  assert.equal(r.body.score, null);
+  assert.equal(r.body.grade, null);
+  assert.equal(r.body.total, 18);
 };
+const INLINE_CSS = ':root{--paper:#fff;--ink:#111;--signal:#06c;--muted:#666}body{color:var(--ink)}';
+const cssBytes = (s) => Buffer.byteLength(s, 'utf8');
 
 // A page that moved: its sheets live on the host it moved to. The host it
 // moved away from answers each sheet path with an HTML page.
@@ -516,9 +524,9 @@ const trapAsked = (from) => requested(from, '/assets/site.css') || requested(fro
 movedSite('old.fl.example.test', 'new.fl.example.test');
 rule('a redirected page reads its sheets from the host it landed on: a gzip sheet, and a br sheet linked href first', async () => {
   const r = await post(SCORE, { url: 'https://old.fl.example.test/x/', scope: 'universal' });
-  scored(r);
+  SCORED(r);
   assert.ok(!trapAsked('old.fl.example.test'), 'a sheet was asked of the host the page moved away from');
-  assert.equal(r.body.tokensExtracted, SHEET_TOKENS + THEME_TOKENS);
+  assert.equal(r.body.site.cssBytes, cssBytes(SHEET) + 1 + cssBytes(THEME));
 });
 
 route('bare.fl.example.test/', 403, {}, 'Forbidden');
@@ -527,16 +535,16 @@ route('www.bare.fl.example.test/w.css', 200, { 'content-type': 'text/css', 'cont
 route('bare.fl.example.test/w.css', 200, {}, TRAP);
 rule('the www. candidate that answered is the base for its sheets', async () => {
   const r = await post(SCORE, { url: 'https://bare.fl.example.test/', scope: 'universal' });
-  scored(r);
+  SCORED(r);
   assert.ok(!requested('bare.fl.example.test', '/w.css'), 'the sheet was asked of the bare host');
-  assert.equal(r.body.tokensExtracted, SHEET_TOKENS);
+  assert.equal(r.body.site.cssBytes, cssBytes(SHEET));
 });
 
 route('gzpage.fl.example.test/', 200, { 'content-encoding': 'gzip' }, enc.gzip(INLINE_PAGE));
 rule('a page sent gzip-encoded is scored from its decoded HTML', async () => {
   const r = await post(SCORE, { url: 'https://gzpage.fl.example.test/', scope: 'universal' });
-  scored(r);
-  assert.equal(r.body.tokensExtracted, INLINE_TOKENS);
+  SCORED(r);
+  assert.equal(r.body.site.cssBytes, cssBytes(INLINE_CSS));
 });
 
 for (const host of ['cpage.fl.example.test', 'www.cpage.fl.example.test']) route(`${host}/`, 200, { 'content-encoding': 'gzip' }, Buffer.from(INLINE_PAGE));
@@ -579,8 +587,8 @@ route('ninesheet.fl.example.test/denied.css', 999, { 'content-type': 'text/plain
 rule('a sheet that answers 999 drops only itself: the other sheet is read, well inside the stylesheet deadline', async () => {
   const t0 = Date.now();
   const r = await post(SCORE, { url: 'https://ninesheet.fl.example.test/', scope: 'universal' });
-  scored(r);
-  assert.equal(r.body.tokensExtracted, SHEET_TOKENS);
+  SCORED(r);
+  assert.equal(r.body.site.cssBytes, cssBytes(SHEET));
   assert.ok(Date.now() - t0 < 5000, `took ${Date.now() - t0} ms`);
 });
 
@@ -593,8 +601,8 @@ rule(`${MANY} br bomb sheets asked for at once decode no more than the 16 MiB st
   const before = DECODED.bytes;
   DECODED.maxLive = DECODED.live;
   const r = await post(SCORE, { url: 'https://many.fl.example.test/', scope: 'universal' });
-  scored(r);
-  assert.equal(r.body.tokensExtracted, INLINE_TOKENS);
+  SCORED(r);
+  assert.ok(r.body.site.cssBytes >= cssBytes(INLINE_CSS));
   const decoded = DECODED.bytes - before;
   // The budget, the page, and at most a few decoder chunks per sheet past it.
   // Each sheet held to its 4 MiB cap alone would decode 240 MiB.
@@ -605,19 +613,19 @@ rule(`${MANY} br bomb sheets asked for at once decode no more than the 16 MiB st
 
 route('md.fl.example.test/', 200, {}, INLINE_PAGE);
 route('md.fl.example.test/DESIGN.md', 200, { 'content-type': 'text/markdown', 'content-encoding': 'gzip' }, enc.gzip(DESIGN_MD));
-rule('a gzip /DESIGN.md is read decoded, so v37 runs the linter on it', async () => {
+rule('a gzip /DESIGN.md is read decoded, so discovery reports the site own contract', async () => {
   const r = await post(SCORE, { url: 'https://md.fl.example.test/', scope: 'universal' });
-  scored(r);
-  const v37 = r.body.checks.find((c) => c.id === 'v37');
-  assert.ok(v37, 'no v37 in the result');
-  assert.ok(['PASS', 'WARN', 'FAIL'].includes(v37.status), `${v37.status}: ${v37.detail}`);
-  assert.doesNotMatch(v37.detail, /does not appear to be a valid DESIGN\.md|not publicly served|could not fetch/);
+  SCORED(r);
+  assert.equal(r.body.designMd.found, true);
+  assert.equal(r.body.designMd.usable, true);
+  assert.equal(r.body.designMd.bytes, Buffer.byteLength(DESIGN_MD, 'utf8'));
+  assert.equal(r.body.designMd.detail, `This site publishes a DESIGN.md at https://md.fl.example.test/DESIGN.md: send that address as \`contract.url\` to score the page against it.`);
 });
 
 route('ae.fl.example.test/', 200, {}, page('Accept-Encoding', '<link rel="stylesheet" href="/a.css">'));
 route('ae.fl.example.test/a.css', 200, { 'content-type': 'text/css' }, SHEET);
 rule('the page, its sheets and /DESIGN.md are asked for with Accept-Encoding: gzip, deflate, br', async () => {
-  scored(await post(SCORE, { url: 'https://ae.fl.example.test/', scope: 'universal' }));
+  SCORED(await post(SCORE, { url: 'https://ae.fl.example.test/', scope: 'universal' }));
   const asked = LOG.filter((l) => l.host === 'ae.fl.example.test');
   assert.deepEqual(asked.map((l) => l.path).sort(), ['/', '/DESIGN.md', '/a.css']);
   for (const l of asked) assert.equal(l.headers['accept-encoding'], 'gzip, deflate, br', l.path);
@@ -676,7 +684,7 @@ section('4. drift, guardrails, monitor and compare (app/lib/page-fetch.ts)');
 const ROUTES_4 = [
   ['drift', 'app/api/drift/route.ts', (url) => ({ url }), (b) => b.tokensExtracted],
   ['guardrails', 'app/api/guardrails/route.ts', (url) => ({ url }), (b) => b.tokensExtracted],
-  ['monitor', 'app/api/monitor/route.ts', (url) => ({ url }), (b) => b.currentSnapshot && b.currentSnapshot.tokensExtracted],
+  ['monitor', 'app/api/monitor/route.ts', (url) => ({ url }), (b) => b.tokensExtracted ?? (b.currentSnapshot && b.currentSnapshot.tokensExtracted)],
   ['compare', 'app/api/compare/route.ts', (url) => ({ urlA: url, urlB: 'https://plain-compare.fl.example.test/' }), (b) => b.tokensA],
 ];
 route('plain-compare.fl.example.test/', 200, {}, INLINE_PAGE);

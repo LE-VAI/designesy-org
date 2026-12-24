@@ -9,6 +9,7 @@ import { pageMeta } from '../../lib/site-meta';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { AgentActions } from '../../lib/agent-actions';
 import { ENGINE_CHECK_COUNT, ENGINE_SCORED_CHECK_COUNT } from '../../lib/check-definitions';
+import { BASELINE_IDS } from '../../lib/own-contract/baseline';
 
 export const metadata: Metadata = pageMeta({
   title: 'What is design verification?',
@@ -42,7 +43,7 @@ const CONTRACT_LAYERS = [
   {
     num: '04',
     name: 'Verification',
-    desc: `A runnable checklist (${ENGINE_CHECK_COUNT} checks in Designesy\'s case, ${ENGINE_SCORED_CHECK_COUNT} of them automated) that scores a live URL against the tokens, rules, and behavior above and returns a letter grade.`,
+    desc: `A runnable checklist (${ENGINE_CHECK_COUNT} checks in Designesy\'s case, ${ENGINE_SCORED_CHECK_COUNT} of them automated) that checks a live URL against a contract\'s tokens, rules, and behavior and returns findings; it returns a grade only when a contract is supplied.`,
   },
 ];
 
@@ -56,8 +57,8 @@ const DISTINGUISHING_CHECKS = [
     desc: 'Regression compares to last week\'s snapshot. Verification compares to a contract that is published, versioned, and citable: the same contract for every site it scores.',
   },
   {
-    label: 'It returns a grade instead of a diff',
-    desc: 'Linting emits warnings. Regression emits pixel deltas. Verification emits a letter grade with a per-check breakdown that resolves to a single, scorable, comparable number.',
+    label: 'It returns findings against a contract instead of a diff',
+    desc: `Linting emits warnings. Regression emits pixel deltas. Verification returns per-check findings against a contract, and a fidelity score and grade when a contract is present; without one it returns the ${BASELINE_IDS.length} baseline findings.`,
   },
 ];
 
@@ -78,8 +79,8 @@ export default function WhatIsDesignVerificationPage() {
             Design verification sits between three established practices (design
             linting, visual regression, and heuristic design review) and does
             something none of them do alone: it asks whether a live
-            site keeps the promises its own design system makes, and returns a
-            grade that any visitor can read.
+            site keeps the promises its own design system makes, and returns
+            findings any visitor can read, and a grade when the site or visitor supplies a contract.
           </p>
           <AgentActions mdPath="/learn/what-is-design-verification.md" label="the design verification article" />
         </section>
@@ -90,8 +91,8 @@ export default function WhatIsDesignVerificationPage() {
             <p className="definition-label">One sentence</p>
             <p>
               Design verification is the automated evaluation of a live site
-              against a published design system contract, returning a score
-              and per-check findings that resolve to a single letter grade.
+              against a published design system contract, returning per-check
+              findings, with a contract fidelity score and grade only when a contract is present.
             </p>
           </div>
           <p className="surface-note">
@@ -173,7 +174,7 @@ export default function WhatIsDesignVerificationPage() {
               <CheckGrid items={checkItemsFromStrings([
                 'Heuristic review needs a reviewer; verification runs the same way every time',
                 'Heuristic findings are prose; verification findings are pass, fail, warn, or skip',
-                'Heuristic review is ungradeable; verification returns a letter grade',
+                'Heuristic review is ungradeable; verification returns findings and, with a contract, a grade',
               ])} />
             </div>
           </div>
@@ -191,11 +192,11 @@ export default function WhatIsDesignVerificationPage() {
             </p>
           </div>
           <p className="surface-note">
-            This is why Designesy publishes its own score on the same terms
-            as everyone else&rsquo;s. The /score engine runs against
-            designesy.org every time a visitor asks, against the same contract
-            every other site is scored against. The same checks that grade
-            your site grade ours.
+            This is why Designesy publishes its own score. The /score engine runs
+            designesy.org against its own contract every time a visitor asks, the
+            same definition your site can use. The same checks that grade
+            designesy.org run on your site when you supply your contract; without
+            one your site gets the {BASELINE_IDS.length} baseline findings.
           </p>
         </section>
 
@@ -211,8 +212,8 @@ export default function WhatIsDesignVerificationPage() {
               >
                 <span className="row-index">01</span>
                 <span className="row-body">
-                  <span className="row-title">Score a URL</span>
-                  <span className="row-meta">Run the {ENGINE_CHECK_COUNT}-check engine against any live site, including this one</span>
+                  <span className="row-title">Check a URL</span>
+                  <span className="row-meta">Check any live site against your own contract, or read the {BASELINE_IDS.length} baseline checks, including this one</span>
                 </span>
                 <span className="row-side">
                   <span className="row-side-line">/score</span>
@@ -266,7 +267,7 @@ export default function WhatIsDesignVerificationPage() {
                 <span className="row-index">04</span>
                 <span className="row-body">
                   <span className="row-title">Why a public score</span>
-                  <span className="row-meta">The argument for publishing the grade instead of keeping it internal</span>
+                  <span className="row-meta">The argument for publishing designesy.org&rsquo;s own grade</span>
                 </span>
                 <span className="row-side">
                   <span className="row-side-line">/learn/why-we-built-a-public-design-score</span>

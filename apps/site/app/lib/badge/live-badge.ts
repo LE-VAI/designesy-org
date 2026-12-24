@@ -53,6 +53,8 @@ export type BadgeTheme = 'dark' | 'light';
 export type LiveBadgeState =
   /** A score from the cache: the grade, the score and the UTC date of the run. */
   | { kind: 'scored'; grade: string; score: number; date: string; host: string }
+  /** A site other than designesy.org: an embed cannot carry a contract, so there is no grade. */
+  | { kind: 'no-contract'; host: string }
   /** No score to show: the URL is missing or blocked, or the site could not be read. */
   | { kind: 'not-scored'; host: string | null };
 
@@ -162,6 +164,9 @@ export function badgeLabel(state: LiveBadgeState): string {
   if (state.kind === 'scored') {
     return `Scored by Designesy: ${state.grade}, ${fmtScore(state.score)}, ${state.date}, ${displayHost(state.host)}`;
   }
+  if (state.kind === 'no-contract') {
+    return `Designesy: no contract, ${displayHost(state.host)}`;
+  }
   return state.host ? `Designesy score: not scored, ${displayHost(state.host)}` : 'Designesy score: not scored';
 }
 
@@ -198,6 +203,17 @@ export function renderLiveBadge(state: LiveBadgeState, theme: BadgeTheme = 'dark
     parts.push(outOf.draw(textX + letter.width + gap + score.width + OUT_OF_GAP, ROW2, c.muted));
     right.push({ run: run(MONO, host, MONO_SIZE), baseline: ROW1 });
     right.push({ run: run(MONO, state.date, MONO_SIZE), baseline: ROW2 });
+  } else if (state.kind === 'no-contract') {
+    // Same mark and type as the scored badge, no grade token: the reading is
+    // words on the theme's ink, as the "Not scored" badge is.
+    const label = run(LABEL, 'DESIGNESY CONTRACT', LABEL_SIZE, LABEL_TRACK);
+    // The reading is in the label face, whose glyph set carries every letter
+    // of NO CONTRACT (the body face holds only the letters of "Not scored").
+    const line = run(LABEL, 'NO CONTRACT', READ_SIZE);
+    leftW = Math.max(label.width, line.width);
+    parts.push(label.draw(textX, ROW1, c.muted));
+    parts.push(line.draw(textX, ROW2, c.ink));
+    right.push({ run: run(MONO, host, MONO_SIZE), baseline: ROW1 });
   } else {
     const label = run(LABEL, 'DESIGNESY SCORE', LABEL_SIZE, LABEL_TRACK);
     const line = run(BODY, 'Not scored', BODY_SIZE);

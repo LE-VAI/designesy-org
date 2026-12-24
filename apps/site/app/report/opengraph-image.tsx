@@ -1,6 +1,6 @@
-import { ImageResponse } from 'next/og';
 import { renderOgCard } from '../lib/og-card';
 import { scoreUrl, normalizeInputUrl, isValidUrl } from '../api/score/route';
+import { isSelfHost } from '../lib/own-contract/no-contract';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
@@ -29,6 +29,16 @@ export default async function OpenGraphImage({
       eyebrow: 'Report',
       title: 'Invalid URL',
       lede: 'Enter a valid domain like designesy.org or nike.com.',
+      path: 'designesy.org/report',
+    });
+  }
+
+  // Engine 2.0.0: no share image on the site draws a grade for a site with no contract.
+  if (!isSelfHost(url)) {
+    return renderOgCard({
+      eyebrow: 'Report',
+      title: 'No contract, so no grade',
+      lede: 'Designesy grades a site against its own contract. This site sent none: its baseline findings await at designesy.org/score/contract.',
       path: 'designesy.org/report',
     });
   }

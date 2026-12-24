@@ -18,9 +18,10 @@
  *
  * WHAT IT ASSERTS
  * Surfaces: the score form on the home page (the run line's lone dot over
- * the loader and the B′ result; /api/score held), the four-engine
- * instrument on /score (the dot in its mark; /api/report held,
- * /api/guardrails failing) and the contract instrument on /score/contract
+ * the loader and the B′ result; /api/score held), the same contract-first
+ * score form on /score (C1: /score renders ScoreForm, not the old
+ * four-engine instrument; the run line's lone dot, /api/score held) and the
+ * contract instrument on /score/contract
  * (the dot in its mark; /api/score held, then answered with the recorded
  * landing in scripts/fixtures/contract-page/landed.json, a pasted
  * contract). A run is submitted, and the browser clock is
@@ -250,20 +251,6 @@ function decodePng(buf) {
   };
 }
 
-const REPORT = {
-  ok: true,
-  compositeScore: 82,
-  compositeGrade: 'B',
-  totalPass: 2,
-  totalWarn: 0,
-  totalFail: 1,
-  totalSkip: 0,
-  totalManual: 0,
-  totalChecks: 3,
-  score: { ok: true, score: 82, grade: 'B', checks: [] },
-  drift: { ok: true, score: 80, grade: 'B', checks: [] },
-  readiness: { ok: true, score: 85, grade: 'B', checks: [] },
-};
 const FAIL = { ok: false, error: 'Ignition probe: no result.' };
 
 // A small, complete score result (as check-status-messages.js uses), so the
@@ -306,14 +293,17 @@ const SURFACES = {
     body: SCORED,
     other: {},
   },
+  // C1 (plan 3.2): /score renders the contract-first ScoreForm, the same
+  // component as the home hero: the run line's lone dot over the loader and
+  // the result, /api/score held. Its lamp is drawn only once a run starts,
+  // so it is not an at-rest instrument mark.
   score: {
     route: '/score',
-    label: 'Site URL to verify',
-    lamp: '.eg-mark[data-ignite]',
-    held: '**/api/report',
-    body: REPORT,
-    other: { '**/api/guardrails': FAIL },
-    atRest: true,
+    label: 'Site URL to score',
+    lamp: '.score-lamp[data-ignite]',
+    held: '**/api/score',
+    body: SCORED,
+    other: {},
   },
   contract: {
     route: '/score/contract',

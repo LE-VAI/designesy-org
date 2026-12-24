@@ -25,10 +25,27 @@ import type { LookupOptions, LookupAddress } from 'node:dns';
 import { createBrotliDecompress, createGunzip, createInflate, createInflateRaw } from 'node:zlib';
 import { StringDecoder } from 'node:string_decoder';
 import type { Transform } from 'node:stream';
+import { isSelfHost, noContractCanonical, noContractGoogle, noContractReview, type NoContractBody } from './own-contract/no-contract.js';
+import type { ContractInput } from './own-contract/index.js';
+import type { OwnContract } from './own-contract/types.js';
+import type { BaselineInput } from './own-contract/baseline.js';
+import {
+  localNoContractBody,
+  localOwnContractUnreachable,
+  localScoreContract,
+  readLocalContract,
+  type LocalOwnContractBody,
+} from './own-contract/local.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
 export type ScoreScope = 'contract' | 'universal';
+
+/** What scoreUrl / scoreFromParts answer: a graded Strict result, a no-contract findings answer, or an own-contract run. */
+export type ScoreResultBody = ScoreResult | NoContractBody | LocalOwnContractBody;
+
+/** scoreUrl options: the legacy scope string, or an options object that may carry a contract (DESIGN.md or DTCG). */
+export type ScoreUrlOptions = ScoreScope | { scope?: ScoreScope; contract?: ContractInput };
 
 export type CheckResult = {
   id: string;
@@ -6537,10 +6554,28 @@ function computeGrade(score: number): string {
  * a synthetic origin it controls; nothing is fetched from it beyond DESIGN.md,
  * which returns SKIP when absent.
  */
-export async function scoreUrl(targetUrl: string, scope?: ScoreScope): Promise<ScoreResult> {
+export async function scoreUrl(targetUrl: string, options?: ScoreUrlOptions): Promise<ScoreResultBody> {
+  const scope = typeof options === 'string' ? options : options?.scope;
+  const contract = typeof options === 'object' && options !== null ? options.contract : undefined;
+  // Contract intake comes first: a rejected contract must not fetch the page.
+  const contractModel = contract ? await readLocalContract(contract) : undefined;
   const page = await fetchPageResilient(targetUrl);
-  if (!page.ok) return unreachableResult(targetUrl, page.reason, page.status, page.attempted, scope);
-  return scoreFromParts({ html: page.html, css: page.css, subject: targetUrl, scope });
+  if (!page.ok) {
+    const why =
+      page.reason === 'http_error' ? `the server returned HTTP ${page.status ?? 'error'} for every candidate URL`
+        : page.reason === 'timeout' ? 'the request timed out'
+          : page.reason === 'empty_body' ? 'the response body was empty or too small to be a page'
+            : 'the request failed at the network level';
+    if (contractModel) {
+      return localOwnContractUnreachable(targetUrl, contractModel, page.reason, `Could not read ${targetUrl}: ${why}. No score is reported, because a site that cannot be fetched cannot be graded.`);
+    }
+    if ((!isSelfHost(targetUrl) || scope === 'universal') && !contract) {
+      const nc = localNoContractBody({ url: targetUrl, scopeNamed: scope ?? '', unreachable: { reason: page.reason, detail: `Could not read ${targetUrl}: ${why}. No findings are reported, because a page the engine cannot fetch cannot be checked.` } });
+      return nc;
+    }
+    return unreachableResult(targetUrl, page.reason, page.status, page.attempted, scope);
+  }
+  return scoreFromParts({ html: page.html, css: page.css, subject: targetUrl, scope, contract: contractModel ?? contract });
 }
 
 /** Inputs for scoring a page that has already been fetched. */
@@ -6559,9 +6594,13 @@ export interface ScorePartsInput {
    *
    * Set by the fixture runner. Without it an offline corpus would emit a
    * network round-trip per fixture and a flaky v37 verdict, so the check is
-   * pinned to SKIP with a detail naming why — never silently passed.
+   * pinned to SKIP with a detail naming why - never silently passed.
    */
   offline?: boolean;
+  /** A team's own contract (DESIGN.md or DTCG): runs contract mode (14 fidelity + 18 baseline checks). */
+  contract?: ContractInput | OwnContract;
+  /** Clock for receipt timestamps (tests pass a fixed clock). */
+  now?: Date;
 }
 
 /**
@@ -6613,7 +6652,47 @@ function unreachableResult(
   };
 }
 
-export async function scoreFromParts(input: ScorePartsInput): Promise<ScoreResult> {
+/**
+ * Engine 2.0.0: a site is graded against a contract only.
+ *
+ *   - with `contract`                 -> own-contract mode (14 fidelity + 18 baseline checks)
+ *   - designesy.org without a contract -> Strict rules against Designesy's own contract (45 checks)
+ *   - any other site without a contract -> the 18 baseline checks as findings, score and grade null
+ *   - `scope: "universal"`             -> retired: the no-contract answer with the deprecation notice
+ *
+ * `scoreRawFromParts` is the raw 45-check evaluator behind the Strict path and the calibration corpus.
+ */
+export async function scoreFromParts(input: ScorePartsInput): Promise<ScoreResultBody> {
+  const targetUrl = input.subject || 'https://fixture.local/';
+  const named = (input.scope ?? '').toLowerCase();
+  if (input.contract) {
+    const legacy = await legacyChecksFor(input, targetUrl);
+    return localScoreContract({ url: targetUrl, html: input.html, css: input.css, contract: input.contract, legacyChecks: legacy, at: input.now ?? new Date() });
+  }
+  if (isSelfHost(targetUrl) && named !== 'universal') return scoreRawFromParts(input);
+  const legacy = await legacyChecksFor(input, targetUrl);
+  return localNoContractBody({ url: targetUrl, html: input.html, css: input.css, scopeNamed: input.scope ?? '', legacyChecks: legacy, at: input.now ?? new Date() });
+}
+
+/** The 45 legacy check results for one page (scope contract, v37 pinned SKIP: not a baseline check). */
+async function legacyChecksFor(input: ScorePartsInput, targetUrl: string): Promise<BaselineInput[]> {
+  const raw = await scoreRawFromParts({ html: input.html, css: input.css, subject: targetUrl, scope: 'contract', offline: true });
+  return raw.checks as unknown as BaselineInput[];
+}
+
+/**
+ * The raw 45-check URL evaluator (fetch + raw checks), behind the Strict
+ * designesy.org path and the fetch-layer calibration tests. The public
+ * library entry is scoreUrl, which applies the no-contract rule.
+ */
+export async function scoreRawUrl(targetUrl: string, scope?: ScoreScope): Promise<ScoreResult> {
+  const page = await fetchPageResilient(targetUrl);
+  if (!page.ok) return unreachableResult(targetUrl, page.reason, page.status, page.attempted, scope);
+  return scoreRawFromParts({ html: page.html, css: page.css, subject: targetUrl, scope });
+}
+
+/** The raw 45-check evaluator (Strict rules for designesy.org, and the calibration corpus). */
+export async function scoreRawFromParts(input: ScorePartsInput): Promise<ScoreResult> {
   const { html, css } = input;
   const targetUrl = input.subject || 'https://fixture.local/';
   const scope = input.scope;
@@ -7146,11 +7225,16 @@ export function statusToSeverity(status: string): string {
   }
 }
 
-export function emitDesignesy(result: ScoreResult): Record<string, unknown> {
+export function emitDesignesy(result: ScoreResultBody): Record<string, unknown> {
+  if ('mode' in result) return { ...(result as unknown as Record<string, unknown>) };
   return { ok: true, contractVersion: CONTRACT_VERSION, ...result };
 }
 
-export function emitCanonical(url: string, result: ScoreResult): Record<string, unknown> {
+export function emitCanonical(url: string, result: ScoreResultBody): Record<string, unknown> {
+  if ('mode' in result) {
+    if (result.mode === 'no-contract') return noContractCanonical(result) as unknown as Record<string, unknown>;
+    throw new Error('Contract mode answers in format=designesy only.');
+  }
   return {
     schemaVersion: '1.0', generatedAt: new Date().toISOString(),
     tool: { name: 'designesy', version: CONTRACT_VERSION },
@@ -7168,7 +7252,11 @@ export function emitCanonical(url: string, result: ScoreResult): Record<string, 
   };
 }
 
-export function emitGoogle(result: ScoreResult): Record<string, unknown> {
+export function emitGoogle(result: ScoreResultBody): Record<string, unknown> {
+  if ('mode' in result) {
+    if (result.mode === 'no-contract') return noContractGoogle(result) as unknown as Record<string, unknown>;
+    throw new Error('Contract mode answers in format=designesy only.');
+  }
   return {
     findings: result.checks.map((c) => ({ severity: c.status === 'FAIL' ? 'error' : c.status === 'WARN' ? 'warning' : 'info', path: c.category, message: c.detail })),
     summary: { errors: result.fail, warnings: result.warn, infos: result.pass, score: result.score, grade: result.grade },
@@ -7176,7 +7264,11 @@ export function emitGoogle(result: ScoreResult): Record<string, unknown> {
   };
 }
 
-export function emitReview(url: string, result: ScoreResult): string {
+export function emitReview(url: string, result: ScoreResultBody): string {
+  if ('mode' in result) {
+    if (result.mode === 'no-contract') return noContractReview(result);
+    throw new Error('Contract mode answers in format=designesy only.');
+  }
   const lines: string[] = [];
   lines.push('## Scope and Coverage\n');
   lines.push('| Domain | Evidence inspected | Result |');

@@ -38,9 +38,9 @@ const CARDS = [
     body: 'Solo operators, product designers, and small studios who need a portable standard instead of another token GUI.',
   },
   {
-    tag: 'Not',
-    title: 'A canvas or a prompt pack',
-    body: 'Not a design tool clone. Not template commerce. Infrastructure for verification that compounds.',
+    tag: 'Scope',
+    title: 'Verification infrastructure',
+    body: 'Built for repeatable scoring and contract enforcement that compounds across releases.',
   },
 ];
 

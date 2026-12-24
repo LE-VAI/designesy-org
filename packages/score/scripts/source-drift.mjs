@@ -60,7 +60,7 @@ export const ENGINE = join(REPO, 'packages', 'score', 'src', 'engine.ts');
 export const BASELINE = join(HERE, '..', 'test', 'fixtures', 'source-drift-baseline.json');
 
 /** The orchestrator in each file — where the slop blocks live. */
-const ORCHESTRATORS = new Set(['scoreUrlUncached', 'scoreFromParts']);
+const ORCHESTRATORS = new Set(['scoreUrlUncached', 'scoreFromParts', 'scoreRawFromParts']);
 
 /**
  * Shared steps each orchestrator must call, compared at the call site too.

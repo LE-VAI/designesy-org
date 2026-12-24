@@ -56,6 +56,8 @@ const STATES = [
   ['long', { kind: 'scored', grade: 'B', score: 81.2, date: '2026-10-11', host: 'www.a-very-long-subdomain.example-company.com' }],
   ['notscored-host', { kind: 'not-scored', host: 'example.com' }],
   ['notscored', { kind: 'not-scored', host: null }],
+  ['nocontract-host', { kind: 'no-contract', host: 'example.com' }],
+  ['nocontract-long', { kind: 'no-contract', host: 'www.a-very-long-subdomain.example-company.com' }],
 ];
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'designesy-badge-'));

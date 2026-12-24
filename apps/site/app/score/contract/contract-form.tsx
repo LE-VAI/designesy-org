@@ -1262,7 +1262,7 @@ export function ContractForm({
 
       {!folded && (
         <p className="cf-aside">
-          <Link href="/score">Score with the Designesy contract instead</Link>
+          <Link href="/score">Score a page against your contract from the score bar</Link>
         </p>
       )}
 

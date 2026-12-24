@@ -5,7 +5,7 @@ import './contract.css';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { pageMeta } from '../../lib/site-meta';
-import { CHECKS, ENGINE_CHECK_COUNT } from '../../lib/check-definitions';
+import { CHECKS } from '../../lib/check-definitions';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { EngineHead, EngineMethod, EngineNext, GradeLine } from '../../lib/engine/engine-page';
 import { BASELINE_GROUPS, BASELINE_IDS, BASELINE_STATIC_MAX, baselineTitle } from '../../lib/own-contract/baseline';
@@ -128,8 +128,8 @@ export default async function ContractPage({ searchParams }: { searchParams?: Pr
 
         <EngineNext
           items={[
-            { title: 'Score with the Designesy contract', desc: `All four engines and the ${ENGINE_CHECK_COUNT}-check contract score, on any public URL.`, route: '/score' },
-            { title: 'Read the rules behind the baseline', desc: `The ${CONTRACT_VERSION} contract, including the ${baseline.length} universal checks the baseline runs.`, route: '/contracts/design-system' },
+            { title: 'Score from the score bar', desc: `Check a live page against your own contract from /score, or read its baseline findings when no contract was sent.`, route: '/score' },
+            { title: 'Read the rules behind the baseline', desc: `The ${CONTRACT_VERSION} contract, including the ${baseline.length} baseline checks that read no contract.`, route: '/contracts/design-system' },
             { title: 'Compare plans', desc: 'Scoring your own contract is free on every plan. Continuity watches a site over time.', route: '/pricing' },
           ]}
         />

@@ -361,7 +361,7 @@ export function requestError(f: RequestFailure, site: string): { title: string; 
     return { title: 'Contract too large', message: f.error || 'This contract is larger than 256 KB. Remove unused tokens or split the file.' };
   }
   if (f.status === 400 && f.code === 'scope_conflict') {
-    return { title: 'Not run', message: 'scope "contract" scores against the Designesy contract and cannot be combined with your own contract. Remove scope or set it to "universal".' };
+    return { title: 'Not run', message: 'scope "contract" cannot be combined with your own contract. Remove scope and send your contract, or omit both to read the baseline findings.' };
   }
   if (f.status === 400) return { title: 'Not run', message: f.error || 'The engine could not read this request. Reload the page and run it again.' };
   if (f.status === 502) return { title: `Could not reach ${site || 'the site'}`, message: f.error || `The scoring engine stopped without a result (HTTP 502). Run it again in a minute.` };
@@ -529,7 +529,7 @@ export function gapsFlag(fidelity: ResultCheck[], scored: number): { lead: strin
 export function leaderboardFlag(baselineTotal: number): { lead: string; text: string } {
   return {
     lead: "Baseline differs from this URL's score at /score:",
-    text: `it runs ${baselineTotal} universal checks and leaves out Designesy's own checks, slop and originality.`,
+    text: `it runs ${baselineTotal} baseline checks and leaves out Designesy's own checks, slop and originality.`,
   };
 }
 
@@ -618,7 +618,7 @@ export function fidelitySub(total: number, scored: number, noScore: boolean, min
   return `${total} checks · ${scored} scored · ${noScore ? `at least ${min} are needed for a score` : 'each reads a field of your contract'}`;
 }
 export function baselineSub(total: number, scored: number): string {
-  return `${total} universal checks · ${scored} scored · they read no contract`;
+  return `${total} baseline checks · ${scored} scored · they read no contract`;
 }
 
 export type ListFilter = 'all' | 'needs' | 'notrun' | 'passed';

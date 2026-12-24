@@ -145,7 +145,7 @@ export default function DriftContractPage() {
         <section className="doctrine-section fade-up">
           <h2 className="doctrine-heading">Run it</h2>
           <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Score any URL for drift:
+            Scan a URL for drift:
           </p>
           <div className="hero-actions">
             <Link href="/drift" className="button primary" data-cuelume-hover="tick" data-cuelume-press="tick">

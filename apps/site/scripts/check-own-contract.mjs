@@ -1495,7 +1495,11 @@ const PAGES = {
   'https://shell.example.com/': siteText('S-4', 'html'),
   'https://shell.example.com/assets/index.css': siteText('S-4', 'css'),
   'https://bare.example.com/': siteText('S-5', 'html'),
+  'https://contracts.example.com/': siteText('S-1', 'html'),
+  'https://contracts.example.com/site.css': siteText('S-1', 'css'),
   'https://contracts.example.com/DESIGN.md': fixture('DM-1.md'),
+  'https://www.designesy.org/': siteText('S-1', 'html'),
+  'https://www.designesy.org/site.css': siteText('S-1', 'css'),
 };
 let scoreUrlCalls = 0;
 let stalled = 0;
@@ -1511,18 +1515,36 @@ const apiHarness = (extra = {}) => createHarness({
 });
 const api = apiHarness();
 /** POST to the score route; returns status, headers and the parsed body. */
-async function postScore(body, harness = api) {
+async function postScore(body, harness = api, extraHeaders = {}) {
   const route = harness.load('app/api/score/route.ts');
   const realFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response('not found', { status: 404 });
   try {
-    const res = await route.POST(new Request('https://harness.test/api/score', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '203.0.113.7' }, body: typeof body === 'string' ? body : JSON.stringify(body) }));
+    const res = await route.POST(new Request('https://harness.test/api/score', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '203.0.113.7', ...extraHeaders }, body: typeof body === 'string' ? body : JSON.stringify(body) }));
     const text = await res.text();
     let parsed;
     try { parsed = JSON.parse(text); } catch { parsed = text; }
     return { status: res.status, headers: res.headers, body: parsed };
   } finally {
     globalThis.fetch = realFetch;
+  }
+}
+/** postScore with the wall clock fixed to one instant (for the sunset tests). */
+async function postScoreAt(body, iso, harness = api, extraHeaders = {}) {
+  const RealDate = globalThis.Date;
+  const fixed = new RealDate(iso).getTime();
+  class FixedDate extends RealDate {
+    constructor(...args) {
+      if (args.length === 0) super(fixed);
+      else super(...args);
+    }
+    static now() { return fixed; }
+  }
+  globalThis.Date = FixedDate;
+  try {
+    return await postScore(body, harness, extraHeaders);
+  } finally {
+    globalThis.Date = RealDate;
   }
 }
 const needWired = () => assert.ok(ROUTE_WIRED, 'app/api/score/route.ts does not hand a contract to handleOwnContract');
@@ -1544,7 +1566,7 @@ await check('a contract run answers 200 with the documented shape, no-store, ver
   const dsc = h.load('app/lib/design-system-contract.ts');
   assert.equal(b.contractVersion, dsc.CONTRACT_VERSION);
   assert.equal(b.engineVersion, defs.ENGINE_VERSION);
-  assert.equal(b.engineVersion, '1.5.5');
+  assert.equal(b.engineVersion, '2.0.0');
   assert.equal(b.score, b.fidelity.score);
   assert.equal(b.grade, b.fidelity.grade);
   for (const k of ['score', 'grade', 'scored', 'total', 'pass', 'warn', 'fail', 'skip', 'manual', 'categoryScores', 'ceilingApplied', 'ceilingReason', 'uncappedScore', 'nullReason']) {
@@ -1564,7 +1586,7 @@ await check('a contract run answers 200 with the documented shape, no-store, ver
   const rc = h.load('app/lib/receipt.ts');
   assert.equal(b.receipt.digest, rc.verdictDigest(b.checks));
   assert.equal(b.receipt.scope, 'own-contract');
-  assert.equal(b.receipt.engine_version, '1.5.5');
+  assert.equal(b.receipt.engine_version, '2.0.0');
   assert.deepEqual(b.receipt.own_contract, { digest: b.ownContract.digest, format: 'design.md', source: 'inline', linter: '@google/design.md@0.5.0' });
   assert.match(b.receipt.verify.instructions, /Compare own_contract\.digest first/);
 });
@@ -1659,13 +1681,16 @@ await check('10 runs give the same verdict digest and contract digest (determini
   }
   assert.equal(seen.size, 1);
 });
-await check('a contract run never calls the cached scoreUrl; a legacy run does', async () => {
+await check('a contract run never calls the cached scoreUrl; designesy.org without one does', async () => {
   needWired();
   const before = scoreUrlCalls;
   await postScore({ url: 'shop.example.com', contract: { content: fixture('DM-1.md') } });
   assert.equal(scoreUrlCalls, before);
-  await postScore({ url: 'shop.example.com' });
-  assert.equal(scoreUrlCalls, before + 1, 'the probe sees the legacy path');
+  await postScore({ url: 'www.designesy.org' });
+  assert.equal(scoreUrlCalls, before + 1, 'the probe sees the Strict path');
+  // Engine 2.0.0: another host without a contract is fetched fresh, never cached.
+  await postScore({ url: 'contracts.example.com' });
+  assert.equal(scoreUrlCalls, before + 1, 'a no-contract run must not use the cached scoreUrl');
 });
 await check('usage: a run counts under score-contract:<client> only, from the closed list', async () => {
   needWired();
@@ -1711,14 +1736,222 @@ await check('the published formula route is static and serves the formula with i
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-section('19. Requests without a contract are unchanged (contract-mode spec §15.4; A-EN-1)');
+section('19. Requests without a contract (contract-mode spec §16)');
+
+const nc = h.load('app/lib/own-contract/no-contract.ts');
+const dscMod = h.load('app/lib/design-system-contract.ts');
+
+await check('designesy.org is the only self host; scope universal retires after 30 days', () => {
+  assert.equal(nc.isSelfHost('https://www.designesy.org/'), true);
+  assert.equal(nc.isSelfHost('https://designesy.org/'), true);
+  assert.equal(nc.isSelfHost('https://designesy.org.evil.example/'), false);
+  assert.equal(nc.isSelfHost('https://example.com/'), false);
+  assert.equal(nc.UNIVERSAL_RETIREMENT.since, '2026-12-23');
+  assert.equal(nc.UNIVERSAL_RETIREMENT.sunset, '2027-01-22');
+  assert.equal(nc.universalRetired(new Date('2027-01-21T23:59:59Z')), false);
+  assert.equal(nc.universalRetired(new Date('2027-01-22T00:00:00Z')), true);
+  assert.deepEqual(nc.universalDeprecationHeaders(), {
+    Deprecation: '@1797984000',
+    Sunset: 'Fri, 22 Jan 2027 00:00:00 GMT',
+    Link: `<${nc.UNIVERSAL_RETIREMENT.docs}>; rel="deprecation"; type="text/html"`,
+  });
+});
+
+await check('another host without a contract: 18 baseline findings, score and grade null, reason no contract', async () => {
+  needWired();
+  const r = await postScore({ url: 'contracts.example.com' });
+  assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 300));
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.equal(r.headers.get('deprecation'), null);
+  const b = r.body;
+  assert.equal(b.ok, true);
+  assert.equal(b.mode, 'no-contract');
+  assert.equal(b.scope, 'no-contract');
+  assert.equal(b.score, null);
+  assert.equal(b.grade, null);
+  assert.equal(b.nullReason.code, 'no_contract');
+  assert.equal(b.nullReason.detail, nc.NO_CONTRACT_COPY.detail);
+  assert.match(b.nullReason.detail, /no score and no grade/i);
+  assert.equal(b.engineVersion, '2.0.0');
+  assert.equal(b.contractVersion, dscMod.CONTRACT_VERSION);
+  assert.equal(b.checks.length, 18);
+  assert.deepEqual(b.checks.map((c) => c.id), [...baselineMod.BASELINE_IDS]);
+  assert.ok(b.checks.every((c) => c.layer === 'baseline'));
+  assert.ok(b.checks.every((c) => typeof c.remediation === 'string' && c.remediation.length > 0), 'each finding carries its remediation');
+  assert.equal(b.total, 18);
+  assert.equal(b.pass + b.warn + b.fail + b.skip + b.manual, 18);
+  assert.equal(b.scored, b.pass + b.warn + b.fail);
+  assert.equal(b.receipt.scope, 'no-contract');
+  assert.equal(b.receipt.engine_version, '2.0.0');
+  assert.equal(b.site.requestedUrl, 'https://contracts.example.com/');
+  assert.equal(b.pageNote, null);
+  assert.equal(b.hint, undefined);
+  assert.equal(b.deprecation, undefined);
+});
+
+await check('/DESIGN.md discovery: reports the site own DESIGN.md, or says none is served', async () => {
+  needWired();
+  const found = await postScore({ url: 'contracts.example.com' });
+  assert.deepEqual(Object.keys(found.body.designMd).sort(), ['bytes', 'detail', 'found', 'url', 'usable']);
+  assert.equal(found.body.designMd.url, 'https://contracts.example.com/DESIGN.md');
+  assert.equal(found.body.designMd.found, true);
+  assert.equal(found.body.designMd.usable, true);
+  assert.ok(found.body.designMd.bytes > 0);
+  assert.equal(found.body.designMd.detail, nc.NO_CONTRACT_COPY.found('https://contracts.example.com/DESIGN.md'));
+  const absent = await postScore({ url: 'shop.example.com' });
+  assert.equal(absent.body.designMd.url, 'https://shop.example.com/DESIGN.md');
+  assert.equal(absent.body.designMd.found, false);
+  assert.equal(absent.body.designMd.usable, false);
+  assert.equal(absent.body.designMd.bytes, null);
+  assert.equal(absent.body.designMd.detail, nc.NO_CONTRACT_COPY.notServed('https://shop.example.com/DESIGN.md'));
+});
+
+await check('/DESIGN.md discovery: an HTML shell, an oversized file and a failed read are not a usable contract', async () => {
+  const md = fixture('DM-1.md');
+  const mk = (body, status = 200, type = 'text/markdown') => new Response(body, { status, headers: { 'content-type': type } });
+  const run = (answer) => nc.discoverDesignMd('https://probe.example.com/page', async () => answer);
+  const html = await run(mk('<html><body>404</body></html>'));
+  assert.equal(html.found, false);
+  assert.equal(html.usable, false);
+  assert.equal(html.detail, nc.NO_CONTRACT_COPY.notDesignMd('https://probe.example.com/DESIGN.md'));
+  const big = await run(mk(md + ' '.repeat(257 * 1024)));
+  assert.equal(big.found, true);
+  assert.equal(big.usable, false);
+  assert.equal(big.bytes, null);
+  assert.equal(big.detail, nc.NO_CONTRACT_COPY.tooLarge('https://probe.example.com/DESIGN.md'));
+  const missing = await run(mk('not found', 404, 'text/plain'));
+  assert.equal(missing.found, false);
+  assert.equal(missing.detail, nc.NO_CONTRACT_COPY.notServed('https://probe.example.com/DESIGN.md'));
+  const broken = await nc.discoverDesignMd('https://probe.example.com/page', async () => { throw new Error('network down'); });
+  assert.equal(broken.found, false);
+  assert.equal(broken.detail, nc.NO_CONTRACT_COPY.unread('https://probe.example.com/DESIGN.md'));
+  const good = await run(mk(md));
+  assert.equal(good.found, true);
+  assert.equal(good.usable, true);
+  assert.equal(good.bytes, Buffer.byteLength(md, 'utf8'));
+});
+
+await check('scope contract for another host gets the no-contract answer with a hint, never Strict', async () => {
+  needWired();
+  const r = await postScore({ url: 'shop.example.com', scope: 'contract' });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.mode, 'no-contract');
+  assert.equal(r.body.score, null);
+  assert.equal(r.body.grade, null);
+  assert.equal(r.body.hint, nc.NO_CONTRACT_COPY.strict);
+  assert.equal(r.body.deprecation, undefined);
+  assert.match(r.body.hint, /designesy\.org\/DESIGN\.md/);
+});
+
+await check('scope universal answers no grade with Deprecation, Sunset and Link headers during the window', async () => {
+  needWired();
+  const w = await postScoreAt({ url: 'shop.example.com', scope: 'universal' }, '2026-12-23T12:00:00Z');
+  assert.equal(w.status, 200);
+  assert.equal(w.headers.get('deprecation'), '@1797984000');
+  assert.equal(w.headers.get('sunset'), 'Fri, 22 Jan 2027 00:00:00 GMT');
+  assert.equal(w.headers.get('link'), nc.universalDeprecationHeaders().Link);
+  assert.equal(w.body.mode, 'no-contract');
+  assert.equal(w.body.score, null);
+  assert.equal(w.body.grade, null);
+  assert.deepEqual(w.body.deprecation, { field: 'scope', value: 'universal', since: '2026-12-23', sunset: '2027-01-22', detail: nc.NO_CONTRACT_COPY.universal });
+  const self = await postScoreAt({ url: 'www.designesy.org', scope: 'universal' }, '2026-12-23T12:00:00Z');
+  assert.equal(self.status, 200);
+  assert.equal(self.body.mode, 'no-contract');
+  assert.equal(self.headers.get('deprecation'), '@1797984000');
+});
+
+await check('scope universal is refused with 400 scope_retired from the sunset on', async () => {
+  needWired();
+  const s = await postScoreAt({ url: 'shop.example.com', scope: 'universal' }, '2027-01-22T00:00:00Z');
+  assert.equal(s.status, 400);
+  assert.equal(s.body.ok, false);
+  assert.equal(s.body.code, 'scope_retired');
+  assert.equal(s.body.error, nc.NO_CONTRACT_COPY.retired);
+});
+
+await check('designesy.org keeps its Strict grade without a contract', async () => {
+  const own = await postScore({ url: 'www.designesy.org' });
+  assert.equal(own.status, 200, JSON.stringify(own.body).slice(0, 200));
+  assert.notEqual(own.body.mode, 'no-contract');
+  assert.equal(typeof own.body.score, 'number');
+  assert.ok(['A', 'B', 'C', 'D', 'F'].includes(own.body.grade));
+});
+
+await check('formats without a contract: canonical, google and review carry findings and no grade', async () => {
+  needWired();
+  const canon = await postScore({ url: 'shop.example.com', format: 'canonical' });
+  assert.equal(canon.status, 200);
+  assert.equal(canon.body.verdict, 'not-scored');
+  assert.equal(canon.body.summary.score, null);
+  assert.equal(canon.body.summary.grade, null);
+  assert.equal(canon.body.summary.nullReason.code, 'no_contract');
+  assert.equal(canon.body.findings.length, 18);
+  assert.ok(canon.body.findings.every((f) => typeof f.message === 'string' && f.message.length > 0));
+  const goog = await postScore({ url: 'shop.example.com', format: 'google' });
+  assert.equal(goog.status, 200);
+  assert.equal(goog.body.summary.score, null);
+  assert.equal(goog.body.summary.grade, null);
+  assert.equal(goog.body.findings.length, 18);
+  const rev = await postScore({ url: 'shop.example.com', format: 'review' });
+  assert.equal(rev.status, 200);
+  assert.equal(typeof rev.body, 'string');
+  assert.match(rev.body, /\*\*Not scored\*\*: /);
+  assert.match(rev.body, /\*\*No grade\*\* \(/);
+  assert.doesNotMatch(rev.body, /Grade [A-F]\b|\bScore \d/);
+});
+
+await check('clients that read every answer as a grade get 400 contract_required; others get the findings', async () => {
+  needWired();
+  assert.equal(nc.outdatedClient('designesy-contract-check/1', 'designesy'), true);
+  assert.equal(nc.outdatedClient('designesy-contract-check/1', 'canonical'), true);
+  assert.equal(nc.outdatedClient('designesy-contract-check/1', 'review'), false);
+  assert.equal(nc.outdatedClient('designesy-mcp/1.13.11', 'designesy'), true);
+  assert.equal(nc.outdatedClient('designesy-mcp/1.13.12', 'designesy'), false);
+  assert.equal(nc.outdatedClient('designesy-mcp/1.14.0', 'designesy'), false);
+  assert.equal(nc.outdatedClient('designesy-mcp/1.13.11', 'review'), false);
+  assert.equal(nc.outdatedClient('Mozilla/5.0', 'designesy'), false);
+  const action = await postScore({ url: 'shop.example.com' }, api, { 'user-agent': 'designesy-contract-check/1' });
+  assert.equal(action.status, 400);
+  assert.equal(action.body.ok, false);
+  assert.equal(action.body.code, 'contract_required');
+  assert.equal(action.body.error, nc.NO_CONTRACT_COPY.outdatedClient);
+  const actionReview = await postScore({ url: 'shop.example.com', format: 'review' }, api, { 'user-agent': 'designesy-contract-check/1' });
+  assert.equal(actionReview.status, 200);
+  const oldMcp = await postScore({ url: 'shop.example.com' }, api, { 'user-agent': 'designesy-mcp/1.13.11' });
+  assert.equal(oldMcp.status, 400);
+  assert.equal(oldMcp.body.code, 'contract_required');
+  const newMcp = await postScore({ url: 'shop.example.com' }, api, { 'user-agent': 'designesy-mcp/1.13.12' });
+  assert.equal(newMcp.status, 200);
+  assert.equal(newMcp.body.mode, 'no-contract');
+});
+
+await check('an unreachable page answers no findings and says why; empty shell and no CSS ride along as notes', async () => {
+  needWired();
+  const down = await postScore({ url: 'down.example.com' });
+  assert.equal(down.status, 200);
+  assert.equal(down.body.mode, 'no-contract');
+  assert.equal(down.body.unreachable, true);
+  assert.equal(down.body.checks.length, 0);
+  assert.equal(down.body.total, 0);
+  assert.equal(down.body.designMd, null);
+  assert.equal(down.body.score, null);
+  assert.equal(down.body.grade, null);
+  assert.match(down.body.unreachableDetail, /No findings are reported/);
+  assert.equal(down.body.receipt.scope, 'no-contract');
+  const shell = await postScore({ url: 'shell.example.com' });
+  assert.equal(shell.body.mode, 'no-contract');
+  assert.equal(shell.body.pageNote.code, 'empty_shell');
+  const bare = await postScore({ url: 'bare.example.com' });
+  assert.equal(bare.body.mode, 'no-contract');
+  assert.equal(bare.body.pageNote.code, 'no_css');
+});
 
 const SNAPSHOT = path.join(FIX, 'legacy-snapshot.json');
 const STRIP_TIME = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/g;
 // The contract version the snapshot was recorded under. A contract bump moves
 // it by design, as an engine release moves the engine version, so the live
 // version is written back as the recorded one before hashing: the snapshot
-// keeps proving the verdicts, details and scores did not move, and a bump
+// keeps proving the findings, details and counts did not move, and a bump
 // alone cannot fail it. Any other change to a response still does.
 const LEGACY_CONTRACT_VERSION = (() => {
   try { return JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8')).contractVersion ?? null; } catch { return null; }
@@ -1727,7 +1960,7 @@ const LIVE_CONTRACT_VERSION = h.load('app/lib/design-system-contract.ts').CONTRA
 const asRecordedContract = (s) => (LEGACY_CONTRACT_VERSION ? s.split(LIVE_CONTRACT_VERSION).join(LEGACY_CONTRACT_VERSION) : s);
 /** A response with the timestamps and the engine version taken out (both move by design). */
 function canonicalLegacy(body) {
-  if (typeof body === 'string') return asRecordedContract(body.replace(STRIP_TIME, '<time>').replace(/\b1\.[45]\.\d\b/g, '<engine>'));
+  if (typeof body === 'string') return asRecordedContract(body.replace(STRIP_TIME, '<time>').replace(/\b(?:1\.[45]|2\.\d+)\.\d\b/g, '<engine>'));
   const walk = (v, key) => {
     if (key === 'engine_version' || key === 'engineVersion') return '<engine>';
     if (typeof v === 'string') return asRecordedContract(v.replace(STRIP_TIME, '<time>'));
@@ -1737,7 +1970,7 @@ function canonicalLegacy(body) {
   };
   return walk(body);
 }
-/** Every legacy input: the calibration corpus, the recorded real page, and the site fixtures. */
+/** Every no-contract input: the calibration corpus, the recorded real page, and the site fixtures. */
 async function legacyInputs() {
   const corpus = await import(new URL('../../../packages/score/test/fixtures/corpus.mjs', import.meta.url).href);
   const parity = JSON.parse(fs.readFileSync(path.join(APP, '..', '..', 'packages', 'score', 'test', 'fixtures', 'parity-page.json'), 'utf8'));
@@ -1758,9 +1991,12 @@ async function legacyResponses(app) {
   const harness = createHarness({ app, pages, stubs: { '@google/design.md/linter': { lint } } });
   const out = {};
   const runs = [];
+  // Scope universal is left out of the snapshot: its answer changes at the
+  // sunset, and section 19 pins it with fixed clocks. The other two requests
+  // (no scope, and scope contract) give the same answer on any date.
   inputs.forEach((f, i) => {
-    for (const scope of ['universal', 'contract']) runs.push({ key: `${f.name}|designesy|${scope}`, body: { url: `legacy-${i}.example.com`, scope } });
-    if (f.name === 'parity-page' || f.name === 'corpus/good-baseline') for (const format of ['canonical', 'google', 'review']) runs.push({ key: `${f.name}|${format}|universal`, body: { url: `legacy-${i}.example.com`, scope: 'universal', format } });
+    for (const named of ['no-scope', 'contract']) runs.push({ key: `${f.name}|designesy|${named}`, body: named === 'no-scope' ? { url: `legacy-${i}.example.com` } : { url: `legacy-${i}.example.com`, scope: 'contract' } });
+    if (f.name === 'parity-page' || f.name === 'corpus/good-baseline') for (const format of ['canonical', 'google', 'review']) runs.push({ key: `${f.name}|${format}|no-scope`, body: { url: `legacy-${i}.example.com`, format } });
   });
   for (const run of runs) {
     const r = await postScore(run.body, harness);
@@ -1775,18 +2011,18 @@ if (RECORD > 0) {
   const app = path.resolve(process.argv[RECORD + 1]);
   const snap = await legacyResponses(app);
   const recordedContract = 'v' + /\n\s*version:\s*'([^']+)'/.exec(fs.readFileSync(path.join(app, 'app', 'lib', 'design-system-contract.ts'), 'utf8'))[1];
-  fs.writeFileSync(SNAPSHOT, `${JSON.stringify({ $comment: 'Legacy /api/score responses (no contract) recorded from engine 1.4.1 (the checkout given to --record-legacy), timestamps and engine version taken out. scripts/check-own-contract.mjs section 19 asserts every later engine answers the same.', recordedFrom: path.basename(path.dirname(app)), contractVersion: recordedContract, runs: snap }, null, 2)}\n`);
-  console.log(`recorded ${Object.keys(snap).length} legacy runs to ${path.relative(APP, SNAPSHOT)}`);
+  fs.writeFileSync(SNAPSHOT, `${JSON.stringify({ $comment: 'No-contract /api/score responses recorded from engine 2.0.0 (the checkout given to --record-legacy), timestamps and engine version taken out. scripts/check-own-contract.mjs section 19 asserts every later engine answers the same for the 18 baseline findings and no grade. Scope universal is excluded: section 19 pins its deprecation window and sunset with fixed clocks.', recordedFrom: path.basename(path.dirname(app)), contractVersion: recordedContract, runs: snap }, null, 2)}\n`);
+  console.log(`recorded ${Object.keys(snap).length} no-contract runs to ${path.relative(APP, SNAPSHOT)}`);
   process.exit(0);
 }
 
-await check('every legacy run (40 pages, both scopes, every format) answers exactly as engine 1.4.1 did', async () => {
-  assert.ok(fs.existsSync(SNAPSHOT), 'legacy-snapshot.json is missing (record it with --record-legacy <a 1.4.1 apps/site>)');
+await check('every no-contract run (40 pages, no scope and scope contract, every format) answers exactly as engine 2.0.0 did', async () => {
+  assert.ok(fs.existsSync(SNAPSHOT), 'legacy-snapshot.json is missing (record it with --record-legacy <apps/site>)');
   const want = JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8')).runs;
   const got = await legacyResponses(APP);
   assert.deepEqual(Object.keys(got).sort(), Object.keys(want).sort());
   const moved = Object.keys(want).filter((k) => want[k].sha256 !== got[k].sha256 || want[k].status !== got[k].status);
-  assert.deepEqual(moved, [], `${moved.length} legacy responses moved: ${moved.slice(0, 5).join(', ')}`);
+  assert.deepEqual(moved, [], `${moved.length} no-contract responses moved: ${moved.slice(0, 5).join(', ')}`);
   assert.ok(Object.keys(want).length >= 80);
 });
 

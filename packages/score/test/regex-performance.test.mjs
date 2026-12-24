@@ -28,7 +28,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreFromParts } from '../dist/engine.js';
+import { scoreRawFromParts } from '../dist/engine.js';
 
 /**
  * Build a stylesheet that reproduces the shape which actually triggers the bug.
@@ -75,7 +75,7 @@ describe('regex backtracking guard', () => {
     assert.ok(css.length > 800_000, `fixture too small: ${css.length} bytes`);
 
     const t0 = Date.now();
-    const result = await scoreFromParts({
+    const result = await scoreRawFromParts({
       html: HTML,
       css,
       subject: 'https://regression.test/',
@@ -112,7 +112,7 @@ describe('regex backtracking guard', () => {
     // either a false pass or a false failure.
     const css = bigStylesheet({ longRuns: 20, runBytes: 43000, clips: 12 });
     const t0 = Date.now();
-    await scoreFromParts({ html: HTML, css, subject: 'https://regression.test/', scope: 'universal', offline: true });
+    await scoreRawFromParts({ html: HTML, css, subject: 'https://regression.test/', scope: 'universal', offline: true });
     const elapsed = Date.now() - t0;
     assert.ok(
       elapsed < 5000,

@@ -14,13 +14,13 @@ export const revalidate = 0;
 export const metadata: Metadata = pageMeta({
   title: 'Drift monitor',
   description:
-    'Monitor any URL for design drift over time: each run you start is kept as a snapshot in your browser and compared with your first run and your last. 10 governance checks plus the 12 drift checks on every run.',
+    'Monitor a URL for design drift over time: each run is kept as a snapshot in your browser and compared with your first run and your last. 10 governance checks plus the 12 drift checks on every run. A contract runs the checks with a score and a grade.',
   path: '/monitor',
 
   machineSibling: '/contracts/monitor.json',
   ogTitle: 'Drift monitor · Designesy',
   ogDescription:
-    'Re-run a URL and compare each run with your first and your last: score deltas, trend slopes, new violations and token mutations.',
+    'Re-run a URL against its contract and compare each run with your first and your last: score deltas, trend slopes, new violations and token mutations. Without a contract the checks come back as findings.',
   twitterDescription: 'Designesy drift monitor · designesy.org/monitor',
 });
 
@@ -52,13 +52,14 @@ export default async function MonitorPage({ searchParams }: { searchParams?: Pro
           steps={[
             { title: 'Run the drift radar', text: 'The same 12 checks as the drift radar, on the live page.' },
             { title: 'Load your history', text: 'Earlier snapshots of this URL, read from this browser and sent with the run.' },
-            { title: 'Compare', text: 'Against the first run and the last: score, three-run trend, new failures, the token set and the contract version.' },
-            { title: 'Alert', text: 'A drop past the threshold raises an alert, shown with the run.' },
+            { title: 'Run contract mode', text: 'With a contract, compare against the first run and the last: score, three-run trend, new failures, the token set and the contract version. Without one the score checks do not apply and the rest come back as findings.' },
+            { title: 'Alert', text: 'A drop in score past the threshold raises an alert, shown with the run. Without a contract, new failures and large token changes raise alerts.' },
           ]}
           formula={
             <>
               <span><b>governance</b> = (pass + warn × 0.5) ÷ scored checks × 100</span>
               <GradeLine />
+              <span>Score and grade apply in contract mode: designesy.org always, or any site that sends a contract. Without one the checks are findings.</span>
               <span>Snapshots stay in this browser: 50 runs per URL.</span>
             </>
           }

@@ -14,7 +14,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scoreFromParts } from '../dist/engine.js';
+import { scoreRawFromParts } from '../dist/engine.js';
 import { loadUnits } from '../scripts/source-drift.mjs';
 
 /** A function as shipped: read from the built engine, since it is not exported. */
@@ -67,7 +67,7 @@ describe('error text in a result', () => {
   it('runs on every check detail before the result is returned', async () => {
     // A detail that quotes page text (v39 quotes button labels) carries whatever the page holds.
     const html = String.raw`<!doctype html><html lang="en"><head><title>Fixture</title><meta name="description" content="Error text fixture."></head><body><main><h1>Fixture</h1><button>Saved to C:\Users\Jane Doe\out.txt.</button></main></body></html>`;
-    const r = await scoreFromParts({ html, css: '', scope: 'universal', offline: true });
+    const r = await scoreRawFromParts({ html, css: '', scope: 'universal', offline: true });
     const v39 = r.checks.find((c) => c.id === 'v39');
     assert.equal(v39.status, 'WARN');
     assert.match(v39.detail, /Saved to a local path\./);

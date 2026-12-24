@@ -43,9 +43,12 @@ const SITE = 'https://www.designesy.org';
 /** The server's name in the official MCP registry, the one canonical listing. */
 export const MCP_REGISTRY_NAME = 'io.github.LE-VAI/designesy-org';
 export const MCP_SERVER_TITLE = 'Designesy';
-/** The listing line. At most 100 characters (registry and card schema). */
+/** The listing line. At most 100 characters (registry and card schema).
+ *  The 18 is the baseline layer's check count (BASELINE_IDS.length); this file
+ *  has no imports so the parity gate can load it directly, and server.json
+ *  carries the same words. */
 export const MCP_SERVER_DESCRIPTION =
-  'Design quality gate for AI-generated UI: score any URL on 45 deterministic checks, A–F grade.';
+  'Design quality gate for AI UI: check a URL against its own contract, or read the 18 baseline checks.';
 export const MCP_ENDPOINT = `${SITE}/api/mcp`;
 export const MCP_SERVER_CARD_URL = `${MCP_ENDPOINT}/server-card`;
 export const MCP_REPOSITORY = 'https://github.com/LE-VAI/designesy-org';

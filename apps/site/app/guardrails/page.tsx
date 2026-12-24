@@ -14,13 +14,13 @@ export const revalidate = 0;
 export const metadata: Metadata = pageMeta({
   title: 'Guardrails',
   description:
-    'Generate a frozen build contract for AI coding agents from any design system: DTCG tokens, Stylelint config, AGENTS.md rules, component contract, anti-patterns, and a file in the open DESIGN.md format. The product layer.',
+    'Generate a frozen build contract for AI coding agents from a design system: DTCG tokens, Stylelint config, AGENTS.md rules, component contract, anti-patterns, and a file in the open DESIGN.md format. A contract runs the six checks with a score and a grade; without one they come back as findings. The product layer.',
   path: '/guardrails',
 
   machineSibling: '/contracts/guardrails.json',
   ogTitle: 'Guardrails · Designesy',
   ogDescription:
-    'Turn your design system into the file AI agents read and the lint that enforces it, now with DESIGN.md emission.',
+    'Turn your design system into the file AI agents read and the lint that enforces it, with DESIGN.md emission. Contract mode grades the bundle; without a contract the six checks come back as findings.',
   twitterDescription: 'Designesy guardrails · designesy.org/guardrails',
 });
 
@@ -48,12 +48,13 @@ export default async function GuardrailsPage({ searchParams }: { searchParams?: 
             { title: 'Fetch the page', text: 'The HTML at the URL and every stylesheet it links.' },
             { title: 'Extract the tokens', text: 'Every custom property the site declares, converted to the W3C DTCG format.' },
             { title: 'Write six files', text: 'Tokens, lint rules, agent rules, a component contract, anti-patterns and a DESIGN.md.' },
-            { title: 'Grade the bundle', text: 'Each file written counts 1, over six. The grade measures the bundle, and the contract score measures the design.' },
+            { title: 'Grade the bundle', text: 'With a contract attached, or on designesy.org, each file written counts 1, over six. Without a contract the six checks come back as findings, with no score and no grade.' },
           ]}
           formula={
             <>
               <span><b>score</b> = files written ÷ 6 × 100</span>
               <GradeLine />
+              <span>Score and grade apply in contract mode: designesy.org always, or any site that sends a contract. Without one the checks are findings.</span>
               <span>Static analysis and generation: no browser, no login.</span>
             </>
           }

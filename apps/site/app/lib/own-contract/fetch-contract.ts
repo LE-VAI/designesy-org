@@ -33,7 +33,9 @@ export async function fetchContract(url: string, fetcher: Fetcher, timeoutMs = C
   try {
     // A hung response must not outlive the abort, whichever the fetcher honours.
     const abort = new Promise<never>((_, reject) => controller.signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true }));
-    const res = await Promise.race([fetcher(url, { headers: { Accept: 'text/markdown, application/json, text/plain;q=0.9, */*;q=0.1' }, signal: controller.signal, maxBodyBytes: MAX_CONTRACT_BYTES }), abort]);
+    // Accept-Encoding names the three codings url-guard decodes (engine 1.5.4):
+    // a server may send any coding it likes without it (RFC 9110 12.5.3).
+    const res = await Promise.race([fetcher(url, { headers: { Accept: 'text/markdown, application/json, text/plain;q=0.9, */*;q=0.1', 'Accept-Encoding': 'gzip, deflate, br' }, signal: controller.signal, maxBodyBytes: MAX_CONTRACT_BYTES }), abort]);
     if (!res.ok) return unreachable('http_error', { status: res.status });
     const type = (res.headers.get('content-type') || '').toLowerCase();
     if (type && !CONTRACT_CONTENT_TYPES.some((t) => type.startsWith(t))) return unreachable('content_type', { value: type.split(';')[0] });

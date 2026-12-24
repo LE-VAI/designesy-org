@@ -18,14 +18,14 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import https from 'node:https';
 import { syncBuiltinESMExports } from 'node:module';
-import { scoreFromParts, scoreUrl } from '../dist/engine.js';
+import { scoreRawFromParts, scoreRawUrl } from '../dist/engine.js';
 
 const page = (body) =>
   `<!doctype html><html lang="en"><head><title>Fixture</title></head><body><main>${body}</main></body></html>`;
 const FIELD = page('<label for="e">Email address</label><input id="e" type="email">');
 
 async function check(id, html, css) {
-  const r = await scoreFromParts({ html, css, offline: true, scope: 'universal' });
+  const r = await scoreRawFromParts({ html, css, offline: true, scope: 'universal' });
   const c = r.checks.find((x) => x.id === id);
   assert.ok(c, `${id} missing from the result`);
   return c;
@@ -232,7 +232,7 @@ describe('httpsFetch: at most 3 redirects', () => {
   it('stops a redirect loop after 3 redirects on each candidate URL, and reports it unreadable', async () => {
     const { result, calls } = await withFakeGet(
       (url) => [302, url.endsWith('/a') ? url.replace(/\/a$/, '/b') : url.replace(/\/b$/, '/a')],
-      () => scoreUrl('https://loop.example/a', 'universal'),
+      () => scoreRawUrl('https://loop.example/a', 'universal'),
     );
     // Three candidate URLs (as given, www., http://), each: the request and 3 redirects.
     assert.equal(calls.length, 12, `requests made: ${calls.length}`);
@@ -246,7 +246,7 @@ describe('httpsFetch: at most 3 redirects', () => {
         const n = Number(url.slice(-1));
         return n < 4 ? [301, url.replace(/\d$/, String(n + 1))] : [200, undefined, PAGE];
       },
-      () => scoreUrl('https://four.example/0', 'universal'),
+      () => scoreRawUrl('https://four.example/0', 'universal'),
     );
     assert.ok(calls.every((u) => !u.endsWith('/4')), `followed a 4th redirect: ${calls.join(' ')}`);
     assert.equal(result.unreachable, true);
@@ -258,7 +258,7 @@ describe('httpsFetch: at most 3 redirects', () => {
         const n = Number(url.slice(-1));
         return n < 3 ? [301, url.replace(/\d$/, String(n + 1))] : [200, undefined, PAGE];
       },
-      () => scoreUrl('https://three.example/0', 'universal'),
+      () => scoreRawUrl('https://three.example/0', 'universal'),
     );
     assert.deepEqual(calls, ['https://three.example/0', 'https://three.example/1', 'https://three.example/2', 'https://three.example/3']);
     assert.equal(typeof result.score, 'number');
@@ -267,7 +267,7 @@ describe('httpsFetch: at most 3 redirects', () => {
   it('control: still refuses a redirect to a private address before following it', async () => {
     const { result, calls } = await withFakeGet(
       () => [302, 'http://169.254.169.254/latest/meta-data'],
-      () => scoreUrl('https://public.example/', 'universal'),
+      () => scoreRawUrl('https://public.example/', 'universal'),
     );
     assert.ok(calls.every((u) => !u.includes('169.254')), 'the metadata address was requested');
     assert.equal(result.unreachable, true);

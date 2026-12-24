@@ -9,15 +9,27 @@
     },
     "fn:emitCanonical": {
       "route": "a9126cc3e8e35702",
-      "engine": "9069a170c1e778fd",
+      "engine": "af0a176f5486e7f6",
       "kind": "intentional",
       "why": "Output envelope, measured 2026-09-30. The payload is IDENTICAL: every top-level key route.ts emits except `receipt` and `generatedAt` is present in engine.ts with the same value expression, verified by normalized comparison. route.ts additionally attaches buildReceipt(...) and takes a retrievedAt Date for generatedAt; the standalone package has no receipt concept and stamps new Date(). Same split as emitDesignesy."
     },
     "fn:emitDesignesy": {
       "route": "008bc94b3bbc8107",
-      "engine": "cc7520b60475aded",
+      "engine": "424c95c5443d93eb",
       "kind": "intentional",
       "why": "Output envelope. route.ts attaches a receipt (buildReceipt) for the HTTP API and strips the internal retrievedAt; the package returns the result as-is."
+    },
+    "fn:emitGoogle": {
+      "route": "6fd16ae3316947e3",
+      "engine": "639f1d6fd7864335",
+      "kind": "intentional",
+      "why": "Engine 2.0.0: the package engine answers no-contract bodies in Google and review formats (the site projects them in its route); the legacy graded path is unchanged."
+    },
+    "fn:emitReview": {
+      "route": "c98d0d03e716fc55",
+      "engine": "846cb8c2c972f0bb",
+      "kind": "intentional",
+      "why": "Engine 2.0.0: the package engine answers no-contract bodies in Google and review formats (the site projects them in its route); the legacy graded path is unchanged."
     },
     "fn:extractCssLinks": {
       "route": "fb199fd4015140ac",
@@ -67,9 +79,12 @@
     "fn:httpsFetch",
     "fn:isPublicAddress",
     "fn:isValidUrl",
+    "fn:legacyChecksFor",
     "fn:normalizeInputUrl",
     "fn:safeLookup",
     "fn:scoreFromParts",
+    "fn:scoreRawFromParts",
+    "fn:scoreRawUrl",
     "fn:scoreUrl",
     "fn:unreachableResult"
   ]
