@@ -80,7 +80,7 @@
     "@upstash/redis": "^1.41.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
-    "cuelume": "^0.2.8",
+    "cuelume": "^0.2.10",
     "ipaddr.js": "^2.5.0",
     "mcp-handler": "^2.5.0",
     "next": "16.5.3",
@@ -94,7 +94,7 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "axe-core": "^4.14.1",
     "css-select": "7.0.0",

@@ -143,6 +143,14 @@ const ALLOW = [
     on: /^\$899\b/,
     why: 'Designesy Review price, one-time, from lib/review-offer.ts.',
   },
+  // Real currency: expanded engagement ladder approved 2026-12-18 and rendered
+  // on /review/sample (ADA Title II Readiness Audit, Hardening Sprint,
+  // Remediation Sprint, Care Retainer).
+  {
+    rule: 'stray-dollar-before-number',
+    on: /^\$(?:2,500|4,500|1,800|3,500|7,500|300|750)\b/,
+    why: 'Verified Designesy engagement ladder pricing shown on /review/sample.',
+  },
   // "undefined" used as an English word, not as a leaked value. Verified on
   // /contracts/readiness: "FAIL: No /robots.txt - crawling rules undefined".
   // The word is the sentence's meaning; a numeric guard would not catch it and
