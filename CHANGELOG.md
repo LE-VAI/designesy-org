@@ -6,6 +6,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**Guardrails (C1 stage 2)**. The no-grade-without-a-contract rule reaches
+Guardrails, the sixth and last stage 2 instrument. `POST /api/guardrails`
+without a `contract` answers any host other than designesy.org with the six
+files still written and the six emission checks (`g01` to `g06`) as findings,
+`score` and `grade` null, `mode: "no-contract"`, `scope: "no-contract"` and
+`nullReason.code: "no_contract"`, plus the site's own `/DESIGN.md` when it
+publishes one (`designMd`), fresh and `Cache-Control: no-store`. Unlike the
+other five instruments, Guardrails is the emitter and grades emission
+completeness (files written of six), not conformance to a contract: the bundle
+is still emitted for every host, and the grade is withheld only where no
+contract rule applies. designesy.org keeps Strict rules, the cached
+`emitGuardrails` wrapper and its response shape unchanged. A `contract` field
+(the same DESIGN.md or DTCG shape and intake as `/api/score`) runs contract
+mode: the six files and six checks with a score and grade, and the contract's
+name, format, source and digest reported; the contract's presence switches the
+grade on without changing what the six checks read. `scope: "universal"` is
+retired on guardrails too: the no-contract answer with `Deprecation`, `Sunset`
+and `Link` headers until 2027-01-22, then 400 `scope_retired`; `scope:
+"contract"` for an outside host without a contract gets the no-contract answer
+with a hint. Request bodies are read capped at 512 KB and contract errors match
+`/api/score` (400 `contract_shape`/`scope_conflict`, 422
+`contract_not_scoreable`, 413 `body_too_large`/`contract_too_large`). The
+`/guardrails` page adds "Add your contract" and draws a no-contract side column
+with no grade, no `/100` and no scale marker, while the bundle viewer and
+findings remain. Contract-mode spec 22, OpenAPI and
+`scripts/check-guardrails-no-contract.mjs` state and pin the rule.
+
 **Monitor (C1 stage 2)**. The no-grade-without-a-contract rule reaches the drift
 monitor, the fifth stage 2 instrument. `POST /api/monitor` without a `contract`
 answers any host other than designesy.org with the 10 monitor checks (`m01` to
