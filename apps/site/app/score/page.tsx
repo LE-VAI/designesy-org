@@ -79,7 +79,15 @@ export default function ScorePage() {
           contract={{ href: '/contracts/design-system', label: `contract ${CONTRACT_VERSION}` }}
         />
 
-        <ScoreForm />
+        {/* The score bar keeps the contract-first landing layout (/score/lovable,
+            /score/bolt, /score/v0): inside a doctrine section the 680px column
+            cap is lifted and, from 64rem, the bar, the notices and Recent
+            scores end on the 7-line, with a graded result taking the full
+            section as list plus inspector. Plain inside main.eg the form was
+            held to 680px (edge contract E6/E2). */}
+        <section className="doctrine-section">
+          <ScoreForm />
+        </section>
 
         <EngineMethod
           steps={[
