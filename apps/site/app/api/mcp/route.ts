@@ -192,6 +192,14 @@ function partsError(message: string, unknown: string[]) {
   };
 }
 
+/** The `contract` field the engine routes accept (contract-mode spec 10.1). */
+const MCP_CONTRACT_INPUT = z.object({
+  content: z.string().optional().describe('The DESIGN.md or DTCG contract text (send this or url).'),
+  url: z.string().optional().describe('An https address serving the contract (send this or content).'),
+  format: z.enum(['auto', 'design.md', 'dtcg']).optional().describe('Contract format; auto (default) detects it.'),
+  tokenMap: z.record(z.string(), z.string()).optional().describe('Contract paths to CSS custom property names.'),
+});
+
 // ── MCP Handler ────────────────────────────────────────────────────────────────
 
 const handler = createMcpHandler(
@@ -677,22 +685,26 @@ test(${titleJs}, async ({ page }) => {
 
     // ── Tool 12: designesy_drift_score ──────────────────────────────────────────
     // Scores a live URL for AI-generated UI drift — 12 checks against compiled
-    // CSS detecting the four documented 2026 drift failure modes.
+    // CSS detecting the four documented 2026 drift failure modes. No grade
+    // without a contract (engine 2.0.0): designesy.org is graded under Strict
+    // rules, any other host without a contract gets the 12 checks as findings
+    // with score and grade null, and a supplied contract runs contract mode.
     server.registerTool(
       'designesy_drift_score',
       {
         ...mcpToolDisplay('designesy_drift_score'),
-        description: `Score a live URL for AI-generated UI drift. Its 12 checks detect the four documented 2026 drift failure modes: token fabrication (var() references with no fallback to custom properties declared nowhere: not in a stylesheet, a <style> block or a style attribute), within-session drift (spacing/color/radius value variance), between-session amnesia (inconsistent font stacks, shadows, transitions), and silent breaking changes (z-index chaos, alias chains that end in an undeclared property). Use this when you need to verify whether a site (especially an AI-generated one) is drifting off its own declared token system. When NOT to use: for a full ${ENGINE_CHECK_COUNT}-check design-contract score, use designesy_score; for token-file format validation, use designesy_tokens_score. Executable: fetches the URL server-side, extracts all CSS (inline + linked stylesheets), parses custom property declarations (stylesheets, <style> blocks and style attributes) and var() references, runs 12 drift checks. No browser needed. Returns JSON: { ok, url, scope, score (0-100), grade (A-F), pass, warn, fail, skip, total, tokensExtracted, checks[{id, item, category, status, detail}] }. Results cached ~24h per URL.`,
+        description: `Score a live URL for AI-generated UI drift. Its 12 checks detect the four documented 2026 drift failure modes: token fabrication (var() references with no fallback to custom properties declared nowhere: not in a stylesheet, a <style> block or a style attribute), within-session drift (spacing/color/radius value variance), between-session amnesia (inconsistent font stacks, shadows, transitions), and silent breaking changes (z-index chaos, alias chains that end in an undeclared property). Use this when you need to verify whether a site (especially an AI-generated one) is drifting off its own declared token system. When NOT to use: for a full ${ENGINE_CHECK_COUNT}-check design-contract score, use designesy_score; for token-file format validation, use designesy_tokens_score. Executable: fetches the URL server-side, extracts all CSS (inline + linked stylesheets), parses custom property declarations (stylesheets, <style> blocks and style attributes) and var() references, runs 12 drift checks. No browser needed. No grade without a contract: designesy.org is graded under Strict rules without one; any other host without a contract returns the 12 drift checks as findings with score and grade null, mode "no-contract", scope "no-contract" and nullReason code "no_contract", plus designMd when the site publishes /DESIGN.md. Send a DESIGN.md or DTCG file as contract (content or url) to run contract mode and get a score and grade. scope "universal" is retired. Returns JSON: { ok, url, mode, scope, score (0-100 or null), grade (A-F or null), nullReason, designMd, contract, pass, warn, fail, skip, total, tokensExtracted, checks[{id, item, category, status, detail}] }. Results cached ~24h per URL in contract mode.`,
         inputSchema: z.object({
           url: z.string().optional().describe('URL to scan for drift. Defaults to https://www.designesy.org/ if not provided.'),
+          contract: MCP_CONTRACT_INPUT.optional().describe('Your own design contract (a DESIGN.md or DTCG file): send exactly one of content or url to run contract mode and get a score and grade. Omit for Strict rules on designesy.org and findings only (no grade) on any other host.'),
         }),
       },
-      async ({ url }) => {
+      async ({ url, contract }) => {
         const targetUrl = url || `${BASE_URL}/`;
         const res = await fetch(`${BASE_URL}/api/drift`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: targetUrl }),
+          body: JSON.stringify({ url: targetUrl, ...(contract ? { contract } : {}) }),
         });
         if (!res.ok) {
           const errText = await res.text().catch(() => res.statusText);
@@ -711,21 +723,25 @@ test(${titleJs}, async ({ page }) => {
     // ── Tool 13: designesy_readiness_score ───────────────────────────────────────
     // Scores a URL for design-system AI readiness — probes for machine-readable
     // artifacts (tokens, llms.txt, agent.json, MCP, DESIGN.md, sitemap, robots).
+    // No grade without a contract (engine 2.0.0): designesy.org is graded under
+    // Strict rules, any other host without a contract gets the 10 checks as
+    // findings with score and grade null, and a supplied contract runs contract mode.
     server.registerTool(
       'designesy_readiness_score',
       {
         ...mcpToolDisplay('designesy_readiness_score'),
-        description: 'Score a URL for design-system AI readiness, the 6th maturity axis (zeroheight 2026). 10 checks probe the target origin for machine-readable artifacts: DTCG token files, llms.txt, agent.json, MCP endpoint (tools/list), DESIGN.md, token $description, component schemas, sitemap.xml, robots.txt, and Open Graph/Twitter meta. Use this to verify whether a design system is the default context AI tools build from, or whether AI is silently working around it. When NOT to use: for full design-contract scoring, use designesy_score; for AI-drift detection, use designesy_drift_score. Executable: fetches the URL and probes the origin via HEAD/GET for each artifact. No browser needed. Returns JSON: { ok, url, score (0-100), grade (A-F), pass, warn, fail, total, checks[{id, item, category, status, detail}] }. Results cached ~24h per URL.',
+        description: 'Score a URL for design-system AI readiness, the 6th maturity axis (zeroheight 2026). 10 checks probe the target origin for machine-readable artifacts: DTCG token files, llms.txt, agent.json, MCP endpoint (tools/list), DESIGN.md, token $description, component schemas, sitemap.xml, robots.txt, and Open Graph/Twitter meta. Use this to verify whether a design system is the default context AI tools build from, or whether AI is silently working around it. When NOT to use: for full design-contract scoring, use designesy_score; for AI-drift detection, use designesy_drift_score. Executable: fetches the URL and probes the origin via HEAD/GET for each artifact. No browser needed. No grade without a contract: designesy.org is graded under Strict rules without one; any other host without a contract returns the 10 readiness checks as findings with score and grade null, mode "no-contract", scope "no-contract" and nullReason code "no_contract", plus designMd when the site publishes /DESIGN.md. Send a DESIGN.md or DTCG file as contract (content or url) to run contract mode and get a score and grade. scope "universal" is retired. Returns JSON: { ok, url, mode, scope, score (0-100 or null), grade (A-F or null), nullReason, designMd, contract, pass, warn, fail, total, checks[{id, item, category, status, detail}] }. Results cached ~24h per URL in contract mode.',
         inputSchema: z.object({
           url: z.string().optional().describe('URL to score for AI readiness. Defaults to https://www.designesy.org/ if not provided.'),
+          contract: MCP_CONTRACT_INPUT.optional().describe('Your own design contract (a DESIGN.md or DTCG file): send exactly one of content or url to run contract mode and get a score and grade. Omit for Strict rules on designesy.org and findings only (no grade) on any other host.'),
         }),
       },
-      async ({ url }) => {
+      async ({ url, contract }) => {
         const targetUrl = url || `${BASE_URL}/`;
         const res = await fetch(`${BASE_URL}/api/readiness`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: targetUrl }),
+          body: JSON.stringify({ url: targetUrl, ...(contract ? { contract } : {}) }),
         });
         if (!res.ok) {
           const errText = await res.text().catch(() => res.statusText);
@@ -747,17 +763,20 @@ test(${titleJs}, async ({ page }) => {
     // `parts` returns only the named bundle files (app/lib/mcp-trim.ts): the full
     // bundle measured about 10 KB to about 500 KB across ten sites, and a client
     // that caps tool output cut designesy.org's 90 KB off.
+    // No grade without a contract (engine 2.0.0): the bundle is still emitted
+    // for every host; only the grade is withheld for an outside host without one.
     server.registerTool(
       'designesy_guardrails',
       {
         ...mcpToolDisplay('designesy_guardrails'),
-        description: `Generate a frozen build-contract bundle for AI coding agents from any design system URL (the product layer). Ingests a site, extracts its :root tokens, and emits 6 outputs: (1) DTCG-format token file, (2) Stylelint config generated from token values, (3) AGENTS.md-format rules with token allowlist, (4) component contract with allowed prop patterns, (5) anti-pattern documentation, (6) DESIGN.md file (Google open spec, google-labs-code/design.md), the de-facto AI-readable design-context standard: YAML front matter plus a markdown body. Use this when you need to turn a design system into the file AI agents read and the lint that enforces it. When NOT to use: for design-contract scoring, use designesy_score; for token-file validation, use designesy_tokens_score; for drift detection, use designesy_drift_score. Executable: fetches the URL, extracts CSS + :root custom properties, generates the bundle. No browser needed. The full bundle grows with the number of tokens a site declares: about 7 KB to about 530 KB of JSON on the 26 sites measured (about 110 KB for designesy.org). To trim it, pass parts, a list of bundle file names such as ["designMd"] or ["tokens", "lintConfig"]: the result keeps score, grade, counts and checks, and its bundle holds only those files, in the order asked. Valid parts: ${GUARDRAILS_PARTS.join(', ')}. A single part can still be large on a site with many tokens. An unknown name returns an error that lists the valid parts. Returns JSON: { ok, url, score (0-100, emission completeness), grade, pass, warn, fail, total, tokensExtracted, bundle: { tokens, lintConfig, agentRules, componentContract, antiPatterns, designMd }, checks[{id, item, category, status, detail}] }; with parts it adds parts, and bundle holds only the named files. Results cached ~24h per URL.`,
+        description: `Generate a frozen build-contract bundle for AI coding agents from any design system URL (the product layer). Ingests a site, extracts its :root tokens, and emits 6 outputs: (1) DTCG-format token file, (2) Stylelint config generated from token values, (3) AGENTS.md-format rules with token allowlist, (4) component contract with allowed prop patterns, (5) anti-pattern documentation, (6) DESIGN.md file (Google open spec, google-labs-code/design.md), the de-facto AI-readable design-context standard: YAML front matter plus a markdown body. Use this when you need to turn a design system into the file AI agents read and the lint that enforces it. When NOT to use: for design-contract scoring, use designesy_score; for token-file validation, use designesy_tokens_score; for drift detection, use designesy_drift_score. Executable: fetches the URL, extracts CSS + :root custom properties, generates the bundle. No browser needed. The bundle is still written for every host. No grade without a contract: designesy.org is graded under Strict rules without one; any other host without a contract returns the 6 emission checks as findings with score and grade null, mode "no-contract", scope "no-contract" and nullReason code "no_contract", plus designMd when the site publishes /DESIGN.md. Send a DESIGN.md or DTCG file as contract (content or url) to run contract mode and get a score and grade. scope "universal" is retired. The full bundle grows with the number of tokens a site declares: about 7 KB to about 530 KB of JSON on the 26 sites measured (about 110 KB for designesy.org). To trim it, pass parts, a list of bundle file names such as ["designMd"] or ["tokens", "lintConfig"]: the result keeps score, grade, counts and checks, and its bundle holds only those files, in the order asked. Valid parts: ${GUARDRAILS_PARTS.join(', ')}. A single part can still be large on a site with many tokens. An unknown name returns an error that lists the valid parts. Returns JSON: { ok, url, mode, scope, score (0-100, emission completeness, or null), grade (A-F or null), nullReason, designMd, contract, pass, warn, fail, total, tokensExtracted, bundle: { tokens, lintConfig, agentRules, componentContract, antiPatterns, designMd }, checks[{id, item, category, status, detail}] }; with parts it adds parts, and bundle holds only the named files. Results cached ~24h per URL in contract mode.`,
         inputSchema: z.object({
           url: z.string().optional().describe('URL to generate guardrails for. Defaults to https://www.designesy.org/ if not provided.'),
           parts: z.array(z.string()).optional().describe(`Optional: the bundle files to return, by name. Omit for the whole bundle. Valid parts: ${GUARDRAILS_PARTS.join(', ')}.`),
+          contract: MCP_CONTRACT_INPUT.optional().describe('Your own design contract (a DESIGN.md or DTCG file): send exactly one of content or url to run contract mode and get a score and grade. Omit for Strict rules on designesy.org and findings only (no grade) on any other host.'),
         }),
       },
-      async ({ url, parts }) => {
+      async ({ url, parts, contract }) => {
         // Bad names are refused before the engine runs.
         let names: string[] | null = null;
         if (parts !== undefined) {
@@ -769,7 +788,7 @@ test(${titleJs}, async ({ page }) => {
         const res = await fetch(`${BASE_URL}/api/guardrails`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: targetUrl }),
+          body: JSON.stringify({ url: targetUrl, ...(contract ? { contract } : {}) }),
         });
         if (!res.ok) {
           const errText = await res.text().catch(() => res.statusText);
@@ -789,23 +808,27 @@ test(${titleJs}, async ({ page }) => {
     // snapshot history supplied by the caller. Alerts come back in the result;
     // /api/monitor sends no email (retired in monitor contract 0.1.5) and this
     // handler forwards no `email`, so the tool is read-only (MCP_TOOL_ANNOTATIONS).
+    // No grade without a contract (engine 2.0.0): designesy.org is graded under
+    // Strict rules, any other host without a contract gets findings with score
+    // and grade null, and a supplied contract runs contract mode.
     server.registerTool(
       'designesy_monitor_score',
       {
         ...mcpToolDisplay('designesy_monitor_score'),
-        description: 'Score a URL for continuous design-drift governance, the temporal layer over the drift radar. Re-runs the 12 drift checks (d01-d12) on the URL and computes 10 monitor checks (m01-m10): history supplied, last run fresh, drift delta vs baseline, trend slope (3-run trajectory), new violations since last run, resolved since last run (the healing signal), score degradation threshold, token-set mutation, contract version drift, and alert delivered. Alerts come back in the result as alerts[]. No email is sent: email delivery was retired, so m10 is SKIP on every run and is not scored, and the email argument is deprecated and ignored. Pass a history array of prior snapshots (each call\'s currentSnapshot) to compute deltas; omit it for a first-run baseline. History is checked for shape and bounds (at most 1000 runs, a request of at most 512 KB). Use this to watch a design system over time: "weekly audits at cents per report" (Into Design Systems 2026). When NOT to use: for a single point-in-time drift check, use designesy_drift_score; for design-contract scoring, use designesy_score. Executable: fetches the URL, extracts CSS + :root tokens, runs checks, computes deltas. No browser needed. Returns JSON: { ok, url, score (0-100, governance health; SKIP is not scored), grade (A-F), pass, warn, fail, total, currentSnapshot, baseline, previous, driftChecks, monitorChecks, alerts }. Results are cached ~24h per URL and history: a repeat call with the same URL and history returns the cached run, with m02 measured again.',
+        description: 'Score a URL for continuous design-drift governance, the temporal layer over the drift radar. Re-runs the 12 drift checks (d01-d12) on the URL and computes 10 monitor checks (m01-m10): history supplied, last run fresh, drift delta vs baseline, trend slope (3-run trajectory), new violations since last run, resolved since last run (the healing signal), score degradation threshold, token-set mutation, contract version drift, and alert delivered. Alerts come back in the result as alerts[]. No email is sent: email delivery was retired, so m10 is SKIP on every run and is not scored, and the email argument is deprecated and ignored. Pass a history array of prior snapshots (each call\'s currentSnapshot) to compute deltas; omit it for a first-run baseline. History is checked for shape and bounds (at most 1000 runs, a request of at most 512 KB). Use this to watch a design system over time: "weekly audits at cents per report" (Into Design Systems 2026). When NOT to use: for a single point-in-time drift check, use designesy_drift_score; for design-contract scoring, use designesy_score. Executable: fetches the URL, extracts CSS + :root tokens, runs checks, computes deltas. No browser needed. No grade without a contract: designesy.org is graded under Strict rules without one; any other host without a contract returns the monitor and drift checks as findings with score and grade null, mode "no-contract", scope "no-contract" and nullReason code "no_contract", no currentSnapshot, and the three score-based checks (m03, m04, m07) skipped. Send a DESIGN.md or DTCG file as contract (content or url) to run contract mode and get a score, grade and currentSnapshot. scope "universal" is retired. Returns JSON: { ok, url, mode, scope, score (0-100, governance health; SKIP is not scored; or null), grade (A-F or null), nullReason, designMd, contract, pass, warn, fail, total, currentSnapshot, baseline, previous, driftChecks, monitorChecks, alerts }. Results are cached ~24h per URL and history in contract mode: a repeat call with the same URL and history returns the cached run, with m02 measured again.',
         inputSchema: z.object({
           url: z.string().optional().describe('URL to monitor for drift. Defaults to https://www.designesy.org/ if not provided.'),
           email: z.string().optional().describe('Deprecated and ignored: email delivery was retired, so no email is sent and the address is not forwarded. Alerts come back in the result as alerts[].'),
           history: monitorHistorySchema.optional().describe('Prior snapshots for delta computation (currentSnapshot from earlier calls). Omit for a first-run baseline.'),
+          contract: MCP_CONTRACT_INPUT.optional().describe('Your own design contract (a DESIGN.md or DTCG file): send exactly one of content or url to run contract mode and get a score and grade. Omit for Strict rules on designesy.org and findings only (no grade) on any other host.'),
         }),
       },
-      async ({ url, history }) => {
+      async ({ url, history, contract }) => {
         const targetUrl = url || `${BASE_URL}/`;
         const res = await fetch(`${BASE_URL}/api/monitor`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: targetUrl, history: history || [] }),
+          body: JSON.stringify({ url: targetUrl, history: history || [], ...(contract ? { contract } : {}) }),
         });
         if (!res.ok) {
           const errText = await res.text().catch(() => res.statusText);
@@ -825,21 +848,25 @@ test(${titleJs}, async ({ page }) => {
     // The diff engine — fetches two URLs, extracts their :root token systems,
     // and produces a structured diff (added, removed, renamed, value-changed,
     // scale drift, contrast drift, structure delta, score delta).
+    // No grade without a contract (engine 2.0.0): designesy.org on both sides is
+    // graded under Strict rules, any pair with an outside host gets findings
+    // with score and grade null, and a supplied contract runs contract mode.
     server.registerTool(
       'designesy_compare',
       {
         ...mcpToolDisplay('designesy_compare'),
-        description: 'Diff two design systems from live URLs, token by token. Fetches both URLs in parallel, extracts their :root custom properties, and produces a structured diff across 8 dimensions: tokens added (in A not B), removed (in B not A), renamed (heuristic Levenshtein ≤ 2), value-changed (same name, different value), scale-stop-changed (spacing/radius/color scale steps), contrast-drift-per-pair (WCAG contrast ratio change for shared color tokens), structure-delta (token count + category distribution), and score-delta (runs /score on both URLs and diffs). Use this to answer "what changed between two design systems" or "how does our design system differ from a reference". When NOT to use: for single-site drift detection, use designesy_drift_score; for continuous monitoring, use designesy_monitor_score. Executable: fetches both URLs, extracts CSS + tokens, computes diff. No browser needed. Returns JSON: { ok, urlA, urlB, score (0-100, diff completeness), grade, pass, warn, fail, total, tokensA, tokensB, added[], removed[], renamed[], valueChanged[], scaleDiff, structureDelta, contrastDrift[], scoreDelta, checks[] }. Results cached ~24h per URL pair.',
+        description: 'Diff two design systems from live URLs, token by token. Fetches both URLs in parallel, extracts their :root custom properties, and produces a structured diff across 8 dimensions: tokens added (in A not B), removed (in B not A), renamed (heuristic Levenshtein ≤ 2), value-changed (same name, different value), scale-stop-changed (spacing/radius/color scale steps), contrast-drift-per-pair (WCAG contrast ratio change for shared color tokens), structure-delta (token count + category distribution), and score-delta (runs /score on both URLs and diffs). Use this to answer "what changed between two design systems" or "how does our design system differ from a reference". When NOT to use: for single-site drift detection, use designesy_drift_score; for continuous monitoring, use designesy_monitor_score. Executable: fetches both URLs, extracts CSS + tokens, computes diff. No browser needed. No grade without a contract: designesy.org on both sides is graded under Strict rules without one; any pair with an outside host without a contract returns the 8 compare checks as findings with score and grade null, mode "no-contract", scope "no-contract" and nullReason code "no_contract", scoreDelta null, and designMd plus designMdB when each side publishes /DESIGN.md. Send a DESIGN.md or DTCG file as contract (content or url) to run contract mode and get a completeness grade, score and score delta. scope "universal" is retired. Returns JSON: { ok, urlA, urlB, mode, scope, score (0-100 or null), grade (A-F or null), nullReason, designMd, designMdB, contract, pass, warn, fail, total, tokensA, tokensB, added[], removed[], renamed[], valueChanged[], scaleDiff, structureDelta, contrastDrift[], scoreDelta, checks[] }. Results cached ~24h per URL pair in contract mode.',
         inputSchema: z.object({
           urlA: z.string().describe('First URL to compare (e.g. your design system).'),
           urlB: z.string().describe('Second URL to compare (e.g. a reference or competitor).'),
+          contract: MCP_CONTRACT_INPUT.optional().describe('Your own design contract (a DESIGN.md or DTCG file): send exactly one of content or url to run contract mode and get a grade and score delta. Omit for Strict rules when both hosts are designesy.org and findings only (no grade) otherwise.'),
         }),
       },
-      async ({ urlA, urlB }) => {
+      async ({ urlA, urlB, contract }) => {
         const res = await fetch(`${BASE_URL}/api/compare`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ urlA, urlB }),
+          body: JSON.stringify({ urlA, urlB, ...(contract ? { contract } : {}) }),
         });
         if (!res.ok) {
           const errText = await res.text().catch(() => res.statusText);
@@ -857,7 +884,10 @@ test(${titleJs}, async ({ page }) => {
 
     // ── Tool 17: designesy_report ───────────────────────────────────────────────
     // The synthesis capstone — fetch one URL, fire score + drift + readiness
-    // in parallel, and produce a unified report with a composite grade.
+    // in parallel, and produce a unified report. No contract field: /api/report
+    // accepts only a URL, and no grade without a contract applies across the
+    // synthesis (designesy.org is graded; any other host gets baseline findings,
+    // noContract true and no composite grade).
     //
     // MCP Apps (SEP-1865, ext io.modelcontextprotocol/ui): declares a UI
     // resource at ui://designesy/report-app so Apps-capable hosts (Claude
@@ -874,7 +904,7 @@ test(${titleJs}, async ({ page }) => {
       'designesy_report',
       {
         ...mcpToolDisplay('designesy_report'),
-        description: `Generate a unified design-intelligence report for a single URL, the synthesis capstone. Fires /score (${ENGINE_CHECK_COUNT}-check audit), /drift (12-check drift radar), and /readiness (10-check AI readiness) in parallel, then computes a weighted composite: score × 0.5 + drift × 0.3 + readiness × 0.2. One input, one output, one composite grade. Use this when you need a single holistic assessment instead of three separate scans, or when sharing a design-intelligence verdict (the report is the most shareable surface). When NOT to use: for just the audit score, use designesy_score; for just drift, use designesy_drift_score; for just AI readiness, use designesy_readiness_score. Executable: fires 3 internal APIs in parallel, each fetches the target URL. No browser needed. The full result is large: about 75 to 100 KB of JSON on the ten sites measured, on the order of 20,000 tokens or more, because it carries each engine's whole result beside the merged check list. To trim it, pass detail "summary": the same keys with fewer rows, about 4 to 31 KB on the same sites. It keeps the composite, the totals, each engine's score, grade and counts, and only the checks and synthesis entries that did not PASS; omitted counts what was left out. detail "full" (the default) returns everything. Returns JSON: { ok, url, compositeScore (0-100), compositeGrade (A-F), score { sub-result }, drift { sub-result }, readiness { sub-result }, totalChecks, totalPass, totalWarn, totalFail, totalSkip, totalManual, checks[] (all checks across all engines, tagged with engine), synthesis[] (8 synthesis checks verifying the report ran correctly), appUrl (standalone interactive dashboard URL) }; with detail "summary" it adds detail and omitted. Results cached ~24h per URL. MCP Apps: hosts that support io.modelcontextprotocol/ui render an interactive dashboard inline; others get the JSON plus an appUrl link.`,
+        description: `Generate a unified design-intelligence report for a single URL, the synthesis capstone. Fires /score (${ENGINE_CHECK_COUNT}-check audit), /drift (12-check drift radar), and /readiness (10-check AI readiness) in parallel, then computes a weighted composite: score × 0.5 + drift × 0.3 + readiness × 0.2. One input, one output. No grade without a contract: designesy.org is held to its own contract and gets the composite score and grade; any other host sends no contract, so the report returns the baseline findings with noContract true, no compositeScore or compositeGrade, and drift and readiness sub-results in mode "no-contract" with nullReason code "no_contract" and score and grade null. This tool takes no contract field (the report route accepts only a URL); use designesy_score with a contract to grade a site against its own DESIGN.md or DTCG file. Use this when you need a single holistic assessment instead of three separate scans, or when sharing a design-intelligence verdict (the report is the most shareable surface). When NOT to use: for just the audit score, use designesy_score; for just drift, use designesy_drift_score; for just AI readiness, use designesy_readiness_score. Executable: fires 3 internal APIs in parallel, each fetches the target URL. No browser needed. The full result is large: about 75 to 100 KB of JSON on the ten sites measured, on the order of 20,000 tokens or more, because it carries each engine's whole result beside the merged check list. To trim it, pass detail "summary": the same keys with fewer rows, about 4 to 31 KB on the same sites. It keeps the composite, the totals, each engine's score, grade and counts, and only the checks and synthesis entries that did not PASS; omitted counts what was left out. detail "full" (the default) returns everything. Returns JSON: { ok, url, noContract (true when no contract was sent), compositeScore (0-100, contract mode only), compositeGrade (A-F, contract mode only), score { sub-result }, drift { sub-result }, readiness { sub-result }, totalChecks, totalPass, totalWarn, totalFail, totalSkip, totalManual, checks[] (all checks across all engines, tagged with engine), synthesis[] (8 synthesis checks verifying the report ran correctly), appUrl (standalone interactive dashboard URL) }; with detail "summary" it adds detail and omitted. Results cached ~24h per URL. MCP Apps: hosts that support io.modelcontextprotocol/ui render an interactive dashboard inline; others get the JSON plus an appUrl link.`,
         inputSchema: z.object({
           url: z.string().describe('Public URL to generate a design-intelligence report for.'),
           detail: z.enum(REPORT_DETAILS).optional().describe('Optional: "full" (the default) returns everything; "summary" returns the composite, the totals, each engine\'s score, grade and counts, and only the checks that did not PASS.'),
@@ -927,7 +957,7 @@ test(${titleJs}, async ({ page }) => {
       'ui://designesy/report-app',
       {
         title: 'Designesy Report Dashboard',
-        description: 'Interactive design-intelligence report dashboard: composite grade, sub-engine scores, and check-by-check breakdown with tabbed navigation. The synthesis capstone rendered inline.',
+        description: 'Interactive design-intelligence report dashboard: composite grade where a contract is present, or baseline findings with no grade, sub-engine scores, and check-by-check breakdown with tabbed navigation. The synthesis capstone rendered inline.',
         mimeType: 'text/html;profile=mcp-app',
         // CSP for the sandboxed iframe. The dashboard bundles its own JS
         // inline (script-src 'self' 'unsafe-inline') and fetches only the

@@ -6041,10 +6041,19 @@ TOOLS = [
             "Executable: fetches the URL server-side, extracts all CSS (inline "
             "+ linked stylesheets), parses custom property declarations "
             "(stylesheets, <style> blocks and style attributes) and var() "
-            "references, runs 12 drift checks. No browser needed. Returns JSON: "
-            "{ ok, url, scope, score (0-100), grade (A-F), pass, warn, fail, "
-            "skip, total, tokensExtracted, checks[{id, item, category, status, "
-            "detail}] }. Results cached ~24h per URL."
+            "references, runs 12 drift checks. No browser needed. No grade "
+            "without a contract: designesy.org is graded under Strict rules "
+            "without one; any other host without a contract returns the 12 "
+            "drift checks as findings with score and grade null, mode "
+            "\"no-contract\", scope \"no-contract\" and nullReason code "
+            "\"no_contract\", plus designMd when the site publishes "
+            "/DESIGN.md. Send a DESIGN.md or DTCG file as contract (content or "
+            "url) to run contract mode and get a score and grade. scope "
+            "\"universal\" is retired. Returns JSON: { ok, url, mode, scope, "
+            "score (0-100 or null), grade (A-F or null), nullReason, designMd, "
+            "contract, pass, warn, fail, skip, total, tokensExtracted, "
+            "checks[{id, item, category, status, detail}] }. Results cached "
+            "~24h per URL in contract mode."
         ),
         "inputSchema": {
             "type": "object",
@@ -6052,6 +6061,25 @@ TOOLS = [
                 "url": {
                     "type": "string",
                     "description": "URL to scan for drift. Defaults to https://www.designesy.org/ if not provided.",
+                },
+                "contract": {
+                    "type": "object",
+                    "description": (
+                        "Your own design contract (a DESIGN.md or DTCG file): "
+                        "send exactly one of content or url to run contract mode "
+                        "and get a score and grade. Omit for Strict rules on "
+                        "designesy.org and findings only (no grade) on any other host."
+                    ),
+                    "properties": {
+                        "content": {"type": "string", "description": "The DESIGN.md or DTCG text."},
+                        "url": {"type": "string", "description": "An https address serving the contract."},
+                        "format": {"type": "string", "enum": ["auto", "design.md", "dtcg"], "default": "auto"},
+                        "tokenMap": {
+                            "type": "object",
+                            "additionalProperties": {"type": "string"},
+                            "description": "Contract paths to CSS custom property names.",
+                        },
+                    },
                 },
             },
         },
@@ -6071,10 +6099,19 @@ TOOLS = [
             "design-contract scoring, use designesy_score; for AI-drift "
             "detection, use designesy_drift_score. Executable — fetches "
             "the URL and probes the origin via HEAD/GET for each "
-            "artifact. No browser needed. Returns JSON: { ok, url, "
-            "score (0-100), grade (A-F), pass, warn, fail, total, "
-            "checks[{id, item, category, status, detail}] }. Results "
-            "cached ~24h server-side per URL."
+            "artifact. No browser needed. No grade without a contract: "
+            "designesy.org is graded under Strict rules without one; any "
+            "other host without a contract returns the 10 readiness "
+            "checks as findings with score and grade null, mode "
+            "\"no-contract\", scope \"no-contract\" and nullReason code "
+            "\"no_contract\", plus designMd when the site publishes "
+            "/DESIGN.md. Send a DESIGN.md or DTCG file as contract "
+            "(content or url) to run contract mode and get a score and "
+            "grade. scope \"universal\" is retired. Returns JSON: { ok, "
+            "url, mode, scope, score (0-100 or null), grade (A-F or "
+            "null), nullReason, designMd, contract, pass, warn, fail, "
+            "total, checks[{id, item, category, status, detail}] }. "
+            "Results cached ~24h per URL in contract mode."
         ),
         "inputSchema": {
             "type": "object",
@@ -6082,6 +6119,25 @@ TOOLS = [
                 "url": {
                     "type": "string",
                     "description": "URL to score for AI readiness. Defaults to https://www.designesy.org/ if not provided.",
+                },
+                "contract": {
+                    "type": "object",
+                    "description": (
+                        "Your own design contract (a DESIGN.md or DTCG file): "
+                        "send exactly one of content or url to run contract mode "
+                        "and get a score and grade. Omit for Strict rules on "
+                        "designesy.org and findings only (no grade) on any other host."
+                    ),
+                    "properties": {
+                        "content": {"type": "string", "description": "The DESIGN.md or DTCG text."},
+                        "url": {"type": "string", "description": "An https address serving the contract."},
+                        "format": {"type": "string", "enum": ["auto", "design.md", "dtcg"], "default": "auto"},
+                        "tokenMap": {
+                            "type": "object",
+                            "additionalProperties": {"type": "string"},
+                            "description": "Contract paths to CSS custom property names.",
+                        },
+                    },
                 },
             },
         },
@@ -6104,7 +6160,15 @@ TOOLS = [
             "validation, use designesy_tokens_score; for drift detection, use "
             "designesy_drift_score. Executable: fetches the URL, extracts CSS + "
             ":root custom properties, generates the bundle. No browser needed. "
-            "The full bundle grows with the number of tokens a site declares: "
+            "The bundle is still written for every host. No grade without a "
+            "contract: designesy.org is graded under Strict rules without one; "
+            "any other host without a contract returns the 6 emission checks "
+            "as findings with score and grade null, mode \"no-contract\", "
+            "scope \"no-contract\" and nullReason code \"no_contract\", "
+            "plus designMd when the site publishes /DESIGN.md. Send a DESIGN.md "
+            "or DTCG file as contract (content or url) to run contract mode "
+            "and get a score and grade. scope \"universal\" is retired. The "
+            "full bundle grows with the number of tokens a site declares: "
             "about 7 KB to about 530 KB of JSON on the 26 sites measured "
             "(about 110 KB for designesy.org). To trim it, pass parts, a list of "
             "bundle file names such as [\"designMd\"] or [\"tokens\", "
@@ -6113,12 +6177,13 @@ TOOLS = [
             "parts: tokens, lintConfig, agentRules, componentContract, "
             "antiPatterns, designMd. A single part can still be large on a site "
             "with many tokens. An unknown name returns an error that lists the "
-            "valid parts. Returns JSON: { ok, url, score (0-100, emission "
-            "completeness), grade, pass, warn, fail, total, tokensExtracted, "
+            "valid parts. Returns JSON: { ok, url, mode, scope, score (0-100, "
+            "emission completeness, or null), grade (A-F or null), nullReason, "
+            "designMd, contract, pass, warn, fail, total, tokensExtracted, "
             "bundle: { tokens, lintConfig, agentRules, componentContract, "
             "antiPatterns, designMd }, checks[{id, item, category, status, "
             "detail}] }; with parts it adds parts, and bundle holds only the "
-            "named files. Results cached ~24h per URL."
+            "named files. Results cached ~24h per URL in contract mode."
         ),
         "inputSchema": {
             "type": "object",
@@ -6131,6 +6196,25 @@ TOOLS = [
                     "type": "array",
                     "items": {"type": "string"},
                     "description": "Optional: the bundle files to return, by name. Omit for the whole bundle. Valid parts: tokens, lintConfig, agentRules, componentContract, antiPatterns, designMd.",
+                },
+                "contract": {
+                    "type": "object",
+                    "description": (
+                        "Your own design contract (a DESIGN.md or DTCG file): "
+                        "send exactly one of content or url to run contract mode "
+                        "and get a score and grade. Omit for Strict rules on "
+                        "designesy.org and findings only (no grade) on any other host."
+                    ),
+                    "properties": {
+                        "content": {"type": "string", "description": "The DESIGN.md or DTCG text."},
+                        "url": {"type": "string", "description": "An https address serving the contract."},
+                        "format": {"type": "string", "enum": ["auto", "design.md", "dtcg"], "default": "auto"},
+                        "tokenMap": {
+                            "type": "object",
+                            "additionalProperties": {"type": "string"},
+                            "description": "Contract paths to CSS custom property names.",
+                        },
+                    },
                 },
             },
         },
@@ -6159,11 +6243,22 @@ TOOLS = [
             "check, use designesy_drift_score; for design-contract "
             "scoring, use designesy_score. Executable — fetches the "
             "URL, extracts CSS + :root tokens, runs checks, computes "
-            "deltas. No browser needed. Returns JSON: { ok, url, score "
-            "(0-100, governance health; SKIP is not scored), grade (A-F), "
-            "pass, warn, fail, total, currentSnapshot, baseline, previous, "
-            "driftChecks, monitorChecks, alerts }. Results cached ~24h "
-            "server-side per URL and history."
+            "deltas. No browser needed. No grade without a contract: "
+            "designesy.org is graded under Strict rules without one; any "
+            "other host without a contract returns the monitor and drift "
+            "checks as findings with score and grade null, mode "
+            "\"no-contract\", scope \"no-contract\" and nullReason code "
+            "\"no_contract\", no currentSnapshot, and the three "
+            "score-based checks (m03, m04, m07) skipped. Send a DESIGN.md "
+            "or DTCG file as contract (content or url) to run contract "
+            "mode and get a score, grade and currentSnapshot. scope "
+            "\"universal\" is retired. Returns JSON: { ok, url, mode, "
+            "scope, score (0-100, governance health; SKIP is not scored; "
+            "or null), grade (A-F or null), nullReason, designMd, "
+            "contract, pass, warn, fail, total, currentSnapshot, "
+            "baseline, previous, driftChecks, monitorChecks, alerts }. "
+            "Results cached ~24h server-side per URL and history in "
+            "contract mode."
         ),
         "inputSchema": {
             "type": "object",
@@ -6208,6 +6303,25 @@ TOOLS = [
                     },
                     "description": "Prior snapshots for delta computation. Omit for a first-run baseline.",
                 },
+                "contract": {
+                    "type": "object",
+                    "description": (
+                        "Your own design contract (a DESIGN.md or DTCG file): "
+                        "send exactly one of content or url to run contract mode "
+                        "and get a score and grade. Omit for Strict rules on "
+                        "designesy.org and findings only (no grade) on any other host."
+                    ),
+                    "properties": {
+                        "content": {"type": "string", "description": "The DESIGN.md or DTCG text."},
+                        "url": {"type": "string", "description": "An https address serving the contract."},
+                        "format": {"type": "string", "enum": ["auto", "design.md", "dtcg"], "default": "auto"},
+                        "tokenMap": {
+                            "type": "object",
+                            "additionalProperties": {"type": "string"},
+                            "description": "Contract paths to CSS custom property names.",
+                        },
+                    },
+                },
             },
         },
     },
@@ -6230,12 +6344,23 @@ TOOLS = [
             "use: for single-site drift detection, use "
             "designesy_drift_score; for continuous monitoring, use "
             "designesy_monitor_score. Executable — fetches both URLs, "
-            "extracts CSS + tokens, computes diff. No browser needed. "
-            "Returns JSON: { ok, urlA, urlB, score (0-100, diff "
-            "completeness), grade, pass, warn, fail, total, tokensA, "
-            "tokensB, added[], removed[], renamed[], valueChanged[], "
-            "scaleDiff, structureDelta, contrastDrift[], scoreDelta, "
-            "checks[] }. Results cached ~24h server-side per URL pair."
+            "extracts CSS + tokens, computes diff. No browser needed. No "
+            "grade without a contract: designesy.org on both sides is "
+            "graded under Strict rules without one; any pair with an "
+            "outside host without a contract returns the 8 compare "
+            "checks as findings with score and grade null, mode "
+            "\"no-contract\", scope \"no-contract\" and nullReason code "
+            "\"no_contract\", scoreDelta null, and designMd plus "
+            "designMdB when each side publishes /DESIGN.md. Send a "
+            "DESIGN.md or DTCG file as contract (content or url) to run "
+            "contract mode and get a completeness grade, score and score "
+            "delta. scope \"universal\" is retired. Returns JSON: { ok, "
+            "urlA, urlB, mode, scope, score (0-100 or null), grade "
+            "(A-F or null), nullReason, designMd, designMdB, contract, "
+            "pass, warn, fail, total, tokensA, tokensB, added[], "
+            "removed[], renamed[], valueChanged[], scaleDiff, "
+            "structureDelta, contrastDrift[], scoreDelta, checks[] }. "
+            "Results cached ~24h server-side per URL pair in contract mode."
         ),
         "inputSchema": {
             "type": "object",
@@ -6248,6 +6373,25 @@ TOOLS = [
                     "type": "string",
                     "description": "Second URL to compare (e.g. a reference or competitor).",
                 },
+                "contract": {
+                    "type": "object",
+                    "description": (
+                        "Your own design contract (a DESIGN.md or DTCG file): "
+                        "send exactly one of content or url to run contract mode "
+                        "and get a score and grade. Omit for Strict rules on "
+                        "designesy.org and findings only (no grade) on any other host."
+                    ),
+                    "properties": {
+                        "content": {"type": "string", "description": "The DESIGN.md or DTCG text."},
+                        "url": {"type": "string", "description": "An https address serving the contract."},
+                        "format": {"type": "string", "enum": ["auto", "design.md", "dtcg"], "default": "auto"},
+                        "tokenMap": {
+                            "type": "object",
+                            "additionalProperties": {"type": "string"},
+                            "description": "Contract paths to CSS custom property names.",
+                        },
+                    },
+                },
             },
             "required": ["urlA", "urlB"],
         },
@@ -6259,32 +6403,41 @@ TOOLS = [
             "the synthesis capstone. Fires /score (45-check audit), /drift "
             "(12-check drift radar), and /readiness (10-check AI readiness) in "
             "parallel, then computes a weighted composite: score × 0.5 + drift "
-            "× 0.3 + readiness × 0.2. One input, one output, one composite "
-            "grade. Use this when you need a single holistic assessment instead "
-            "of three separate scans, or when sharing a design-intelligence "
-            "verdict (the report is the most shareable surface). When NOT to "
-            "use: for just the audit score, use designesy_score; for just "
-            "drift, use designesy_drift_score; for just AI readiness, use "
-            "designesy_readiness_score. Executable: fires 3 internal APIs in "
-            "parallel, each fetches the target URL. No browser needed. The full "
-            "result is large: about 75 to 100 KB of JSON on the ten sites "
-            "measured, on the order of 20,000 tokens or more, because it "
-            "carries each engine's whole result beside the merged check list. "
-            "To trim it, pass detail \"summary\": the same keys with fewer rows, "
-            "about 4 to 31 KB on the same sites. It keeps the composite, the "
-            "totals, each engine's score, grade and counts, and only the checks "
-            "and synthesis entries that did not PASS; omitted counts what was "
-            "left out. detail \"full\" (the default) returns everything. Returns "
-            "JSON: { ok, url, compositeScore (0-100), compositeGrade (A-F), "
-            "score { sub-result }, drift { sub-result }, readiness { sub-result "
-            "}, totalChecks, totalPass, totalWarn, totalFail, totalSkip, "
-            "totalManual, checks[] (all checks across all engines, tagged with "
-            "engine), synthesis[] (8 synthesis checks verifying the report ran "
-            "correctly), appUrl (standalone interactive dashboard URL) }; with "
-            "detail \"summary\" it adds detail and omitted. Results cached ~24h "
-            "per URL. MCP Apps: hosts that support io.modelcontextprotocol/ui "
-            "render an interactive dashboard inline; others get the JSON plus "
-            "an appUrl link."
+            "× 0.3 + readiness × 0.2. One input, one output. No grade without a "
+            "contract: designesy.org is held to its own contract and gets the "
+            "composite score and grade; any other host sends no contract, so "
+            "the report returns the baseline findings with noContract true, no "
+            "compositeScore or compositeGrade, and drift and readiness "
+            "sub-results in mode \"no-contract\" with nullReason code \"no_contract\" and score and grade null. This tool takes no "
+            "contract field (the report route accepts only a URL); use "
+            "designesy_score with a contract to grade a site against its own "
+            "DESIGN.md or DTCG file. Use this when you need a single holistic "
+            "assessment instead of three separate scans, or when sharing a "
+            "design-intelligence verdict (the report is the most shareable "
+            "surface). When NOT to use: for just the audit score, use "
+            "designesy_score; for just drift, use designesy_drift_score; for "
+            "just AI readiness, use designesy_readiness_score. Executable: "
+            "fires 3 internal APIs in parallel, each fetches the target URL. "
+            "No browser needed. The full result is large: about 75 to 100 KB "
+            "of JSON on the ten sites measured, on the order of 20,000 tokens "
+            "or more, because it carries each engine's whole result beside the "
+            "merged check list. To trim it, pass detail \"summary\": the same "
+            "keys with fewer rows, about 4 to 31 KB on the same sites. It keeps "
+            "the composite, the totals, each engine's score, grade and counts, "
+            "and only the checks and synthesis entries that did not PASS; "
+            "omitted counts what was left out. detail \"full\" (the default) "
+            "returns everything. Returns JSON: { ok, url, noContract (true when "
+            "no contract was sent), compositeScore (0-100, contract mode only), "
+            "compositeGrade (A-F, contract mode only), score { sub-result }, "
+            "drift { sub-result }, readiness { sub-result }, totalChecks, "
+            "totalPass, totalWarn, totalFail, totalSkip, totalManual, checks[] "
+            "(all checks across all engines, tagged with engine), synthesis[] "
+            "(8 synthesis checks verifying the report ran correctly), appUrl "
+            "(standalone interactive dashboard URL) }; with detail \"summary\" "
+            "it adds detail and omitted. Results cached ~24h per URL. MCP Apps: "
+            "hosts that support io.modelcontextprotocol/ui render an "
+            "interactive dashboard inline; others get the JSON plus an appUrl "
+            "link."
         ),
         "inputSchema": {
             "type": "object",
@@ -7551,23 +7704,45 @@ def _post_api(endpoint: str, body: dict[str, Any]) -> dict[str, Any]:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def _drift_score_impl(url: str | None = None) -> dict[str, Any]:
-    """Proxy to /api/drift — 12-check AI-drift radar."""
+def _drift_score_impl(url: str | None = None, contract: Any = None) -> dict[str, Any]:
+    """Proxy to /api/drift — 12-check AI-drift radar.
+
+    contract (a DESIGN.md or DTCG object) runs contract mode: validated here
+    as /api/score validates one, then forwarded as `contract`.
+    """
     target = url or f"{BASE_URL}/"
-    return _post_api("drift", {"url": target})
+    body: dict[str, Any] = {"url": target}
+    if contract is not None:
+        why = _valid_contract_arg(contract)
+        if why is not None:
+            return {"success": False, "error": why, "url": target}
+        body["contract"] = contract
+    return _post_api("drift", body)
 
 
-def _readiness_score_impl(url: str | None = None) -> dict[str, Any]:
-    """Proxy to /api/readiness — 10-check AI readiness probe."""
+def _readiness_score_impl(url: str | None = None, contract: Any = None) -> dict[str, Any]:
+    """Proxy to /api/readiness — 10-check AI readiness probe.
+
+    contract (a DESIGN.md or DTCG object) runs contract mode; validated here
+    as /api/score validates one.
+    """
     target = url or f"{BASE_URL}/"
-    return _post_api("readiness", {"url": target})
+    body: dict[str, Any] = {"url": target}
+    if contract is not None:
+        why = _valid_contract_arg(contract)
+        if why is not None:
+            return {"success": False, "error": why, "url": target}
+        body["contract"] = contract
+    return _post_api("readiness", body)
 
 
-def _guardrails_impl(url: str | None = None, parts: Any = None) -> dict[str, Any]:
+def _guardrails_impl(url: str | None = None, parts: Any = None, contract: Any = None) -> dict[str, Any]:
     """Proxy to /api/guardrails: generate the build-contract bundle.
 
     parts (a list of bundle file names) returns only those files; see
     _guardrails_parts. Bad names are refused before the API is called.
+    contract (a DESIGN.md or DTCG object) runs contract mode; validated here
+    as /api/score validates one.
     """
     names: list[str] | None = None
     if parts is not None:
@@ -7578,26 +7753,50 @@ def _guardrails_impl(url: str | None = None, parts: Any = None) -> dict[str, Any
             return _parts_error(*picked)
         names = picked
     target = url or f"{BASE_URL}/"
-    data = _post_api("guardrails", {"url": target})
+    body: dict[str, Any] = {"url": target}
+    if contract is not None:
+        why = _valid_contract_arg(contract)
+        if why is not None:
+            return {"success": False, "error": why, "url": target}
+        body["contract"] = contract
+    data = _post_api("guardrails", body)
     return _guardrails_parts(data, names) if names is not None else data
 
 
 def _monitor_score_impl(
     url: str | None = None,
     history: list[dict[str, Any]] | None = None,
+    contract: Any = None,
 ) -> dict[str, Any]:
     """Proxy to /api/monitor — continuous drift governance.
 
     No email is forwarded: monitor email was retired, and the tool's `email`
-    argument is accepted and ignored.
+    argument is accepted and ignored. contract (a DESIGN.md or DTCG object)
+    runs contract mode; validated here as /api/score validates one.
     """
     target = url or f"{BASE_URL}/"
-    return _post_api("monitor", {"url": target, "history": history or []})
+    body: dict[str, Any] = {"url": target, "history": history or []}
+    if contract is not None:
+        why = _valid_contract_arg(contract)
+        if why is not None:
+            return {"success": False, "error": why, "url": target}
+        body["contract"] = contract
+    return _post_api("monitor", body)
 
 
-def _compare_impl(url_a: str, url_b: str) -> dict[str, Any]:
-    """Proxy to /api/compare — diff two design systems from URLs."""
-    return _post_api("compare", {"urlA": url_a, "urlB": url_b})
+def _compare_impl(url_a: str, url_b: str, contract: Any = None) -> dict[str, Any]:
+    """Proxy to /api/compare — diff two design systems from URLs.
+
+    contract (a DESIGN.md or DTCG object) runs contract mode; validated here
+    as /api/score validates one.
+    """
+    body: dict[str, Any] = {"urlA": url_a, "urlB": url_b}
+    if contract is not None:
+        why = _valid_contract_arg(contract)
+        if why is not None:
+            return {"success": False, "error": why, "urlA": url_a, "urlB": url_b}
+        body["contract"] = contract
+    return _post_api("compare", body)
 
 
 def _report_impl(url: str, detail: Any = None) -> dict[str, Any]:
@@ -7753,20 +7952,22 @@ def _dispatch(name: str, args: dict[str, Any]) -> dict[str, Any] | str:
     elif name == "designesy_motion_score":
         return _motion_score_impl(url=args.get("url"), lottie_file=args.get("lottie_file"))
     elif name == "designesy_drift_score":
-        return _drift_score_impl(url=args.get("url"))
+        return _drift_score_impl(url=args.get("url"), contract=args.get("contract"))
     elif name == "designesy_readiness_score":
-        return _readiness_score_impl(url=args.get("url"))
+        return _readiness_score_impl(url=args.get("url"), contract=args.get("contract"))
     elif name == "designesy_guardrails":
-        return _guardrails_impl(url=args.get("url"), parts=args.get("parts"))
+        return _guardrails_impl(url=args.get("url"), parts=args.get("parts"), contract=args.get("contract"))
     elif name == "designesy_monitor_score":
         return _monitor_score_impl(
             url=args.get("url"),
             history=args.get("history"),
+            contract=args.get("contract"),
         )
     elif name == "designesy_compare":
         return _compare_impl(
             url_a=args.get("urlA", ""),
             url_b=args.get("urlB", ""),
+            contract=args.get("contract"),
         )
     elif name == "designesy_report":
         return _report_impl(url=args.get("url", ""), detail=args.get("detail"))

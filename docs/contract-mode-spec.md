@@ -1398,3 +1398,33 @@ interface GuardrailsNoContractBody {
 - The page copy and metadata state the rule: score and grade apply in contract mode, designesy.org always or any site that sends a contract, and without a contract the checks come back as findings. The `/contracts/guardrails` "Run it" line says a contract runs the six checks with a score and a grade, and without one they come back as findings. `check-voice`, `check-jsx-glue`, `check-results-language` and `check-retired-literals` hold the copy.
 - The guardrails contract module (`app/lib/guardrails-contract.ts`, v0.1.3) and `/contracts/guardrails.json` were not version-bumped: as with the five earlier stage 2 PRs, the change is pinned in this spec section, CHANGELOG, OpenAPI and the gate, not in the instrument contract.
 - Out of scope for this PR and unchanged: `/api/score`, `/api/score/rescore`, `/api/score/audit`, `/api/drift`, `/api/readiness`, `/api/compare`, `/api/monitor` and `/api/report`.
+
+## 23. C1 follow-up cleanups: rescore, MCP descriptors and the report
+
+Three coherence gaps left by the per-instrument stage 1 and stage 2 PRs are closed together. Code: `app/api/score/rescore/route.ts`, `app/api/mcp/route.ts`, `packages/designesy-mcp/designesy_mcp_server.py`, `app/docs/mcp/page.tsx`, `app/lib/agent-plugin.ts`, `app/api/report/route.ts`, `app/report/report-form.tsx`, `app/report/report-no-contract.tsx`, `app/report/page.tsx` and `app/lib/report-app-html.ts`. Gate: `scripts/check-c1-cleanup.mjs`.
+
+### 23.1 `/api/score/rescore`
+
+| Host / request | Answer |
+|---|---|
+| designesy.org or www.designesy.org, no contract | Strict rules, graded, response shape unchanged (`score`, `grade`, `categoryScores`, `checks`, `tally`), `Cache-Control: no-store` |
+| any host with a `contract` field | contract mode: the own-contract engine (`handleOwnContract`, same intake as `/api/score`), with the audit's verdicts merged into its baseline layer before scoring and receipt: `v02` and `v21` are baseline checks, `v04` is not part of the baseline layer and is ignored |
+| any other host, no contract | the no-contract answer: the 18 baseline checks as findings with the audit's verdicts merged in (`v02`, `v21`), `mode` and `scope` "no-contract", `score` and `grade` null, `nullReason.code` "no_contract", `/DESIGN.md` discovery (`designMd`), fresh, `Cache-Control: no-store` |
+| any host, `scope: "universal"` | retired: the no-contract answer with `Deprecation`, `Sunset` and `Link` headers and the body `deprecation` object until 2027-01-22, then 400 `scope_retired`; `scope: "contract"` for an outside host without a contract gets the no-contract answer with the strict hint |
+| invalid URL, or no valid audit verdicts | 400, unchanged |
+
+The score form never calls rescore on the no-contract path (it merges the audit's findings in place), so the change guards direct callers only. The request body's audit verdicts stay limited to `v02`, `v04` and `v21` with a known status (`rescore/merge.ts`).
+
+### 23.2 MCP tool descriptors
+
+- `designesy_drift_score`, `designesy_readiness_score`, `designesy_guardrails`, `designesy_monitor_score` and `designesy_compare` on the hosted endpoint and the PyPI server accept an optional `contract` argument (the same object as `designesy_score`: exactly one of `content` or `url`, optional `format` and `tokenMap`) and forward it only when given. Their routes accept contract mode (sections 17 and 19 to 22), so the argument reaches a real runtime path. The PyPI server validates the shape before posting.
+- `designesy_report` takes no `contract` argument: `/api/report` accepts only a URL.
+- Every descriptor, on both servers and the `/docs/mcp` page, states the no-grade-without-a-contract rule, the no-contract shape (`mode` and `scope` "no-contract", `score` and `grade` null, `nullReason.code` "no_contract"), and contract mode where the runtime accepts a contract. The OpenAPI report schema in `app/lib/agent-plugin.ts` marks `compositeScore` and `compositeGrade` nullable and adds `noContract`. Tool names, titles, annotations, `server.json` and the tool count stay unchanged.
+
+### 23.3 `/api/report`, `/report` and the report MCP App
+
+- `/api/report` treats a no-contract drift or readiness sub-result as an answered findings run, not a failure: `rp03` and `rp04` are SKIP with the findings count and no score; `rp05` (composite score), `rp06` (composite grade) and `rp08` (coherence) are SKIP when no contract was sent; `rp07` still aggregates every check. The response carries `noContract: true`, omits `compositeScore` and `compositeGrade`, and passes each sub-result through unchanged (drift and readiness with `score` and `grade` null). designesy.org keeps the graded composite unchanged.
+- The `/report` page draws `ReportNoContractSide` in place of the verdict: "No grade", "No contract, so no grade", the reason, the counts, the DESIGN.md sentence when an engine found one, and the contract-run action. It draws no grade, no `/100` and no scale marker for a no-contract result. Each engine's weight row reads "findings only, no grade" instead of a grade and a score, the weakest-engine "Start here" card is omitted (no engine has a score), and the findings tabs still list every check with the mode label "findings only, no grade".
+- The report page thesis, method steps and formula state that a combined score and grade appear only when a contract is present; without one the three engines return findings and no grade.
+- The report MCP App dashboard (`app/lib/report-app-html.ts`) draws a no-contract notice in place of the dial and "No grade" on each no-contract engine card, with no letter grade, no `/100` and no scale.
+- The report, drift, readiness, compare and guardrails contract modules were not version-bumped: the change is pinned in this spec section, CHANGELOG, OpenAPI and the gate.

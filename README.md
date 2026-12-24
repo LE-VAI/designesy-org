@@ -68,12 +68,12 @@ The same 45-check engine powers an MCP server (17 tools for AI agents), a CLI (`
 - `designesy_agent_json`: Get the /.well-known/agent.json discovery document.
 - `designesy_llms_txt`: Get the short /llms.txt agent brief.
 - `designesy_llms_full_txt`: Get the full /llms-full.txt brief as reference data (its ingest steps and paste-ready agent prompt stay in the published file).
-- `designesy_drift_score`: Score a live URL for UI drift: 12 checks on its custom properties and var() references.
-- `designesy_readiness_score`: Score a URL for AI readiness: 10 probes for machine-readable design artifacts (DTCG tokens, llms.txt, agent.json, an MCP endpoint, DESIGN.md and more).
-- `designesy_guardrails`: Generate a build-contract bundle for coding agents from a site's tokens: DTCG tokens, Stylelint config, AGENTS.md rules, component contract, anti-patterns and DESIGN.md.
-- `designesy_monitor_score`: Re-run the drift checks against earlier snapshots and compute 10 monitor checks; alerts come back in the result.
-- `designesy_compare`: Diff the tokens of two live URLs: added, removed, renamed, changed values, scale and contrast drift, and the score delta.
-- `designesy_report`: One composite report for a URL (score × 0.5 + drift × 0.3 + readiness × 0.2), with an interactive dashboard in hosts that support MCP Apps.
+- `designesy_drift_score`: Check a live URL for UI drift: 12 checks on its custom properties and var() references. No grade without a contract: designesy.org is graded under Strict rules, any other host gets findings only unless it sends its own `contract`.
+- `designesy_readiness_score`: Check a URL for AI readiness: 10 probes for machine-readable design artifacts (DTCG tokens, llms.txt, agent.json, an MCP endpoint, DESIGN.md and more). No grade without a contract; pass `contract` for contract mode.
+- `designesy_guardrails`: Generate a build-contract bundle for coding agents from a site's tokens: DTCG tokens, Stylelint config, AGENTS.md rules, component contract, anti-patterns and DESIGN.md. The bundle is written for every host; a grade needs a contract (designesy.org or a supplied `contract`).
+- `designesy_monitor_score`: Re-run the drift checks against earlier snapshots and compute 10 monitor checks; alerts come back in the result. No grade without a contract; pass `contract` for contract mode.
+- `designesy_compare`: Diff the tokens of two live URLs: added, removed, renamed, changed values, scale and contrast drift, and the score delta. No grade without a contract; pass `contract` for contract mode.
+- `designesy_report`: One report for a URL (score × 0.5 + drift × 0.3 + readiness × 0.2), with a combined grade only when a contract is present, and an interactive dashboard in hosts that support MCP Apps. It takes no contract field.
 
 ### Tool reference table
 
@@ -90,12 +90,12 @@ The same 45-check engine powers an MCP server (17 tools for AI agents), a CLI (`
 | `designesy_agent_json` | Get the /.well-known/agent.json discovery document |
 | `designesy_llms_txt` | Get the short /llms.txt agent brief |
 | `designesy_llms_full_txt` | Get the full /llms-full.txt brief as reference data (its ingest steps and paste-ready agent prompt stay in the published file) |
-| `designesy_drift_score` | Score a live URL for UI drift (12 checks on custom properties and var() references) |
-| `designesy_readiness_score` | Score a URL for AI readiness (10 probes for machine-readable design artifacts) |
-| `designesy_guardrails` | Generate a build-contract bundle for coding agents from a site's tokens (6 files) |
-| `designesy_monitor_score` | Re-run drift checks against earlier snapshots; 10 monitor checks; alerts in the result |
-| `designesy_compare` | Diff the tokens of two live URLs, with the score delta |
-| `designesy_report` | Composite report for one URL (score, drift, readiness), with an MCP App dashboard |
+| `designesy_drift_score` | Check a live URL for UI drift (12 checks on custom properties and var() references); findings only without a contract, graded with `contract` or on designesy.org |
+| `designesy_readiness_score` | Check a URL for AI readiness (10 probes for machine-readable design artifacts); findings only without a contract, graded with `contract` or on designesy.org |
+| `designesy_guardrails` | Generate a build-contract bundle for coding agents from a site's tokens (6 files); findings only without a contract, graded with `contract` or on designesy.org |
+| `designesy_monitor_score` | Re-run drift checks against earlier snapshots; 10 monitor checks; alerts in the result; findings only without a contract, graded with `contract` or on designesy.org |
+| `designesy_compare` | Diff the tokens of two live URLs, with the score delta; findings only without a contract, graded with `contract` or on designesy.org |
+| `designesy_report` | Report for one URL (score, drift, readiness); combined grade only when a contract is present, findings only otherwise; MCP App dashboard |
 
 ## Live
 

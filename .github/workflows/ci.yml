@@ -171,6 +171,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: node scripts/check-own-contract.mjs
 
+      # The stage 1 and stage 2 no-grade rule is coherent end to end: /api/score/rescore
+      # answers no-contract for an outside host without a contract and contract mode for
+      # a supplied contract; the MCP descriptors on both servers state the rule and
+      # forward contract only where the routes accept it; /api/report and /report treat
+      # no-contract drift and readiness sub-results as findings with no grade.
+      - name: C1 follow-up cleanups
+        if: ${{ !cancelled() }}
+        run: node scripts/check-c1-cleanup.mjs
+
       # /DESIGN.md carries its tokens in YAML front matter for tools and in
       # tables for people: the two agree with each other and with the :root
       # tokens globals.css ships, and the format's linter reads it clean
