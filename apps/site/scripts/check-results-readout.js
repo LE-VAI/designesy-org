@@ -168,6 +168,25 @@ const REPORT = {
   synthesis: [],
 };
 const GUARD = { ...engine(100, 'A', 6, 0, 0, 'g'), bundle: {} };
+// Engine 2.0.0 no-contract answer: the baseline checks as findings, no score or grade.
+const NO_CONTRACT = {
+  ok: true,
+  mode: 'no-contract',
+  scope: 'no-contract',
+  score: null,
+  grade: null,
+  nullReason: { code: 'no_contract', detail: 'No contract was sent.' },
+  pageNote: null,
+  designMd: null,
+  pass: 12, fail: 2, warn: 3, skip: 2, manual: 1, total: 20, scored: 17,
+  checks: [
+    { id: 'v03', item: 'Focus rings', category: 'accessibility', status: 'FAIL', detail: 'Readout probe.', remediation: 'Add :focus-visible.' },
+    { id: 'v05', item: 'Reduced motion', category: 'motion', status: 'WARN', detail: 'Readout probe.', remediation: 'Respect prefers-reduced-motion.' },
+    { id: 'v21', item: 'Core Web Vitals', category: 'performance', status: 'MANUAL', detail: 'Readout probe.' },
+    { id: 'v04', item: 'Sound switch', category: 'poise', status: 'SKIP', detail: 'Readout probe.' },
+    { id: 'v01', item: 'Viewport meta', category: 'responsive', status: 'PASS', detail: 'Readout probe.' },
+  ],
+};
 
 const submit = (label) => async (page) => {
   const field = page.getByRole('textbox', { name: label });
@@ -179,12 +198,24 @@ const SURFACES = [
   { name: 'score form (/)', route: '/', mocks: { '/api/score': SCORE }, trigger: submit('Site URL to score'), readout: true },
   { name: 'score form (/score/lovable)', route: '/score/lovable', mocks: { '/api/score': SCORE }, trigger: submit('Site URL to score'), readout: true },
   { name: 'report (/score/report)', route: '/score/report?url=example.com', mocks: { '/api/score': SCORE }, readout: true },
+  // C1 (plan 3.2): /score renders the contract-first ScoreForm, so its mocked
+  // result is the same graded self-host answer the hero uses.
   {
-    name: 'four-engine form (/score)',
+    name: 'score form (/score)',
     route: '/score',
-    mocks: { '/api/report': REPORT, '/api/guardrails': GUARD },
-    trigger: submit('Site URL to verify'),
+    mocks: { '/api/score': SCORE },
+    trigger: submit('Site URL to score'),
+    readout: true,
+  },
+  // Engine 2.0.0: a no-contract answer draws the baseline findings and never a
+  // grade, a /100 or a percent.
+  {
+    name: 'no-contract (/score)',
+    route: '/score',
+    mocks: { '/api/score': NO_CONTRACT },
+    trigger: submit('Site URL to score'),
     readout: false,
+    noContract: true,
   },
 ];
 const VIEWPORTS = [
@@ -293,11 +324,29 @@ async function probe(browser, surface, vp) {
     const page = await ctx.newPage();
     await page.goto(BASE + surface.route, { waitUntil: 'domcontentloaded', timeout: 60000 });
     if (surface.trigger) await surface.trigger(page);
-    await page.waitForSelector(surface.readout ? '.rs-readout, .rs-row' : '.score-engine-tile-grade:not(.is-empty)', { timeout: 30000 }).catch(() => {});
+    const waitSel = surface.noContract ? '.nc-card' : surface.readout ? '.rs-readout, .rs-row' : '.score-engine-tile-grade:not(.is-empty)';
+    await page.waitForSelector(waitSel, { timeout: 30000 }).catch(() => {});
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(400);
     const m = await page.evaluate(measure);
 
+    if (surface.noContract) {
+      const nc = await page.evaluate(() => {
+        const card = document.querySelector('.nc-card');
+        if (!card) return null;
+        return {
+          text: card.innerText,
+          grade: !!card.querySelector('.rs-grade, .rs-num, .rs-readout, .rs-row'),
+          links: [...card.querySelectorAll('a')].map((a) => a.getAttribute('href') || ''),
+        };
+      });
+      if (!nc) failures.push('NC no no-contract card drawn');
+      else {
+        if (nc.grade) failures.push('NC the no-contract card drew a grade or a readout');
+        if (/\/100|%/.test(nc.text)) failures.push('NC the no-contract card shows a score');
+        if (!nc.links.some((h) => /\/score\/contract\?url=/.test(h))) failures.push('NC no contract action link');
+      }
+    }
     if (surface.readout) {
       if (!m.readout) {
         failures.push('R1 no readout: the grade letter is not set beside the numeral as .rs-grade and .rs-num');

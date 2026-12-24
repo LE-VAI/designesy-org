@@ -1096,7 +1096,6 @@ p {
   transform: scaleX(0);
   background: var(--signal);
   opacity: 0.85;
-  will-change: transform;
 }
 
 .topbar-right {
@@ -14756,6 +14755,16 @@ html[data-motion="paused"] .topbar .topbar-right::before {
   opacity: 0.9;
 }
 
+/* Compositing hint only where a transform animation actually runs: the JS
+   fallback path below. Scroll-driven animations ride the document timeline
+   and gain nothing from the hint; clearing it explicitly there read as a
+   bare will-change declaration with a non-animatable value (check v12). */
+@supports not (animation-timeline: scroll()) {
+  .scroll-progress-fill {
+    will-change: transform;
+  }
+}
+
 @supports (animation-timeline: scroll()) {
   @keyframes topbar-progress {
     from { transform: scaleX(0); }
@@ -14764,7 +14773,6 @@ html[data-motion="paused"] .topbar .topbar-right::before {
   .topbar .scroll-progress-fill {
     animation: topbar-progress linear both;
     animation-timeline: scroll(root block);
-    will-change: auto;
   }
   /* Deterministic scroll-position reading indicator stays active even when
      decorative motion is paused (never auto-plays; moves 1:1 with user scroll). */
@@ -15865,5 +15873,181 @@ html[data-motion="paused"] :is(.back-button, .director-dock) {
   }
   .score-hero-actions .score-tokens-badge {
     justify-self: center;
+  }
+}
+
+/* ── C1 (engine 2.0.0): no-contract result, contract pair, contract attach ── */
+.nc-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.nc-found,
+.nc-counts,
+.nc-url {
+  margin: 0;
+  max-width: 66ch;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--muted);
+}
+.nc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.nc-findings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+.nc-finding {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: var(--space-12);
+}
+.nc-finding-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.nc-finding-id,
+.nc-finding-cat {
+  font: 500 var(--text-label)/1.2 var(--mono);
+  color: var(--muted);
+}
+.nc-finding-item {
+  font-weight: 600;
+  color: var(--ink);
+}
+.nc-finding-detail,
+.nc-finding-fix {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--muted);
+  max-width: 72ch;
+}
+.sf-contract-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+.sf-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+.sf-pair-cell {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: var(--space-12);
+}
+.sf-pair-label {
+  margin: 0;
+  font: 600 var(--text-label)/1rem var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sf-pair-num {
+  margin: var(--space-4) 0;
+  font-size: var(--text-h3);
+  font-weight: 700;
+  color: var(--ink);
+}
+.sf-pair-num span {
+  font-size: var(--text-label);
+  font-weight: 500;
+  color: var(--muted);
+}
+.sf-pair-num.is-none {
+  font-size: var(--text-lead);
+  color: var(--muted);
+}
+.sf-pair-count {
+  margin: 0;
+  font-size: var(--text-label);
+  color: var(--muted);
+}
+.eg-attach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 0 var(--space-16) var(--space-8);
+  font-size: var(--text-label);
+  color: var(--muted);
+}
+.eg-attach.is-open {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-8);
+}
+.eg-attach-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+.eg-attach-toggle,
+.eg-attach-link {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+.eg-attach-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--ink);
+}
+.eg-attach-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.eg-attach-hint {
+  font-size: var(--text-label);
+  color: var(--muted);
+}
+.eg-attach-field {
+  display: block;
+}
+.eg-attach-text {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: var(--space-8);
+}
+.eg-attach-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--text-label);
+}
+.eg-attach-map summary {
+  cursor: pointer;
+  font-size: var(--text-label);
+}
+@media (max-width: 480px) {
+  .sf-pair {
+    grid-template-columns: 1fr;
   }
 }

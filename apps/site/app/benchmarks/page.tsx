@@ -13,6 +13,8 @@ import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
 import { pageMeta } from '../lib/site-meta';
 import { ENGINE_CHECK_COUNT } from '../hero-stats';
+import { BASELINE_IDS } from '../lib/own-contract/baseline';
+import { FIDELITY_IDS } from '../lib/own-contract/formula';
 import { AgentActions } from '../lib/agent-actions';
 import { CATEGORY_WEIGHTS, CHECKS as REGISTRY, ENGINE_MANUAL_CHECK_COUNT } from '../lib/check-definitions';
 import { EngineHead, EngineNext } from '../lib/engine/engine-page';
@@ -314,9 +316,9 @@ export default function BenchmarksPage() {
 
         <EngineNext
           items={[
-            { title: 'Slop Off 115-page audit', desc: `Juice-1, Astra, Opus, Gemini, and Muse scored on ${ENGINE_CHECK_COUNT} contract checks, Drift, and WCAG 2.2 AA.`, route: '/benchmarks/slop-off' },
+            { title: 'Slop Off 115-page audit', desc: `A dated 2026-12-06 record of WCAG 2.2 AA and ${BASELINE_IDS.length} baseline-check results across five models; the Standard scope was retired.`, route: '/benchmarks/slop-off' },
             { title: 'The methodology', desc: 'Every Designesy check, its weight and how it is decided.', route: '/methodology' },
-            { title: 'Score a site', desc: 'The same engine on any URL, on demand.', route: '/score' },
+            { title: 'Check a site', desc: `Run the engine on a URL against your own contract (${FIDELITY_IDS.length} fidelity checks), or read the ${BASELINE_IDS.length} baseline checks.`, route: '/score' },
           ]}
         />
       </main>

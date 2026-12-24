@@ -58,11 +58,10 @@
  *
  * PROVING IT CAN FAIL
  * Against a build without the fix, A fails on every surface, and E, F and G
- * fail on main. --break injects four later regressions into a fixed build,
+ * fail on main. --break injects three later regressions into a fixed build,
  * and the gate must exit 1:
- *   - the score form's alert becomes a freshly mounted status region (B),
- *   - the four-engine form's visible card becomes a second alert next to the
- *     instrument's polite line (C),
+ *   - the score form's alert becomes a freshly mounted status region (B; on
+ *     both the home page and /score, which share ScoreForm),
  *   - on every instrument surface, the side column's drawn reason becomes an
  *     alert next to the polite line (C, and the instrument form of B), and
  *   - the report's region is emptied once the result is drawn (F).
@@ -106,7 +105,9 @@ const MESSAGE = 'Status probe: the target site could not be reached.';
 const fail = { status: 502, body: { ok: false, error: MESSAGE } };
 
 // A small, complete score result, so the form shows its results card and the
-// browser-audit control the audit surface needs.
+// browser-audit control the audit surface needs. Engine 2.0.0 grades only a
+// self-host page (designesy.org, Strict rules, scope 'contract') and that is
+// the one result ScoreForm draws the browser-audit control for.
 const SCORED = {
   status: 200,
   body: {
@@ -119,7 +120,7 @@ const SCORED = {
     skip: 0,
     manual: 0,
     total: 3,
-    scope: 'universal',
+    scope: 'contract',
     tokensExtracted: 12,
     categoryScores: {
       tokens: { score: 100, weight: 9, pass: 1, fail: 0, warn: 0, skip: 0, manual: 0 },
@@ -162,12 +163,14 @@ const SURFACES = [
     trigger: (page) => page.getByRole('button', { name: 'Run full browser audit' }).click(),
   },
   {
-    name: 'four-engine form (/score): run fails',
+    // C1 (plan 3.2): /score renders the contract-first ScoreForm (the same
+    // component as the home hero), not the old four-engine instrument.
+    name: 'score page (/score): run fails',
     route: '/score',
-    held: '**/api/report',
-    mocks: { '**/api/report': fail, '**/api/guardrails': fail },
-    ready: (page) => page.getByRole('textbox', { name: 'Site URL to verify' }).waitFor(),
-    trigger: submit('Site URL to verify'),
+    held: '**/api/score',
+    mocks: { '**/api/score': fail },
+    ready: (page) => page.getByRole('textbox', { name: 'Site URL to score' }).waitFor(),
+    trigger: submit('Site URL to score'),
     icon: '.score-error-icon svg',
   },
   {
@@ -230,10 +233,6 @@ const BREAK_SCRIPT = () => {
     // The alert is the notice inside the card (the card also holds "Try again").
     for (const el of document.querySelectorAll('.score-form:not(.eg-bench) .score-error-card [role="alert"]')) {
       el.setAttribute('role', 'status');
-    }
-    // Four-engine form: the visible card becomes a second announcer.
-    for (const el of document.querySelectorAll('.eg-bench .score-error-card:not([role])')) {
-      el.setAttribute('role', 'alert');
     }
     // Every instrument: the side column's drawn reason becomes an announcer
     // next to the polite line.
@@ -469,6 +468,9 @@ const AT_PRESS = () => {
 };
 
 const ANNOUNCED = /^Contract score [A-F], \d{1,3}\.\d out of 100\./;
+// The report's loading line (score-report.tsx): "Checking <url>…" written
+// into the polite region 150 ms after it mounted empty.
+const LOADING = /^Checking .+…$/;
 
 async function probeReportRun(browser) {
   const out = { surface: 'report page: loading, then a result', failures: [] };
@@ -505,10 +507,10 @@ async function probeReportRun(browser) {
       })),
     );
     out.live = log;
-    const loading = log.find((r) => r.texts.some((t) => /^Evaluating .*contract checks/.test(t)));
+    const loading = log.find((r) => r.texts.some((t) => LOADING.test(t)));
     if (!loading) {
       out.failures.push('E: no live region ever carried the loading line');
-    } else if (/^Evaluating/.test(loading.first)) {
+    } else if (LOADING.test(loading.first)) {
       out.failures.push(`E: the loading line was in its region when the region arrived ("${loading.first}"), so it is never announced`);
     }
     const carrying = log.filter((r) => r.connected && ANNOUNCED.test(r.now));
@@ -517,7 +519,7 @@ async function probeReportRun(browser) {
       out.failures.push(`F: the finished result is not announced: ${where}`);
     } else {
       if (carrying.length > 1) out.failures.push(`F: ${carrying.length} live regions read the result, so it is announced ${carrying.length} times`);
-      if (loading && !carrying.some((r) => r.texts.some((t) => /^Evaluating/.test(t)))) {
+      if (loading && !carrying.some((r) => r.texts.some((t) => LOADING.test(t)))) {
         out.failures.push('F: the result is read by a region mounted with it, not by the region that carried the run');
       }
       out.announced = carrying[0].now;

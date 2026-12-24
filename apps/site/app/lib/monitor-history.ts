@@ -81,6 +81,12 @@ export const monitorRequestSchema = z.object({
   history: monitorHistorySchema.nullish(),
   cadence: z.unknown().optional(),
   email: z.unknown().optional(),
+  // C1 stage 2: a contract (validated by lib/monitor-mode as /api/score
+  // validates one) runs contract mode; scope names the retired universal
+  // reading. Both pass through the body schema untouched so the route answers
+  // with the contract and scope error shapes.
+  scope: z.unknown().optional(),
+  contract: z.unknown().optional(),
 });
 
 export type MonitorRequest = z.infer<typeof monitorRequestSchema>;

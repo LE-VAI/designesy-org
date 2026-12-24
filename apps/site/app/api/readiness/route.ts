@@ -7,11 +7,36 @@
 // All 10 checks are HTTP probes — no browser needed.
 //
 // Contract: /contracts/readiness.json (designesy.readiness; the version is lib/readiness-contract's)
+//
+// No grade without a contract (engine 2.0.0 rule, C1 stage 2):
+//   designesy.org or www.designesy.org  → Strict rules, graded (unchanged, cached)
+//   any other host, no contract         → the 10 checks as findings, score and
+//                                         grade null, mode "no-contract"
+//                                         (fresh, Cache-Control: no-store)
+//   any host with a `contract` field    → contract mode: the same strict checks,
+//                                         graded, contract validated as /api/score
+// `scope: "universal"` is retired: until UNIVERSAL_RETIREMENT.sunset it gets the
+// no-contract answer with Deprecation, Sunset and Link headers; from then on it
+// is refused with 400 scope_retired (contract-mode spec sections 16 and 19).
 
 import { NextResponse } from 'next/server';
 import { unstable_cache } from 'next/cache';
 import { normalizeInputUrl, isValidUrl, safeFetch, textWithin } from '../../lib/url-guard';
 import { clientKey } from '../../lib/rate-limit';
+import {
+  NO_CONTRACT_COPY,
+  UNIVERSAL_RETIREMENT,
+  discoverDesignMd,
+  isSelfHost,
+  universalDeprecationHeaders,
+  universalRetired,
+} from '../../lib/own-contract/no-contract';
+import {
+  READINESS_NO_CONTRACT_DETAIL,
+  READINESS_NO_CONTRACT_STRICT,
+  readinessNoContractUnreachable,
+} from '../../lib/readiness-copy';
+import { resolveReadinessContract, type ReadinessContractInfo } from '../../lib/readiness-mode';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -416,19 +441,23 @@ function computeGrade(score: number): string {
   return 'F';
 }
 
-async function scoreReadinessUncached(targetUrl: string) {
+type ReadinessRun = {
+  checks: CheckResult[];
+  pass: number;
+  warn: number;
+  fail: number;
+  total: number;
+};
+
+/** Probes the origin and runs the 10 readiness checks. null when the page cannot be fetched. */
+async function runReadinessChecks(targetUrl: string): Promise<ReadinessRun | null> {
   const origin = new URL(targetUrl).origin;
 
   // Fetch the homepage HTML for r10 (meta tags)
   const homeResult = await probeUrl(targetUrl, 'GET');
   const html = homeResult.body || '';
 
-  if (!html && homeResult.status === 0) {
-    return {
-      ok: false,
-      error: 'Could not fetch the target URL. Check that the URL is correct and the site is publicly accessible.',
-    };
-  }
+  if (!html && homeResult.status === 0) return null;
 
   const checks: CheckResult[] = await Promise.all([
     checkR01TokenFile(origin),
@@ -446,8 +475,17 @@ async function scoreReadinessUncached(targetUrl: string) {
   const pass = checks.filter((c) => c.status === 'PASS').length;
   const warn = checks.filter((c) => c.status === 'WARN').length;
   const fail = checks.filter((c) => c.status === 'FAIL').length;
-  const points = pass + warn * 0.5;
-  const score = Math.round((points / checks.length) * 100);
+  return { checks, pass, warn, fail, total: checks.length };
+}
+
+const UNREACHABLE_ERROR = 'Could not fetch the target URL. Check that the URL is correct and the site is publicly accessible.';
+
+/** designesy.org without a contract: Strict rules, graded, response shape unchanged, cached. */
+async function scoreReadinessUncached(targetUrl: string) {
+  const run = await runReadinessChecks(targetUrl);
+  if (!run) return { ok: false, error: UNREACHABLE_ERROR };
+  const points = run.pass + run.warn * 0.5;
+  const score = Math.round((points / run.checks.length) * 100);
   const grade = computeGrade(score);
 
   return {
@@ -455,11 +493,111 @@ async function scoreReadinessUncached(targetUrl: string) {
     url: targetUrl,
     score,
     grade,
-    pass,
-    warn,
-    fail,
-    total: checks.length,
-    checks,
+    pass: run.pass,
+    warn: run.warn,
+    fail: run.fail,
+    total: run.total,
+    checks: run.checks,
+  };
+}
+
+/** Contract mode: the same Strict checks, graded, fresh, contract metadata reported. */
+async function contractReadinessRun(targetUrl: string, contract: ReadinessContractInfo) {
+  const run = await runReadinessChecks(targetUrl);
+  if (!run) return { ok: false as const, error: UNREACHABLE_ERROR };
+  const points = run.pass + run.warn * 0.5;
+  const score = Math.round((points / run.checks.length) * 100);
+  const grade = computeGrade(score);
+
+  return {
+    ok: true as const,
+    url: targetUrl,
+    scope: 'contract' as const,
+    score,
+    grade,
+    pass: run.pass,
+    warn: run.warn,
+    fail: run.fail,
+    total: run.total,
+    checks: run.checks,
+    contract,
+  };
+}
+
+// No-contract answer (engine 2.0.0 rule): the 10 readiness checks as findings,
+// with score and grade null, the reason stated, and the site's own /DESIGN.md
+// when it publishes one. Fetched fresh, never cached.
+export type ReadinessNoContractBody = {
+  ok: true;
+  mode: 'no-contract';
+  scope: 'no-contract';
+  url: string;
+  score: null;
+  grade: null;
+  nullReason: { code: 'no_contract'; detail: string };
+  hint?: string;
+  deprecation?: { field: 'scope'; value: 'universal'; since: string; sunset: string; detail: string };
+  designMd: Awaited<ReturnType<typeof discoverDesignMd>> | null;
+  unreachable?: true;
+  unreachableDetail?: string;
+  pass: number;
+  warn: number;
+  fail: number;
+  total: number;
+  checks: CheckResult[];
+};
+
+async function noContractReadinessRun(targetUrl: string, scopeNamed: string): Promise<ReadinessNoContractBody> {
+  const [run, designMd] = await Promise.all([
+    runReadinessChecks(targetUrl),
+    discoverDesignMd(targetUrl, safeFetch),
+  ]);
+  const extras: Pick<ReadinessNoContractBody, 'hint' | 'deprecation'> = {
+    ...(scopeNamed === 'contract' ? { hint: READINESS_NO_CONTRACT_STRICT } : {}),
+    ...(scopeNamed === 'universal'
+      ? {
+          deprecation: {
+            field: 'scope' as const,
+            value: 'universal' as const,
+            since: UNIVERSAL_RETIREMENT.since,
+            sunset: UNIVERSAL_RETIREMENT.sunset,
+            detail: NO_CONTRACT_COPY.universal,
+          },
+        }
+      : {}),
+  };
+  const head = {
+    ok: true as const,
+    mode: 'no-contract' as const,
+    scope: 'no-contract' as const,
+    url: targetUrl,
+    score: null,
+    grade: null,
+    nullReason: { code: 'no_contract' as const, detail: READINESS_NO_CONTRACT_DETAIL },
+  };
+  if (!run) {
+    return {
+      ...head,
+      ...extras,
+      designMd: null,
+      unreachable: true as const,
+      unreachableDetail: readinessNoContractUnreachable(targetUrl),
+      pass: 0,
+      warn: 0,
+      fail: 0,
+      total: 0,
+      checks: [],
+    };
+  }
+  return {
+    ...head,
+    ...extras,
+    designMd,
+    pass: run.pass,
+    warn: run.warn,
+    fail: run.fail,
+    total: run.total,
+    checks: run.checks,
   };
 }
 
@@ -502,9 +640,12 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { url?: string };
+  let body: { url?: unknown; scope?: unknown; contract?: unknown };
+  let bodyBytes = 0;
   try {
-    body = await request.json();
+    const text = await request.text();
+    bodyBytes = Buffer.byteLength(text, 'utf8');
+    body = JSON.parse(text);
   } catch {
     return NextResponse.json(
       { ok: false, error: 'Invalid JSON body.' },
@@ -512,12 +653,52 @@ export async function POST(request: Request) {
     );
   }
 
-  const targetUrl = normalizeInputUrl(body.url || '');
+  const targetUrl = normalizeInputUrl(typeof body.url === 'string' ? body.url : '');
   if (!isValidUrl(targetUrl)) {
     return NextResponse.json(
       { ok: false, error: 'Invalid URL. Provide a public http(s) URL.' },
       { status: 400, headers: { 'Cache-Control': 'no-store' } },
     );
+  }
+
+  const scopeRaw = typeof body.scope === 'string' ? body.scope.toLowerCase() : '';
+  const namesUniversal = scopeRaw === 'universal';
+  const deprecation: Record<string, string> = namesUniversal ? universalDeprecationHeaders() : {};
+
+  if (namesUniversal && universalRetired(new Date())) {
+    return NextResponse.json(
+      { ok: false, error: NO_CONTRACT_COPY.retired, code: 'scope_retired' },
+      { status: 400, headers: { 'Cache-Control': 'no-store', ...deprecation } },
+    );
+  }
+
+  // A contract supplied runs contract mode: validated as /api/score validates
+  // one, then the strict readiness checks with a score and a grade, fetched fresh.
+  if (body.contract !== undefined) {
+    const resolved = await resolveReadinessContract(body.contract, { bodyBytes, scopeRaw, safeFetch });
+    if (!resolved.ok) {
+      return NextResponse.json(resolved.body, {
+        status: resolved.status,
+        headers: { 'Cache-Control': 'no-store', ...deprecation },
+      });
+    }
+    const result = await contractReadinessRun(targetUrl, resolved.contract);
+    return NextResponse.json(result, {
+      status: result.ok ? 200 : 502,
+      headers: { 'Cache-Control': 'no-store', ...deprecation },
+    });
+  }
+
+  // No contract, no grade: any outside host without a contract, and any request
+  // that names the retired universal scope (even designesy.org), gets the
+  // readiness checks as findings with score and grade null. designesy.org
+  // without one of those stays Strict and graded, cached as before.
+  if (!isSelfHost(targetUrl) || namesUniversal) {
+    const result = await noContractReadinessRun(targetUrl, scopeRaw);
+    return NextResponse.json(result, {
+      status: 200,
+      headers: { 'Cache-Control': 'no-store', ...deprecation },
+    });
   }
 
   const result = await scoreReadiness(targetUrl);

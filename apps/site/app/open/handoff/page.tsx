@@ -79,7 +79,7 @@ const VERIFY = [
   },
   {
     title: 'Kit export resolves',
-    meta: 'GET /kits/design-review.json returns prompt cargo',
+    meta: 'GET /kits/design-review.json returns the prompt package',
   },
   {
     title: 'Contract export resolves',
@@ -87,7 +87,7 @@ const VERIFY = [
   },
   {
     title: 'Handoff stays short',
-    meta: 'Share copy points at /open, with no private control-plane names',
+    meta: 'Share copy points at /open, with public package URLs only',
   },
 ];
 
@@ -113,7 +113,7 @@ export default function OpenHandoffPage() {
           </p>
           <p className="surface-note">
             Use this when posting, briefing an agent, or pointing a collaborator
-            at portable Designesy cargo. The destination is always{' '}
+            at portable Designesy packages. The destination is always{' '}
             <Link href="/open" data-cuelume-hover="tick">
               /open
             </Link>{' '}
@@ -178,8 +178,8 @@ export default function OpenHandoffPage() {
         <section className="doctrine-section fade-up">
           <h2 className="doctrine-heading">Suggested public thread</h2>
           <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            Institutional voice for a later @designesy post. Click any post
-            to copy it. Posting still needs explicit execute on the social lane.
+            Draft copy for sharing @designesy updates. Click any post
+            to copy it before publishing.
           </p>
           <div className="row-stack" role="list">
             {SHARE_POSTS.map((post, i) => (
@@ -256,8 +256,7 @@ export default function OpenHandoffPage() {
         </section>
 
         <div className="status-note">
-          {o.handoff_line} This pack is the public share surface; social
-          publication still waits for account readiness and explicit execute.
+          {o.handoff_line} All links resolve to public, read-only package surfaces.
         </div>
       </main>
 

@@ -164,7 +164,7 @@ const RELATED: RelatedRow[] = [
   {
     href: 'https://designesy.ai.studio/',
     title: 'Try the Studio',
-    meta: 'The contract, conversational: type, motion, spacing, or score any site',
+    meta: 'The contract, conversational: type, motion, spacing, or check a page against a contract',
     datum: 'external',
     external: true,
   },

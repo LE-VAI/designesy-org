@@ -6,7 +6,7 @@ import { Footer } from '../lib/footer';
 import { pageMeta } from '../lib/site-meta';
 import { ENGINE_CHECK_COUNT } from '../lib/check-definitions';
 import { registry } from '../lib/engine/registry';
-import { EngineHead, EngineMethod, EngineNext } from '../lib/engine/engine-page';
+import { EngineHead, EngineMethod, EngineNext, GradeLine } from '../lib/engine/engine-page';
 import { CompareForm } from './compare-form';
 
 export const dynamic = 'force-dynamic';
@@ -25,7 +25,7 @@ export const metadata: Metadata = pageMeta({
   // the one every caller already uses.
   title: 'Compare',
   description:
-    'Compare two design systems from live URLs: diff tokens added, removed, renamed, value-changed, scale drift, contrast drift, and structure delta, token by token. 8 emission checks plus score delta on both sites.',
+    'Compare two design systems from live URLs: diff tokens added, removed, renamed, value-changed, scale drift, contrast drift, and structure delta, token by token. 8 compare checks; with a contract, a completeness grade and a score delta on both sites.',
   path: '/compare',
 
   machineSibling: '/contracts/compare.json',
@@ -59,13 +59,15 @@ export default async function ComparePage({ searchParams }: { searchParams?: Pro
           steps={[
             { title: 'Fetch both', text: 'Each URL is fetched fresh, with every stylesheet it links.' },
             { title: 'Extract two token sets', text: 'Every custom property each site declares, by name and value.' },
-            { title: 'Diff 8 dimensions', text: 'Names on one side only, likely renames, changed values, scale stops, structure, contrast and both contract scores.' },
-            { title: 'Grade the diff', text: 'Each dimension computed counts. The grade reports how complete the diff is; the diff is the result.' },
+            { title: 'Diff 8 dimensions', text: 'Names on one side only, likely renames, changed values, scale stops, structure, contrast and, in contract mode, both contract scores.' },
+            { title: 'Grade in contract mode', text: 'With a contract each dimension computed counts, and the grade reports how complete the diff is. Without a contract the checks come back as findings, with no grade.' },
           ]}
           formula={
             <>
               <span><b>completeness</b> = (pass + warn × 0.5) ÷ 8 × 100</span>
+              <GradeLine />
               <span><b>renamed</b> = names within 2 edits, with different values</span>
+              <span>Score and grade apply in contract mode: designesy.org on both sides, or any comparison that sends a contract. Without one the checks are findings.</span>
               <span>Static analysis of both sites: no browser, no login.</span>
             </>
           }

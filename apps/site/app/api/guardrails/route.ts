@@ -18,15 +18,46 @@
 // This is an output generator, not a scoring engine.
 //
 // Contract: /contracts/guardrails.json (designesy.guardrails; the version is lib/guardrails-contract's)
+//
+// No grade without a contract (engine 2.0.0 rule, C1 stage 2):
+//   designesy.org or www.designesy.org  → Strict rules, graded (unchanged, cached)
+//   any other host, no contract         → the six files are still written and the
+//                                         six emission checks (g01 to g06) come
+//                                         back as findings, score and grade null,
+//                                         mode "no-contract" (fresh, Cache-Control:
+//                                         no-store)
+//   any host with a `contract` field    → contract mode: the same six checks and
+//                                         bundle, graded, contract validated as
+//                                         /api/score
+// `scope: "universal"` is retired: until UNIVERSAL_RETIREMENT.sunset it gets the
+// no-contract answer with Deprecation, Sunset and Link headers; from then on it
+// is refused with 400 scope_retired (contract-mode spec sections 16 and 22).
+// Guardrails grades emission completeness (files written of six), not contract
+// conformance: a supplied contract is validated and reported and switches the
+// grade on; the six checks themselves are unchanged.
 
 import { NextResponse } from 'next/server';
 import { unstable_cache } from 'next/cache';
-import { normalizeInputUrl, isValidUrl } from '../../lib/url-guard';
+import { normalizeInputUrl, isValidUrl, safeFetch } from '../../lib/url-guard';
 import { fetchPageResilient } from '../../lib/page-fetch';
 import { cssTokensToDtcg } from '../../lib/dtcg';
 import { pageFabricatedTokens } from '../../lib/drift-checks';
 import { guardrailsContract } from '../../lib/guardrails-contract';
 import { clientKey } from '../../lib/rate-limit';
+import {
+  NO_CONTRACT_COPY,
+  UNIVERSAL_RETIREMENT,
+  discoverDesignMd,
+  isSelfHost,
+  universalDeprecationHeaders,
+  universalRetired,
+} from '../../lib/own-contract/no-contract';
+import {
+  GUARDRAILS_NO_CONTRACT_DETAIL,
+  GUARDRAILS_NO_CONTRACT_STRICT,
+  guardrailsNoContractUnreachable,
+} from '../../lib/guardrails-copy';
+import { resolveGuardrailsContract, type GuardrailsContractInfo } from '../../lib/guardrails-mode';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -764,12 +795,16 @@ function computeGrade(score: number): string {
   return 'F';
 }
 
-async function emitGuardrailsUncached(targetUrl: string) {
+// The emission core: fetch the page, extract the :root tokens, write the six
+// files and run the six emission checks. Graded (score and grade) at this layer;
+// the POST handler decides whether this run is Strict (designesy.org, cached),
+// contract mode (a supplied contract, fresh) or no-contract (findings only).
+async function computeGuardrails(targetUrl: string): Promise<GradedGuardrails | { ok: false; error: string }> {
   const { html, css } = await fetchPageResilient(targetUrl);
 
   if (!html && !css) {
     return {
-      ok: false,
+      ok: false as const,
       error: 'Could not fetch the target URL. Check that the URL is correct and the site is publicly accessible.',
     };
   }
@@ -803,7 +838,7 @@ async function emitGuardrailsUncached(targetUrl: string) {
   const grade = computeGrade(score);
 
   return {
-    ok: true,
+    ok: true as const,
     url: targetUrl,
     score,
     grade,
@@ -824,6 +859,34 @@ async function emitGuardrailsUncached(targetUrl: string) {
   };
 }
 
+type Bundle = {
+  tokens: object;
+  lintConfig: object;
+  agentRules: string;
+  componentContract: object;
+  antiPatterns: AntiPatterns;
+  designMd: string;
+};
+
+type GradedGuardrails = {
+  ok: true;
+  url: string;
+  score: number;
+  grade: string;
+  pass: number;
+  warn: number;
+  fail: number;
+  total: number;
+  tokensExtracted: number;
+  bundle: Bundle;
+  checks: CheckResult[];
+};
+
+type GuardrailsResponse = GradedGuardrails & {
+  scope?: 'contract';
+  contract?: GuardrailsContractInfo;
+};
+
 // ── Cached wrapper ───────────────────────────────────────────────────────────
 
 const GUARDRAILS_TTL = 60 * 60 * 24; // 24h
@@ -836,6 +899,13 @@ const GUARDRAILS_TTL = 60 * 60 * 24; // 24h
 // starts every URL from an empty entry. 'dtcg-objects-1': the token file
 // writes dimensions and shadow lengths as { value, unit } (see CHANGELOG).
 const GUARDRAILS_RESULT_FORMAT = 'dtcg-objects-1';
+
+// designesy.org without a contract: Strict rules, graded, response shape
+// unchanged, cached. This is the only path through the cached wrapper; an
+// outside host without a contract and a contract-mode run are fetched fresh.
+async function emitGuardrailsUncached(targetUrl: string): Promise<GuardrailsResponse | { ok: false; error: string }> {
+  return computeGuardrails(targetUrl);
+}
 
 // The key part request-body-deadline keeps out every result cached before
 // the URL guard stopped ending a read given a deadline early and page-fetch
@@ -850,6 +920,135 @@ const emitGuardrails = unstable_cache(emitGuardrailsUncached, ['designesy-guardr
   tags: ['guardrails'],
 });
 
+// Contract mode: the same six emission checks and bundle for a request that
+// supplied a contract, graded, fresh on every run and never through the cached
+// path. Guardrails grades emission completeness (files written of six); the
+// supplied contract is validated by resolveGuardrailsContract and reported, and
+// its presence is what turns the grade on.
+async function contractGuardrailsRun(targetUrl: string, contract: GuardrailsContractInfo): Promise<GuardrailsResponse | { ok: false; error: string }> {
+  const core = await computeGuardrails(targetUrl);
+  if (!core.ok) return core;
+  return { ...core, scope: 'contract', contract };
+}
+
+// No-contract answer (engine 2.0.0 rule): the six files are still written and
+// the six emission checks come back as findings, with score and grade null, the
+// reason stated, and the site's own /DESIGN.md when it publishes one. Fetched
+// fresh, never cached.
+export type GuardrailsNoContractBody = {
+  ok: true;
+  mode: 'no-contract';
+  scope: 'no-contract';
+  url: string;
+  score: null;
+  grade: null;
+  nullReason: { code: 'no_contract'; detail: string };
+  hint?: string;
+  deprecation?: { field: 'scope'; value: 'universal'; since: string; sunset: string; detail: string };
+  designMd: Awaited<ReturnType<typeof discoverDesignMd>> | null;
+  unreachable?: true;
+  unreachableDetail?: string;
+  pass: number;
+  warn: number;
+  fail: number;
+  total: number;
+  tokensExtracted: number;
+  bundle: Bundle | null;
+  checks: CheckResult[];
+};
+
+async function noContractGuardrailsRun(targetUrl: string, scopeNamed: string): Promise<GuardrailsNoContractBody> {
+  const [core, designMd] = await Promise.all([
+    computeGuardrails(targetUrl),
+    discoverDesignMd(targetUrl, safeFetch),
+  ]);
+  const extras: Pick<GuardrailsNoContractBody, 'hint' | 'deprecation'> = {
+    ...(scopeNamed === 'contract' ? { hint: GUARDRAILS_NO_CONTRACT_STRICT } : {}),
+    ...(scopeNamed === 'universal'
+      ? {
+          deprecation: {
+            field: 'scope' as const,
+            value: 'universal' as const,
+            since: UNIVERSAL_RETIREMENT.since,
+            sunset: UNIVERSAL_RETIREMENT.sunset,
+            detail: NO_CONTRACT_COPY.universal,
+          },
+        }
+      : {}),
+  };
+  const head = {
+    ok: true as const,
+    mode: 'no-contract' as const,
+    scope: 'no-contract' as const,
+    url: targetUrl,
+    score: null,
+    grade: null,
+    nullReason: { code: 'no_contract' as const, detail: GUARDRAILS_NO_CONTRACT_DETAIL },
+  };
+  if (!core.ok) {
+    return {
+      ...head,
+      ...extras,
+      designMd: null,
+      unreachable: true as const,
+      unreachableDetail: guardrailsNoContractUnreachable(targetUrl),
+      pass: 0,
+      warn: 0,
+      fail: 0,
+      total: 0,
+      tokensExtracted: 0,
+      bundle: null,
+      checks: [],
+    };
+  }
+  return {
+    ...head,
+    ...extras,
+    designMd,
+    pass: core.pass,
+    warn: core.warn,
+    fail: core.fail,
+    total: core.total,
+    tokensExtracted: core.tokensExtracted,
+    bundle: core.bundle,
+    checks: core.checks,
+  };
+}
+
+// ── Request body ─────────────────────────────────────────────────────────────
+
+// Guardrails no longer carries the largest body (a contract may travel with the
+// URL), but the same cap keeps a contract request bounded before it is parsed:
+// the contract body cap (300 KB) is checked against these bytes in
+// resolveGuardrailsContract as /api/score does.
+const GUARDRAILS_BODY_MAX_BYTES = 512 * 1024;
+
+// The body as text, as Request.text() decodes it, or null when it is larger
+// than maxBytes. A Content-Length over the limit is refused before a byte is
+// read, and a body without one stops being read at the first chunk past the
+// limit, so an oversized body is never held whole.
+async function readBodyCapped(request: Request, maxBytes: number): Promise<string | null> {
+  const declared = Number(request.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > maxBytes) return null;
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  const parts: string[] = [];
+  let read = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    read += value.byteLength;
+    if (read > maxBytes) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    parts.push(decoder.decode(value, { stream: true }));
+  }
+  parts.push(decoder.decode());
+  return parts.join('');
+}
+
 // ── POST handler ─────────────────────────────────────────────────────────────
 
 export async function POST(request: Request) {
@@ -861,28 +1060,86 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { url?: string };
+  const noStore = { 'Cache-Control': 'no-store' };
+  let raw: string | null;
   try {
-    body = await request.json();
+    raw = await readBodyCapped(request, GUARDRAILS_BODY_MAX_BYTES);
   } catch {
+    return NextResponse.json({ ok: false, error: 'Invalid JSON body.' }, { status: 400, headers: noStore });
+  }
+  if (raw === null) {
     return NextResponse.json(
-      { ok: false, error: 'Invalid JSON body.' },
-      { status: 400, headers: { 'Cache-Control': 'no-store' } },
+      { ok: false, error: 'Request body is larger than 512 KB.' },
+      { status: 413, headers: noStore },
     );
   }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return NextResponse.json({ ok: false, error: 'Invalid JSON body.' }, { status: 400, headers: noStore });
+  }
+  const record = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
+  // A request that names the retired universal scope carries the deprecation
+  // headers on every answer it gets, including a refused body (spec 16.2).
+  const scopeRaw = record && typeof record.scope === 'string' ? record.scope.toLowerCase() : '';
+  const namesUniversal = scopeRaw === 'universal';
+  const deprecation: Record<string, string> = namesUniversal ? universalDeprecationHeaders() : {};
+  const urlRaw = record && typeof record.url === 'string' ? record.url : '';
 
-  const targetUrl = normalizeInputUrl(body.url || '');
+  const targetUrl = normalizeInputUrl(urlRaw || '');
   if (!isValidUrl(targetUrl)) {
     return NextResponse.json(
       { ok: false, error: 'Invalid URL. Provide a public http(s) URL.' },
-      { status: 400, headers: { 'Cache-Control': 'no-store' } },
+      { status: 400, headers: { ...noStore, ...deprecation } },
     );
+  }
+
+  if (namesUniversal && universalRetired(new Date())) {
+    return NextResponse.json(
+      { ok: false, error: NO_CONTRACT_COPY.retired, code: 'scope_retired' },
+      { status: 400, headers: { ...noStore, ...deprecation } },
+    );
+  }
+
+  // A contract supplied runs contract mode: validated as /api/score validates
+  // one, then the six emission checks with a score and a grade, fetched fresh
+  // on every request.
+  if (record && record.contract !== undefined) {
+    const resolved = await resolveGuardrailsContract(record.contract, {
+      bodyBytes: Buffer.byteLength(raw, 'utf8'),
+      scopeRaw,
+      safeFetch,
+    });
+    if (!resolved.ok) {
+      return NextResponse.json(resolved.body, {
+        status: resolved.status,
+        headers: { ...noStore, ...deprecation },
+      });
+    }
+    const result = await contractGuardrailsRun(targetUrl, resolved.contract);
+    return NextResponse.json(result, {
+      status: result.ok ? 200 : 502,
+      headers: { ...noStore, ...deprecation },
+    });
+  }
+
+  // No contract, no grade: any outside host without a contract, and any request
+  // that names the retired universal scope (even designesy.org), gets the six
+  // emission checks and the bundle as findings with score and grade null.
+  // designesy.org without one of those stays Strict and graded, cached as before.
+  if (!isSelfHost(targetUrl) || namesUniversal) {
+    const result = await noContractGuardrailsRun(targetUrl, scopeRaw);
+    return NextResponse.json(result, {
+      status: 200,
+      headers: { ...noStore, ...deprecation },
+    });
   }
 
   const result = await emitGuardrails(targetUrl);
 
   return NextResponse.json(result, {
     status: result.ok ? 200 : 502,
-    headers: { 'Cache-Control': 'no-store' },
+    headers: noStore,
   });
 }

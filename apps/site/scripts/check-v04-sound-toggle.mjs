@@ -511,6 +511,7 @@
  */
 
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
@@ -1073,7 +1074,11 @@ const SITE = {
 };
 
 const NONE = 'no sound control on the page (buttons and switches with a pressed or checked state:';
-const OPTIONAL = 'skipped: scope=universal, sound is optional';
+const OPTIONAL = 'skipped: no contract, sound is optional';
+// Contract mode: a valid DESIGN.md sent as `contract` runs the Strict rules
+// (v04 expects the sound control and reads designesy:sound).
+const CONTRACT_MD = fs.readFileSync(path.join(HERE, 'fixtures', 'own-contract', 'DM-1.md'), 'utf8');
+const { lint } = await import('@google/design.md/linter');
 const NO_OPENER = 'is hidden, and no visible element with aria-expanded="false" controls it or an element that holds it, so it was not clicked';
 
 /**
@@ -1107,7 +1112,7 @@ const CASES = [
   {
     title: 'the same page under scope=contract: designesy:sound must move',
     url: 'https://apg.example/button/',
-    scope: 'contract',
+    contract: true,
     expect: ['FAIL', 'the sound control "Mute" (found by its name): aria-pressed false→true, but designesy:sound did not change (null)'],
     clock: 2500,
   },
@@ -1120,7 +1125,7 @@ const CASES = [
   {
     title: 'the same page under scope=contract',
     url: 'https://toolbar.example/',
-    scope: 'contract',
+    contract: true,
     expect: ['WARN', `${NONE} 4, none named for sound)`],
     clock: 0,
   },
@@ -1133,7 +1138,7 @@ const CASES = [
   {
     title: 'the same page under scope=contract',
     url: 'https://plain.example/',
-    scope: 'contract',
+    contract: true,
     expect: ['WARN', `${NONE} 0, none named for sound)`],
     clock: 0,
   },
@@ -1283,7 +1288,7 @@ const CASES = [
   {
     title: "case 8's page under scope=contract: the state is waited for first",
     url: 'https://broken.example/',
-    scope: 'contract',
+    contract: true,
     expect: ['FAIL', 'the sound control "Mute the interface sounds on this page, including the hover, press, toggle and…" (found by its name) did not change aria-pressed when clicked (it stayed false)'],
     clock: 2000,
   },
@@ -1315,7 +1320,7 @@ const CASES = [
   {
     title: 'the same page under scope=contract: the state is read, then designesy:sound, then the click',
     url: 'https://watched.example/',
-    scope: 'contract',
+    contract: true,
     expect: ['FAIL', 'the sound control "Sound" (found by its name) did not change aria-pressed when clicked (it stayed false)'],
     clock: 2000,
   },
@@ -1955,6 +1960,7 @@ async function main() {
       // calls none of it, and its toggle cue's length is read at load.
       cuelume: { play() {}, setEnabled() {} },
       'cuelume/themes': { THEMES: { default: { toggle: { layers: [] } } } },
+      '@google/design.md/linter': { lint },
     },
     overrides: {
       'app/lib/browser-guard.ts': (guard) => ({
@@ -1990,7 +1996,7 @@ async function main() {
       const n = i + 1;
       current = { case: c, errors: [], contexts: [] };
       unhandled.length = 0;
-      const body = c.scope ? { url: c.url, scope: c.scope } : { url: c.url };
+      const body = c.contract ? { url: c.url, contract: { content: CONTRACT_MD } } : { url: c.url };
       const saved = {};
       for (const [k, v] of Object.entries(c.env || {})) {
         saved[k] = process.env[k];

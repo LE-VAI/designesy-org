@@ -49,8 +49,10 @@ type CheckResult = {
 
 type SubEngineResult = {
   ok: boolean;
-  score?: number;
-  grade?: string;
+  /** Engine 2.0.0: 'no-contract' carries baseline findings and no score or grade. */
+  mode?: string;
+  score?: number | null;
+  grade?: string | null;
   pass?: number;
   warn?: number;
   fail?: number;
@@ -66,6 +68,8 @@ type ReportResponse = {
   ok: boolean;
   url?: string;
   unreachable?: boolean;
+  /** An engine answered with findings and no grade because no contract was sent. */
+  noContract?: boolean;
   compositeScore?: number;
   compositeGrade?: string;
   score?: SubEngineResult;
@@ -164,8 +168,25 @@ async function runReportUncached(targetUrl: string): Promise<ReportResponse> {
     readinessResult = { ok: false, error: 'Readiness engine network error' };
   }
 
+  // Engine 2.0.0: a site other than designesy.org that sent no contract gets
+  // the baseline checks as findings, with score and grade null. That is an
+  // answered run, not a failed one, and it has no grade to combine. Drift and
+  // readiness answer the same no-contract shape (C1 stage 2), so each is an
+  // answered findings run too.
+  const scoreNoContract = scoreResult?.ok === true && scoreResult.mode === 'no-contract';
+  const driftNoContract = driftResult?.ok === true && driftResult.mode === 'no-contract';
+  const readinessNoContract = readinessResult?.ok === true && readinessResult.mode === 'no-contract';
+  const noContract = scoreNoContract || driftNoContract || readinessNoContract;
+
   // rp02: Score engine completed
-  if (scoreResult?.ok && typeof scoreResult.score === 'number') {
+  if (scoreNoContract) {
+    synthesis.push({
+      id: 'rp02',
+      item: `Score engine completed: ${ENGINE_CHECK_COUNT}-check audit ran`,
+      status: 'SKIP',
+      detail: `No contract sent: ${scoreResult?.total ?? 0} baseline checks returned as findings, no score.`,
+    });
+  } else if (scoreResult?.ok && typeof scoreResult.score === 'number') {
     const hasManual = (scoreResult.manual || 0) > 0;
     const hasSkips = (scoreResult.total || 0) - (scoreResult.pass || 0) - (scoreResult.warn || 0) - (scoreResult.fail || 0) - (scoreResult.manual || 0) > 0;
     const hasUnscored = hasManual || hasSkips;
@@ -185,7 +206,14 @@ async function runReportUncached(targetUrl: string): Promise<ReportResponse> {
   }
 
   // rp03: Drift engine completed
-  if (driftResult?.ok && typeof driftResult.score === 'number') {
+  if (driftNoContract) {
+    synthesis.push({
+      id: 'rp03',
+      item: 'Drift engine completed: 12-check drift radar ran',
+      status: 'SKIP',
+      detail: `No contract sent: ${driftResult?.total ?? 0} drift checks returned as findings, no score.`,
+    });
+  } else if (driftResult?.ok && typeof driftResult.score === 'number') {
     synthesis.push({
       id: 'rp03',
       item: 'Drift engine completed: 12-check drift radar ran',
@@ -202,7 +230,14 @@ async function runReportUncached(targetUrl: string): Promise<ReportResponse> {
   }
 
   // rp04: Readiness engine completed
-  if (readinessResult?.ok && typeof readinessResult.score === 'number') {
+  if (readinessNoContract) {
+    synthesis.push({
+      id: 'rp04',
+      item: 'Readiness engine completed: 10-check readiness probe ran',
+      status: 'SKIP',
+      detail: `No contract sent: ${readinessResult?.total ?? 0} readiness checks returned as findings, no score.`,
+    });
+  } else if (readinessResult?.ok && typeof readinessResult.score === 'number') {
     synthesis.push({
       id: 'rp04',
       item: 'Readiness engine completed: 10-check readiness probe ran',
@@ -241,7 +276,18 @@ async function runReportUncached(targetUrl: string): Promise<ReportResponse> {
 
   // rp05: Composite score computed
   let compositeScore: number | null = null;
-  if (scoreScore !== null && driftScore !== null && readinessScore !== null) {
+  if (noContract) {
+    // No contract, no grade: drift and readiness must not be re-weighted into
+    // a combined letter for a site the engines answered with findings only.
+    synthesis.push({
+      id: 'rp05',
+      item: 'Composite score computed: weighted synthesis',
+      status: 'SKIP',
+      detail: scoreNoContract
+        ? `No composite: ${scoreResult?.total ?? 0} baseline findings, no grade to combine.`
+        : 'No composite: no contract sent, so the engines returned findings only, with no grade to combine.',
+    });
+  } else if (scoreScore !== null && driftScore !== null && readinessScore !== null) {
     // Full composite — all three engines returned scores
     compositeScore = Math.round(scoreScore * 0.5 + driftScore * 0.3 + readinessScore * 0.2);
     synthesis.push({
@@ -282,7 +328,14 @@ async function runReportUncached(targetUrl: string): Promise<ReportResponse> {
   }
 
   // rp06: Composite grade derived
-  if (compositeScore !== null) {
+  if (noContract) {
+    synthesis.push({
+      id: 'rp06',
+      item: 'Composite grade derived',
+      status: 'SKIP',
+      detail: 'No composite grade for a site with no contract.',
+    });
+  } else if (compositeScore !== null) {
     synthesis.push({
       id: 'rp06',
       item: 'Composite grade derived',
@@ -348,7 +401,14 @@ async function runReportUncached(targetUrl: string): Promise<ReportResponse> {
   }
 
   // rp08: Report coherence — no engine contradicts the composite
-  if (compositeScore !== null && validScores.length > 0) {
+  if (noContract) {
+    synthesis.push({
+      id: 'rp08',
+      item: 'Report is coherent: no engine contradicts the composite',
+      status: 'SKIP',
+      detail: 'No composite to assess: the score engine returned baseline findings and no grade.',
+    });
+  } else if (compositeScore !== null && validScores.length > 0) {
     const maxDivergence = Math.max(...validScores.map((s) => Math.abs(s - compositeScore)));
     if (maxDivergence > 30) {
       synthesis.push({
@@ -394,6 +454,7 @@ async function runReportUncached(targetUrl: string): Promise<ReportResponse> {
   return {
     ok: true,
     url: targetUrl,
+    ...(noContract ? { noContract: true } : {}),
     compositeScore: compositeScore ?? undefined,
     compositeGrade: compositeScore !== null ? computeGrade(compositeScore) : undefined,
     score: scoreResult ?? undefined,
@@ -433,7 +494,7 @@ const REPORT_TTL = 60 * 60 * 24; // 24h
 // and drift results (a page or stylesheet whose server is quiet before its
 // deadline, and a page's stylesheets, now read for at most 20 s in all), all
 // three of which a report holds.
-const runReport = unstable_cache(runReportUncached, ['designesy-report', 'read-limit-4mib', 'request-body-deadline'], {
+const runReport = unstable_cache(runReportUncached, ['designesy-report', 'read-limit-4mib', 'request-body-deadline', 'no-contract-guard', 'no-contract-synthesis'], {
   revalidate: REPORT_TTL,
   tags: ['report'],
 });

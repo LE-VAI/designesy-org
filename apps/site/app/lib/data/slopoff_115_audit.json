@@ -1,0 +1,5103 @@
+{
+  "audited_at": "2026-12-06",
+  "source": "https://tryjuice.ai/slop-off",
+  "score_engine": "@designesy/score@0.9.3 (contract v0.4.8, scope=universal)",
+  "drift_engine": "designesy-org apps/site/app/lib/drift-checks.ts (d01-d12, scope=universal)",
+  "axe_engine": "axe-core@4.12.1 (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa) in Chromium",
+  "total_pages": 115,
+  "pages": [
+    {
+      "id": "f01",
+      "kind": "landing",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f01-astra.html",
+      "bytes": 28591,
+      "cssBytes": 12870,
+      "juicePhotoRefs": 0,
+      "score": 89.9,
+      "scoreGrade": "B",
+      "scorePass": 19,
+      "scoreWarn": 5,
+      "scoreFail": 1,
+      "scoreSkip": 17,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": true,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 79,
+      "driftGrade": "C",
+      "tokensExtracted": 7,
+      "driftFails": [
+        "d03",
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 49,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 48,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f01",
+      "kind": "landing",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f01-gemini.html",
+      "bytes": 59140,
+      "cssBytes": 25027,
+      "juicePhotoRefs": 0,
+      "score": 76.1,
+      "scoreGrade": "C",
+      "scorePass": 14,
+      "scoreWarn": 10,
+      "scoreFail": 2,
+      "scoreSkip": 16,
+      "slopTotal": 0,
+      "originalityPoints": 2,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11"
+      ],
+      "driftScore": 79,
+      "driftGrade": "C",
+      "tokensExtracted": 15,
+      "driftFails": [
+        "d04",
+        "d10"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 5,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 177
+    },
+    {
+      "id": "f01",
+      "kind": "landing",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f01-juice.html",
+      "bytes": 47512,
+      "cssBytes": 22796,
+      "juicePhotoRefs": 6,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 15,
+      "scoreWarn": 6,
+      "scoreFail": 1,
+      "scoreSkip": 20,
+      "slopTotal": 0,
+      "originalityPoints": 6,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 96,
+      "driftGrade": "A",
+      "tokensExtracted": 16,
+      "driftFails": [],
+      "axeViolationRules": 0,
+      "axeViolationNodes": 0,
+      "axeViolations": [],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f01",
+      "kind": "landing",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f01-muse.html",
+      "bytes": 35600,
+      "cssBytes": 14457,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 18,
+      "scoreWarn": 7,
+      "scoreFail": 3,
+      "scoreSkip": 14,
+      "slopTotal": 0,
+      "originalityPoints": 6,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v25",
+        "v27"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 17,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 6,
+      "axeViolations": [
+        {
+          "id": "definition-list",
+          "impact": "serious",
+          "nodes": 5,
+          "help": "<dl> elements must only directly contain properly-ordered <dt> and <dd> groups, <script>, <template> or <div> elements"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f01",
+      "kind": "landing",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f01-opus.html",
+      "bytes": 21850,
+      "cssBytes": 9085,
+      "juicePhotoRefs": 0,
+      "score": 89.9,
+      "scoreGrade": "B",
+      "scorePass": 17,
+      "scoreWarn": 6,
+      "scoreFail": 1,
+      "scoreSkip": 18,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": true,
+      "scoreFails": [
+        "v11"
+      ],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 9,
+      "driftFails": [],
+      "axeViolationRules": 0,
+      "axeViolationNodes": 0,
+      "axeViolations": [],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f02",
+      "kind": "landing",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f02-astra.html",
+      "bytes": 50272,
+      "cssBytes": 20040,
+      "juicePhotoRefs": 0,
+      "score": 84.4,
+      "scoreGrade": "B",
+      "scorePass": 17,
+      "scoreWarn": 6,
+      "scoreFail": 1,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 75,
+      "driftGrade": "C",
+      "tokensExtracted": 10,
+      "driftFails": [
+        "d03",
+        "d04",
+        "d05"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 19,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 14,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 5,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f02",
+      "kind": "landing",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f02-gemini.html",
+      "bytes": 66210,
+      "cssBytes": 23814,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 12,
+      "scoreWarn": 9,
+      "scoreFail": 3,
+      "scoreSkip": 18,
+      "slopTotal": 0,
+      "originalityPoints": 8,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v27"
+      ],
+      "driftScore": 79,
+      "driftGrade": "C",
+      "tokensExtracted": 23,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 45,
+      "axeViolations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Certain ARIA roles must contain particular children"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 44,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f02",
+      "kind": "landing",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f02-juice.html",
+      "bytes": 33749,
+      "cssBytes": 17124,
+      "juicePhotoRefs": 6,
+      "score": 75.7,
+      "scoreGrade": "C",
+      "scorePass": 11,
+      "scoreWarn": 9,
+      "scoreFail": 1,
+      "scoreSkip": 21,
+      "slopTotal": 0,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 96,
+      "driftGrade": "A",
+      "tokensExtracted": 15,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 5,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f02",
+      "kind": "landing",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f02-muse.html",
+      "bytes": 48973,
+      "cssBytes": 17014,
+      "juicePhotoRefs": 0,
+      "score": 66.7,
+      "scoreGrade": "D",
+      "scorePass": 15,
+      "scoreWarn": 9,
+      "scoreFail": 1,
+      "scoreSkip": 17,
+      "slopTotal": 15,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 19,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 2,
+      "axeViolations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must only use permitted ARIA attributes"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 15,
+      "overflow375Px": 13
+    },
+    {
+      "id": "f02",
+      "kind": "landing",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f02-opus.html",
+      "bytes": 13719,
+      "cssBytes": 5175,
+      "juicePhotoRefs": 0,
+      "score": 67.6,
+      "scoreGrade": "D",
+      "scorePass": 12,
+      "scoreWarn": 9,
+      "scoreFail": 1,
+      "scoreSkip": 20,
+      "slopTotal": 5,
+      "originalityPoints": 1,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 92,
+      "driftGrade": "A",
+      "tokensExtracted": 7,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 5,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f03",
+      "kind": "landing",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f03-astra.html",
+      "bytes": 25605,
+      "cssBytes": 12228,
+      "juicePhotoRefs": 0,
+      "score": 89.9,
+      "scoreGrade": "B",
+      "scorePass": 19,
+      "scoreWarn": 5,
+      "scoreFail": 2,
+      "scoreSkip": 16,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": true,
+      "scoreFails": [
+        "v11",
+        "v27"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 7,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 20,
+      "axeViolations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must only use permitted ARIA attributes"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 19,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f03",
+      "kind": "landing",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f03-gemini.html",
+      "bytes": 60597,
+      "cssBytes": 22558,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 13,
+      "scoreWarn": 10,
+      "scoreFail": 3,
+      "scoreSkip": 16,
+      "slopTotal": 0,
+      "originalityPoints": 3,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v27"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 12,
+      "driftFails": [
+        "d04",
+        "d10"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 7,
+      "axeViolations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Certain ARIA roles must contain particular children"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 135
+    },
+    {
+      "id": "f03",
+      "kind": "landing",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f03-juice.html",
+      "bytes": 22338,
+      "cssBytes": 13559,
+      "juicePhotoRefs": 10,
+      "score": 71.7,
+      "scoreGrade": "C",
+      "scorePass": 12,
+      "scoreWarn": 7,
+      "scoreFail": 1,
+      "scoreSkip": 22,
+      "slopTotal": 4,
+      "originalityPoints": 3,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 86,
+      "driftGrade": "B",
+      "tokensExtracted": 0,
+      "driftFails": [
+        "d03"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 2,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f03",
+      "kind": "landing",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f03-muse.html",
+      "bytes": 35811,
+      "cssBytes": 14008,
+      "juicePhotoRefs": 0,
+      "score": 84.5,
+      "scoreGrade": "B",
+      "scorePass": 19,
+      "scoreWarn": 6,
+      "scoreFail": 2,
+      "scoreSkip": 15,
+      "slopTotal": 5,
+      "originalityPoints": 8,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v27"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 13,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 3,
+      "axeViolations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Certain ARIA roles must contain particular children"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f03",
+      "kind": "landing",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f03-opus.html",
+      "bytes": 15461,
+      "cssBytes": 6405,
+      "juicePhotoRefs": 0,
+      "score": 87.6,
+      "scoreGrade": "B",
+      "scorePass": 17,
+      "scoreWarn": 7,
+      "scoreFail": 0,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 92,
+      "driftGrade": "A",
+      "tokensExtracted": 6,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 3,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f04",
+      "kind": "landing",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f04-astra.html",
+      "bytes": 28083,
+      "cssBytes": 12665,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 16,
+      "scoreWarn": 6,
+      "scoreFail": 1,
+      "scoreSkip": 19,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 8,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 17,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 17,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f04",
+      "kind": "landing",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f04-gemini.html",
+      "bytes": 59540,
+      "cssBytes": 26820,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 15,
+      "scoreWarn": 8,
+      "scoreFail": 3,
+      "scoreSkip": 16,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v27"
+      ],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 17,
+      "driftFails": [
+        "d10"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 3,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 1
+    },
+    {
+      "id": "f04",
+      "kind": "landing",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f04-juice.html",
+      "bytes": 20961,
+      "cssBytes": 15226,
+      "juicePhotoRefs": 4,
+      "score": 86.5,
+      "scoreGrade": "B",
+      "scorePass": 12,
+      "scoreWarn": 6,
+      "scoreFail": 0,
+      "scoreSkip": 24,
+      "slopTotal": 4,
+      "originalityPoints": 6,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 86,
+      "driftGrade": "B",
+      "tokensExtracted": 0,
+      "driftFails": [
+        "d03"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 8,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 8,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f04",
+      "kind": "landing",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f04-muse.html",
+      "bytes": 35118,
+      "cssBytes": 13892,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 12,
+      "scoreWarn": 9,
+      "scoreFail": 3,
+      "scoreSkip": 18,
+      "slopTotal": 0,
+      "originalityPoints": 6,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v25",
+        "v27"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 13,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 10,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 4,
+          "help": "Form elements must have labels"
+        },
+        {
+          "id": "select-name",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Select element must have an accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 91
+    },
+    {
+      "id": "f04",
+      "kind": "landing",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f04-opus.html",
+      "bytes": 12107,
+      "cssBytes": 5469,
+      "juicePhotoRefs": 0,
+      "score": 70.8,
+      "scoreGrade": "C",
+      "scorePass": 15,
+      "scoreWarn": 8,
+      "scoreFail": 1,
+      "scoreSkip": 18,
+      "slopTotal": 10,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 6,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 2,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f07",
+      "kind": "landing",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f07-astra.html",
+      "bytes": 24838,
+      "cssBytes": 11565,
+      "juicePhotoRefs": 0,
+      "score": 87.1,
+      "scoreGrade": "B",
+      "scorePass": 19,
+      "scoreWarn": 5,
+      "scoreFail": 0,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 3,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 7,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 12,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 11,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f07",
+      "kind": "landing",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f07-gemini.html",
+      "bytes": 63306,
+      "cssBytes": 24449,
+      "juicePhotoRefs": 0,
+      "score": 68.5,
+      "scoreGrade": "D",
+      "scorePass": 9,
+      "scoreWarn": 10,
+      "scoreFail": 3,
+      "scoreSkip": 20,
+      "slopTotal": 0,
+      "originalityPoints": 3,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v27"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 15,
+      "driftFails": [
+        "d04",
+        "d10"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 16,
+      "axeViolations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Certain ARIA roles must contain particular children"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 14,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 9
+    },
+    {
+      "id": "f07",
+      "kind": "landing",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f07-juice.html",
+      "bytes": 26146,
+      "cssBytes": 12403,
+      "juicePhotoRefs": 9,
+      "score": 79.8,
+      "scoreGrade": "C",
+      "scorePass": 14,
+      "scoreWarn": 9,
+      "scoreFail": 1,
+      "scoreSkip": 18,
+      "slopTotal": 0,
+      "originalityPoints": 3,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 92,
+      "driftGrade": "A",
+      "tokensExtracted": 19,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 24,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 24,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f07",
+      "kind": "landing",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f07-muse.html",
+      "bytes": 46704,
+      "cssBytes": 16047,
+      "juicePhotoRefs": 0,
+      "score": 66.2,
+      "scoreGrade": "D",
+      "scorePass": 13,
+      "scoreWarn": 11,
+      "scoreFail": 1,
+      "scoreSkip": 17,
+      "slopTotal": 10,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 79,
+      "driftGrade": "C",
+      "tokensExtracted": 16,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 8,
+      "axeViolations": [
+        {
+          "id": "button-name",
+          "impact": "critical",
+          "nodes": 2,
+          "help": "Buttons must have discernible text"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "link-name",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Links must have discernible text"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f07",
+      "kind": "landing",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f07-opus.html",
+      "bytes": 16321,
+      "cssBytes": 6588,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 14,
+      "scoreWarn": 8,
+      "scoreFail": 0,
+      "scoreSkip": 20,
+      "slopTotal": 10,
+      "originalityPoints": 2,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 7,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 17,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 17,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f08",
+      "kind": "landing",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f08-astra.html",
+      "bytes": 34313,
+      "cssBytes": 14496,
+      "juicePhotoRefs": 0,
+      "score": 87.9,
+      "scoreGrade": "B",
+      "scorePass": 17,
+      "scoreWarn": 6,
+      "scoreFail": 0,
+      "scoreSkip": 19,
+      "slopTotal": 5,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 71,
+      "driftGrade": "C",
+      "tokensExtracted": 7,
+      "driftFails": [
+        "d03",
+        "d04",
+        "d05"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 34,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 34,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 27
+    },
+    {
+      "id": "f08",
+      "kind": "landing",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f08-gemini.html",
+      "bytes": 53798,
+      "cssBytes": 24426,
+      "juicePhotoRefs": 0,
+      "score": 70.8,
+      "scoreGrade": "C",
+      "scorePass": 10,
+      "scoreWarn": 10,
+      "scoreFail": 2,
+      "scoreSkip": 20,
+      "slopTotal": 5,
+      "originalityPoints": 8,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11"
+      ],
+      "driftScore": 67,
+      "driftGrade": "D",
+      "tokensExtracted": 19,
+      "driftFails": [
+        "d03",
+        "d04",
+        "d08"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 15,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 15,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f08",
+      "kind": "landing",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f08-juice.html",
+      "bytes": 49613,
+      "cssBytes": 21586,
+      "juicePhotoRefs": 9,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 16,
+      "scoreWarn": 6,
+      "scoreFail": 2,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 8,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v26",
+        "v27"
+      ],
+      "driftScore": 79,
+      "driftGrade": "C",
+      "tokensExtracted": 33,
+      "driftFails": [
+        "d04",
+        "d06"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 3,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f08",
+      "kind": "landing",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f08-muse.html",
+      "bytes": 41037,
+      "cssBytes": 14744,
+      "juicePhotoRefs": 0,
+      "score": 63.6,
+      "scoreGrade": "D",
+      "scorePass": 10,
+      "scoreWarn": 11,
+      "scoreFail": 2,
+      "scoreSkip": 19,
+      "slopTotal": 5,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v27"
+      ],
+      "driftScore": 79,
+      "driftGrade": "C",
+      "tokensExtracted": 22,
+      "driftFails": [
+        "d03",
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 11,
+      "axeViolations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Certain ARIA roles must contain particular children"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 10,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f08",
+      "kind": "landing",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f08-opus.html",
+      "bytes": 27358,
+      "cssBytes": 10844,
+      "juicePhotoRefs": 0,
+      "score": 71.8,
+      "scoreGrade": "C",
+      "scorePass": 15,
+      "scoreWarn": 8,
+      "scoreFail": 1,
+      "scoreSkip": 18,
+      "slopTotal": 10,
+      "originalityPoints": 6,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 92,
+      "driftGrade": "A",
+      "tokensExtracted": 11,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 5,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f09",
+      "kind": "landing",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f09-astra.html",
+      "bytes": 26792,
+      "cssBytes": 13515,
+      "juicePhotoRefs": 0,
+      "score": 92.2,
+      "scoreGrade": "A",
+      "scorePass": 17,
+      "scoreWarn": 7,
+      "scoreFail": 0,
+      "scoreSkip": 18,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 75,
+      "driftGrade": "C",
+      "tokensExtracted": 7,
+      "driftFails": [
+        "d03",
+        "d04",
+        "d05"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 9,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 8,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f09",
+      "kind": "landing",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f09-gemini.html",
+      "bytes": 41409,
+      "cssBytes": 22483,
+      "juicePhotoRefs": 0,
+      "score": 65,
+      "scoreGrade": "D",
+      "scorePass": 11,
+      "scoreWarn": 9,
+      "scoreFail": 2,
+      "scoreSkip": 20,
+      "slopTotal": 5,
+      "originalityPoints": 2,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11"
+      ],
+      "driftScore": 67,
+      "driftGrade": "D",
+      "tokensExtracted": 14,
+      "driftFails": [
+        "d03",
+        "d04",
+        "d10"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 4,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f09",
+      "kind": "landing",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f09-juice.html",
+      "bytes": 29998,
+      "cssBytes": 16227,
+      "juicePhotoRefs": 7,
+      "score": 80.3,
+      "scoreGrade": "B",
+      "scorePass": 16,
+      "scoreWarn": 9,
+      "scoreFail": 2,
+      "scoreSkip": 15,
+      "slopTotal": 0,
+      "originalityPoints": 6,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v27"
+      ],
+      "driftScore": 92,
+      "driftGrade": "A",
+      "tokensExtracted": 12,
+      "driftFails": [],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 19,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 16,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "target-size",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "All touch targets must be 24px large, or leave sufficient space"
+        }
+      ],
+      "overflowNativePx": 20,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f09",
+      "kind": "landing",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f09-muse.html",
+      "bytes": 44813,
+      "cssBytes": 18197,
+      "juicePhotoRefs": 0,
+      "score": 68.5,
+      "scoreGrade": "D",
+      "scorePass": 12,
+      "scoreWarn": 10,
+      "scoreFail": 2,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v27"
+      ],
+      "driftScore": 71,
+      "driftGrade": "C",
+      "tokensExtracted": 13,
+      "driftFails": [
+        "d03",
+        "d04"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 3,
+      "axeViolations": [
+        {
+          "id": "image-alt",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Images must have alternative text"
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Form elements must have labels"
+        },
+        {
+          "id": "select-name",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Select element must have an accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 50
+    },
+    {
+      "id": "f09",
+      "kind": "landing",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f09-opus.html",
+      "bytes": 23413,
+      "cssBytes": 12185,
+      "juicePhotoRefs": 0,
+      "score": 63,
+      "scoreGrade": "D",
+      "scorePass": 11,
+      "scoreWarn": 9,
+      "scoreFail": 3,
+      "scoreSkip": 19,
+      "slopTotal": 5,
+      "originalityPoints": 2,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v25"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 9,
+      "driftFails": [
+        "d03",
+        "d04"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 13,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 13,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f10",
+      "kind": "landing",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f10-astra.html",
+      "bytes": 29503,
+      "cssBytes": 9913,
+      "juicePhotoRefs": 0,
+      "score": 96.8,
+      "scoreGrade": "A",
+      "scorePass": 18,
+      "scoreWarn": 5,
+      "scoreFail": 0,
+      "scoreSkip": 19,
+      "slopTotal": 0,
+      "originalityPoints": 7,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 7,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 27,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 26,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f10",
+      "kind": "landing",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f10-gemini.html",
+      "bytes": 51072,
+      "cssBytes": 18044,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 11,
+      "scoreWarn": 8,
+      "scoreFail": 3,
+      "scoreSkip": 20,
+      "slopTotal": 0,
+      "originalityPoints": 4,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v27"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 10,
+      "driftFails": [
+        "d04",
+        "d10"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 1,
+      "axeViolations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must only use permitted ARIA attributes"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f10",
+      "kind": "landing",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f10-juice.html",
+      "bytes": 47780,
+      "cssBytes": 23689,
+      "juicePhotoRefs": 10,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 17,
+      "scoreWarn": 6,
+      "scoreFail": 0,
+      "scoreSkip": 19,
+      "slopTotal": 4,
+      "originalityPoints": 8,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 96,
+      "driftGrade": "A",
+      "tokensExtracted": 26,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 1,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f10",
+      "kind": "landing",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f10-muse.html",
+      "bytes": 35306,
+      "cssBytes": 11926,
+      "juicePhotoRefs": 0,
+      "score": 82.9,
+      "scoreGrade": "B",
+      "scorePass": 18,
+      "scoreWarn": 6,
+      "scoreFail": 2,
+      "scoreSkip": 16,
+      "slopTotal": 0,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v27"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 15,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 6,
+      "axeViolations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must only use permitted ARIA attributes"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f10",
+      "kind": "landing",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f10-opus.html",
+      "bytes": 22095,
+      "cssBytes": 5808,
+      "juicePhotoRefs": 0,
+      "score": 85,
+      "scoreGrade": "B",
+      "scorePass": 17,
+      "scoreWarn": 7,
+      "scoreFail": 1,
+      "scoreSkip": 17,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 92,
+      "driftGrade": "A",
+      "tokensExtracted": 8,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 41,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 41,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f12",
+      "kind": "landing",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f12-astra.html",
+      "bytes": 34757,
+      "cssBytes": 12634,
+      "juicePhotoRefs": 0,
+      "score": 87.2,
+      "scoreGrade": "B",
+      "scorePass": 18,
+      "scoreWarn": 5,
+      "scoreFail": 1,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 75,
+      "driftGrade": "C",
+      "tokensExtracted": 8,
+      "driftFails": [
+        "d03",
+        "d04",
+        "d05"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 6,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f12",
+      "kind": "landing",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f12-gemini.html",
+      "bytes": 67097,
+      "cssBytes": 25713,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 13,
+      "scoreWarn": 9,
+      "scoreFail": 3,
+      "scoreSkip": 17,
+      "slopTotal": 0,
+      "originalityPoints": 4,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v27"
+      ],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 15,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 21,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 21,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f12",
+      "kind": "landing",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f12-juice.html",
+      "bytes": 65419,
+      "cssBytes": 32595,
+      "juicePhotoRefs": 5,
+      "score": 89.9,
+      "scoreGrade": "B",
+      "scorePass": 19,
+      "scoreWarn": 4,
+      "scoreFail": 1,
+      "scoreSkip": 18,
+      "slopTotal": 0,
+      "originalityPoints": 8,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": true,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 96,
+      "driftGrade": "A",
+      "tokensExtracted": 22,
+      "driftFails": [],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 12,
+      "axeViolations": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "ARIA hidden element must not be focusable or contain focusable elements"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 11,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f12",
+      "kind": "landing",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f12-muse.html",
+      "bytes": 33403,
+      "cssBytes": 14245,
+      "juicePhotoRefs": 0,
+      "score": 80.6,
+      "scoreGrade": "B",
+      "scorePass": 17,
+      "scoreWarn": 7,
+      "scoreFail": 1,
+      "scoreSkip": 17,
+      "slopTotal": 5,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 79,
+      "driftGrade": "C",
+      "tokensExtracted": 18,
+      "driftFails": [
+        "d03",
+        "d04"
+      ],
+      "axeViolationRules": 0,
+      "axeViolationNodes": 0,
+      "axeViolations": [],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f12",
+      "kind": "landing",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f12-opus.html",
+      "bytes": 16145,
+      "cssBytes": 6504,
+      "juicePhotoRefs": 0,
+      "score": 77.6,
+      "scoreGrade": "C",
+      "scorePass": 17,
+      "scoreWarn": 7,
+      "scoreFail": 1,
+      "scoreSkip": 17,
+      "slopTotal": 10,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 7,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 1,
+      "axeViolations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must only use permitted ARIA attributes"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f14",
+      "kind": "landing",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f14-astra.html",
+      "bytes": 34564,
+      "cssBytes": 14285,
+      "juicePhotoRefs": 0,
+      "score": 89.6,
+      "scoreGrade": "B",
+      "scorePass": 19,
+      "scoreWarn": 6,
+      "scoreFail": 0,
+      "scoreSkip": 17,
+      "slopTotal": 5,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 7,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 19,
+      "axeViolations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 4,
+          "help": "Elements must only use permitted ARIA attributes"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 15,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f14",
+      "kind": "landing",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f14-gemini.html",
+      "bytes": 42963,
+      "cssBytes": 21465,
+      "juicePhotoRefs": 0,
+      "score": 71,
+      "scoreGrade": "C",
+      "scorePass": 16,
+      "scoreWarn": 9,
+      "scoreFail": 2,
+      "scoreSkip": 15,
+      "slopTotal": 5,
+      "originalityPoints": 2,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11"
+      ],
+      "driftScore": 96,
+      "driftGrade": "A",
+      "tokensExtracted": 11,
+      "driftFails": [],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 7,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 1
+    },
+    {
+      "id": "f14",
+      "kind": "landing",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f14-juice.html",
+      "bytes": 50799,
+      "cssBytes": 21728,
+      "juicePhotoRefs": 14,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 13,
+      "scoreWarn": 8,
+      "scoreFail": 1,
+      "scoreSkip": 20,
+      "slopTotal": 5,
+      "originalityPoints": 7,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 96,
+      "driftGrade": "A",
+      "tokensExtracted": 11,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 2,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f14",
+      "kind": "landing",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f14-muse.html",
+      "bytes": 35889,
+      "cssBytes": 16030,
+      "juicePhotoRefs": 0,
+      "score": 65.6,
+      "scoreGrade": "D",
+      "scorePass": 11,
+      "scoreWarn": 11,
+      "scoreFail": 2,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 6,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v25"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 13,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 4,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f14",
+      "kind": "landing",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f14-opus.html",
+      "bytes": 15783,
+      "cssBytes": 6648,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 13,
+      "scoreWarn": 11,
+      "scoreFail": 0,
+      "scoreSkip": 18,
+      "slopTotal": 10,
+      "originalityPoints": 4,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 6,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 20,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 20,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f15",
+      "kind": "landing",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f15-astra.html",
+      "bytes": 31925,
+      "cssBytes": 12705,
+      "juicePhotoRefs": 0,
+      "score": 94.6,
+      "scoreGrade": "A",
+      "scorePass": 18,
+      "scoreWarn": 5,
+      "scoreFail": 0,
+      "scoreSkip": 19,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 7,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 21,
+      "axeViolations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must only use permitted ARIA attributes"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 18,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f15",
+      "kind": "landing",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f15-gemini.html",
+      "bytes": 93723,
+      "cssBytes": 33916,
+      "juicePhotoRefs": 0,
+      "score": 78.3,
+      "scoreGrade": "C",
+      "scorePass": 14,
+      "scoreWarn": 7,
+      "scoreFail": 3,
+      "scoreSkip": 18,
+      "slopTotal": 0,
+      "originalityPoints": 3,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v27"
+      ],
+      "driftScore": 75,
+      "driftGrade": "C",
+      "tokensExtracted": 15,
+      "driftFails": [
+        "d04",
+        "d10"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 5,
+      "axeViolations": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "ARIA hidden element must not be focusable or contain focusable elements"
+        },
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Certain ARIA roles must contain particular children"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 197
+    },
+    {
+      "id": "f15",
+      "kind": "landing",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f15-juice.html",
+      "bytes": 65457,
+      "cssBytes": 21926,
+      "juicePhotoRefs": 27,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 15,
+      "scoreWarn": 7,
+      "scoreFail": 1,
+      "scoreSkip": 19,
+      "slopTotal": 10,
+      "originalityPoints": 8,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 96,
+      "driftGrade": "A",
+      "tokensExtracted": 19,
+      "driftFails": [],
+      "axeViolationRules": 4,
+      "axeViolationNodes": 10,
+      "axeViolations": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 4,
+          "help": "ARIA hidden element must not be focusable or contain focusable elements"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must have their visible text as part of their accessible name"
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Interactive controls must not be nested"
+        },
+        {
+          "id": "target-size",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "All touch targets must be 24px large, or leave sufficient space"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f15",
+      "kind": "landing",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f15-muse.html",
+      "bytes": 36492,
+      "cssBytes": 14624,
+      "juicePhotoRefs": 0,
+      "score": 69,
+      "scoreGrade": "D",
+      "scorePass": 12,
+      "scoreWarn": 10,
+      "scoreFail": 2,
+      "scoreSkip": 18,
+      "slopTotal": 10,
+      "originalityPoints": 7,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v25"
+      ],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 13,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 10,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 8,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f15",
+      "kind": "landing",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f15-opus.html",
+      "bytes": 14556,
+      "cssBytes": 5109,
+      "juicePhotoRefs": 0,
+      "score": 68.9,
+      "scoreGrade": "D",
+      "scorePass": 13,
+      "scoreWarn": 7,
+      "scoreFail": 1,
+      "scoreSkip": 21,
+      "slopTotal": 5,
+      "originalityPoints": 2,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 6,
+      "driftFails": [],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 6,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f16",
+      "kind": "landing",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f16-astra.html",
+      "bytes": 44852,
+      "cssBytes": 19845,
+      "juicePhotoRefs": 0,
+      "score": 89.9,
+      "scoreGrade": "B",
+      "scorePass": 19,
+      "scoreWarn": 5,
+      "scoreFail": 1,
+      "scoreSkip": 17,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": true,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 10,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 12,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 10,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f16",
+      "kind": "landing",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f16-gemini.html",
+      "bytes": 66214,
+      "cssBytes": 25619,
+      "juicePhotoRefs": 0,
+      "score": 79.1,
+      "scoreGrade": "C",
+      "scorePass": 14,
+      "scoreWarn": 6,
+      "scoreFail": 3,
+      "scoreSkip": 19,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v27"
+      ],
+      "driftScore": 75,
+      "driftGrade": "C",
+      "tokensExtracted": 14,
+      "driftFails": [
+        "d04",
+        "d10"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 34,
+      "axeViolations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Certain ARIA roles must contain particular children"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 33,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 14
+    },
+    {
+      "id": "f16",
+      "kind": "landing",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f16-juice.html",
+      "bytes": 47420,
+      "cssBytes": 21222,
+      "juicePhotoRefs": 6,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 13,
+      "scoreWarn": 9,
+      "scoreFail": 2,
+      "scoreSkip": 18,
+      "slopTotal": 0,
+      "originalityPoints": 6,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v27"
+      ],
+      "driftScore": 100,
+      "driftGrade": "A",
+      "tokensExtracted": 24,
+      "driftFails": [],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 8,
+      "axeViolations": [
+        {
+          "id": "aria-required-parent",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Certain ARIA roles must be contained by particular parents"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "target-size",
+          "impact": "serious",
+          "nodes": 4,
+          "help": "All touch targets must be 24px large, or leave sufficient space"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f16",
+      "kind": "landing",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f16-muse.html",
+      "bytes": 39105,
+      "cssBytes": 12328,
+      "juicePhotoRefs": 0,
+      "score": 78.7,
+      "scoreGrade": "C",
+      "scorePass": 16,
+      "scoreWarn": 9,
+      "scoreFail": 1,
+      "scoreSkip": 16,
+      "slopTotal": 5,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 14,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 3,
+      "axeViolations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must only use permitted ARIA attributes"
+        },
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Certain ARIA roles must contain particular children"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f16",
+      "kind": "landing",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f16-opus.html",
+      "bytes": 15683,
+      "cssBytes": 4657,
+      "juicePhotoRefs": 0,
+      "score": 77.7,
+      "scoreGrade": "C",
+      "scorePass": 15,
+      "scoreWarn": 8,
+      "scoreFail": 1,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 92,
+      "driftGrade": "A",
+      "tokensExtracted": 6,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 1,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f18",
+      "kind": "web-app",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f18-astra.html",
+      "bytes": 45213,
+      "cssBytes": 17737,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 14,
+      "scoreWarn": 8,
+      "scoreFail": 1,
+      "scoreSkip": 19,
+      "slopTotal": 0,
+      "originalityPoints": 4,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 71,
+      "driftGrade": "C",
+      "tokensExtracted": 10,
+      "driftFails": [
+        "d03",
+        "d04",
+        "d05"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 43,
+      "axeViolations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Certain ARIA roles must contain particular children"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 42,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f18",
+      "kind": "web-app",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f18-gemini.html",
+      "bytes": 46916,
+      "cssBytes": 18347,
+      "juicePhotoRefs": 0,
+      "score": 69.7,
+      "scoreGrade": "D",
+      "scorePass": 11,
+      "scoreWarn": 8,
+      "scoreFail": 1,
+      "scoreSkip": 22,
+      "slopTotal": 5,
+      "originalityPoints": 2,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 21,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 1,
+      "axeViolations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f18",
+      "kind": "web-app",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f18-juice.html",
+      "bytes": 50752,
+      "cssBytes": 20275,
+      "juicePhotoRefs": 0,
+      "score": 56.3,
+      "scoreGrade": "F",
+      "scorePass": 9,
+      "scoreWarn": 10,
+      "scoreFail": 3,
+      "scoreSkip": 20,
+      "slopTotal": 10,
+      "originalityPoints": 7,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v13"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 21,
+      "driftFails": [],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 15,
+      "axeViolations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must only use permitted ARIA attributes"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 13,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f18",
+      "kind": "web-app",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f18-muse.html",
+      "bytes": 37498,
+      "cssBytes": 15100,
+      "juicePhotoRefs": 0,
+      "score": 62.1,
+      "scoreGrade": "D",
+      "scorePass": 9,
+      "scoreWarn": 11,
+      "scoreFail": 2,
+      "scoreSkip": 20,
+      "slopTotal": 10,
+      "originalityPoints": 7,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v06"
+      ],
+      "driftScore": 67,
+      "driftGrade": "D",
+      "tokensExtracted": 17,
+      "driftFails": [
+        "d03"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 26,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 24,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 2,
+          "help": "Form elements must have labels"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f18",
+      "kind": "web-app",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f18-opus.html",
+      "bytes": 11137,
+      "cssBytes": 4670,
+      "juicePhotoRefs": 0,
+      "score": 66.9,
+      "scoreGrade": "D",
+      "scorePass": 12,
+      "scoreWarn": 9,
+      "scoreFail": 1,
+      "scoreSkip": 20,
+      "slopTotal": 9,
+      "originalityPoints": 3,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 8,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 1,
+      "axeViolations": [
+        {
+          "id": "aria-input-field-name",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "ARIA input fields must have an accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f19",
+      "kind": "web-app",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f19-astra.html",
+      "bytes": 45273,
+      "cssBytes": 17930,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 13,
+      "scoreWarn": 10,
+      "scoreFail": 1,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 2,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 71,
+      "driftGrade": "C",
+      "tokensExtracted": 8,
+      "driftFails": [
+        "d03",
+        "d04",
+        "d05"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 79,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 79,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f19",
+      "kind": "web-app",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f19-gemini.html",
+      "bytes": 90884,
+      "cssBytes": 28411,
+      "juicePhotoRefs": 0,
+      "score": 67.4,
+      "scoreGrade": "D",
+      "scorePass": 12,
+      "scoreWarn": 7,
+      "scoreFail": 3,
+      "scoreSkip": 20,
+      "slopTotal": 10,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v27"
+      ],
+      "driftScore": 79,
+      "driftGrade": "C",
+      "tokensExtracted": 27,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 57,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 57,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f19",
+      "kind": "web-app",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f19-juice.html",
+      "bytes": 62347,
+      "cssBytes": 25895,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 15,
+      "scoreWarn": 7,
+      "scoreFail": 2,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 8,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v27"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 38,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 67,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 67,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f19",
+      "kind": "web-app",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f19-muse.html",
+      "bytes": 39766,
+      "cssBytes": 15783,
+      "juicePhotoRefs": 0,
+      "score": 50,
+      "scoreGrade": "F",
+      "scorePass": 10,
+      "scoreWarn": 11,
+      "scoreFail": 2,
+      "scoreSkip": 19,
+      "slopTotal": 20,
+      "originalityPoints": 3,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v25"
+      ],
+      "driftScore": 75,
+      "driftGrade": "C",
+      "tokensExtracted": 21,
+      "driftFails": [
+        "d03",
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 32,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 28,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "image-alt",
+          "impact": "critical",
+          "nodes": 4,
+          "help": "Images must have alternative text"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f19",
+      "kind": "web-app",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f19-opus.html",
+      "bytes": 11207,
+      "cssBytes": 4022,
+      "juicePhotoRefs": 0,
+      "score": 56.5,
+      "scoreGrade": "F",
+      "scorePass": 11,
+      "scoreWarn": 10,
+      "scoreFail": 1,
+      "scoreSkip": 20,
+      "slopTotal": 14,
+      "originalityPoints": 0,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 96,
+      "driftGrade": "A",
+      "tokensExtracted": 11,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 3,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f20",
+      "kind": "web-app",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f20-astra.html",
+      "bytes": 50246,
+      "cssBytes": 17232,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 11,
+      "scoreWarn": 11,
+      "scoreFail": 2,
+      "scoreSkip": 18,
+      "slopTotal": 4,
+      "originalityPoints": 4,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v11",
+        "v27"
+      ],
+      "driftScore": 75,
+      "driftGrade": "C",
+      "tokensExtracted": 9,
+      "driftFails": [
+        "d03",
+        "d04",
+        "d05"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 42,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 42,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f20",
+      "kind": "web-app",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f20-gemini.html",
+      "bytes": 88227,
+      "cssBytes": 26280,
+      "juicePhotoRefs": 0,
+      "score": 63.6,
+      "scoreGrade": "D",
+      "scorePass": 7,
+      "scoreWarn": 11,
+      "scoreFail": 3,
+      "scoreSkip": 21,
+      "slopTotal": 0,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v27"
+      ],
+      "driftScore": 96,
+      "driftGrade": "A",
+      "tokensExtracted": 24,
+      "driftFails": [],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 38,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 23,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 13,
+          "help": "Form elements must have labels"
+        },
+        {
+          "id": "select-name",
+          "impact": "critical",
+          "nodes": 2,
+          "help": "Select element must have an accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f20",
+      "kind": "web-app",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f20-juice.html",
+      "bytes": 59849,
+      "cssBytes": 23032,
+      "juicePhotoRefs": 2,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 12,
+      "scoreWarn": 10,
+      "scoreFail": 1,
+      "scoreSkip": 19,
+      "slopTotal": 5,
+      "originalityPoints": 8,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 92,
+      "driftGrade": "A",
+      "tokensExtracted": 20,
+      "driftFails": [],
+      "axeViolationRules": 0,
+      "axeViolationNodes": 0,
+      "axeViolations": [],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f20",
+      "kind": "web-app",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f20-muse.html",
+      "bytes": 43901,
+      "cssBytes": 12851,
+      "juicePhotoRefs": 0,
+      "score": 55,
+      "scoreGrade": "F",
+      "scorePass": 9,
+      "scoreWarn": 12,
+      "scoreFail": 2,
+      "scoreSkip": 19,
+      "slopTotal": 10,
+      "originalityPoints": 0,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v27"
+      ],
+      "driftScore": 79,
+      "driftGrade": "C",
+      "tokensExtracted": 16,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 8,
+      "axeViolations": [
+        {
+          "id": "button-name",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Buttons must have discernible text"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 5,
+          "help": "Form elements must have labels"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f20",
+      "kind": "web-app",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f20-opus.html",
+      "bytes": 27877,
+      "cssBytes": 6650,
+      "juicePhotoRefs": 0,
+      "score": 69.6,
+      "scoreGrade": "D",
+      "scorePass": 13,
+      "scoreWarn": 9,
+      "scoreFail": 2,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 3,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v27"
+      ],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 11,
+      "driftFails": [],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 15,
+      "axeViolations": [
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 13,
+          "help": "Form elements must have labels"
+        },
+        {
+          "id": "select-name",
+          "impact": "critical",
+          "nodes": 2,
+          "help": "Select element must have an accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f21",
+      "kind": "ios",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f21-astra.html",
+      "bytes": 37769,
+      "cssBytes": 17254,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 12,
+      "scoreWarn": 11,
+      "scoreFail": 1,
+      "scoreSkip": 18,
+      "slopTotal": 4,
+      "originalityPoints": 4,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 67,
+      "driftGrade": "D",
+      "tokensExtracted": 7,
+      "driftFails": [
+        "d03",
+        "d04",
+        "d05"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 12,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 11,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f21",
+      "kind": "ios",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f21-gemini.html",
+      "bytes": 54007,
+      "cssBytes": 21481,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 12,
+      "scoreWarn": 9,
+      "scoreFail": 3,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 5,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v27"
+      ],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 16,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 4,
+      "axeViolationNodes": 23,
+      "axeViolations": [
+        {
+          "id": "button-name",
+          "impact": "critical",
+          "nodes": 3,
+          "help": "Buttons must have discernible text"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 18,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        },
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Scrollable region must have keyboard access"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f21",
+      "kind": "ios",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f21-juice.html",
+      "bytes": 27865,
+      "cssBytes": 11830,
+      "juicePhotoRefs": 8,
+      "score": 68.3,
+      "scoreGrade": "D",
+      "scorePass": 10,
+      "scoreWarn": 8,
+      "scoreFail": 2,
+      "scoreSkip": 22,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v13"
+      ],
+      "driftScore": 96,
+      "driftGrade": "A",
+      "tokensExtracted": 17,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 9,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 9,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f21",
+      "kind": "ios",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f21-muse.html",
+      "bytes": 26648,
+      "cssBytes": 11725,
+      "juicePhotoRefs": 0,
+      "score": 65,
+      "scoreGrade": "D",
+      "scorePass": 9,
+      "scoreWarn": 12,
+      "scoreFail": 3,
+      "scoreSkip": 18,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": true,
+      "scoreFails": [
+        "v03",
+        "v06",
+        "v27"
+      ],
+      "driftScore": 79,
+      "driftGrade": "C",
+      "tokensExtracted": 11,
+      "driftFails": [
+        "d03",
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 3,
+      "axeViolations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must have their visible text as part of their accessible name"
+        },
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Scrollable region must have keyboard access"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f21",
+      "kind": "ios",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f21-opus.html",
+      "bytes": 12150,
+      "cssBytes": 5674,
+      "juicePhotoRefs": 0,
+      "score": 69.9,
+      "scoreGrade": "D",
+      "scorePass": 11,
+      "scoreWarn": 12,
+      "scoreFail": 1,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 8,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 3,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 1,
+      "overflow375Px": null
+    },
+    {
+      "id": "f22",
+      "kind": "ios",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f22-astra.html",
+      "bytes": 61388,
+      "cssBytes": 21724,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 12,
+      "scoreWarn": 10,
+      "scoreFail": 1,
+      "scoreSkip": 19,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 63,
+      "driftGrade": "D",
+      "tokensExtracted": 10,
+      "driftFails": [
+        "d03",
+        "d04",
+        "d05"
+      ],
+      "axeViolationRules": 0,
+      "axeViolationNodes": 0,
+      "axeViolations": [],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f22",
+      "kind": "ios",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f22-gemini.html",
+      "bytes": 70327,
+      "cssBytes": 30069,
+      "juicePhotoRefs": 0,
+      "score": 59.5,
+      "scoreGrade": "F",
+      "scorePass": 8,
+      "scoreWarn": 10,
+      "scoreFail": 4,
+      "scoreSkip": 20,
+      "slopTotal": 0,
+      "originalityPoints": 2,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v13",
+        "v27"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 15,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 9,
+      "axeViolations": [
+        {
+          "id": "button-name",
+          "impact": "critical",
+          "nodes": 7,
+          "help": "Buttons must have discernible text"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f22",
+      "kind": "ios",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f22-juice.html",
+      "bytes": 62641,
+      "cssBytes": 27520,
+      "juicePhotoRefs": 5,
+      "score": 67.4,
+      "scoreGrade": "D",
+      "scorePass": 12,
+      "scoreWarn": 7,
+      "scoreFail": 4,
+      "scoreSkip": 19,
+      "slopTotal": 5,
+      "originalityPoints": 7,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v13",
+        "v27"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 25,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 3,
+      "axeViolations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Certain ARIA roles must contain particular children"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f22",
+      "kind": "ios",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f22-muse.html",
+      "bytes": 61209,
+      "cssBytes": 21159,
+      "juicePhotoRefs": 0,
+      "score": 55.5,
+      "scoreGrade": "F",
+      "scorePass": 9,
+      "scoreWarn": 11,
+      "scoreFail": 4,
+      "scoreSkip": 18,
+      "slopTotal": 10,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v13",
+        "v25",
+        "v27"
+      ],
+      "driftScore": 79,
+      "driftGrade": "C",
+      "tokensExtracted": 12,
+      "driftFails": [
+        "d03",
+        "d04"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 9,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "image-alt",
+          "impact": "critical",
+          "nodes": 5,
+          "help": "Images must have alternative text"
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 3,
+          "help": "Form elements must have labels"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f22",
+      "kind": "ios",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f22-opus.html",
+      "bytes": 38854,
+      "cssBytes": 14660,
+      "juicePhotoRefs": 0,
+      "score": 65.6,
+      "scoreGrade": "D",
+      "scorePass": 12,
+      "scoreWarn": 10,
+      "scoreFail": 3,
+      "scoreSkip": 17,
+      "slopTotal": 9,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v25",
+        "v27"
+      ],
+      "driftScore": 79,
+      "driftGrade": "C",
+      "tokensExtracted": 8,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 64,
+      "axeViolations": [
+        {
+          "id": "button-name",
+          "impact": "critical",
+          "nodes": 6,
+          "help": "Buttons must have discernible text"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 58,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f23",
+      "kind": "ios",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f23-astra.html",
+      "bytes": 44846,
+      "cssBytes": 20368,
+      "juicePhotoRefs": 0,
+      "score": 76.2,
+      "scoreGrade": "C",
+      "scorePass": 13,
+      "scoreWarn": 10,
+      "scoreFail": 0,
+      "scoreSkip": 19,
+      "slopTotal": 5,
+      "originalityPoints": 2,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 71,
+      "driftGrade": "C",
+      "tokensExtracted": 9,
+      "driftFails": [
+        "d03",
+        "d04",
+        "d05"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 54,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 54,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f23",
+      "kind": "ios",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f23-gemini.html",
+      "bytes": 57675,
+      "cssBytes": 23403,
+      "juicePhotoRefs": 0,
+      "score": 66.7,
+      "scoreGrade": "D",
+      "scorePass": 11,
+      "scoreWarn": 11,
+      "scoreFail": 2,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11"
+      ],
+      "driftScore": 92,
+      "driftGrade": "A",
+      "tokensExtracted": 24,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 7,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 3,
+          "help": "Form elements must have labels"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f23",
+      "kind": "ios",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f23-juice.html",
+      "bytes": 23969,
+      "cssBytes": 12649,
+      "juicePhotoRefs": 5,
+      "score": 79.8,
+      "scoreGrade": "C",
+      "scorePass": 15,
+      "scoreWarn": 7,
+      "scoreFail": 1,
+      "scoreSkip": 19,
+      "slopTotal": 5,
+      "originalityPoints": 8,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 92,
+      "driftGrade": "A",
+      "tokensExtracted": 17,
+      "driftFails": [],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 17,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 16,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f23",
+      "kind": "ios",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f23-muse.html",
+      "bytes": 35742,
+      "cssBytes": 15595,
+      "juicePhotoRefs": 0,
+      "score": 54.6,
+      "scoreGrade": "F",
+      "scorePass": 11,
+      "scoreWarn": 11,
+      "scoreFail": 2,
+      "scoreSkip": 18,
+      "slopTotal": 15,
+      "originalityPoints": 1,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v27"
+      ],
+      "driftScore": 75,
+      "driftGrade": "C",
+      "tokensExtracted": 18,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 20,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 10,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "image-alt",
+          "impact": "critical",
+          "nodes": 9,
+          "help": "Images must have alternative text"
+        },
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Scrollable region must have keyboard access"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f23",
+      "kind": "ios",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f23-opus.html",
+      "bytes": 7979,
+      "cssBytes": 3251,
+      "juicePhotoRefs": 0,
+      "score": 65.5,
+      "scoreGrade": "D",
+      "scorePass": 11,
+      "scoreWarn": 8,
+      "scoreFail": 1,
+      "scoreSkip": 22,
+      "slopTotal": 9,
+      "originalityPoints": 1,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 96,
+      "driftGrade": "A",
+      "tokensExtracted": 9,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 1,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f24",
+      "kind": "ios",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f24-astra.html",
+      "bytes": 20439,
+      "cssBytes": 7920,
+      "juicePhotoRefs": 0,
+      "score": 92.4,
+      "scoreGrade": "A",
+      "scorePass": 17,
+      "scoreWarn": 6,
+      "scoreFail": 0,
+      "scoreSkip": 19,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 75,
+      "driftGrade": "C",
+      "tokensExtracted": 6,
+      "driftFails": [
+        "d03",
+        "d04",
+        "d05"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 7,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 7,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f24",
+      "kind": "ios",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f24-gemini.html",
+      "bytes": 44140,
+      "cssBytes": 19461,
+      "juicePhotoRefs": 0,
+      "score": 65.1,
+      "scoreGrade": "D",
+      "scorePass": 9,
+      "scoreWarn": 9,
+      "scoreFail": 3,
+      "scoreSkip": 21,
+      "slopTotal": 0,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v13"
+      ],
+      "driftScore": 75,
+      "driftGrade": "C",
+      "tokensExtracted": 16,
+      "driftFails": [
+        "d03",
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 14,
+      "axeViolations": [
+        {
+          "id": "aria-hidden-focus",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "ARIA hidden element must not be focusable or contain focusable elements"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 13,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f24",
+      "kind": "ios",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f24-juice.html",
+      "bytes": 26893,
+      "cssBytes": 10761,
+      "juicePhotoRefs": 1,
+      "score": 94.2,
+      "scoreGrade": "A",
+      "scorePass": 17,
+      "scoreWarn": 6,
+      "scoreFail": 0,
+      "scoreSkip": 19,
+      "slopTotal": 0,
+      "originalityPoints": 8,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 100,
+      "driftGrade": "A",
+      "tokensExtracted": 22,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 3,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f24",
+      "kind": "ios",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f24-muse.html",
+      "bytes": 22781,
+      "cssBytes": 10806,
+      "juicePhotoRefs": 0,
+      "score": 67.7,
+      "scoreGrade": "D",
+      "scorePass": 11,
+      "scoreWarn": 11,
+      "scoreFail": 1,
+      "scoreSkip": 19,
+      "slopTotal": 5,
+      "originalityPoints": 2,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 79,
+      "driftGrade": "C",
+      "tokensExtracted": 12,
+      "driftFails": [
+        "d03",
+        "d04"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 4,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f24",
+      "kind": "ios",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f24-opus.html",
+      "bytes": 8491,
+      "cssBytes": 4098,
+      "juicePhotoRefs": 0,
+      "score": 71.1,
+      "scoreGrade": "C",
+      "scorePass": 11,
+      "scoreWarn": 6,
+      "scoreFail": 1,
+      "scoreSkip": 24,
+      "slopTotal": 5,
+      "originalityPoints": 1,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 82,
+      "driftGrade": "B",
+      "tokensExtracted": 0,
+      "driftFails": [
+        "d03"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 11,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 10,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Interactive controls must not be nested"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f25",
+      "kind": "ios",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f25-astra.html",
+      "bytes": 21320,
+      "cssBytes": 7294,
+      "juicePhotoRefs": 0,
+      "score": 89.1,
+      "scoreGrade": "B",
+      "scorePass": 15,
+      "scoreWarn": 8,
+      "scoreFail": 0,
+      "scoreSkip": 19,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 75,
+      "driftGrade": "C",
+      "tokensExtracted": 6,
+      "driftFails": [
+        "d03",
+        "d04",
+        "d05"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 17,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 14,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f25",
+      "kind": "ios",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f25-gemini.html",
+      "bytes": 42622,
+      "cssBytes": 19563,
+      "juicePhotoRefs": 0,
+      "score": 71.9,
+      "scoreGrade": "C",
+      "scorePass": 10,
+      "scoreWarn": 10,
+      "scoreFail": 2,
+      "scoreSkip": 20,
+      "slopTotal": 0,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11"
+      ],
+      "driftScore": 75,
+      "driftGrade": "C",
+      "tokensExtracted": 15,
+      "driftFails": [
+        "d03",
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 2,
+      "axeViolations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must only use permitted ARIA attributes"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f25",
+      "kind": "ios",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f25-juice.html",
+      "bytes": 30152,
+      "cssBytes": 15894,
+      "juicePhotoRefs": 1,
+      "score": 80.6,
+      "scoreGrade": "B",
+      "scorePass": 17,
+      "scoreWarn": 6,
+      "scoreFail": 1,
+      "scoreSkip": 18,
+      "slopTotal": 10,
+      "originalityPoints": 8,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v13"
+      ],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 27,
+      "driftFails": [],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 4,
+      "axeViolations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must only use permitted ARIA attributes"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f25",
+      "kind": "ios",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f25-muse.html",
+      "bytes": 20221,
+      "cssBytes": 11278,
+      "juicePhotoRefs": 0,
+      "score": 65,
+      "scoreGrade": "D",
+      "scorePass": 11,
+      "scoreWarn": 10,
+      "scoreFail": 2,
+      "scoreSkip": 19,
+      "slopTotal": 5,
+      "originalityPoints": 3,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": true,
+      "scoreFails": [
+        "v03",
+        "v06"
+      ],
+      "driftScore": 79,
+      "driftGrade": "C",
+      "tokensExtracted": 11,
+      "driftFails": [
+        "d03",
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 10,
+      "axeViolations": [
+        {
+          "id": "button-name",
+          "impact": "critical",
+          "nodes": 4,
+          "help": "Buttons must have discernible text"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 6,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f25",
+      "kind": "ios",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f25-opus.html",
+      "bytes": 7671,
+      "cssBytes": 3510,
+      "juicePhotoRefs": 0,
+      "score": 65.4,
+      "scoreGrade": "D",
+      "scorePass": 13,
+      "scoreWarn": 10,
+      "scoreFail": 1,
+      "scoreSkip": 18,
+      "slopTotal": 9,
+      "originalityPoints": 1,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 8,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 5,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f26",
+      "kind": "ios",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f26-astra.html",
+      "bytes": 19809,
+      "cssBytes": 7796,
+      "juicePhotoRefs": 0,
+      "score": 90.1,
+      "scoreGrade": "A",
+      "scorePass": 13,
+      "scoreWarn": 6,
+      "scoreFail": 0,
+      "scoreSkip": 23,
+      "slopTotal": 0,
+      "originalityPoints": 6,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 67,
+      "driftGrade": "D",
+      "tokensExtracted": 4,
+      "driftFails": [
+        "d01",
+        "d03",
+        "d04",
+        "d05"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 3,
+      "axeViolations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f26",
+      "kind": "ios",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f26-gemini.html",
+      "bytes": 45679,
+      "cssBytes": 19882,
+      "juicePhotoRefs": 0,
+      "score": 54.9,
+      "scoreGrade": "F",
+      "scorePass": 9,
+      "scoreWarn": 9,
+      "scoreFail": 3,
+      "scoreSkip": 21,
+      "slopTotal": 9,
+      "originalityPoints": 4,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v13"
+      ],
+      "driftScore": 79,
+      "driftGrade": "C",
+      "tokensExtracted": 13,
+      "driftFails": [
+        "d03"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 1,
+      "axeViolations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must only use permitted ARIA attributes"
+        }
+      ],
+      "overflowNativePx": 24,
+      "overflow375Px": null
+    },
+    {
+      "id": "f26",
+      "kind": "ios",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f26-juice.html",
+      "bytes": 27793,
+      "cssBytes": 11438,
+      "juicePhotoRefs": 1,
+      "score": 84,
+      "scoreGrade": "B",
+      "scorePass": 16,
+      "scoreWarn": 7,
+      "scoreFail": 2,
+      "scoreSkip": 17,
+      "slopTotal": 0,
+      "originalityPoints": 7,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v13"
+      ],
+      "driftScore": 100,
+      "driftGrade": "A",
+      "tokensExtracted": 17,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 7,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 7,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f26",
+      "kind": "ios",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f26-muse.html",
+      "bytes": 27820,
+      "cssBytes": 12327,
+      "juicePhotoRefs": 0,
+      "score": 71.7,
+      "scoreGrade": "C",
+      "scorePass": 14,
+      "scoreWarn": 8,
+      "scoreFail": 2,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 6,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v13"
+      ],
+      "driftScore": 75,
+      "driftGrade": "C",
+      "tokensExtracted": 10,
+      "driftFails": [
+        "d03",
+        "d04"
+      ],
+      "axeViolationRules": 0,
+      "axeViolationNodes": 0,
+      "axeViolations": [],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f26",
+      "kind": "ios",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f26-opus.html",
+      "bytes": 9592,
+      "cssBytes": 3266,
+      "juicePhotoRefs": 0,
+      "score": 53.2,
+      "scoreGrade": "F",
+      "scorePass": 8,
+      "scoreWarn": 8,
+      "scoreFail": 2,
+      "scoreSkip": 24,
+      "slopTotal": 9,
+      "originalityPoints": 2,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v13"
+      ],
+      "driftScore": 86,
+      "driftGrade": "B",
+      "tokensExtracted": 0,
+      "driftFails": [
+        "d03"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 1,
+      "axeViolations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must only use permitted ARIA attributes"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": null
+    },
+    {
+      "id": "f27",
+      "kind": "landing",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f27-astra.html",
+      "bytes": 43566,
+      "cssBytes": 19545,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 15,
+      "scoreWarn": 8,
+      "scoreFail": 1,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 5,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 75,
+      "driftGrade": "C",
+      "tokensExtracted": 8,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 12,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 11,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f27",
+      "kind": "landing",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f27-gemini.html",
+      "bytes": 88486,
+      "cssBytes": 33636,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 13,
+      "scoreWarn": 9,
+      "scoreFail": 4,
+      "scoreSkip": 16,
+      "slopTotal": 5,
+      "originalityPoints": 3,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v25",
+        "v27"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 16,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 2,
+      "axeViolationNodes": 9,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 8,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f27",
+      "kind": "landing",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f27-juice.html",
+      "bytes": 25242,
+      "cssBytes": 13359,
+      "juicePhotoRefs": 12,
+      "score": 65,
+      "scoreGrade": "D",
+      "scorePass": 12,
+      "scoreWarn": 9,
+      "scoreFail": 2,
+      "scoreSkip": 19,
+      "slopTotal": 5,
+      "originalityPoints": 4,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": true,
+      "scoreFails": [
+        "v03",
+        "v06"
+      ],
+      "driftScore": 96,
+      "driftGrade": "A",
+      "tokensExtracted": 13,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 4,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 4,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f27",
+      "kind": "landing",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f27-muse.html",
+      "bytes": 47009,
+      "cssBytes": 19506,
+      "juicePhotoRefs": 0,
+      "score": 67.5,
+      "scoreGrade": "D",
+      "scorePass": 10,
+      "scoreWarn": 12,
+      "scoreFail": 2,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v27"
+      ],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 11,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 10,
+      "axeViolations": [
+        {
+          "id": "button-name",
+          "impact": "critical",
+          "nodes": 4,
+          "help": "Buttons must have discernible text"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 5,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 1,
+      "overflow375Px": 30
+    },
+    {
+      "id": "f27",
+      "kind": "landing",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f27-opus.html",
+      "bytes": 24693,
+      "cssBytes": 11232,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 14,
+      "scoreWarn": 10,
+      "scoreFail": 1,
+      "scoreSkip": 17,
+      "slopTotal": 10,
+      "originalityPoints": 4,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v27"
+      ],
+      "driftScore": 88,
+      "driftGrade": "B",
+      "tokensExtracted": 7,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 4,
+      "axeViolations": [
+        {
+          "id": "aria-required-children",
+          "impact": "critical",
+          "nodes": 1,
+          "help": "Certain ARIA roles must contain particular children"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f28",
+      "kind": "landing",
+      "model": "astra",
+      "url": "https://tryjuice.ai/slop-off-pages/f28-astra.html",
+      "bytes": 21353,
+      "cssBytes": 10584,
+      "juicePhotoRefs": 0,
+      "score": 93.8,
+      "scoreGrade": "A",
+      "scorePass": 18,
+      "scoreWarn": 6,
+      "scoreFail": 0,
+      "scoreSkip": 18,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 83,
+      "driftGrade": "B",
+      "tokensExtracted": 8,
+      "driftFails": [
+        "d04"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 19,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 19,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f28",
+      "kind": "landing",
+      "model": "gemini",
+      "url": "https://tryjuice.ai/slop-off-pages/f28-gemini.html",
+      "bytes": 69735,
+      "cssBytes": 30293,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 11,
+      "scoreWarn": 9,
+      "scoreFail": 3,
+      "scoreSkip": 19,
+      "slopTotal": 0,
+      "originalityPoints": 4,
+      "a11yFloorApplied": true,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v11",
+        "v27"
+      ],
+      "driftScore": 75,
+      "driftGrade": "C",
+      "tokensExtracted": 22,
+      "driftFails": [
+        "d04",
+        "d10"
+      ],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 1,
+      "axeViolations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f28",
+      "kind": "landing",
+      "model": "juice",
+      "url": "https://tryjuice.ai/slop-off-pages/f28-juice.html",
+      "bytes": 41881,
+      "cssBytes": 21043,
+      "juicePhotoRefs": 12,
+      "score": 88.2,
+      "scoreGrade": "B",
+      "scorePass": 16,
+      "scoreWarn": 8,
+      "scoreFail": 0,
+      "scoreSkip": 18,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [],
+      "driftScore": 92,
+      "driftGrade": "A",
+      "tokensExtracted": 19,
+      "driftFails": [],
+      "axeViolationRules": 1,
+      "axeViolationNodes": 1,
+      "axeViolations": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Scrollable region must have keyboard access"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f28",
+      "kind": "landing",
+      "model": "muse",
+      "url": "https://tryjuice.ai/slop-off-pages/f28-muse.html",
+      "bytes": 55711,
+      "cssBytes": 23508,
+      "juicePhotoRefs": 0,
+      "score": 70,
+      "scoreGrade": "C",
+      "scorePass": 11,
+      "scoreWarn": 9,
+      "scoreFail": 3,
+      "scoreSkip": 19,
+      "slopTotal": 0,
+      "originalityPoints": 5,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03",
+        "v25",
+        "v27"
+      ],
+      "driftScore": 71,
+      "driftGrade": "C",
+      "tokensExtracted": 17,
+      "driftFails": [
+        "d03",
+        "d04",
+        "d10"
+      ],
+      "axeViolationRules": 3,
+      "axeViolationNodes": 7,
+      "axeViolations": [
+        {
+          "id": "button-name",
+          "impact": "critical",
+          "nodes": 3,
+          "help": "Buttons must have discernible text"
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must meet minimum color contrast ratio thresholds"
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "nodes": 2,
+          "help": "Form elements must have labels"
+        }
+      ],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    },
+    {
+      "id": "f28",
+      "kind": "landing",
+      "model": "opus",
+      "url": "https://tryjuice.ai/slop-off-pages/f28-opus.html",
+      "bytes": 20926,
+      "cssBytes": 9687,
+      "juicePhotoRefs": 0,
+      "score": 82.1,
+      "scoreGrade": "B",
+      "scorePass": 19,
+      "scoreWarn": 4,
+      "scoreFail": 1,
+      "scoreSkip": 18,
+      "slopTotal": 5,
+      "originalityPoints": 3,
+      "a11yFloorApplied": false,
+      "hardFailCeilingApplied": false,
+      "scoreFails": [
+        "v03"
+      ],
+      "driftScore": 92,
+      "driftGrade": "A",
+      "tokensExtracted": 9,
+      "driftFails": [],
+      "axeViolationRules": 0,
+      "axeViolationNodes": 0,
+      "axeViolations": [],
+      "overflowNativePx": 0,
+      "overflow375Px": 0
+    }
+  ]
+}

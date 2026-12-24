@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import https from 'node:https';
 import dnsPromises from 'node:dns/promises';
 import { syncBuiltinESMExports } from 'node:module';
-import { isValidUrl, normalizeInputUrl, scoreFromParts, scoreUrl } from '../dist/engine.js';
+import { isValidUrl, normalizeInputUrl, scoreRawFromParts, scoreRawUrl } from '../dist/engine.js';
 
 describe('isValidUrl — sync layer', () => {
   it('accepts normal HTTPS URLs', () => {
@@ -115,7 +115,7 @@ describe('normalizeInputUrl', () => {
 // pass on the engine before this check too.
 //
 // The lookup is the function httpsFetch hands node:https get. It is captured
-// by replacing https.get for one scoreUrl call, as engine-1-3-1.test.mjs does,
+// by replacing https.get for one scoreRawUrl call, as engine-1-3-1.test.mjs does,
 // so no socket opens. node:dns/promises lookup is replaced for each call, so
 // no name is resolved: every answer below is written by the test.
 
@@ -160,7 +160,7 @@ let engineLookup = null;
 /** The lookup function httpsFetch hands node:https. */
 async function getLookup() {
   if (engineLookup) return engineLookup;
-  const { calls } = await withFakeGet(() => [404], () => scoreUrl('https://capture.example.test/', 'universal'));
+  const { calls } = await withFakeGet(() => [404], () => scoreRawUrl('https://capture.example.test/', 'universal'));
   engineLookup = calls.find((c) => typeof c.lookup === 'function')?.lookup;
   assert.equal(typeof engineLookup, 'function', 'httpsFetch passed no lookup to node:https');
   return engineLookup;
@@ -367,7 +367,7 @@ describe('address check: literal IPv4 hosts', () => {
   });
 
   it('reads a page whose host is a public address above carrier-grade NAT', async () => {
-    const { result, calls } = await withFakeGet(() => [200, undefined, PAGE], () => scoreUrl('https://100.128.0.1/', 'universal'));
+    const { result, calls } = await withFakeGet(() => [200, undefined, PAGE], () => scoreRawUrl('https://100.128.0.1/', 'universal'));
     assert.equal(calls[0]?.href, 'https://100.128.0.1/');
     assert.equal(typeof result.score, 'number');
   });
@@ -375,13 +375,13 @@ describe('address check: literal IPv4 hosts', () => {
   it('follows a redirect to a public address above carrier-grade NAT and refuses one to a range that is not public', async () => {
     const ok = await withFakeGet(
       (url) => (url.includes('start.example.test') ? [302, 'https://100.128.0.1/page'] : [200, undefined, PAGE]),
-      () => scoreUrl('https://start.example.test/', 'universal'),
+      () => scoreRawUrl('https://start.example.test/', 'universal'),
     );
     assert.ok(ok.calls.some((c) => c.href === 'https://100.128.0.1/page'), 'the redirect was not followed');
     assert.equal(typeof ok.result.score, 'number');
     const refused = await withFakeGet(
       (url) => (url.includes('start.example.test') ? [302, 'https://198.51.100.7/page'] : [200, undefined, PAGE]),
-      () => scoreUrl('https://start.example.test/', 'universal'),
+      () => scoreRawUrl('https://start.example.test/', 'universal'),
     );
     assert.ok(refused.calls.every((c) => !c.href.includes('198.51.100.7')), 'the redirect was followed');
     assert.equal(refused.result.unreachable, true);
@@ -394,7 +394,7 @@ describe('address check: literal IPv4 hosts', () => {
         if (url.includes('next.example.test')) return [302, 'https://10.0.0.9/b'];
         return [200, undefined, PAGE];
       },
-      () => scoreUrl('https://start.example.test/', 'universal'),
+      () => scoreRawUrl('https://start.example.test/', 'universal'),
     );
     assert.ok(calls.some((c) => c.href === 'https://next.example.test/a'), 'the first redirect was not followed');
     assert.ok(calls.every((c) => !c.href.includes('10.0.0.9')), 'the second redirect was followed');
@@ -409,17 +409,17 @@ describe('address check: literal IPv4 hosts', () => {
       if (url.includes('two.example.test')) return [302, third];
       return [200, undefined, PAGE];
     };
-    const ok = await withFakeGet(chain('https://three.example.test/c'), () => scoreUrl('https://start.example.test/', 'universal'));
+    const ok = await withFakeGet(chain('https://three.example.test/c'), () => scoreRawUrl('https://start.example.test/', 'universal'));
     assert.ok(ok.calls.some((c) => c.href === 'https://three.example.test/c'), 'the third redirect was not followed');
     assert.equal(typeof ok.result.score, 'number');
-    const { result, calls } = await withFakeGet(chain('https://192.168.7.8/c'), () => scoreUrl('https://start.example.test/', 'universal'));
+    const { result, calls } = await withFakeGet(chain('https://192.168.7.8/c'), () => scoreRawUrl('https://start.example.test/', 'universal'));
     assert.ok(calls.some((c) => c.href === 'https://two.example.test/b'), 'the second redirect was not followed');
     assert.ok(calls.every((c) => !c.href.includes('192.168.7.8')), 'the third redirect was followed');
     assert.equal(result.unreachable, true);
   });
 
   it('control: a page whose host is in a range that is not public is never requested', async () => {
-    const { result, calls } = await withFakeGet(() => [200, undefined, PAGE], () => scoreUrl('https://10.1.2.3/', 'universal'));
+    const { result, calls } = await withFakeGet(() => [200, undefined, PAGE], () => scoreRawUrl('https://10.1.2.3/', 'universal'));
     assert.equal(calls.length, 0);
     assert.equal(result.unreachable, true);
   });
@@ -429,7 +429,7 @@ describe('address check: literal IPv4 hosts', () => {
     const page = PAGE.replace('</head>', `${links}</head>`);
     const { result, calls } = await withFakeGet(
       (url) => (url.endsWith('.css') ? [200, undefined, 'body { color: #111; }'] : [200, undefined, page]),
-      () => scoreUrl('https://page.example.test/', 'universal'),
+      () => scoreRawUrl('https://page.example.test/', 'universal'),
     );
     assert.ok(calls.some((c) => c.href === 'https://cdn.example.test/site.css'), 'the public stylesheet was not requested');
     assert.ok(calls.every((c) => !c.href.includes('10.4.5.6')), 'the stylesheet at 10.4.5.6 was requested');
@@ -441,7 +441,7 @@ describe('address check: literal IPv4 hosts', () => {
     const page = PAGE.replace('</head>', `${links}</head>`);
     const { result, calls } = await withFakeGet(
       (url) => (url.endsWith('.css') ? [200, undefined, 'body { color: #111; }'] : [200, undefined, page]),
-      () => scoreUrl('https://page.example.test/', 'universal'),
+      () => scoreRawUrl('https://page.example.test/', 'universal'),
     );
     assert.ok(calls.some((c) => c.href === 'https://cdn.example.test/site.css'), 'the public stylesheet was not requested');
     assert.ok(calls.every((c) => !c.href.includes('172.16.0.5')), 'the stylesheet at 172.16.0.5 was requested');
@@ -449,9 +449,9 @@ describe('address check: literal IPv4 hosts', () => {
   });
 
   it('control: a /DESIGN.md whose host is in a range that is not public is never requested', async () => {
-    const publicSite = await withFakeGet(() => [404], () => scoreFromParts({ html: PAGE, css: '', subject: 'https://page.example.test/', scope: 'universal' }));
+    const publicSite = await withFakeGet(() => [404], () => scoreRawFromParts({ html: PAGE, css: '', subject: 'https://page.example.test/', scope: 'universal' }));
     assert.deepEqual(publicSite.designMd.map((c) => c.href), ['https://page.example.test/DESIGN.md'], 'the public /DESIGN.md was not requested');
-    const { result, designMd } = await withFakeGet(() => [404], () => scoreFromParts({ html: PAGE, css: '', subject: 'https://10.4.5.6/', scope: 'universal' }));
+    const { result, designMd } = await withFakeGet(() => [404], () => scoreRawFromParts({ html: PAGE, css: '', subject: 'https://10.4.5.6/', scope: 'universal' }));
     assert.equal(designMd.length, 0, 'the /DESIGN.md at 10.4.5.6 was requested');
     assert.equal(result.checks.find((c) => c.id === 'v37')?.status, 'SKIP');
   });

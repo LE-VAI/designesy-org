@@ -1,7 +1,8 @@
-import { ImageResponse } from 'next/og';
 import { ENGINE_SCORED_CHECK_COUNT } from '../../lib/check-definitions';
 import { renderOgCard } from '../../lib/og-card';
 import { scoreUrl, normalizeInputUrl, isValidUrl } from '../../api/score/route';
+import { isSelfHost } from '../../lib/own-contract/no-contract';
+import { fmtScore } from '../verdict';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
@@ -20,7 +21,7 @@ export default async function OpenGraphImage({
     return renderOgCard({
       eyebrow: 'Score Report',
       title: 'Full verification report',
-      lede: `${ENGINE_SCORED_CHECK_COUNT} deterministic checks against the Designesy design system contract.`,
+      lede: 'Read a page against your own design contract, or see the baseline findings it meets on its own.',
       path: 'designesy.org/score/report',
     });
   }
@@ -35,11 +36,21 @@ export default async function OpenGraphImage({
     });
   }
 
+  // Engine 2.0.0: no grade for a site other than designesy.org that sent no contract.
+  if (!isSelfHost(url)) {
+    return renderOgCard({
+      eyebrow: 'Score Report',
+      title: 'No contract, so no grade',
+      lede: 'Designesy grades a site against its own contract. This site sent none: its baseline findings await at designesy.org/score/contract.',
+      path: 'designesy.org/score/report',
+    });
+  }
+
   try {
     const result = await scoreUrl(url);
     return renderOgCard({
       eyebrow: 'Score Report',
-      title: result.score === null ? 'Not scored' : `Grade ${result.grade} · ${result.score}%`,
+      title: result.score === null ? 'Not scored' : `Grade ${result.grade} · ${fmtScore(result.score)} /100`,
       lede:
         result.score === null
           ? 'The target could not be read, so no score is reported.'

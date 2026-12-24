@@ -12,15 +12,19 @@
 </picture>
 <p><sub>Recorded from the homepage verification console. Plays once, rests on the verdict, and shows a still frame under reduced motion. <a href="https://www.designesy.org/">Watch it run on designesy.org</a>.</sub></p>
 
-Design quality gate for AI-generated UI: score any URL on 45 deterministic checks, A–F grade. Live at [designesy.org](https://www.designesy.org).
+Design quality gate for AI-generated UI: check a live URL against its own design contract, or read the 18 baseline checks. Live at [designesy.org](https://www.designesy.org).
 
 ## Quick Start
 
-**Score any URL in 5 seconds, with no install:**
+**Check any URL against the 18 baseline checks in 5 seconds, with no install:**
 
 ```bash
 npx @designesy/score@latest https://your-site.com
+# or score it against your own contract:
+npx @designesy/score@latest https://your-site.com --contract DESIGN.md
 ```
+
+To check a live page against your own system, paste or link your DESIGN.md or DTCG file at [designesy.org/score/contract](https://www.designesy.org/score/contract): 14 fidelity checks against your contract and 18 baseline checks, with a re-runnable receipt.
 
 **Add to Claude Desktop, Cursor, or any MCP client:**
 
@@ -34,24 +38,26 @@ pip install designesy-mcp && designesy-mcp
 
 **Clone this repo?** The `.mcp.json` at root adds the local server (`uvx designesy-mcp`) to Claude Code as a project server. Claude Code asks you to approve it the first time you open the project. It needs [uv](https://docs.astral.sh/uv/).
 
-**Gate your CI on design-contract compliance:**
+**Gate your CI on design-contract compliance (Action v2):**
 
 ```yaml
-- uses: LE-VAI/designesy-org@v1
+- uses: actions/checkout@v7
+- uses: LE-VAI/designesy-org@v2
   with:
     url: https://your-app.vercel.app
+    contract: DESIGN.md   # your DESIGN.md or DTCG token file in the repo
     min-score: 70
     min-grade: C
-    post-comment: true   # posts a summary comment on PRs (default)
+    post-comment: true    # posts a summary comment on PRs (default)
 ```
 
-The same 45-check engine powers an MCP server (17 tools for AI agents), a CLI with no required dependencies (`npx @designesy/score`), and a GitHub Action.
+The same 45-check engine powers an MCP server (17 tools for AI agents), a CLI (`npx @designesy/score`), and a GitHub Action.
 
-**Designesy Contract Check** is a GitHub Action that scores any URL against a **45-check design-system contract** (tokens, motion, accessibility, cadence, takt, poise, identity, interaction, performance, responsive, semantic, security, spec, copywriting) and fails your CI workflow when the score or grade drops below your threshold. No LLM in the loop: every check is a published, deterministic rule, so the same page gives the same verdicts.
+**Designesy Contract Check** is a GitHub Action that checks a URL against your design contract (14 fidelity checks) and the 18 baseline checks, and fails your CI workflow when contract conformance drops below your threshold. Pass your DESIGN.md or DTCG contract with the contract input; without one it reports baseline findings and no grade. No LLM in the loop: every check is a published, deterministic rule, so the same page gives the same verdicts.
 
 ## Tools
 
-- `designesy_score`: Score a live URL against the 45-check design contract. Returns score, grade (A to F), and per-check breakdown.
+- `designesy_score`: Check a live URL against its own design contract (14 fidelity checks) and the 18 baseline checks. Returns the 18 baseline findings without a contract; with one it returns both layers and a receipt.
 - `designesy_tokens_score`: Validate a DTCG design-token file. 10 conformance checks against W3C DTCG 2025.10.
 - `designesy_a11y_score`: Get the WCAG 2.2 AA accessibility framework and Playwright/axe-core script template.
 - `designesy_motion_score`: Validate a Lottie animation file. 10 checks against Lottie spec v1.0.1 and §16 motion standards.
@@ -62,18 +68,18 @@ The same 45-check engine powers an MCP server (17 tools for AI agents), a CLI wi
 - `designesy_agent_json`: Get the /.well-known/agent.json discovery document.
 - `designesy_llms_txt`: Get the short /llms.txt agent brief.
 - `designesy_llms_full_txt`: Get the full /llms-full.txt brief as reference data (its ingest steps and paste-ready agent prompt stay in the published file).
-- `designesy_drift_score`: Score a live URL for UI drift: 12 checks on its custom properties and var() references.
-- `designesy_readiness_score`: Score a URL for AI readiness: 10 probes for machine-readable design artifacts (DTCG tokens, llms.txt, agent.json, an MCP endpoint, DESIGN.md and more).
-- `designesy_guardrails`: Generate a build-contract bundle for coding agents from a site's tokens: DTCG tokens, Stylelint config, AGENTS.md rules, component contract, anti-patterns and DESIGN.md.
-- `designesy_monitor_score`: Re-run the drift checks against earlier snapshots and compute 10 monitor checks; alerts come back in the result.
-- `designesy_compare`: Diff the tokens of two live URLs: added, removed, renamed, changed values, scale and contrast drift, and the score delta.
-- `designesy_report`: One composite report for a URL (score × 0.5 + drift × 0.3 + readiness × 0.2), with an interactive dashboard in hosts that support MCP Apps.
+- `designesy_drift_score`: Check a live URL for UI drift: 12 checks on its custom properties and var() references. No grade without a contract: designesy.org is graded under Strict rules, any other host gets findings only unless it sends its own `contract`.
+- `designesy_readiness_score`: Check a URL for AI readiness: 10 probes for machine-readable design artifacts (DTCG tokens, llms.txt, agent.json, an MCP endpoint, DESIGN.md and more). No grade without a contract; pass `contract` for contract mode.
+- `designesy_guardrails`: Generate a build-contract bundle for coding agents from a site's tokens: DTCG tokens, Stylelint config, AGENTS.md rules, component contract, anti-patterns and DESIGN.md. The bundle is written for every host; a grade needs a contract (designesy.org or a supplied `contract`).
+- `designesy_monitor_score`: Re-run the drift checks against earlier snapshots and compute 10 monitor checks; alerts come back in the result. No grade without a contract; pass `contract` for contract mode.
+- `designesy_compare`: Diff the tokens of two live URLs: added, removed, renamed, changed values, scale and contrast drift, and the score delta. No grade without a contract; pass `contract` for contract mode.
+- `designesy_report`: One report for a URL (score × 0.5 + drift × 0.3 + readiness × 0.2), with a combined grade only when a contract is present, and an interactive dashboard in hosts that support MCP Apps. It takes no contract field.
 
 ### Tool reference table
 
 | Tool | Description |
 |---|---|
-| `designesy_score` | Score a live URL against the 45-check design contract: returns score, grade (A to F), and per-check breakdown |
+| `designesy_score` | Check a live URL against its own design contract (14 fidelity checks) and the 18 baseline checks; returns the 18 baseline findings without a contract, and both layers plus a receipt with one |
 | `designesy_tokens_score` | Validate a DTCG design-token file (10 conformance checks, W3C DTCG 2025.10) |
 | `designesy_a11y_score` | Get the WCAG 2.2 AA accessibility framework + Playwright/axe-core script template |
 | `designesy_motion_score` | Validate a Lottie animation file (10 checks, Lottie spec v1.0.1 + §16 motion standards) |
@@ -84,12 +90,12 @@ The same 45-check engine powers an MCP server (17 tools for AI agents), a CLI wi
 | `designesy_agent_json` | Get the /.well-known/agent.json discovery document |
 | `designesy_llms_txt` | Get the short /llms.txt agent brief |
 | `designesy_llms_full_txt` | Get the full /llms-full.txt brief as reference data (its ingest steps and paste-ready agent prompt stay in the published file) |
-| `designesy_drift_score` | Score a live URL for UI drift (12 checks on custom properties and var() references) |
-| `designesy_readiness_score` | Score a URL for AI readiness (10 probes for machine-readable design artifacts) |
-| `designesy_guardrails` | Generate a build-contract bundle for coding agents from a site's tokens (6 files) |
-| `designesy_monitor_score` | Re-run drift checks against earlier snapshots; 10 monitor checks; alerts in the result |
-| `designesy_compare` | Diff the tokens of two live URLs, with the score delta |
-| `designesy_report` | Composite report for one URL (score, drift, readiness), with an MCP App dashboard |
+| `designesy_drift_score` | Check a live URL for UI drift (12 checks on custom properties and var() references); findings only without a contract, graded with `contract` or on designesy.org |
+| `designesy_readiness_score` | Check a URL for AI readiness (10 probes for machine-readable design artifacts); findings only without a contract, graded with `contract` or on designesy.org |
+| `designesy_guardrails` | Generate a build-contract bundle for coding agents from a site's tokens (6 files); findings only without a contract, graded with `contract` or on designesy.org |
+| `designesy_monitor_score` | Re-run drift checks against earlier snapshots; 10 monitor checks; alerts in the result; findings only without a contract, graded with `contract` or on designesy.org |
+| `designesy_compare` | Diff the tokens of two live URLs, with the score delta; findings only without a contract, graded with `contract` or on designesy.org |
+| `designesy_report` | Report for one URL (score, drift, readiness); combined grade only when a contract is present, findings only otherwise; MCP App dashboard |
 
 ## Live
 
@@ -123,32 +129,37 @@ See the [contract page](https://www.designesy.org/contracts/design-system) for t
 Gate your CI on design-contract compliance:
 
 ```yaml
-- uses: LE-VAI/designesy-org@v1
+- uses: actions/checkout@v7
+- uses: LE-VAI/designesy-org@v2
   with:
     url: https://your-app.vercel.app
+    contract: DESIGN.md   # your DESIGN.md or DTCG token file in the repo
     min-score: 70
     min-grade: C
-    post-comment: true   # posts a summary comment on PRs (default)
+    post-comment: true    # posts a summary comment on PRs (default)
 ```
 
-Scores a URL via the live `/api/score` engine and fails the workflow if the score or grade drops below your threshold. Runs on `node24`, posts PR comments via bare GitHub REST API (zero dependencies). See [`action/README.md`](action/README.md) for full usage.
+Checks a URL against your design contract via the live `/api/score` engine and fails the workflow if the contract score or grade drops below your threshold. Without `contract`, v2 reports the 18 baseline findings with no grade and fails on any baseline FAIL. v2 is a new major, so pipelines pinned to `@v1` do not change under them. Runs on `node24`, posts PR comments via bare GitHub REST API (zero dependencies). See [`action/README.md`](action/README.md) for full usage.
 
 ## CLI
 
 Score a URL from the command line for local development, pre-commit hooks, or CI scripts:
 
 ```bash
-# No install needed:
-npx @designesy/score designesy.org
+# No install needed: baseline findings for any site (18 checks, no grade)
+npx @designesy/score vercel.com
 
-# With gating (exit 1 on failure):
-npx @designesy/score linear.app --min-score 70 --min-grade B
+# Contract mode against your own DESIGN.md or DTCG file, with gating (exit 1 on failure)
+npx @designesy/score your-site.com --contract DESIGN.md --min-score 70 --min-grade B
+
+# designesy.org is held to its own contract automatically (Strict rules)
+npx @designesy/score designesy.org --min-grade B
 
 # JSON output for piping:
 npx @designesy/score vercel.com --format canonical --json
 ```
 
-No required dependencies. The engine runs locally, with no Designesy server; the checks that need a browser return MANUAL. See `--help` for all options and [`packages/score/README.md`](packages/score/README.md) for the full reference.
+The engine runs locally, with no Designesy server; the checks that need a browser return MANUAL. `yaml` is the one required dependency (DESIGN.md contracts); `@google/design.md` is optional. See `--help` for all options and [`packages/score/README.md`](packages/score/README.md) for the full reference.
 
 **From a clone of this repo:** the engine's `dist/` folder is not committed, so build it first.
 
@@ -191,7 +202,7 @@ Designesy is deterministic design-intelligence infrastructure: versioned contrac
 
 ## Related tools
 
-- **[Lyse](https://github.com/lyse-labs/lyse)**: 258-check design system health scoring from your codebase (6 axes). Designesy scores any public URL; Lyse scores your repo. Complementary.
+- **[Lyse](https://github.com/lyse-labs/lyse)**: 258-check design system health scoring from your codebase (6 axes). Designesy checks any public URL against its own contract (or reports the 18 baseline checks); Lyse scores your repo. Complementary.
 - **[axe-core](https://github.com/dequelabs/axe-core)**: WCAG accessibility testing in a live DOM. Designesy checks design-contract compliance (tokens, motion, typography, copy, drift) across shipped HTML and CSS. Complementary.
 - **[Lighthouse](https://github.com/GoogleChrome/lighthouse)**: Performance, accessibility, and SEO auditing. Designesy verifies token architecture, motion discipline, typography cadence, and contract conformance alongside runtime vitals.
 

@@ -6,6 +6,203 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**C1 follow-up cleanups**. Three coherence gaps left by the per-instrument
+stage 1 and stage 2 PRs are closed. `POST /api/score/rescore` now follows the
+same no-grade-without-a-contract rule as `/api/score`: an outside host without
+a contract gets the no-contract answer (the 18 baseline checks as findings with
+the audit's verdicts folded in, `mode` and `scope` "no-contract", `score` and
+`grade` null, `nullReason.code` "no_contract", fresh and
+`Cache-Control: no-store`), a `contract` field runs contract mode through the
+own-contract engine with the audit's verdicts merged into its baseline layer,
+designesy.org keeps its Strict graded path unchanged, and `scope: "universal"`
+is retired (deprecation headers until 2027-01-22, then 400 `scope_retired`).
+The MCP tool descriptions on the hosted endpoint, the PyPI stdio server, the
+`/docs/mcp` registry page and the OpenAPI spec now state the rule for
+`designesy_drift_score`, `designesy_readiness_score`, `designesy_guardrails`,
+`designesy_monitor_score`, `designesy_compare` and `designesy_report`; the five
+whose engine routes accept a contract also accept an optional `contract`
+argument and forward it, while `designesy_report` takes no contract because
+`/api/report` accepts only a URL. `/report` tolerates the no-contract drift and
+readiness sub-results: `/api/report` treats them as answered findings runs
+(synthesis `rp03` and `rp04` SKIP instead of FAIL, no composite score or grade,
+`noContract: true`), the report page shows findings only with no letter grade,
+no `/100` and no scale marker, the report MCP App withholds the dial, and the
+report's synthesis and headline state that a combined score and grade appear
+only when a contract is present. Contract-mode spec 23, OpenAPI and
+`scripts/check-c1-cleanup.mjs` state and pin the three cleanups.
+
+**Guardrails (C1 stage 2)**. The no-grade-without-a-contract rule reaches
+Guardrails, the sixth and last stage 2 instrument. `POST /api/guardrails`
+without a `contract` answers any host other than designesy.org with the six
+files still written and the six emission checks (`g01` to `g06`) as findings,
+`score` and `grade` null, `mode: "no-contract"`, `scope: "no-contract"` and
+`nullReason.code: "no_contract"`, plus the site's own `/DESIGN.md` when it
+publishes one (`designMd`), fresh and `Cache-Control: no-store`. Unlike the
+other five instruments, Guardrails is the emitter and grades emission
+completeness (files written of six), not conformance to a contract: the bundle
+is still emitted for every host, and the grade is withheld only where no
+contract rule applies. designesy.org keeps Strict rules, the cached
+`emitGuardrails` wrapper and its response shape unchanged. A `contract` field
+(the same DESIGN.md or DTCG shape and intake as `/api/score`) runs contract
+mode: the six files and six checks with a score and grade, and the contract's
+name, format, source and digest reported; the contract's presence switches the
+grade on without changing what the six checks read. `scope: "universal"` is
+retired on guardrails too: the no-contract answer with `Deprecation`, `Sunset`
+and `Link` headers until 2027-01-22, then 400 `scope_retired`; `scope:
+"contract"` for an outside host without a contract gets the no-contract answer
+with a hint. Request bodies are read capped at 512 KB and contract errors match
+`/api/score` (400 `contract_shape`/`scope_conflict`, 422
+`contract_not_scoreable`, 413 `body_too_large`/`contract_too_large`). The
+`/guardrails` page adds "Add your contract" and draws a no-contract side column
+with no grade, no `/100` and no scale marker, while the bundle viewer and
+findings remain. Contract-mode spec 22, OpenAPI and
+`scripts/check-guardrails-no-contract.mjs` state and pin the rule.
+
+**Monitor (C1 stage 2)**. The no-grade-without-a-contract rule reaches the drift
+monitor, the fifth stage 2 instrument. `POST /api/monitor` without a `contract`
+answers any host other than designesy.org with the 10 monitor checks (`m01` to
+`m10`) and the 12 drift checks (`d01` to `d12`) as findings, `score` and `grade`
+null, `mode: "no-contract"` and `nullReason.code: "no_contract"`, no
+`currentSnapshot`, and the three score-based monitor checks skipped (`m03`, `m04`
+and `m07`, each with `skipped: no contract: ... runs in contract mode`), plus the
+site's own `/DESIGN.md` when it publishes one (`designMd`), fresh and
+`Cache-Control: no-store`. designesy.org keeps Strict rules, the cached
+`scoreMonitor` wrapper and its response shape unchanged. A `contract` field (the
+same DESIGN.md or DTCG shape and intake as `/api/score`) runs contract mode: the
+strict checks with a score and grade, `currentSnapshot`, and the contract's name,
+format, source and digest reported. `scope: "universal"` is retired on the
+monitor too: the no-contract answer with `Deprecation`, `Sunset` and `Link`
+headers until 2027-01-22, then 400 `scope_retired`; `scope: "contract"` for an
+outside host without a contract gets the no-contract answer with a hint. The
+`/monitor` page adds "Add your contract" and draws a no-contract side column
+with no grade, no `/100` and no scale marker, hides the score trend and the
+stored-runs grade table for a no-contract result, and never stores a no-contract
+run as history. Contract-mode spec 21, OpenAPI and
+`scripts/check-monitor-no-contract.mjs` state and pin the rule.
+
+**Compare (C1 stage 2)**. The no-grade-without-a-contract rule reaches Compare,
+the fourth stage 2 instrument. `POST /api/compare` without a `contract` answers
+any pair where at least one URL is a host other than designesy.org with the 8
+compare checks (`c01` to `c08`) as findings on the token diff, `score` and
+`grade` null, `mode: "no-contract"` and `nullReason.code: "no_contract"`,
+`scoreDelta: null`, `c08` skipped (`skipped: no contract: score delta runs in
+contract mode`), plus the site's own `/DESIGN.md` on each side when it
+publishes one (`designMd`, `designMdB`), fresh and `Cache-Control: no-store`.
+designesy.org on both sides keeps Strict rules, the cached `scoreCompare`
+wrapper and its response shape unchanged. A `contract` field (the same DESIGN.md
+or DTCG shape and intake as `/api/score`) runs contract mode: the graded diff
+with a completeness score and grade, the contract's name, format, source and
+digest reported, and the score delta on both URLs scored against the supplied
+contract. `scope: "universal"` is retired on compare too: the no-contract
+answer with `Deprecation`, `Sunset` and `Link` headers until 2027-01-22, then
+400 `scope_retired`; `scope: "contract"` for a pair with an outside host without
+a contract gets the no-contract answer with a hint. The `/compare` page adds
+"Add your contract" and draws a no-contract side column with no grade, no
+`/100` and no scale marker. Contract-mode spec 20, OpenAPI and
+`scripts/check-compare-no-contract.mjs` state and pin the rule.
+
+**Readiness (C1 stage 2)**. The no-grade-without-a-contract rule reaches AI
+readiness, the third stage 2 instrument. `POST /api/readiness` without a
+`contract` answers any host other than designesy.org with the 10 readiness
+checks (`r01` to `r10`) as findings, `score` and `grade` null,
+`mode: "no-contract"` and `nullReason.code: "no_contract"`, plus the site's own
+`/DESIGN.md` when it publishes one (`designMd`), fresh and
+`Cache-Control: no-store`. designesy.org keeps Strict rules, the cached
+wrapper and its response shape unchanged. A `contract` field (the same
+DESIGN.md or DTCG shape and intake as `/api/score`) runs contract mode: the
+10 checks with a score, a grade and the contract's name, format, source and
+digest reported. `scope: "universal"` is retired on readiness too: the
+no-contract answer with `Deprecation`, `Sunset` and `Link` headers until
+2027-01-22, then 400 `scope_retired`; `scope: "contract"` for an outside host
+without a contract gets the no-contract answer with a hint. The `/readiness`
+page adds "Add your contract" and draws a no-contract side column with no
+grade, no `/100` and no scale marker. Contract-mode spec §19, OpenAPI and
+`scripts/check-readiness-no-contract.mjs` state and pin the rule.
+
+**Browser audit (C1 stage 2)**. The no-grade-without-a-contract rule reaches
+the browser audit, the second stage 2 instrument. `POST /api/score/audit`
+without a `contract` answers any host other than designesy.org with the three
+live-page checks (`v02` overflow, `v04` sound control, `v21` Core Web Vitals)
+as findings, `score` and `grade` null, `mode: "no-contract"` and
+`nullReason.code: "no_contract"`, plus the site's own `/DESIGN.md` when it
+publishes one (`designMd`), fresh and `Cache-Control: no-store`. designesy.org
+keeps Strict rules and its response shape unchanged. A `contract` field (the
+same DESIGN.md or DTCG shape and intake as `/api/score`) runs contract mode:
+the Strict checks with the contract's name, format, source and digest reported.
+`scope: "universal"` is retired on the audit too: the no-contract answer with
+`Deprecation`, `Sunset` and `Link` headers until 2027-01-22, then 400
+`scope_retired`; `scope: "contract"` for an outside host without a contract
+gets the no-contract answer with a hint. The score form's no-contract card
+keeps no grade, no score and no scale marker, and its browser-audit control
+merges the findings in place without a rescore. Contract-mode spec §18,
+OpenAPI and `scripts/check-audit-no-contract.mjs` state and pin the rule.
+
+**Drift Radar (C1 stage 2)**. The no-grade-without-a-contract rule reaches the
+first stage 2 instrument. `POST /api/drift` without a `contract` answers any
+host other than designesy.org with the 12 drift checks as findings, `score` and
+`grade` null, `mode: "no-contract"` and `nullReason.code: "no_contract"`, plus
+the site's own `/DESIGN.md` when it publishes one (`designMd`), fresh and
+`Cache-Control: no-store`. designesy.org keeps Strict rules and its cached
+graded answer. A `contract` field (the same DESIGN.md or DTCG shape and intake
+as `/api/score`) runs contract mode: the Strict drift checks, graded, with the
+contract's name, format, source and digest reported. `scope: "universal"` is
+retired on `/api/drift` too: the no-contract answer with `Deprecation`,
+`Sunset` and `Link` headers until 2027-01-22, then 400 `scope_retired`;
+`scope: "contract"` for an outside host without a contract gets the no-contract
+answer with a hint. The `/drift` page drops the scope control, adds "Add your
+contract", and shows the no-contract side column and findings with no grade,
+no score and no scale marker. Contract-mode spec §17 and
+`scripts/check-drift-no-contract.mjs` state and pin the rule.
+
+**@designesy/score 0.10.0, designesy-mcp 1.15.0 and Designesy Contract Check v2**
+(C1 stage 1, PR 4; versions bumped here, the release and tags are a separate
+step). The no-grade-without-a-contract rule reaches the packages and the
+Action.
+
+- **@designesy/score 0.10.0 (engine 2.0.0).** `scoreUrl` / the CLI without a
+  contract return the 18 baseline checks as findings with `score` and `grade`
+  null for any host other than designesy.org; designesy.org keeps Strict rules;
+  `scope: "universal"` is retired (no-contract answer with the deprecation
+  notice). New `--contract <path>` CLI option and `scoreUrl(url, { contract })`
+  library option run contract mode locally: 14 fidelity checks against a
+  DESIGN.md or DTCG file and 18 baseline checks, with a receipt. The
+  contract-mode code is vendored from `apps/site/app/lib/own-contract` (no
+  Next.js imports) and `yaml` 2.9.1 becomes a required dependency; the
+  raw 45-check evaluators stay exported as `scoreRawUrl` / `scoreRawFromParts`.
+- **designesy-mcp 1.15.0 (1.14.0 stays reserved for #277).** `designesy_score`
+  (hosted and PyPI) gains an optional `contract` argument (content or url,
+  optional format and tokenMap) passed to `/api/score`; the reshape carries
+  fidelity, baseline, receipt, mode and nullReason. The offline engine never
+  grades without a contract: without one it returns the 9 baseline checks it
+  runs as findings with score and grade null; contract mode needs the live
+  engine and is a clear error from the offline fallback.
+- **Designesy Contract Check v2.** New `contract` input (a path in the repo to
+  a DESIGN.md or DTCG file): with it the gate runs 14 fidelity + 18 baseline
+  checks and applies `min-score`/`min-grade` to the contract fidelity layer;
+  without it the gate reports the 18 baseline findings with no grade and fails
+  when any baseline check is FAIL. `scope` is deprecated and empty by default;
+  the Action sends `designesy-contract-check/2`. v2 is a new major so pipelines
+  pinned to v1 do not change under them.
+
+**Engine 2.0.0** (the site; `@designesy/score` stays 0.9.4 and `designesy-mcp`
+stays 1.13.11 until the next package publish). A site is graded against a
+contract only. `POST /api/score` without a `contract`, for any site other than
+designesy.org, answers the 18 baseline checks as findings with `score` and
+`grade` null (`mode: "no-contract"`, `nullReason.code: "no_contract"`) and
+reports the site's own `/DESIGN.md` when it publishes one (`designMd`), so a
+client can offer to score the page against it. Every format answers the same
+way (`canonical` with verdict `not-scored`, `review` with no score line).
+`scope: "universal"` is retired: until 2027-01-22 it is ignored and the answer
+carries `Deprecation`, `Sunset` and `Link` headers; from then on it is refused
+with 400 `scope_retired`. `scope: "contract"` (Strict rules) applies to
+designesy.org only. The v1 GitHub Action and `designesy-mcp` 1.13.11 and older,
+which read every answer as a grade, get 400 `contract_required` with a sentence
+instead of an answer they cannot read. designesy.org's own score, contract
+mode, and every check, threshold, weight and ceiling are unchanged. The score
+form, `/score/report`, `/api/compare`, `/api/report`, the badge, the packages
+and the Action follow in later PRs of the same release. Contract-mode spec §16
+states the rules.
+
 **Engine 1.5.5** (the site and the package sources; `@designesy/score` stays
 0.9.4 and `designesy-mcp` stays 1.13.11 until the next package publish).
 Updates `REMEDIATION` prose on three checks (`v36` drops an unbacked

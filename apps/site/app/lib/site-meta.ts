@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { ENGINE_CHECK_COUNT } from './check-definitions';
+import { BASELINE_IDS } from './own-contract/baseline';
 
 /** Canonical public host — apex 308s to www. */
 export const SITE_BASE = 'https://www.designesy.org';
@@ -8,12 +8,11 @@ export const SITE_NAME = 'Designesy';
 
 /**
  * The confirmed one-liner, the line server.json and
- * the MCP Server Card publish. The check count is the engine's own constant, so
- * the line cannot fall behind the registry; the static copies (server.json,
- * package descriptions, READMEs) are held to the same count by
- * scripts/check-readme-facts.js.
+ * the MCP Server Card publish. The baseline count is the engine's own constant,
+ * so the line cannot fall behind the registry; the static copies (server.json,
+ * package descriptions, READMEs) carry the same words.
  */
-export const LISTING_LINE = `Design quality gate for AI-generated UI: score any URL on ${ENGINE_CHECK_COUNT} deterministic checks, A–F grade.`;
+export const LISTING_LINE = `Design quality gate for AI-generated UI: check a live URL against its own design contract, or read the ${BASELINE_IDS.length} baseline checks.`;
 
 /**
  * The one address the site publishes for people to write to: the footer,

@@ -39,7 +39,9 @@ function embed(host: string, ground: Ground) {
   const query = `url=${encodeURIComponent(host)}${ground === 'light' ? '&theme=light' : ''}`;
   const src = `${ORIGIN}/api/badge?${query}`;
   const href = `${ORIGIN}/score?url=${encodeURIComponent(host)}`;
-  const alt = `Scored by Designesy: live score for ${host}`;
+  // Neutral: designesy.org returns its contract score, any other host
+  // returns "No contract". The SVG's own <title> carries the real reading.
+  const alt = `Designesy live badge for ${host}`;
   return {
     preview: `/api/badge?${query}`,
     alt,
@@ -84,7 +86,7 @@ export function LiveBadgeBuilder({ initial }: { initial: string }) {
         go="Show badge"
         goBusy="Drawing"
         choices={<Segmented<Ground> label="Ground" value={ground} onChange={setGround} options={GROUNDS} />}
-        note="Draws the site's live badge from the score cache and writes its embed code."
+        note="Draws the site's live badge and writes its embed code: a contract score for designesy.org, and No contract for any other site."
       />
       {/* One card per format on the 7-line, as the static snippets below: the
           code in the face, the live badge it draws in the side pane. */}

@@ -252,7 +252,7 @@ check('gaps flag: both clauses, and a zero clause left out', () => {
   assert.equal(C.gapsFlag([{ id: 'f02', status: 'PASS' }], 14), null);
 });
 check('score note carries the baseline count', () => {
-  assert.equal(`${C.leaderboardFlag(18).lead} ${C.leaderboardFlag(18).text}`, "Baseline differs from this URL's score at /score: it runs 18 universal checks and leaves out Designesy's own checks, slop and originality.");
+  assert.equal(`${C.leaderboardFlag(18).lead} ${C.leaderboardFlag(18).text}`, "Baseline differs from this URL's score at /score: it runs 18 baseline checks and leaves out Designesy's own checks, slop and originality.");
 });
 check('first finding: the first failure, else the first that needs work, else none', () => {
   const s = (id, status) => ({ id, status });
@@ -283,7 +283,7 @@ check('weight and criterion lines (A-CP-6)', () => {
 check('list sub-lines, filters and their announcements ("Not scored", R31-04)', () => {
   assert.equal(C.fidelitySub(14, 9, false), '14 checks · 9 scored · each reads a field of your contract');
   assert.equal(C.fidelitySub(14, 1, true, 3), '14 checks · 1 scored · at least 3 are needed for a score');
-  assert.equal(C.baselineSub(18, 16), '18 universal checks · 16 scored · they read no contract');
+  assert.equal(C.baselineSub(18, 16), '18 baseline checks · 16 scored · they read no contract');
   assert.equal(C.filterSaid('needs', 3), 'Showing 3 checks that need work.');
   assert.equal(C.filterSaid('needs', 1), 'Showing 1 check that needs work.');
   assert.equal(C.filterSaid('notrun', 5), 'Showing 5 checks that were not scored.');

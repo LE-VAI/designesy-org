@@ -522,6 +522,12 @@
 
 .vc-verdict {
   animation-name: vc-verdict;
+  /* Self-score v45 proves the paused-motion override (-10s delay in the
+     data-motion="paused" block) covers this entrance, but only when the
+     duration resolves statically. The fallback mirrors LOOP_S (3.6) in
+     app/lib/verify-console.tsx — the value the console always sets inline
+     at runtime — so the proof is about the real run, not a placeholder. */
+  animation-duration: var(--vc-loop, 3.6s);
 }
 
 .vc-progress {
@@ -832,7 +838,7 @@
    A negative delay past the 3.6 s duration lands every one-shot animation at
    100% (verdict lit, cells lit, underline filled, glow off). Explicit
    html[data-motion="paused"] selectors keep v45 and check-motion-pause clean.
-   Pressing "Replay the run" temporarily sets data-vc-replay="on" on the hero
+   Pressing "Play the run again" temporarily sets data-vc-replay="on" on the hero
    so the explicit demo can play even under calm motion settings. */
 @media (prefers-reduced-motion: reduce) {
   .vc-cell::before,
@@ -865,7 +871,7 @@ html[data-motion="paused"] .vc-glow {
   display: none;
 }
 
-/* Explicit user-requested replay ("Replay the run"): restarts only the console
+/* Explicit user-requested replay ("Play the run again"): restarts only the console
    and headline underline together, overriding calm rest while playing. */
 .home-hero[data-vc-replay="on"] .vc-cell::before,
 .home-hero[data-vc-replay="on"] .vc-log-list,

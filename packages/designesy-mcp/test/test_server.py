@@ -127,7 +127,7 @@ class TestDispatch:
         """Verify _score_impl is called when dispatching designesy_score."""
         with patch.object(mcp, "_score_impl", return_value={"score": 50}) as mock:
             mcp._dispatch("designesy_score", {"url": "https://example.com"})
-            mock.assert_called_once_with(url="https://example.com", format=None, scope=None)
+            mock.assert_called_once_with(url="https://example.com", format=None, scope=None, contract=None)
 
     def test_dispatch_designesy_score_passes_format_and_scope(self):
         with patch.object(mcp, "_score_impl", return_value={"score": 50}) as mock:
@@ -135,7 +135,7 @@ class TestDispatch:
                 "designesy_score",
                 {"url": "https://example.com", "format": "review", "scope": "contract"},
             )
-            mock.assert_called_once_with(url="https://example.com", format="review", scope="contract")
+            mock.assert_called_once_with(url="https://example.com", format="review", scope="contract", contract=None)
 
     def test_dispatch_designesy_tokens_score_with_url(self):
         with patch.object(mcp, "_tokens_score_impl", return_value={"score": 100}) as mock:
@@ -643,7 +643,7 @@ class TestScoreFormatScope:
 
     def test_schema_offers_format_and_scope_with_the_remote_enums(self):
         props = self._tool()["inputSchema"]["properties"]
-        assert set(props) == {"url", "format", "scope"}
+        assert set(props) == {"url", "format", "scope", "contract"}
         assert props["format"]["type"] == "string"
         assert props["format"]["enum"] == ["designesy", "canonical", "review", "google"]
         assert props["format"]["default"] == "designesy"

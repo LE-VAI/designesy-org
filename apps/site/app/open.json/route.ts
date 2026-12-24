@@ -3,7 +3,7 @@ import { openIndex } from '../lib/open-index';
 export const dynamic = 'force-static';
 
 /**
- * Machine catalog root. Preferred agent ingest for Designesy open cargo.
+ * Machine catalog root. Preferred agent ingest for Designesy open packages.
  * Headers advertise related discovery surfaces for crawlers that honor Link.
  */
 export function GET() {

@@ -1,7 +1,13 @@
-// designesy/contract-check — composite Action entrypoint.
-// Calls the Designesy scoring engine (POST {api}/api/score), parses the numeric
-// score and letter grade from the response, and fails the step when either drops
-// below the configured threshold. Emits outputs + a GitHub Job Summary.
+// designesy/contract-check — composite Action entrypoint (v2).
+// Calls the design-contract engine (POST {api}/api/score). With the contract
+// input (a DESIGN.md or DTCG path in the repo) it sends the contract, scores 14
+// fidelity checks against it plus 18 baseline checks, and fails the step when
+// the fidelity score or grade drops below the configured threshold. Without a
+// contract it reports the 18 baseline findings with no grade, and fails the
+// step when any baseline check is FAIL. Emits outputs + a GitHub Job Summary.
+// v2 is a new major so pipelines pinned to v1 do not change under them;
+// User-Agent designesy-contract-check/2 tells the engine this client reads the
+// no-contract findings (v1 is refused with 400 contract_required).
 //
 // Optional: emits a SARIF file (sarif-output input) so design-contract findings
 // appear in GitHub's native code-scanning dashboard alongside CodeQL/Dependabot.
@@ -187,7 +193,7 @@ function buildSarif(scoreBody, url) {
         tool: {
           driver: {
             name: 'Designesy',
-            semanticVersion: '1.13.11',
+            semanticVersion: '1.15.0',
             informationUri: 'https://www.designesy.org',
             rules,
           },
@@ -241,7 +247,8 @@ async function main() {
   const minScore = parseFloat(readInput('min-score', '0'));
   const minGradeRaw = normalizeGrade(readInput('min-grade', ''));
   const format = readInput('format', 'designesy') || 'designesy';
-  const scope = readInput('scope', 'universal') || 'universal';
+  const scope = readInput('scope', '') || '';
+  const contractPath = readInput('contract', '') || '';
   const api = readInput('api', 'https://www.designesy.org').replace(/\/$/, '');
   const failOnError = String(readInput('fail-on-error', 'true')) !== 'false';
   const postComment = String(readInput('post-comment', 'true')) !== 'false';
@@ -264,15 +271,36 @@ async function main() {
     return;
   }
 
-  console.log(`Scoring ${url} against the Designesy design contract (${api}/api/score, format=${format}, scope=${scope})…`);
+  let contractContent = '';
+  if (contractPath) {
+    if (format !== 'designesy') {
+      fail('Input "contract" runs contract mode, which answers in format "designesy" only.');
+      return;
+    }
+    try {
+      contractContent = fs.readFileSync(path.resolve(contractPath), 'utf8');
+    } catch (e) {
+      fail(`Could not read the contract file at "${contractPath}": ${e.message}`);
+      return;
+    }
+    if (!contractContent.trim()) {
+      fail(`The contract file at "${contractPath}" is empty.`);
+      return;
+    }
+  }
+
+  console.log(`Checking ${url} (${api}/api/score, format=${format}${contractPath ? `, contract=${contractPath}` : ''}${scope ? `, scope=${scope}` : ''})…`);
 
   let body;
   try {
+    const requestBody = { url, format };
+    if (scope) requestBody.scope = scope;
+    if (contractContent) requestBody.contract = { content: contractContent, format: 'auto' };
     const res = await fetch(`${api}/api/score`, {
       method: 'POST',
       // Names the surface for the engine's usage counters (no data about the run).
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/markdown', 'User-Agent': 'designesy-contract-check/1' },
-      body: JSON.stringify({ url, format, scope }),
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/markdown', 'User-Agent': 'designesy-contract-check/2' },
+      body: JSON.stringify(requestBody),
     });
     const text = await res.text();
     // 'review' format returns markdown, not JSON — emit it as the result verbatim.
@@ -301,21 +329,30 @@ async function main() {
     return;
   }
 
-  // Extract score/grade — works across designesy (native), canonical, and google formats.
-  // Native: { score, grade, pass, fail, warn, skip, total }
-  // Canonical: { summary: { score, grade, countsByStatus }, verdict }
-  // Google: { summary: { errors, warnings, infos } } — no score/grade; gate skipped.
-  let score = typeof body.score === 'number' ? body.score
-    : (body.summary && typeof body.summary.score === 'number') ? body.summary.score
-    : NaN;
-  let grade = normalizeGrade(body.grade)
-    || (body.summary && body.summary.grade ? normalizeGrade(body.summary.grade) : '');
+  const mode = typeof body.mode === 'string' ? body.mode : '';
+  // Extract score/grade — works across designesy (native, no-contract, own-contract),
+  // canonical, and google formats.
+  let score;
+  let grade;
+  if (mode === 'own-contract') {
+    score = body.fidelity && typeof body.fidelity.score === 'number' ? body.fidelity.score : NaN;
+    grade = normalizeGrade(body.fidelity && body.fidelity.grade);
+  } else if (mode === 'no-contract') {
+    score = NaN;
+    grade = '';
+  } else {
+    score = typeof body.score === 'number' ? body.score
+      : (body.summary && typeof body.summary.score === 'number') ? body.summary.score
+      : NaN;
+    grade = normalizeGrade(body.grade)
+      || (body.summary && body.summary.grade ? normalizeGrade(body.summary.grade) : '');
+  }
   let pass = body.pass ?? (body.summary && body.summary.countsByStatus ? body.summary.countsByStatus.pass : 0) ?? 0;
   let failC = body.fail ?? (body.summary && body.summary.countsByStatus ? body.summary.countsByStatus.fail : 0) ?? 0;
   let warn = body.warn ?? (body.summary && body.summary.countsByStatus ? body.summary.countsByStatus.warn : 0) ?? 0;
   let skip = body.skip ?? (body.summary && body.summary.countsByStatus ? body.summary.countsByStatus.skip : 0) ?? 0;
   let total = body.total ?? (body.summary && body.summary.total ? body.summary.total : 0) ?? 0;
-  let a11yFloor = !!body.a11yFloorApplied;
+  let a11yFloor = !!(body.a11yFloorApplied || (body.baseline && body.baseline.a11yFloorApplied));
 
   // Google format has no score/grade — skip gating, just emit the result.
   if (format === 'google') {
@@ -331,6 +368,70 @@ async function main() {
     appendSummary(googleMd);
     if (postComment) await postPrComment(googleMd, ghToken);
     console.log(`Google format result — errors ${gErr}, warnings ${gWarn}, infos ${gInfo}.`);
+    return;
+  }
+
+  // ── No contract: the 18 baseline findings, no grade (engine 2.0.0) ─────────
+  if (mode === 'no-contract') {
+    writeOutput('score', '');
+    writeOutput('grade', '');
+    writeOutput('pass-count', String(pass));
+    writeOutput('fail-count', String(failC));
+    writeOutput('result', JSON.stringify(body));
+    if (body.unreachable) {
+      const msg = `The target ${url} could not be read: ${body.unreachableDetail || body.unreachableReason || 'unreachable'}.`;
+      if (failOnError) fail(msg); else console.warn(`::warning::${msg}`);
+      return;
+    }
+    if (minScore > 0 || minGradeRaw) {
+      fail('Inputs "min-score" and "min-grade" need a contract outside designesy.org: the engine returns the baseline findings with no score and no grade. Add the "contract" input (a DESIGN.md or DTCG path in the repo).');
+      return;
+    }
+    const failedIds = (body.checks || []).filter((c) => c.status === 'FAIL').map((c) => c.id);
+    const breach = failedIds.length > 0;
+    const verdictLine = breach
+      ? `❌ **Baseline gate failed** — ${failedIds.length} baseline check(s) failed: ${failedIds.join(', ')}.`
+      : `✅ **Baseline gate passed** — no baseline check failed (${pass} passed, ${warn} warned, ${skip} skipped, ${body.manual ?? 0} manual).`;
+    let sarifPath = '';
+    let sarifResultCount = 0;
+    let sarifRuleCount = 0;
+    if (sarifOutput) {
+      try {
+        const sarif = buildSarif(body, url);
+        sarifResultCount = sarif.runs[0].results.length;
+        sarifRuleCount = sarif.runs[0].tool.driver.rules.length;
+        sarifPath = path.resolve(sarifOutput);
+        const dir = path.dirname(sarifPath);
+        if (dir && !fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(sarifPath, JSON.stringify(sarif, null, 2));
+        writeOutput('sarif-file', sarifPath);
+      } catch (e) {
+        console.warn(`::warning::SARIF write failed: ${e.message}`);
+      }
+    }
+    const md = [
+      `## Designesy Contract Check`,
+      ``,
+      `| URL | Mode | Pass / Warn / Fail / Skip |`,
+      `|---|---|---|`,
+      `| ${url} | no contract (baseline findings) | ${pass} / ${warn} / ${failC} / ${skip} (of ${total}) |`,
+      ``,
+      verdictLine,
+      ``,
+      `_No contract supplied, so no score and no grade. Pass \`contract: DESIGN.md\` (a DESIGN.md or DTCG path in the repo) to score the page against your design contract._`,
+      ``,
+    ];
+    if (sarifPath) {
+      md.push(`📋 **SARIF** — ${sarifResultCount} finding(s) written to \`${sarifOutput}\`. Upload with \`github/codeql-action/upload-sarif@v4\`.`, ``);
+    }
+    const countLabel = checkCountLabel(Number(total));
+    md.push(`<sub>Engine: ${api} · ${countLabel ? `${countLabel} ` : ''}deterministic baseline verification · format: ${format} · mode: no-contract · full result in the \`result\` step output.</sub>`);
+    const summaryMd = md.join('\n');
+    appendSummary(summaryMd);
+    if (postComment) await postPrComment(summaryMd, ghToken);
+    console.log(`Baseline findings: ${pass} pass, ${warn} warn, ${failC} fail, ${skip} skip (of ${total}). No grade (no contract).`);
+    if (breach) fail(`Design baseline check failed for ${url}: ${failedIds.length} baseline check(s) FAIL (${failedIds.join(', ')}).`);
+    else console.log('Design baseline check passed.');
     return;
   }
 
@@ -418,9 +519,12 @@ async function main() {
   const md = [
     `## Designesy Contract Check`,
     ``,
-    `| URL | Score | Grade | Pass / Warn / Fail / Skip | a11y floor |`,
+    `| URL | ${mode === 'own-contract' ? 'Fidelity score' : 'Score'} | Grade | Pass / Warn / Fail / Skip | a11y floor |`,
     `|---|---|---|---|---|`,
     `| ${url} | **${score}** | **${grade}** | ${pass} / ${warn} / ${failC} / ${skip} (of ${total}) | ${a11yFloor ? 'applied (capped at C)' : '—'} |`,
+    ...(mode === 'own-contract' && body.baseline
+      ? [`| Baseline layer | ${body.baseline.score ?? 'not scored'} | ${body.baseline.grade ?? '—'} | ${body.baseline.pass} / ${body.baseline.warn} / ${body.baseline.fail} / ${body.baseline.skip} (of ${body.baseline.total}) | — |`]
+      : []),
     ``,
     breach
       ? `❌ **Quality gate failed** — ${verdict.join('; ')}.`
@@ -438,7 +542,10 @@ async function main() {
     md.push(``);
   }
   const countLabel = checkCountLabel(Number(total));
-  md.push(`<sub>Engine: ${api} · ${countLabel ? `${countLabel} ` : ''}deterministic design-contract verification · format: ${format} · scope: ${scope} · full result in the \`result\` step output.</sub>`);
+  const modeLabel = mode === 'own-contract'
+    ? (body.ownContract && body.ownContract.digest ? `contract ${body.ownContract.digest.slice(0, 12)}` : 'own-contract')
+    : (scope ? `scope: ${scope}` : 'strict');
+  md.push(`<sub>Engine: ${api} · ${countLabel ? `${countLabel} ` : ''}deterministic design-contract verification · format: ${format} · ${modeLabel} · full result in the \`result\` step output.</sub>`);
   // One string for both sinks. The PR comment was passed the array itself, and
   // the issues-comments API takes `body` as a string.
   const summaryMd = md.join('\n');

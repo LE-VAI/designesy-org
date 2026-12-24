@@ -67,8 +67,22 @@ const ENGINE_MODULES = {
   'node:zlib': null,
   'node:string_decoder': null,
   '@google/design.md/linter': null,
+  // Engine 2.0.0: the contract-mode code, vendored from app/lib/own-contract.
+  // Those modules open no connection (fetch-contract.ts takes an injected
+  // fetcher and the package never calls it); the only request path stays get().
+  './own-contract/no-contract.js': null,
+  './own-contract/index.js': null,
+  './own-contract/types.js': null,
+  './own-contract/baseline.js': null,
+  './own-contract/local.js': null,
 };
-const CLI_MODULES = { './engine.js': null };
+const CLI_MODULES = {
+  './engine.js': null,
+  // --contract <path> reads the contract file; no module that opens a connection.
+  'node:fs': ['readFileSync'],
+  './own-contract/no-contract.js': null,
+  './own-contract/local.js': null,
+};
 
 // Names the engine may not use: other ways to send a request (the shared
 // agents, sockets, a request's or a response's socket or connection, and

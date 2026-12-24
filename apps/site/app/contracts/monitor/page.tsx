@@ -201,11 +201,11 @@ export default function MonitorContractPage() {
         <section className="doctrine-section fade-up">
           <h2 className="doctrine-heading">Run it</h2>
           <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Monitor any URL for drift over time:
+            Watch a URL for drift over time:
           </p>
           <div className="hero-actions">
             <Link href="/monitor" className="button primary" data-cuelume-hover="tick" data-cuelume-press="tick">
-              Monitor a URL →
+              Drift monitor →
             </Link>
             <a href="/api/monitor" className="button ghost" data-cuelume-hover="tick" data-cuelume-press="tick">
               API endpoint

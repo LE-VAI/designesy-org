@@ -221,7 +221,7 @@ export default function OpenPage() {
         <section className="doctrine-section fade-up">
           <h2 className="doctrine-heading">Packages</h2>
           <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Live portable cargo. Machine URLs are CORS-open JSON for agents and
+            Live portable packages. Machine URLs are CORS-open JSON for agents and
             tools. A row with a play button carries a spoken abstract: automated
             voice, synthesized ahead of time, served as static audio.
           </p>

@@ -13,15 +13,15 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export const metadata: Metadata = pageMeta({
-  title: 'AI Readiness score',
+  title: 'AI Readiness check',
   description:
-    'Score any URL for design-system AI readiness: 10 checks probe for machine-readable tokens, llms.txt, agent.json, MCP endpoint, DESIGN.md, sitemap, robots.txt, and social meta. The 6th maturity axis, automated.',
+    'Check a URL for design-system AI readiness: 10 checks probe for machine-readable tokens, llms.txt, agent.json, MCP endpoint, DESIGN.md, sitemap, robots.txt, and social meta. A contract runs the checks with a score and a grade. The 6th maturity axis, automated.',
   path: '/readiness',
 
   machineSibling: '/contracts/readiness.json',
-  ogTitle: 'AI Readiness score · Designesy',
+  ogTitle: 'AI Readiness check · Designesy',
   ogDescription:
-    'Is your design system the default context AI tools build from? 10 automated checks.',
+    'Is your design system the default context AI tools build from? 10 automated checks. A contract runs them with a grade.',
   twitterDescription: 'Designesy AI readiness · designesy.org/readiness',
 });
 
@@ -49,12 +49,13 @@ export default async function ReadinessPage({ searchParams }: { searchParams?: P
             { title: 'Find the origin', text: 'Every probe runs against the site root, whatever page the URL names.' },
             { title: 'Probe 9 locations', text: 'Common paths for each file, a tools/list call to the MCP endpoint, and the page head for share tags.' },
             { title: 'Run 10 checks', text: 'Found passes. Found in a shape agents read poorly, or larger than the 4 MiB read limit, warns. Missing fails.' },
-            { title: 'Grade', text: 'Pass counts 1, warn 0.5, fail 0, over all 10 checks. A is 90 and up.' },
+            { title: 'Run contract mode', text: 'With a contract, pass counts 1, warn 0.5, fail 0, over all 10 checks, and A is 90 and up. Without a contract the checks come back as findings.' },
           ]}
           formula={
             <>
               <span><b>score</b> = (pass + warn × 0.5) ÷ 10 × 100</span>
               <GradeLine />
+              <span>Score and grade apply in contract mode: designesy.org always, or any site that sends a contract. Without one the checks are findings.</span>
               <span>HTTP probes from our server: no browser, no login.</span>
             </>
           }
@@ -64,7 +65,7 @@ export default async function ReadinessPage({ searchParams }: { searchParams?: P
           items={[
             { title: 'Generate what is missing', desc: "Guardrails writes a DESIGN.md and DTCG tokens from the site's own CSS.", route: '/guardrails', carry: true },
             { title: 'See a complete set', desc: 'The machine files this site publishes about itself, each one linked.', route: '/open' },
-            { title: 'Run the full audit', desc: `The ${ENGINE_CHECK_COUNT}-check contract score, drift and AI readiness on one URL, with one composite grade.`, route: '/score', carry: true },
+            { title: 'Run the full audit', desc: `The ${ENGINE_CHECK_COUNT}-check contract score, drift and AI readiness on one URL, with one combined score.`, route: '/score', carry: true },
           ]}
         />
       </main>

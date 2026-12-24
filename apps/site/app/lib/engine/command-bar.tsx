@@ -116,6 +116,10 @@ function FieldMark({ field }: { field: Field }) {
   );
 }
 
+/** A starter chip: a host that fills the first field, or a sample run that
+    submits itself (the "Sample contract" chip, C1 plan 3.2). */
+export type Starter = { label: string; host?: string; url?: string; sample?: boolean };
+
 export function EngineBar({
   fields,
   onSubmit,
@@ -127,6 +131,8 @@ export function EngineBar({
   buoyant = false,
   hideArrow = false,
   starters,
+  onSample,
+  extra,
 }: {
   fields: Field[];
   onSubmit: () => void;
@@ -141,8 +147,14 @@ export function EngineBar({
   buoyant?: boolean;
   /** Omit the trailing arrow glyph on the primary submit key. */
   hideArrow?: boolean;
-  /** Optional 1-click starter hosts that populate the first field without submitting. */
-  starters?: readonly string[];
+  /** Optional 1-click starter chips: a host fills the first field without
+      submitting; `sample: true` calls onSample (the contract chip runs itself). */
+  starters?: readonly (string | Starter)[];
+  /** Runs the bundled sample contract (the "Sample contract" chip). */
+  onSample?: () => void;
+  /** Extra controls inside the form, between the URL line and the foot
+      (the score bar's "Add your contract"). */
+  extra?: ReactNode;
 }) {
   const id = useId();
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
@@ -167,7 +179,7 @@ export function EngineBar({
     for (let i = 0; i < fields.length; i++) {
       const f = fields[i];
       if (!f.value.trim()) {
-        refuse(i, 'Add a URL first, like stripe.com.');
+        refuse(i, 'Add a URL first, like example.com.');
         return;
       }
       const c = check(f);
@@ -207,13 +219,45 @@ export function EngineBar({
     ? firstField.value.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '').toLowerCase()
     : '';
 
-  const pickStarter = (host: string) => {
-    if (!firstField || busy) return;
+  const chips: Starter[] = (starters ?? []).map((s) => (typeof s === 'string' ? { label: s, host: s } : s));
+
+  const pickStarter = (s: Starter) => {
+    if (busy) return;
+    if (s.sample) {
+      onSample?.();
+      return;
+    }
+    if (!firstField) return;
     setActive(0);
     if (refused?.i === 0) setRefused(null);
-    firstField.onChange(host);
+    firstField.onChange(s.host ?? s.label);
     inputs.current[0]?.focus();
   };
+
+  const starterChips =
+    chips.length > 0 ? (
+      <div className="eg-starters" role="group" aria-label="Example sites">
+        <span className="eg-starters-label" aria-hidden="true">Try</span>
+        {chips.map((s) => {
+          const selected = !s.sample && !!s.host && currentHost === s.host.toLowerCase();
+          return (
+            <button
+              key={s.label}
+              type="button"
+              className="eg-starter-chip"
+              aria-pressed={selected}
+              disabled={busy}
+              onClick={() => pickStarter(s)}
+              data-cuelume-hover="tick"
+              data-cuelume-press="tick"
+            >
+              <span className="sr-only">Try </span>
+              {s.label}
+            </button>
+          );
+        })}
+      </div>
+    ) : null;
 
   return (
     <form className={`eg-bar${pair ? ' is-pair' : ''}${buoyant ? ' is-buoyant' : ''}`} onSubmit={submit} noValidate aria-busy={busy}>
@@ -264,36 +308,18 @@ export function EngineBar({
           </span>
         </button>
       </div>
+      {extra}
       <div className="eg-bar-foot">
-        {buoyant && (starters?.length || choices) ? (
+        {buoyant && (chips.length || choices) ? (
           <div className="eg-bar-rail">
-            {starters && starters.length > 0 && (
-              <div className="eg-starters" role="group" aria-label="Example sites">
-                <span className="eg-starters-label" aria-hidden="true">Try</span>
-                {starters.map((host) => {
-                  const selected = currentHost === host.toLowerCase();
-                  return (
-                    <button
-                      key={host}
-                      type="button"
-                      className="eg-starter-chip"
-                      aria-pressed={selected}
-                      disabled={busy}
-                      onClick={() => pickStarter(host)}
-                      data-cuelume-hover="tick"
-                      data-cuelume-press="tick"
-                    >
-                      <span className="sr-only">Try </span>
-                      {host}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+            {starterChips}
             {choices}
           </div>
         ) : (
-          choices
+          <>
+            {starterChips}
+            {choices}
+          </>
         )}
         {/* The note keeps its place while a live line stands over it, so the
             first keystroke never changes the bar's height. The status is a

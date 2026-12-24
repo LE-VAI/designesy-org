@@ -262,5 +262,19 @@ export const ENGINE_MANUAL_CHECK_COUNT = CHECKS.filter((c) => c.type === 'manual
  *                      with "Read the methodology", and own-contract reports
  *                      LINTER_VERSION 0.5.0. No check, rule, weight, ceiling
  *                      or verdict moved.
+ *   2.0.0  2026-12-23  a site is graded against a contract only.
+ *                      POST /api/score without a
+ *                      `contract`, for any site but designesy.org, answers
+ *                      the 18 baseline checks as findings with score and
+ *                      grade null (nullReason no_contract) and names the
+ *                      site's own /DESIGN.md when it publishes one
+ *                      (lib/own-contract/no-contract.ts). `scope: "universal"`
+ *                      is retired: ignored with Deprecation and Sunset headers
+ *                      until 2027-01-22, refused with 400 scope_retired from
+ *                      then on. designesy.org keeps Strict rules. The same
+ *                      request for another site now gets a different answer,
+ *                      so the major moves (contract-mode spec §10.5). No
+ *                      check, threshold, weight or ceiling moved; contract
+ *                      mode answers as before.
  */
-export const ENGINE_VERSION = '1.5.5';
+export const ENGINE_VERSION = '2.0.0';

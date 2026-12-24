@@ -1,5 +1,7 @@
 import { CONTRACT_VERSION } from './design-system-contract';
 import { ENGINE_CHECK_COUNT, ENGINE_SCORED_CHECK_COUNT } from './check-definitions';
+import { BASELINE_IDS } from './own-contract/baseline';
+import { FIDELITY_IDS } from './own-contract/formula';
 import { MCP_SERVER_VERSION } from './mcp-version';
 
 const SITE_ORIGIN = 'https://www.designesy.org';
@@ -27,7 +29,7 @@ export function buildAgentPluginManifest() {
     $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
     name: 'designesy',
     version: MCP_SERVER_VERSION,
-    description: `Design quality gate for AI-generated UI: score any URL on ${ENGINE_CHECK_COUNT} deterministic checks, drift radar, AI readiness, and WCAG 2.2 AA.`,
+    description: `Design quality gate for AI-generated UI: check a URL against its own design contract, or read the ${BASELINE_IDS.length} baseline checks, with drift, readiness, and WCAG 2.2 AA.`,
     author: {
       name: 'Designesy',
       url: SITE_ORIGIN,
@@ -48,7 +50,7 @@ export function buildAgentPluginManifest() {
       'com.openai': {
         interface: {
           displayName: 'Designesy',
-          shortDescription: `Score any URL on ${ENGINE_CHECK_COUNT} deterministic design, drift, and accessibility checks.`,
+          shortDescription: `Check a URL against its own design contract, or read the ${BASELINE_IDS.length} baseline checks.`,
           logo: './assets/logo.png',
           composerIcon: './assets/icon.png',
           brandColor: '#0A94FF',
@@ -107,9 +109,9 @@ Use this skill after generating or editing any web page, landing page, web app, 
 
 Call \`designesy_report\` on the deployed preview URL (or staging URL) with \`detail: "summary"\` to keep context compact:
 
-- Returns the composite score (Score x 0.5 + Drift x 0.3 + Readiness x 0.2), per-engine grades (A to F), and every non-PASS check with remediation.
-- For single-file HTML prototypes or external sites, Designesy automatically runs in \`scope: "universal"\`, skipping Designesy-specific token naming while holding universal accessibility, focus, reduced-motion, contrast, and typography floors firm.
-- If you only need the ${ENGINE_CHECK_COUNT}-check design audit, call \`designesy_score\` directly.
+- Returns the engine results and every non-PASS check with remediation.
+- For a site you do not own, the engine without a contract returns the ${BASELINE_IDS.length} baseline checks as findings and no grade. designesy.org is held to its own contract automatically. To check your own site against your own system, paste or link a DESIGN.md or DTCG file at ${SITE_ORIGIN}/score/contract (${FIDELITY_IDS.length} fidelity checks against your contract and ${BASELINE_IDS.length} baseline checks).
+- Call \`designesy_score\` for the URL check: it returns the ${BASELINE_IDS.length} baseline findings when no contract is present, and contract fidelity, baseline, and a receipt when a contract is supplied. \`scope: "universal"\` is deprecated.
 
 ## Step 2: Resolve browser-only WCAG 2.2 AA checks
 
@@ -134,7 +136,7 @@ Address every \`FAIL\` before tuning \`WARN\` items:
 ## Step 4: Re-verify and report receipts
 
 - Re-run \`designesy_report\` (or \`npx @designesy/score <url>\` locally) after every fix pass.
-- Report the exact measured numbers (score, grade, PASS / WARN / FAIL counts, and \`axe-core\` violation count). Never claim a page is accessible or verified without running both the static gate and a rendered DOM check.
+- Report the exact measured numbers (contract fidelity score and grade only when a contract is present, baseline findings, PASS / WARN / FAIL counts, and \`axe-core\` violation count). Never claim a page is accessible or verified without running both the static gate and a rendered DOM check.
 
 ## Other useful tools in this server
 
@@ -227,8 +229,8 @@ export function buildOpenApiSpec() {
         post: {
           tags: ['Verification'],
           operationId: 'scoreUrl',
-          summary: `Run the ${ENGINE_CHECK_COUNT}-check deterministic design score`,
-          description: `Fetches the target URL, extracts CSS and :root custom properties, runs ${ENGINE_CHECK_COUNT} checks (${ENGINE_SCORED_CHECK_COUNT} automated, 3 browser-manual) under contract ${CONTRACT_VERSION}, and returns a 0 to 100 score, A to F grade, slop deductions, originality signals, and per-check breakdown.`,
+          summary: `Check a URL against its own design contract, or read the ${BASELINE_IDS.length} baseline checks`,
+          description: `Fetches the target URL, extracts CSS and :root custom properties, and runs the contract-mode engine. With a contract (a DESIGN.md or DTCG file) it runs ${FIDELITY_IDS.length} fidelity checks against the contract you supply and ${BASELINE_IDS.length} baseline checks that read no contract, returning contract fidelity, baseline, and a re-runnable receipt. Without a contract it returns the ${BASELINE_IDS.length} baseline checks as findings with score and grade null: no grade without a contract. designesy.org is checked against its own contract (${CONTRACT_VERSION}) automatically. The registry holds ${ENGINE_CHECK_COUNT} checks (${ENGINE_SCORED_CHECK_COUNT} automated). scope "universal" is deprecated until 2027-01-22 and then returns 400 scope_retired; scope "contract" applies to designesy.org.`,
           requestBody: {
             required: true,
             content: {
@@ -240,7 +242,7 @@ export function buildOpenApiSpec() {
                     scope: {
                       type: 'string',
                       enum: ['universal', 'contract'],
-                      description: 'Auto-detected when omitted (contract for designesy.org, universal for external sites).',
+                      description: 'Deprecated. universal is accepted with a Deprecation header until 2027-01-22, then rejected with 400 scope_retired. contract applies to designesy.org. Omitted: contract for designesy.org, baseline findings with no grade for every other site.',
                     },
                     format: {
                       type: 'string',
@@ -281,12 +283,12 @@ export function buildOpenApiSpec() {
           },
         },
       },
-      '/api/drift': {
+      '/api/score/audit': {
         post: {
           tags: ['Verification'],
-          operationId: 'scoreDrift',
-          summary: 'Run the 12-check AI UI Drift Radar (d01 to d12)',
-          description: 'Measures fabricated tokens, inline color sprawl, spacing clustering, color/font/radius/shadow/transition/z-index consistency, and alias resolution.',
+          operationId: 'runBrowserAudit',
+          summary: 'Run the three live-page browser checks (v02 overflow, v04 sound control, v21 Core Web Vitals)',
+          description: 'Runs v02, v04 and v21 for a public URL. designesy.org is held to Strict rules without a contract. Any other host without a contract gets the three checks as findings with score and grade null (mode "no-contract"), plus the site\'s own /DESIGN.md when it publishes one (designMd). Send a DESIGN.md or DTCG file as contract to run contract mode: the Strict checks with the contract\'s metadata reported. The audit reports the three checks; it does not compute an overall score or grade. scope "universal" is retired.',
           requestBody: {
             required: true,
             content: {
@@ -295,7 +297,17 @@ export function buildOpenApiSpec() {
                   type: 'object',
                   properties: {
                     url: { type: 'string', format: 'uri', example: 'https://www.designesy.org' },
-                    scope: { type: 'string', enum: ['universal', 'contract'] },
+                    contract: {
+                      type: 'object',
+                      description: 'A DESIGN.md or DTCG file: exactly one of content or url, an optional format and token map. Its presence runs contract mode (Strict checks, contract metadata reported).',
+                      properties: {
+                        content: { type: 'string' },
+                        url: { type: 'string', format: 'uri' },
+                        format: { type: 'string', enum: ['auto', 'design.md', 'dtcg'] },
+                        tokenMap: { type: 'object', additionalProperties: { type: 'string' } },
+                      },
+                    },
+                    scope: { type: 'string', deprecated: true, description: '"universal" is retired (no-contract answer with deprecation headers until 2027-01-22, then 400 scope_retired). "contract" applies to designesy.org only without a contract.' },
                   },
                   required: ['url'],
                 },
@@ -304,7 +316,7 @@ export function buildOpenApiSpec() {
           },
           responses: {
             '200': {
-              description: 'Drift radar result',
+              description: 'Browser audit: graded only by the run that requested it for designesy.org, findings only with score and grade null in no-contract mode',
               content: {
                 'application/json': {
                   schema: {
@@ -312,8 +324,86 @@ export function buildOpenApiSpec() {
                     properties: {
                       ok: { type: 'boolean' },
                       url: { type: 'string' },
-                      score: { type: 'integer' },
-                      grade: { type: 'string' },
+                      mode: { type: 'string', enum: ['no-contract'] },
+                      scope: { type: 'string', enum: ['contract', 'no-contract'] },
+                      score: { type: ['number', 'null'] },
+                      grade: { type: ['string', 'null'] },
+                      nullReason: {
+                        type: ['object', 'null'],
+                        properties: { code: { type: 'string' }, detail: { type: 'string' } },
+                      },
+                      designMd: { type: ['object', 'null'] },
+                      contract: { type: 'object' },
+                      pass: { type: 'integer' },
+                      warn: { type: 'integer' },
+                      fail: { type: 'integer' },
+                      skip: { type: 'integer' },
+                      manual: { type: 'integer' },
+                      total: { type: 'integer' },
+                      checks: { type: 'array', items: checkItemSchema },
+                    },
+                  },
+                },
+              },
+            },
+            '400': { description: 'Invalid URL, or a refused request (contract_shape, scope_conflict, scope_retired)', content: { 'application/json': { schema: errorSchema } } },
+            '413': { description: 'Contract or request body too large', content: { 'application/json': { schema: errorSchema } } },
+            '422': { description: 'Contract not scoreable', content: { 'application/json': { schema: errorSchema } } },
+            '429': { description: 'Rate limit exceeded', content: { 'application/json': { schema: errorSchema } } },
+          },
+        },
+      },
+      '/api/drift': {
+        post: {
+          tags: ['Verification'],
+          operationId: 'scoreDrift',
+          summary: 'Run the 12-check AI UI Drift Radar (d01 to d12)',
+          description: 'Measures fabricated tokens, inline color sprawl, spacing clustering, color/font/radius/shadow/transition/z-index consistency, and alias resolution. designesy.org is graded under Strict rules without a contract. Any other host without a contract gets the 12 checks as findings with score and grade null (mode "no-contract"); send a DESIGN.md or DTCG file as contract to run contract mode and get a score and grade. scope "universal" is retired.',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    url: { type: 'string', format: 'uri', example: 'https://www.designesy.org' },
+                    contract: {
+                      type: 'object',
+                      description: 'A DESIGN.md or DTCG file: exactly one of content or url, an optional format and token map. Its presence runs contract mode and returns a score and grade.',
+                      properties: {
+                        content: { type: 'string' },
+                        url: { type: 'string', format: 'uri' },
+                        format: { type: 'string', enum: ['auto', 'design.md', 'dtcg'] },
+                        tokenMap: { type: 'object', additionalProperties: { type: 'string' } },
+                      },
+                    },
+                    scope: { type: 'string', deprecated: true, description: '"universal" is retired (no-contract answer with deprecation headers until 2027-01-22, then 400 scope_retired). "contract" applies to designesy.org only without a contract.' },
+                  },
+                  required: ['url'],
+                },
+              },
+            },
+          },
+          responses: {
+            '200': {
+              description: 'Drift radar result: graded in contract mode (designesy.org or a supplied contract), findings only with score and grade null in no-contract mode',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      ok: { type: 'boolean' },
+                      url: { type: 'string' },
+                      mode: { type: 'string', enum: ['no-contract'] },
+                      scope: { type: 'string', enum: ['contract', 'no-contract'] },
+                      score: { type: ['integer', 'null'] },
+                      grade: { type: ['string', 'null'] },
+                      nullReason: {
+                        type: ['object', 'null'],
+                        properties: { code: { type: 'string' }, detail: { type: 'string' } },
+                      },
+                      designMd: { type: ['object', 'null'] },
+                      contract: { type: 'object' },
                       tokensExtracted: { type: 'integer' },
                       checks: { type: 'array', items: checkItemSchema },
                     },
@@ -321,7 +411,9 @@ export function buildOpenApiSpec() {
                 },
               },
             },
-            '400': { description: 'Invalid URL', content: { 'application/json': { schema: errorSchema } } },
+            '400': { description: 'Invalid URL, or a refused request (contract_shape, scope_conflict, scope_retired)', content: { 'application/json': { schema: errorSchema } } },
+            '413': { description: 'Contract or request body too large', content: { 'application/json': { schema: errorSchema } } },
+            '422': { description: 'Contract not scoreable', content: { 'application/json': { schema: errorSchema } } },
             '429': { description: 'Rate limit exceeded', content: { 'application/json': { schema: errorSchema } } },
           },
         },
@@ -331,11 +423,35 @@ export function buildOpenApiSpec() {
           tags: ['Verification'],
           operationId: 'scoreReadiness',
           summary: 'Run the 10-check AI Readiness audit (r01 to r10)',
-          description: 'Probes the target origin for DTCG token files, llms.txt, /.well-known/agent.json, MCP tools/list, DESIGN.md, token descriptions, component schemas, sitemap.xml, robots.txt, and social meta.',
-          requestBody: urlBody,
+          description: 'Probes the target origin for DTCG token files, llms.txt, /.well-known/agent.json, MCP tools/list, DESIGN.md, token descriptions, component schemas, sitemap.xml, robots.txt, and social meta. designesy.org is graded under Strict rules without a contract. Any other host without a contract gets the 10 checks as findings with score and grade null (mode "no-contract") plus /DESIGN.md discovery; send a DESIGN.md or DTCG file as contract to run contract mode and get a score and grade. scope "universal" is retired.',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    url: { type: 'string', format: 'uri', example: 'https://www.designesy.org' },
+                    contract: {
+                      type: 'object',
+                      description: 'A DESIGN.md or DTCG file: exactly one of content or url, an optional format and token map. Its presence runs contract mode and returns a score and grade.',
+                      properties: {
+                        content: { type: 'string' },
+                        url: { type: 'string', format: 'uri' },
+                        format: { type: 'string', enum: ['auto', 'design.md', 'dtcg'] },
+                        tokenMap: { type: 'object', additionalProperties: { type: 'string' } },
+                      },
+                    },
+                    scope: { type: 'string', deprecated: true, description: '"universal" is retired (no-contract answer with deprecation headers until 2027-01-22, then 400 scope_retired). "contract" applies to designesy.org only without a contract.' },
+                  },
+                  required: ['url'],
+                },
+              },
+            },
+          },
           responses: {
             '200': {
-              description: 'Readiness result',
+              description: 'Readiness result: graded in contract mode (designesy.org or a supplied contract), findings only with score and grade null in no-contract mode',
               content: {
                 'application/json': {
                   schema: {
@@ -343,15 +459,31 @@ export function buildOpenApiSpec() {
                     properties: {
                       ok: { type: 'boolean' },
                       url: { type: 'string' },
-                      score: { type: 'integer' },
-                      grade: { type: 'string' },
+                      mode: { type: 'string', enum: ['no-contract'] },
+                      scope: { type: 'string', enum: ['contract', 'no-contract'] },
+                      score: { type: ['integer', 'null'] },
+                      grade: { type: ['string', 'null'] },
+                      nullReason: {
+                        type: ['object', 'null'],
+                        properties: { code: { type: 'string' }, detail: { type: 'string' } },
+                      },
+                      designMd: { type: ['object', 'null'] },
+                      contract: { type: 'object' },
+                      pass: { type: 'integer' },
+                      warn: { type: 'integer' },
+                      fail: { type: 'integer' },
+                      total: { type: 'integer' },
+                      unreachable: { type: 'boolean' },
+                      unreachableDetail: { type: 'string' },
                       checks: { type: 'array', items: checkItemSchema },
                     },
                   },
                 },
               },
             },
-            '400': { description: 'Invalid URL', content: { 'application/json': { schema: errorSchema } } },
+            '400': { description: 'Invalid URL, or a refused request (contract_shape, scope_conflict, scope_retired)', content: { 'application/json': { schema: errorSchema } } },
+            '413': { description: 'Contract or request body too large', content: { 'application/json': { schema: errorSchema } } },
+            '422': { description: 'Contract not scoreable', content: { 'application/json': { schema: errorSchema } } },
             '429': { description: 'Rate limit exceeded', content: { 'application/json': { schema: errorSchema } } },
           },
         },
@@ -361,11 +493,11 @@ export function buildOpenApiSpec() {
           tags: ['Verification'],
           operationId: 'generateReport',
           summary: 'Run the unified composite report (Score + Drift + Readiness)',
-          description: 'Executes /api/score, /api/drift, and /api/readiness in parallel and returns a single weighted composite (score x 0.5 + drift x 0.3 + readiness x 0.2).',
+          description: 'Executes /api/score, /api/drift, and /api/readiness in parallel and returns a single weighted composite (score x 0.5 + drift x 0.3 + readiness x 0.2) when a contract is present. No grade without a contract: designesy.org is held to its own contract and gets the composite score and grade; any other host sends no contract, so the engines answer with findings (noContract true, score and grade null on each sub-result, no compositeScore or compositeGrade).',
           requestBody: urlBody,
           responses: {
             '200': {
-              description: 'Composite design-intelligence report',
+              description: 'Composite design-intelligence report: a combined score and grade when a contract is present, findings only (noContract true) otherwise',
               content: {
                 'application/json': {
                   schema: {
@@ -373,13 +505,19 @@ export function buildOpenApiSpec() {
                     properties: {
                       ok: { type: 'boolean' },
                       url: { type: 'string' },
+                      noContract: { type: 'boolean' },
+                      compositeScore: { type: ['number', 'null'] },
+                      compositeGrade: { type: ['string', 'null'] },
                       composite: {
                         type: 'object',
                         properties: {
-                          score: { type: 'number' },
-                          grade: { type: 'string' },
+                          score: { type: ['number', 'null'] },
+                          grade: { type: ['string', 'null'] },
                         },
                       },
+                      score: { type: 'object', properties: { mode: { type: 'string' }, score: { type: ['number', 'null'] }, grade: { type: ['string', 'null'] } } },
+                      drift: { type: 'object', properties: { mode: { type: 'string' }, score: { type: ['number', 'null'] }, grade: { type: ['string', 'null'] } } },
+                      readiness: { type: 'object', properties: { mode: { type: 'string' }, score: { type: ['number', 'null'] }, grade: { type: ['string', 'null'] } } },
                     },
                   },
                 },
@@ -395,6 +533,7 @@ export function buildOpenApiSpec() {
           tags: ['Verification'],
           operationId: 'compareDesignSystems',
           summary: 'Diff two live URLs token by token across 8 dimensions',
+          description: 'Fetches two URLs, extracts their :root token systems and returns the 8 compare checks and the token diff. designesy.org on both sides is graded under Strict rules without a contract. Any other pair without a contract gets the 8 checks as findings on the diff with score and grade null (mode "no-contract") plus /DESIGN.md discovery for each side; send a DESIGN.md or DTCG file as contract to run contract mode and get a completeness grade and score delta. scope "universal" is retired.',
           requestBody: {
             required: true,
             content: {
@@ -404,6 +543,17 @@ export function buildOpenApiSpec() {
                   properties: {
                     urlA: { type: 'string', format: 'uri', example: 'https://www.designesy.org' },
                     urlB: { type: 'string', format: 'uri', example: 'https://example.com' },
+                    contract: {
+                      type: 'object',
+                      description: 'A DESIGN.md or DTCG file: exactly one of content or url, an optional format and token map. Its presence runs contract mode and returns a completeness grade and a score delta.',
+                      properties: {
+                        content: { type: 'string' },
+                        url: { type: 'string', format: 'uri' },
+                        format: { type: 'string', enum: ['auto', 'design.md', 'dtcg'] },
+                        tokenMap: { type: 'object', additionalProperties: { type: 'string' } },
+                      },
+                    },
+                    scope: { type: 'string', deprecated: true, description: '"universal" is retired (no-contract answer with deprecation headers until 2027-01-22, then 400 scope_retired). "contract" applies to designesy.org on both sides without a contract.' },
                   },
                   required: ['urlA', 'urlB'],
                 },
@@ -411,8 +561,44 @@ export function buildOpenApiSpec() {
             },
           },
           responses: {
-            '200': { description: 'Structured comparison diff' },
-            '400': { description: 'Invalid URL(s)', content: { 'application/json': { schema: errorSchema } } },
+            '200': {
+              description: 'Structured comparison diff: graded in contract mode (designesy.org on both sides or a supplied contract), findings only with score and grade null in no-contract mode',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      ok: { type: 'boolean' },
+                      urlA: { type: 'string' },
+                      urlB: { type: 'string' },
+                      mode: { type: 'string', enum: ['no-contract'] },
+                      scope: { type: 'string', enum: ['contract', 'no-contract'] },
+                      score: { type: ['integer', 'null'] },
+                      grade: { type: ['string', 'null'] },
+                      nullReason: {
+                        type: ['object', 'null'],
+                        properties: { code: { type: 'string' }, detail: { type: 'string' } },
+                      },
+                      designMd: { type: ['object', 'null'] },
+                      designMdB: { type: ['object', 'null'] },
+                      contract: { type: 'object' },
+                      scoreDelta: { type: ['object', 'null'] },
+                      pass: { type: 'integer' },
+                      warn: { type: 'integer' },
+                      fail: { type: 'integer' },
+                      skip: { type: 'integer' },
+                      total: { type: 'integer' },
+                      tokensA: { type: 'integer' },
+                      tokensB: { type: 'integer' },
+                      checks: { type: 'array', items: checkItemSchema },
+                    },
+                  },
+                },
+              },
+            },
+            '400': { description: 'Invalid or identical URL(s), or a refused request (contract_shape, scope_conflict, scope_retired)', content: { 'application/json': { schema: errorSchema } } },
+            '413': { description: 'Contract or request body too large', content: { 'application/json': { schema: errorSchema } } },
+            '422': { description: 'Contract not scoreable', content: { 'application/json': { schema: errorSchema } } },
             '429': { description: 'Rate limit exceeded', content: { 'application/json': { schema: errorSchema } } },
           },
         },
@@ -422,11 +608,67 @@ export function buildOpenApiSpec() {
           tags: ['Verification'],
           operationId: 'generateGuardrails',
           summary: 'Extract a frozen 6-part agent build-contract bundle from a live URL',
-          description: 'Emits DTCG 2025.10 tokens, Stylelint config, AGENTS.md rules, component contract, anti-pattern report, and DESIGN.md.',
-          requestBody: urlBody,
+          description: 'Emits DTCG 2025.10 tokens, Stylelint config, AGENTS.md rules, component contract, anti-pattern report, and DESIGN.md. designesy.org is graded under Strict rules without a contract. Any other host without a contract still gets the six files and the six emission checks (g01 to g06) as findings, with score and grade null (mode "no-contract"); send a DESIGN.md or DTCG file as contract to run contract mode and get a score and grade. scope "universal" is retired.',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    url: { type: 'string', format: 'uri', example: 'https://www.designesy.org' },
+                    contract: {
+                      type: 'object',
+                      description: 'A DESIGN.md or DTCG file: exactly one of content or url, an optional format and token map. Its presence runs contract mode and returns a score and grade.',
+                      properties: {
+                        content: { type: 'string' },
+                        url: { type: 'string', format: 'uri' },
+                        format: { type: 'string', enum: ['auto', 'design.md', 'dtcg'] },
+                        tokenMap: { type: 'object', additionalProperties: { type: 'string' } },
+                      },
+                    },
+                    scope: { type: 'string', deprecated: true, description: '"universal" is retired (no-contract answer with deprecation headers until 2027-01-22, then 400 scope_retired). "contract" applies to designesy.org only without a contract.' },
+                  },
+                  required: ['url'],
+                },
+              },
+            },
+          },
           responses: {
-            '200': { description: 'Guardrails bundle' },
-            '400': { description: 'Invalid URL', content: { 'application/json': { schema: errorSchema } } },
+            '200': {
+              description: 'Guardrails bundle and emission checks: graded in contract mode (designesy.org or a supplied contract), findings only with score and grade null in no-contract mode',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      ok: { type: 'boolean' },
+                      url: { type: 'string' },
+                      mode: { type: 'string', enum: ['no-contract'] },
+                      scope: { type: 'string', enum: ['contract', 'no-contract'] },
+                      score: { type: ['integer', 'null'] },
+                      grade: { type: ['string', 'null'] },
+                      nullReason: {
+                        type: ['object', 'null'],
+                        properties: { code: { type: 'string' }, detail: { type: 'string' } },
+                      },
+                      designMd: { type: ['object', 'null'], description: 'The site own /DESIGN.md as discovered for a no-contract answer (the emitted DESIGN.md file lives in bundle.designMd).' },
+                      contract: { type: 'object' },
+                      tokensExtracted: { type: 'integer' },
+                      pass: { type: 'integer' },
+                      warn: { type: 'integer' },
+                      fail: { type: 'integer' },
+                      total: { type: 'integer' },
+                      bundle: { type: ['object', 'null'] },
+                      checks: { type: 'array', items: checkItemSchema },
+                    },
+                  },
+                },
+              },
+            },
+            '400': { description: 'Invalid URL or body, or a refused request (contract_shape, scope_conflict, scope_retired)', content: { 'application/json': { schema: errorSchema } } },
+            '413': { description: 'Contract or request body too large', content: { 'application/json': { schema: errorSchema } } },
+            '422': { description: 'Contract not scoreable', content: { 'application/json': { schema: errorSchema } } },
             '429': { description: 'Rate limit exceeded', content: { 'application/json': { schema: errorSchema } } },
           },
         },
@@ -436,6 +678,7 @@ export function buildOpenApiSpec() {
           tags: ['Verification'],
           operationId: 'scoreMonitor',
           summary: 'Run temporal drift monitoring against caller-supplied snapshots',
+          description: 'Re-runs the 12 drift checks (d01 to d12) on a URL and computes 10 monitor checks (m01 to m10) against the history supplied in the request. designesy.org is graded under Strict rules without a contract. Any other host without a contract gets the monitor and drift checks as findings with score and grade null (mode "no-contract"); send a DESIGN.md or DTCG file as contract to run contract mode and get a score and grade. scope "universal" is retired.',
           requestBody: {
             required: true,
             content: {
@@ -450,6 +693,17 @@ export function buildOpenApiSpec() {
                       description: 'Prior currentSnapshot objects returned by earlier monitor runs.',
                       items: { type: 'object' },
                     },
+                    contract: {
+                      type: 'object',
+                      description: 'A DESIGN.md or DTCG file: exactly one of content or url, an optional format and token map. Its presence runs contract mode and returns a score and grade.',
+                      properties: {
+                        content: { type: 'string' },
+                        url: { type: 'string', format: 'uri' },
+                        format: { type: 'string', enum: ['auto', 'design.md', 'dtcg'] },
+                        tokenMap: { type: 'object', additionalProperties: { type: 'string' } },
+                      },
+                    },
+                    scope: { type: 'string', deprecated: true, description: '"universal" is retired (no-contract answer with deprecation headers until 2027-01-22, then 400 scope_retired). "contract" applies to designesy.org only without a contract.' },
                   },
                   required: ['url'],
                 },
@@ -457,8 +711,57 @@ export function buildOpenApiSpec() {
             },
           },
           responses: {
-            '200': { description: 'Monitor evaluation with currentSnapshot and alerts[]' },
-            '400': { description: 'Invalid body or history shape', content: { 'application/json': { schema: errorSchema } } },
+            '200': {
+              description: 'Monitor evaluation: graded in contract mode (designesy.org or a supplied contract), findings only with score and grade null in no-contract mode',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      ok: { type: 'boolean' },
+                      url: { type: 'string' },
+                      mode: { type: 'string', enum: ['no-contract'] },
+                      scope: { type: 'string', enum: ['contract', 'no-contract'] },
+                      score: { type: ['integer', 'null'] },
+                      grade: { type: ['string', 'null'] },
+                      nullReason: {
+                        type: ['object', 'null'],
+                        properties: { code: { type: 'string' }, detail: { type: 'string' } },
+                      },
+                      designMd: { type: ['object', 'null'] },
+                      contract: { type: 'object' },
+                      tokensExtracted: { type: 'integer' },
+                      pass: { type: 'integer' },
+                      warn: { type: 'integer' },
+                      fail: { type: 'integer' },
+                      skip: { type: 'integer' },
+                      total: { type: 'integer' },
+                      currentSnapshot: { type: ['object', 'null'] },
+                      baseline: { type: ['object', 'null'] },
+                      previous: { type: ['object', 'null'] },
+                      driftChecks: { type: 'array', items: checkItemSchema },
+                      monitorChecks: {
+                        type: 'array',
+                        items: {
+                          type: 'object',
+                          properties: {
+                            id: { type: 'string', example: 'm01' },
+                            item: { type: 'string' },
+                            status: { type: 'string', enum: ['PASS', 'WARN', 'FAIL', 'SKIP'] },
+                            detail: { type: 'string' },
+                          },
+                          required: ['id', 'item', 'status', 'detail'],
+                        },
+                      },
+                      alerts: { type: 'array', items: { type: 'string' } },
+                    },
+                  },
+                },
+              },
+            },
+            '400': { description: 'Invalid URL or body, or a refused request (contract_shape, scope_conflict, scope_retired)', content: { 'application/json': { schema: errorSchema } } },
+            '413': { description: 'Contract or request body too large', content: { 'application/json': { schema: errorSchema } } },
+            '422': { description: 'Contract not scoreable', content: { 'application/json': { schema: errorSchema } } },
             '429': { description: 'Rate limit exceeded', content: { 'application/json': { schema: errorSchema } } },
           },
         },

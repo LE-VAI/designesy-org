@@ -285,11 +285,27 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
     return isFinite(n) ? n : 0;
   }
 
+  function isNoContract(r) {
+    return !!r && r.ok === true && r.mode === 'no-contract';
+  }
+
   function engineCard(label, weight, result, desc) {
     if (!result || !result.ok) {
       return '<div class="engine-card"><p class="engine-label">' + label + ' ' + weight + '</p>' +
         '<p class="engine-grade" style="color:var(--muted-dim)" aria-hidden="true">–</p>' +
         '<p class="engine-fail">' + escapeHtml(result && result.error ? result.error : 'Engine did not return a score') + '</p></div>';
+    }
+    if (isNoContract(result)) {
+      return '<div class="engine-card"><p class="engine-label">' + label + ' ' + weight + '</p>' +
+        '<p class="engine-grade" style="color:var(--muted)">No grade</p>' +
+        '<p class="engine-totals">' + num(result.pass) + ' pass · ' + num(result.warn) + ' warn · ' + num(result.fail) + ' fail of ' + num(result.total) + ' findings</p>' +
+        '<p class="engine-desc">' + desc + ' · findings only, no grade</p></div>';
+    }
+    if (result.score === null || result.score === undefined) {
+      return '<div class="engine-card"><p class="engine-label">' + label + ' ' + weight + '</p>' +
+        '<p class="engine-grade" style="color:var(--muted)">Not scored</p>' +
+        '<p class="engine-totals">' + num(result.pass) + ' pass · ' + num(result.warn) + ' warn · ' + num(result.fail) + ' fail of ' + num(result.total) + '</p>' +
+        '<p class="engine-desc">' + desc + '</p></div>';
     }
     var s = num(result.score), g = escapeHtml(result.grade);
     var ink = gradeVar(result.grade, '-ink');
@@ -373,17 +389,29 @@ export function buildReportAppHtml(targetUrl: string, baseUrl: string): string {
     targetUrlEl.textContent = result.url || '';
     titleEl.textContent = 'Design-Intelligence Report';
 
-    var cs = num(result.compositeScore), cg = escapeHtml(result.compositeGrade) || 'F';
-    compositeEl.innerHTML = dial(cs, cg) +
-      '<div class="composite-meta">' +
-        '<p class="composite-grade">Composite grade ' + cg + '</p>' +
-        '<p class="composite-score">' + cs + '/100 · score×0.5 + drift×0.3 + readiness×0.2</p>' +
-        '<p class="composite-totals"><span class="badge-pass">' + num(result.totalPass) + ' pass</span> · ' +
-          '<span class="badge-warn">' + num(result.totalWarn) + ' warn</span> · ' +
-          '<span class="badge-fail">' + num(result.totalFail) + ' fail</span> · ' +
-          num(result.totalManual) + ' manual · ' +
-          num(result.totalSkip) + ' N/A of ' + num(result.totalChecks) + ' checks</p>' +
-      '</div>';
+    var totalsHtml =
+      '<p class="composite-totals"><span class="badge-pass">' + num(result.totalPass) + ' pass</span> · ' +
+        '<span class="badge-warn">' + num(result.totalWarn) + ' warn</span> · ' +
+        '<span class="badge-fail">' + num(result.totalFail) + ' fail</span> · ' +
+        num(result.totalManual) + ' manual · ' +
+        num(result.totalSkip) + ' N/A of ' + num(result.totalChecks) + ' checks</p>';
+    var noGrade = result.noContract === true || isNoContract(result.score) || isNoContract(result.drift) || isNoContract(result.readiness);
+    if (noGrade) {
+      compositeEl.innerHTML =
+        '<div class="composite-meta">' +
+          '<p class="composite-grade">No contract, so no grade</p>' +
+          '<p class="composite-score">No combined score: the engines returned findings only. Send a DESIGN.md or DTCG file as a contract to get a grade.</p>' +
+          totalsHtml +
+        '</div>';
+    } else {
+      var cs = num(result.compositeScore), cg = escapeHtml(result.compositeGrade) || 'F';
+      compositeEl.innerHTML = dial(cs, cg) +
+        '<div class="composite-meta">' +
+          '<p class="composite-grade">Composite grade ' + cg + '</p>' +
+          '<p class="composite-score">' + cs + '/100 · score×0.5 + drift×0.3 + readiness×0.2</p>' +
+          totalsHtml +
+        '</div>';
+    }
 
     enginesEl.innerHTML =
       engineCard('Score', '×0.5', result.score, '${ENGINE_CHECK_COUNT}-check audit') +
