@@ -143,6 +143,6 @@ export const LEADERBOARD_POLICY =
   'The public leaderboard has been withdrawn. This seed keeps one entry, designesy.org, ' +
   `scored by its own engine on ${LEADERBOARD_LAST_SCORED} (${ENGINE_CHECK_COUNT} checks, no LLM). ` +
   'Designesy operates that engine. The entry is a dated reference, not a ranking. ' +
-  'Any URL can still be scored on request at /score.';
+  'Run the engine against your own contract on request at /score; without one it returns the 18 baseline findings.';
 
 export const LEADERBOARD_VERSION = '0.4.10';

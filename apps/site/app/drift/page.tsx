@@ -15,7 +15,7 @@ export const revalidate = 0;
 export const metadata: Metadata = pageMeta({
   title: 'Drift radar',
   description:
-    'Score any URL for AI-generated UI drift: 12 checks detect token fabrication, value variance, and off-contract patterns, scored deterministically from compiled CSS.',
+    'Check a URL for AI-generated UI drift: 12 checks detect token fabrication, value variance, and off-contract patterns, read deterministically from compiled CSS. A contract runs the Strict checks with a grade.',
   path: '/drift',
 
   machineSibling: '/contracts/drift.json',
@@ -49,12 +49,13 @@ export default async function DriftPage({ searchParams }: { searchParams?: Promi
             { title: 'Fetch the page', text: 'The HTML at the URL, then every stylesheet it links, plus inline style blocks.' },
             { title: 'Read the system', text: 'Every custom property declared, every var() reference, and each value set for color, spacing, radius, shadow and timing.' },
             { title: 'Run 12 checks', text: 'Four ask whether the tokens resolve. Eight ask whether the values cluster on a few steps.' },
-            { title: 'Grade', text: 'Pass counts 1, warn 0.5, fail 0. Skipped checks leave the count. A is 90 and up.' },
+            { title: 'Run contract mode', text: 'With a contract, pass counts 1, warn 0.5, fail 0, and skipped checks leave the count. A is 90 and up. Without a contract the checks come back as findings.' },
           ]}
           formula={
             <>
               <span><b>score</b> = (pass + warn × 0.5) ÷ checks scored × 100</span>
               <GradeLine />
+              <span>Score and grade apply in contract mode: designesy.org always, or any site that sends a contract. Without one the checks are findings.</span>
               <span>Static analysis of compiled CSS: no browser, no login.</span>
             </>
           }

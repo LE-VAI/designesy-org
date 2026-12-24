@@ -7,6 +7,8 @@ import { Footer } from '../../lib/footer';
 import { designSystemContract } from '../../lib/design-system-contract';
 import { ENGINE_CHECK_COUNT } from '../../hero-stats';
 import { ENGINE_SCORED_CHECK_COUNT } from '../../lib/check-definitions';
+import { BASELINE_IDS } from '../../lib/own-contract/baseline';
+import { FIDELITY_IDS } from '../../lib/own-contract/formula';
 import { CheckGrid } from '../../lib/check-grid';
 import { checkItemsFromStrings } from '../../lib/check-items';
 import { pageMeta } from '../../lib/site-meta';
@@ -112,7 +114,7 @@ const SURFACES: Surface[] = [
   {
     href: '/score',
     title: 'Live verification',
-    meta: `Score any URL against this contract: ${ENGINE_CHECK_COUNT} checks, one grade`,
+    meta: `Check a live page against your own contract, or against this one: ${FIDELITY_IDS.length} fidelity checks, ${BASELINE_IDS.length} baseline checks`,
   },
 ];
 
@@ -130,7 +132,7 @@ const COMPARISON: { layer: string; designMd: string; ours: string }[] = [
   { layer: 'Copywriting', designMd: ABSENT, ours: '16 UX copy principles, 4 as checks (v38 to v41)' },
   { layer: 'Motion', designMd: 'Duration + easing', ours: 'Spring physics + 3-tier reduced-motion' },
   { layer: 'Provenance', designMd: ABSENT, ours: 'Source labs, adopted_in versions, external ingests' },
-  { layer: 'Live proof', designMd: ABSENT, ours: 'designesy.org/score: any URL, live grade' },
+  { layer: 'Live proof', designMd: ABSENT, ours: `designesy.org/score: your contract or the ${BASELINE_IDS.length} baseline checks` },
   { layer: 'Agent skill', designMd: 'Reads the markdown', ours: 'SKILL.md format + MCP contract endpoint' },
 ];
 

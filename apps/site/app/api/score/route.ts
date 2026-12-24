@@ -6,6 +6,17 @@ import { currentScoreMissGate } from '../../lib/score-miss-gate';
 import { buildReceipt } from '../../lib/receipt';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { handleOwnContract } from '../../lib/own-contract/api';
+import {
+  NO_CONTRACT_COPY,
+  isSelfHost,
+  noContractCanonical,
+  noContractGoogle,
+  noContractReview,
+  noContractRun,
+  outdatedClient,
+  universalDeprecationHeaders,
+  universalRetired,
+} from '../../lib/own-contract/no-contract';
 import { clientKey } from '../../lib/rate-limit';
 
 export const runtime = 'nodejs';
@@ -50,6 +61,14 @@ export const maxDuration = 120;
 // an "absence" outcome (feature not present) vs a "violation" outcome (feature
 // present but wrong). Only absence outcomes are converted to SKIP. This means
 // no check function needs to be modified — the filter is a single function.
+//
+// Engine 2.0.0: POST /api/score grades a page
+// against a contract only. designesy.org is held to Designesy's own contract
+// (scope=contract); every other site that sends no `contract` gets the 18
+// baseline checks as findings with no grade (lib/own-contract/no-contract.ts),
+// and `scope: "universal"` is retired there. The universal filter stays for
+// the callers that still read scoreUrl directly (the live badge, the share
+// images, the instruments), until each moves to the same rule.
 
 export type ScoreScope = 'contract' | 'universal';
 
@@ -2243,7 +2262,7 @@ type PageOutcome =
     }
   | { ok: false; reason: 'http_error' | 'timeout' | 'network' | 'empty_body'; status?: number; attempted: string[] };
 
-async function fetchPageResilient(targetUrl: string): Promise<PageOutcome> {
+export async function fetchPageResilient(targetUrl: string): Promise<PageOutcome> {
   const parsed = new URL(targetUrl);
   const candidateUrls = [
     targetUrl,
@@ -2350,7 +2369,7 @@ async function fetchPageResilient(targetUrl: string): Promise<PageOutcome> {
 
 // ── Token extraction + normalization ────────────────────────────────────────
 
-function extractRootTokens(css: string): Record<string, string> {
+export function extractRootTokens(css: string): Record<string, string> {
   // Only the BASE unscoped :root is read for contract-value comparison.
   // Media-query overrides (e.g. @media (prefers-contrast: more) { :root { ... } })
   // are accessibility enhancements, not contract drift — they must NOT clobber
@@ -2486,7 +2505,7 @@ function resolveVar(value: string, tokens: Record<string, string>, depth = 0): s
   return resolveVar(ref, tokens, depth + 1);
 }
 
-function inferTokensFromCss(
+export function inferTokensFromCss(
   css: string,
   tokens: Record<string, string>
 ): Record<string, string> {
@@ -2523,7 +2542,7 @@ export type CheckResult = { id: string; item: string; category: string; status: 
 // every check implementation gets guidance for free — the check returns its
 // status/detail, the table supplies the fix. Token references use the
 // contract v0.3.0 names so the guidance is self-contained.
-const REMEDIATION: Record<string, string> = {
+export const REMEDIATION: Record<string, string> = {
   v01: 'Declare --paper (and the full :root token set) in your global stylesheet. The contract names --paper, --ink, --muted, --surface, --surface-raised, --line, --signal, --signal-light, --signal-dim as the required foundation.',
   v02: 'Test at 375px, 720px, 860px, and 1080px+ viewports. Common causes: fixed-width containers, negative margins, or images without max-width: 100%. Add overflow-x: hidden only as a last resort; find the overflowing element instead.',
   v03: 'Add :focus-visible { outline: 2px solid var(--signal-light); outline-offset: 2px; } to interactive elements. Never remove focus without replacing it. Test by tabbing through the page with a keyboard.',
@@ -2680,12 +2699,12 @@ function checkContrastReadable(tokens: Record<string, string>): CheckResult {
   return { id: 'v06', item: 'Contrast remains readable for ink, muted, and accent on paper (WCAG 2.1 + APCA)', category: 'accessibility', status: 'PASS', detail };
 }
 
-function checkTransitionAll(css: string): CheckResult {
+export function checkTransitionAll(css: string): CheckResult {
   if (/transition\s*:\s*all/i.test(css)) return { id: 'v11', item: 'No transition:all in the live stylesheet', category: 'motion', status: 'FAIL', detail: 'found transition:all' };
   return { id: 'v11', item: 'No transition:all in the live stylesheet', category: 'motion', status: 'PASS', detail: 'no transition:all found' };
 }
 
-function checkWillChange(css: string): CheckResult {
+export function checkWillChange(css: string): CheckResult {
   const matches = css.match(/will-change\s*:\s*([^;}]+)/gi) || [];
   for (const m of matches) {
     const val = m.replace(/will-change\s*:\s*/i, '').trim().toLowerCase();
@@ -2700,7 +2719,7 @@ function checkWillChange(css: string): CheckResult {
   return { id: 'v12', item: 'will-change restricted to transform and opacity only', category: 'motion', status: 'PASS', detail: 'will-change restricted cleanly' };
 }
 
-function checkFocusVisible(css: string): CheckResult {
+export function checkFocusVisible(css: string): CheckResult {
   if (/:focus-visible/i.test(css)) return { id: 'v03', item: 'Primary interactive elements show focus-visible rings', category: 'interaction', status: 'PASS', detail: ':focus-visible declared' };
   return { id: 'v03', item: 'Primary interactive elements show focus-visible rings', category: 'interaction', status: 'FAIL', detail: 'missing :focus-visible rules' };
 }
@@ -2771,7 +2790,7 @@ function optsIntoMotion(body: string): boolean {
   return false;
 }
 
-function checkReducedMotion(css: string): CheckResult {
+export function checkReducedMotion(css: string): CheckResult {
   const ITEM = 'prefers-reduced-motion disables entrance and wordmark breath';
   const CATEGORY = 'motion';
 
@@ -2833,7 +2852,7 @@ function checkReducedMotion(css: string): CheckResult {
   return { id: 'v05', item: ITEM, category: CATEGORY, status: 'WARN', detail: 'missing prefers-reduced-motion: reduce media query' };
 }
 
-function checkSemanticHtmlFoundation(html: string): CheckResult {
+export function checkSemanticHtmlFoundation(html: string): CheckResult {
   // v07 — REPLACED. The old check grepped for an internal control-plane word
   // in the target site's HTML — a designesy self-audit that was meaningless
   // for any external site (they all passed for the wrong reason). v07 is now a general
@@ -3012,7 +3031,7 @@ function checkTouchTargets(css: string): CheckResult {
 
 // v25 — Heading hierarchy: single h1, no skipped levels (h1→h3 jump = fail).
 // Scans HTML for heading order. design-auditor + Lighthouse heading-order check.
-function checkHeadingHierarchy(html: string): CheckResult {
+export function checkHeadingHierarchy(html: string): CheckResult {
   const visibleHtml = withoutScriptsAndStyles(html);
   const headings = [...visibleHtml.matchAll(/<h([1-6])\b/gi)];
   if (headings.length === 0) return { id: 'v25', item: 'Heading hierarchy: single h1, no skipped levels', category: 'accessibility', status: 'WARN', detail: 'no heading elements found: page may lack structure' };
@@ -3294,7 +3313,7 @@ function hasZoomableField(html: string): boolean {
 // Both regexes below read literals only; before 1.3.1 that rule read WARN ("no
 // explicit input font-size ≥16px detected") on designesy.org. A var() the table
 // cannot resolve is left as written, so it reads as it did before.
-function checkInputFontFloor(css: string, html: string, tokens: Record<string, string> = {}): CheckResult {
+export function checkInputFontFloor(css: string, html: string, tokens: Record<string, string> = {}): CheckResult {
   const sheet = resolveFontSizeVars(css, tokens);
   const inFieldRule = fieldRuleFinder(sheet);
   // Find input/textarea/select rules with font-size < 16px or < 1rem.
@@ -4248,7 +4267,7 @@ function nonTextSubject(part: string): boolean {
   });
 }
 
-function checkStatusTextContrast(css: string): CheckResult {
+export function checkStatusTextContrast(css: string): CheckResult {
   const ID = 'v44';
   const ITEM = 'Status colors used as text meet contrast in every declared theme';
   const CATEGORY = 'accessibility';
@@ -5125,7 +5144,7 @@ function checkTypeScale(css: string, tokens: Record<string, string>): CheckResul
   };
 }
 
-function checkPausedEntrances(css: string): CheckResult {
+export function checkPausedEntrances(css: string): CheckResult {
   const ID = 'v45';
   const ITEM = 'Pausing motion keeps content visible';
   const CATEGORY = 'motion';
@@ -5410,7 +5429,7 @@ function checkPoiseInteractionRules(css: string): CheckResult {
 //   - :focus carries visible styling or is aliased to :focus-visible
 // The browser half (tab-order traversal, visible focus ring on real elements)
 // needs a live DOM. Static presence earns PASS; stripped focus earns WARN.
-function checkPoiseKeyboardPath(css: string, html: string): CheckResult {
+export function checkPoiseKeyboardPath(css: string, html: string): CheckResult {
   const hasFocusVisible = /:focus-visible/i.test(css);
   const hasFocus = /:focus[^-]/i.test(css);
   // Detect focus styles that strip outline without a replacement ring/box-shadow
@@ -5509,7 +5528,7 @@ function checkTaktFeelRules(css: string): CheckResult {
 // container or an "assistant" script; page text about AI, which is not a chat
 // surface. Until engine 1.3.0 those FAILed, and so did Google Publisher Tag,
 // an ad tag, because its gpt.js matched the word "gpt".
-function checkAiDisclosure(html: string): CheckResult {
+export function checkAiDisclosure(html: string): CheckResult {
   const ITEM = 'AI-Disclosure Readiness (EU AI Act Art 50, effective 2026-08-02)';
   const CATEGORY = 'identity';
 
@@ -5574,7 +5593,7 @@ function checkAiDisclosure(html: string): CheckResult {
 // HCM users see a recolored page where logos, charts, and semantic-color
 // indicators become illegible. 2026 consensus: design-system score tools
 // should check forced-colors resilience (Cycle 9 + Cycle 13 research #1).
-function checkForcedColors(css: string): CheckResult {
+export function checkForcedColors(css: string): CheckResult {
   const ITEM = 'Forced-colors readiness: @media (forced-colors: active) block present';
   const CATEGORY = 'accessibility';
 
@@ -5714,7 +5733,7 @@ const CONFUSABLE_MAP: Record<string, string> = {
 
 // Scan a string for confusable characters. Returns array of { char, pos,
 // ascii } for each confusable found.
-function findConfusables(text: string): Array<{ char: string; pos: number; ascii: string }> {
+export function findConfusables(text: string): Array<{ char: string; pos: number; ascii: string }> {
   const found: Array<{ char: string; pos: number; ascii: string }> = [];
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
@@ -5726,7 +5745,7 @@ function findConfusables(text: string): Array<{ char: string; pos: number; ascii
   return found;
 }
 
-function checkSecurityConfusables(css: string, tokens: Record<string, string>): CheckResult {
+export function checkSecurityConfusables(css: string, tokens: Record<string, string>): CheckResult {
   const ITEM = 'Unicode Security: no UTS #39 confusable characters in token names or CSS identifiers';
   const CATEGORY = 'security';
 
@@ -5922,7 +5941,7 @@ function isSelectionControl(openTag: string): boolean {
   return false;
 }
 
-function checkButtonTextVerb(html: string): CheckResult {
+export function checkButtonTextVerb(html: string): CheckResult {
   const ITEM = 'Button text is a verb phrase or recognized command (not a bare noun)';
   const CATEGORY = 'copywriting';
 
@@ -6113,7 +6132,7 @@ function checkButtonTextVerb(html: string): CheckResult {
 // Heuristic: extract <button>, <label>, and tab text ([role="tab"]) and check
 // for trailing periods. Microsoft Fluent: "Don't end text for buttons, radio
 // buttons, labels, or checkboxes with a period."
-function checkNoTrailingPeriod(html: string): CheckResult {
+export function checkNoTrailingPeriod(html: string): CheckResult {
   const ITEM = 'No trailing period on button text, labels, or tab text';
   const CATEGORY = 'copywriting';
 
@@ -6159,7 +6178,7 @@ function checkNoTrailingPeriod(html: string): CheckResult {
 // microcontent guidance.
 const NON_DESCRIPTIVE_LINK_TEXT = /^(click here|here|learn more|read more|more|link|this|that|continue|see more|view details)$/i;
 
-function checkLinkTextDescriptive(html: string): CheckResult {
+export function checkLinkTextDescriptive(html: string): CheckResult {
   const ITEM = 'Link text is descriptive (not bare "click here", "learn more", "here")';
   const CATEGORY = 'copywriting';
 
@@ -6447,7 +6466,7 @@ function sanitizeErrorText(text: string): string {
 }
 
 /** The checks with every detail passed through sanitizeErrorText. */
-function sanitizeCheckDetails(checks: CheckResult[]): CheckResult[] {
+export function sanitizeCheckDetails(checks: CheckResult[]): CheckResult[] {
   return checks.map((c) => (typeof c.detail === 'string' ? { ...c, detail: sanitizeErrorText(c.detail) } : c));
 }
 
@@ -7674,13 +7693,18 @@ export async function POST(request: Request) {
   const url = normalizeInputUrl(rawUrl);
   const format = typeof body.format === 'string' ? body.format.toLowerCase() : 'designesy';
 
-  // Scope: 'contract' (strict, all checks penalize absence) or 'universal'
-  // (fair to external sites — optional features SKIP on absence). If not
-  // provided, auto-detect: designesy.org → contract, everything else → universal.
+  // Scope (engine 2.0.0): 'contract' holds designesy.org to Designesy's own
+  // contract (Strict rules), and only designesy.org; with no scope,
+  // designesy.org is Strict. 'universal' is retired (UNIVERSAL_RETIREMENT in
+  // lib/own-contract/no-contract.ts): a request that names it gets the answer
+  // without a grade, with Deprecation, Sunset and Link headers, until the
+  // sunset, and 400 scope_retired from then on.
   const scopeRaw = typeof body.scope === 'string' ? body.scope.toLowerCase() : '';
   const scope: ScoreScope = scopeRaw === 'contract' || scopeRaw === 'universal'
     ? scopeRaw as ScoreScope
     : autoDetectScope(url);
+  const namesUniversal = scopeRaw === 'universal';
+  const deprecation: Record<string, string> = namesUniversal ? universalDeprecationHeaders() : {};
 
   if (!url || !isValidUrl(url)) {
     return NextResponse.json(
@@ -7697,17 +7721,51 @@ export async function POST(request: Request) {
     );
   }
 
+  if (namesUniversal && universalRetired(new Date())) {
+    return NextResponse.json(
+      { ok: false, error: NO_CONTRACT_COPY.retired, code: 'scope_retired' },
+      { status: 400, headers: { 'Cache-Control': 'no-store', ...deprecation } },
+    );
+  }
+
+  // The baseline layer's 18 checks on one page, called exactly as
+  // scoreUrlUncached calls them: own-contract mode scores them, and a request
+  // without a contract gets them as findings.
+  const baselineLegacyChecks = ({ html, css }: { html: string; css: string }): CheckResult[] => {
+    const rawTokens = extractRootTokens(css);
+    const tokens = inferTokensFromCss(css, rawTokens);
+    return sanitizeCheckDetails([
+      { id: 'v02', item: 'Routes render without horizontal overflow at 375px, 720px, 860px, 1080px+', category: 'responsive', status: 'MANUAL', detail: 'requires browser viewport trace: run the full audit to resolve' },
+      checkFocusVisible(css),
+      checkReducedMotion(css),
+      checkSemanticHtmlFoundation(html),
+      checkPoiseKeyboardPath(css, html),
+      checkTransitionAll(css),
+      checkWillChange(css),
+      { id: 'v21', item: 'Core Web Vitals plausible: LCP < 2.5s, INP < 200ms, CLS < 0.1', category: 'performance', status: 'MANUAL', detail: 'requires CDP trace: run the full audit to resolve' },
+      checkHeadingHierarchy(html),
+      checkInputFontFloor(css, html, rawTokens),
+      checkAiDisclosure(html),
+      checkForcedColors(css),
+      checkSecurityConfusables(css, tokens),
+      checkButtonTextVerb(html),
+      checkNoTrailingPeriod(html),
+      checkLinkTextDescriptive(html),
+      checkStatusTextContrast(css),
+      checkPausedEntrances(css),
+    ]);
+  };
+
   // Own-contract mode: a `contract` field scores the page against the caller's
   // own DESIGN.md or DTCG file (app/lib/own-contract/api.ts). It never goes
-  // through the cached scoreUrl and stores nothing; requests without the field
-  // take the path below, unchanged. The route hands over only what it holds:
-  // its page fetch, the baseline layer's checks (called exactly as
-  // scoreUrlUncached calls them), v36's confusable helper and the URL guard.
+  // through the cached scoreUrl and stores nothing. The route hands over only
+  // what it holds: its page fetch, the baseline layer's checks, v36's
+  // confusable helper and the URL guard.
   if (body.contract !== undefined) {
     if (format !== 'designesy') {
       return NextResponse.json(
         { ok: false, error: 'Scoring against your own contract answers in format designesy only.', code: 'format_unsupported' },
-        { status: 400, headers: { 'Cache-Control': 'no-store' } },
+        { status: 400, headers: { 'Cache-Control': 'no-store', ...deprecation } },
       );
     }
     try {
@@ -7715,37 +7773,14 @@ export async function POST(request: Request) {
         { body: body as Record<string, unknown>, bodyBytes, url, caller },
         {
           fetchPage: fetchPageResilient,
-          legacyChecks: ({ html, css }) => {
-            const rawTokens = extractRootTokens(css);
-            const tokens = inferTokensFromCss(css, rawTokens);
-            return sanitizeCheckDetails([
-              { id: 'v02', item: 'Routes render without horizontal overflow at 375px, 720px, 860px, 1080px+', category: 'responsive', status: 'MANUAL', detail: 'requires browser viewport trace: run the full audit to resolve' },
-              checkFocusVisible(css),
-              checkReducedMotion(css),
-              checkSemanticHtmlFoundation(html),
-              checkPoiseKeyboardPath(css, html),
-              checkTransitionAll(css),
-              checkWillChange(css),
-              { id: 'v21', item: 'Core Web Vitals plausible: LCP < 2.5s, INP < 200ms, CLS < 0.1', category: 'performance', status: 'MANUAL', detail: 'requires CDP trace: run the full audit to resolve' },
-              checkHeadingHierarchy(html),
-              checkInputFontFloor(css, html, rawTokens),
-              checkAiDisclosure(html),
-              checkForcedColors(css),
-              checkSecurityConfusables(css, tokens),
-              checkButtonTextVerb(html),
-              checkNoTrailingPeriod(html),
-              checkLinkTextDescriptive(html),
-              checkStatusTextContrast(css),
-              checkPausedEntrances(css),
-            ]);
-          },
+          legacyChecks: baselineLegacyChecks,
           safeFetch,
           findConfusables,
         },
       );
       // F7: one count per scored run under the mode's own key (never the URL or the contract).
       if (r.status === 200) after(() => recordUsage(scoreContractKey(scoreClientOf(request.headers.get('user-agent'))), request));
-      return NextResponse.json(r.body, { status: r.status, headers: r.headers });
+      return NextResponse.json(r.body, { status: r.status, headers: { ...r.headers, ...deprecation } });
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Unknown error';
       return NextResponse.json(
@@ -7755,7 +7790,42 @@ export async function POST(request: Request) {
     }
   }
 
+  // No contract (engine 2.0.0): a site other than
+  // designesy.org, or a request that names the retired universal scope, gets
+  // the baseline findings with no score and no grade, and the site's own
+  // /DESIGN.md when it publishes one (lib/own-contract/no-contract.ts). Fresh
+  // on every run, never through the cached scoreUrl.
+  if (!isSelfHost(url) || namesUniversal) {
+    const headers = { 'Cache-Control': 'no-store', ...deprecation };
+    // A client released before 2.0.0 that would read this answer as a grade
+    // (the v1 Action fails its step, designesy-mcp 1.13.11 raises) is told why instead.
+    if (outdatedClient(request.headers.get('user-agent'), format)) {
+      return NextResponse.json({ ok: false, error: NO_CONTRACT_COPY.outdatedClient, code: 'contract_required' }, { status: 400, headers });
+    }
+    try {
+      const answer = await noContractRun(
+        { url, scopeNamed: scopeRaw },
+        {
+          fetchPage: fetchPageResilient,
+          // Each finding carries its remediation, as the checks of a graded run do.
+          legacyChecks: (page) => baselineLegacyChecks(page).map((c) => ({ ...c, remediation: REMEDIATION[c.id] })),
+          safeFetch,
+        },
+      );
+      if (format === 'review') {
+        return new Response(noContractReview(answer), { status: 200, headers: { 'Content-Type': 'text/markdown; charset=utf-8', ...headers } });
+      }
+      if (format === 'google') return NextResponse.json(noContractGoogle(answer), { status: 200, headers });
+      if (format === 'canonical') return NextResponse.json(noContractCanonical(answer), { status: 200, headers });
+      return NextResponse.json(answer, { status: 200, headers });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Unknown error';
+      return NextResponse.json({ ok: false, error: `Could not reach ${url}: ${sanitizeErrorText(msg)}` }, { status: 502, headers });
+    }
+  }
+
   try {
+    // designesy.org, held to Designesy's own contract (Strict rules).
     const result = await scoreUrl(url, scope);
 
     // The run's own timestamp, carried on the result through the cache. On a

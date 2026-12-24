@@ -30,14 +30,42 @@
 // first (lib/monitor-history).
 //
 // Contract: /contracts/monitor.json (designesy.monitor; the version is lib/monitor-contract's)
+//
+// No grade without a contract (engine 2.0.0 rule, C1 stage 2):
+//   designesy.org or www.designesy.org  → Strict rules, graded (unchanged, cached)
+//   any other host, no contract         → the monitor and drift checks as
+//                                         findings, score and grade null, mode
+//                                         "no-contract" (fresh, Cache-Control:
+//                                         no-store); the three score-based
+//                                         monitor checks (m03, m04, m07) SKIP
+//   any host with a `contract` field    → contract mode: the same strict checks,
+//                                         graded, contract validated as /api/score
+// `scope: "universal"` is retired: until UNIVERSAL_RETIREMENT.sunset it gets the
+// no-contract answer with Deprecation, Sunset and Link headers; from then on it
+// is refused with 400 scope_retired (contract-mode spec sections 16 and 21).
 
 import { NextResponse } from 'next/server';
 import { unstable_cache } from 'next/cache';
-import { normalizeInputUrl, isValidUrl } from '../../lib/url-guard';
+import { normalizeInputUrl, isValidUrl, safeFetch } from '../../lib/url-guard';
 import { fetchPageResilient } from '../../lib/page-fetch';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { clientKey } from '../../lib/rate-limit';
 import { MONITOR_BODY_MAX_BYTES, M10_RETIRED_DETAIL, monitorRequestSchema, requestProblem, type PriorRun } from '../../lib/monitor-history';
+import {
+  NO_CONTRACT_COPY,
+  UNIVERSAL_RETIREMENT,
+  discoverDesignMd,
+  isSelfHost,
+  universalDeprecationHeaders,
+  universalRetired,
+} from '../../lib/own-contract/no-contract';
+import {
+  MONITOR_NO_CONTRACT_DETAIL,
+  MONITOR_NO_CONTRACT_STRICT,
+  MONITOR_SCORE_SKIP,
+  monitorNoContractUnreachable,
+} from '../../lib/monitor-copy';
+import { resolveMonitorContract, type MonitorContractInfo } from '../../lib/monitor-mode';
 
 // ── URL utilities (shared hardened guard — see app/lib/url-guard.ts) ──────────
 // Imported above. Closes IPv6 loopback/link-local/ULA, cloud metadata
@@ -127,12 +155,23 @@ type Run = {
 type MonitorResponse = {
   ok: boolean;
   url?: string;
-  score?: number;
-  grade?: string;
+  scope?: 'contract';
+  mode?: 'no-contract';
+  score?: number | null;
+  grade?: string | null;
+  nullReason?: { code: 'no_contract'; detail: string };
+  hint?: string;
+  deprecation?: { field: 'scope'; value: 'universal'; since: string; sunset: string; detail: string };
+  designMd?: Awaited<ReturnType<typeof discoverDesignMd>> | null;
+  unreachable?: true;
+  unreachableDetail?: string;
+  contract?: MonitorContractInfo;
   pass?: number;
   warn?: number;
   fail?: number;
+  skip?: number;
   total?: number;
+  tokensExtracted?: number;
   currentSnapshot?: Snapshot;
   baseline?: PriorRun | null;
   previous?: PriorRun | null;
@@ -352,7 +391,49 @@ function checkM10AlertDelivered(): MonitorCheckResult {
 
 // ── Main scoring function ────────────────────────────────────────────────────
 
-async function scoreMonitorUncached(targetUrl: string, history: PriorRun[]): Promise<MonitorResponse> {
+// No contract, no grade (C1 stage 2): the same absence-only rule Drift Radar
+// applies without a contract. d01 is the one pure-absence check: a page with
+// no custom properties at all SKIPs rather than FAILs. Contract mode and
+// designesy.org keep every one of the 12 checks scored, as before.
+const TIER2_ABSENCE_PATTERNS: Array<{ id: string; absenceMatch: RegExp }> = [
+  { id: 'd01', absenceMatch: /^Only 0 :root custom properties/ },
+];
+
+function applyNoContractScopeFilter(checks: CheckResult[]): CheckResult[] {
+  return checks.map((c) => {
+    const tier2 = TIER2_ABSENCE_PATTERNS.find((t) => t.id === c.id);
+    if (tier2 && (c.status === 'WARN' || c.status === 'FAIL')) {
+      if (tier2.absenceMatch.test(c.detail)) {
+        return {
+          ...c,
+          status: 'SKIP' as CheckResult['status'],
+          detail: `${c.detail} (skipped: no contract; absence of CSS custom properties is an architectural choice, not drift)`,
+        };
+      }
+    }
+    return c;
+  });
+}
+
+type MonitorCore = {
+  ok: true;
+  driftChecks: CheckResult[];
+  tokensExtracted: number;
+  baseline: PriorRun | null;
+  previous: PriorRun | null;
+  monitorChecks: MonitorCheckResult[];
+  alerts: string[];
+  currentSnapshot: Snapshot;
+};
+
+type MonitorCoreResult = MonitorCore | { ok: false; error: string };
+
+// Fetches the page, runs the 12 shared drift checks and the 10 monitor checks.
+// strict is true for designesy.org and contract mode, false for the
+// no-contract answer: then d01's pure absence SKIPs and the three score-based
+// monitor checks (m03, m04, m07) SKIP with the reason stated, so no score or
+// grade is computed or returned by the caller.
+async function computeMonitor(targetUrl: string, history: PriorRun[], strict: boolean): Promise<MonitorCoreResult> {
   const { html, css } = await fetchPageResilient(targetUrl);
 
   if (!html && !css) {
@@ -383,11 +464,12 @@ async function scoreMonitorUncached(targetUrl: string, history: PriorRun[]): Pro
   // module returns PASS|FAIL|WARN|SKIP (drift can emit SKIP under scope
   // filtering). They are structurally identical apart from that, and the
   // narrower local type was only ever a copy of the wider one.
-  const driftChecks: CheckResult[] = runDriftChecks(allCss, tokens, varRefs, attrCss);
+  let driftChecks: CheckResult[] = runDriftChecks(allCss, tokens, varRefs, attrCss);
+  if (!strict) driftChecks = applyNoContractScopeFilter(driftChecks);
 
-  const { score, grade, pass, warn, fail } = computeDriftScore(driftChecks);
+  const tokensExtracted = Object.keys(tokens).length;
   const now = new Date().toISOString();
-  const currentSnapshot = createSnapshot(now, driftChecks, Object.keys(tokens).length);
+  const currentSnapshot = createSnapshot(now, driftChecks, tokensExtracted);
 
   // Determine baseline (first in history) and previous (last in history)
   const baseline = history.length > 0 ? history[0] : null;
@@ -399,19 +481,32 @@ async function scoreMonitorUncached(targetUrl: string, history: PriorRun[]): Pro
   // Run the 10 monitor checks
   const m01 = checkM01HistorySupplied(history);
   // Placeholder: POST replaces it per request (the gap is time-dependent and
-  // this function's result is cached for 24 hours).
+  // a cached result stands still).
   const m02 = checkM02LastRunFresh(history, 'weekly', Date.now());
-  const m03 = checkM03DriftDelta(currentSnapshot, baseline);
-  const m04 = checkM04TrendSlope([...history, currentSnapshot]);
   const m05 = checkM05NewViolations(currentSnapshot, previous);
   const m06 = checkM06Resolved(currentSnapshot, previous);
-  const m07 = checkM07ScoreDegradation(currentSnapshot, previous);
   const m08 = checkM08TokenMutation(currentSnapshot, baseline);
   const m09 = checkM09ContractVersion(previous);
+  let m03: MonitorCheckResult;
+  let m04: MonitorCheckResult;
+  let m07: MonitorCheckResult;
+  if (strict) {
+    m03 = checkM03DriftDelta(currentSnapshot, baseline);
+    m04 = checkM04TrendSlope([...history, currentSnapshot]);
+    m07 = checkM07ScoreDegradation(currentSnapshot, previous);
+    if (m03.status === 'FAIL') alerts.push(m03.detail);
+    if (m04.status === 'FAIL') alerts.push(m04.detail);
+  } else {
+    // Without a contract there is no score to compare, so the three
+    // score-based checks are not scored and say why. New failures, resolved
+    // checks and token-set mutation read the checks and token count, so they
+    // still run on the findings.
+    m03 = { id: 'm03', item: 'Drift delta vs baseline', status: 'SKIP', detail: MONITOR_SCORE_SKIP.m03 };
+    m04 = { id: 'm04', item: 'Drift trend slope', status: 'SKIP', detail: MONITOR_SCORE_SKIP.m04 };
+    m07 = { id: 'm07', item: 'Score degradation threshold', status: 'SKIP', detail: MONITOR_SCORE_SKIP.m07 };
+  }
 
   // Collect alerts from FAIL conditions
-  if (m03.status === 'FAIL') alerts.push(m03.detail);
-  if (m04.status === 'FAIL') alerts.push(m04.detail);
   if (m05.status === 'FAIL') alerts.push(m05.detail);
   if (m07.status === 'FAIL') alerts.push(m07.detail);
   if (m08.status === 'FAIL') alerts.push(m08.detail);
@@ -420,34 +515,161 @@ async function scoreMonitorUncached(targetUrl: string, history: PriorRun[]): Pro
 
   const monitorChecks: MonitorCheckResult[] = [m01, m02, m03, m04, m05, m06, m07, m08, m09, m10];
 
+  return { ok: true, driftChecks, tokensExtracted, baseline, previous, monitorChecks, alerts, currentSnapshot };
+}
+
+// designesy.org without a contract: Strict rules, graded, response shape
+// unchanged, cached. The cache key keeps scoreMonitorUncached as the function.
+async function scoreMonitorUncached(targetUrl: string, history: PriorRun[]): Promise<MonitorResponse> {
+  const core = await computeMonitor(targetUrl, history, true);
+  if (!core.ok) return { ok: false, error: core.error };
   return {
     ok: true,
     url: targetUrl,
-    ...tallyMonitor(monitorChecks),
-    currentSnapshot,
-    baseline,
-    previous,
-    driftChecks,
-    monitorChecks,
-    alerts,
+    ...tallyMonitor(core.monitorChecks),
+    currentSnapshot: core.currentSnapshot,
+    baseline: core.baseline,
+    previous: core.previous,
+    driftChecks: core.driftChecks,
+    monitorChecks: core.monitorChecks,
+    alerts: core.alerts,
+  };
+}
+
+// Contract mode: the same Strict checks for a request that supplied a contract,
+// graded, fresh on every run and never through the cached path.
+async function contractMonitorRun(targetUrl: string, history: PriorRun[], contract: MonitorContractInfo): Promise<MonitorResponse> {
+  const core = await computeMonitor(targetUrl, history, true);
+  if (!core.ok) return { ok: false, error: core.error };
+  return {
+    ok: true,
+    url: targetUrl,
+    scope: 'contract',
+    ...tallyMonitor(core.monitorChecks),
+    currentSnapshot: core.currentSnapshot,
+    baseline: core.baseline,
+    previous: core.previous,
+    driftChecks: core.driftChecks,
+    monitorChecks: core.monitorChecks,
+    alerts: core.alerts,
+    contract,
+  };
+}
+
+// No-contract answer (engine 2.0.0 rule): the monitor and drift checks as
+// findings, with score and grade null, the reason stated, and the site's own
+// /DESIGN.md when it publishes one. Fetched fresh, never cached. There is no
+// scored snapshot, so currentSnapshot is absent and a no-contract run never
+// becomes history.
+export type MonitorNoContractBody = {
+  ok: true;
+  mode: 'no-contract';
+  scope: 'no-contract';
+  url: string;
+  score: null;
+  grade: null;
+  nullReason: { code: 'no_contract'; detail: string };
+  hint?: string;
+  deprecation?: { field: 'scope'; value: 'universal'; since: string; sunset: string; detail: string };
+  designMd: Awaited<ReturnType<typeof discoverDesignMd>> | null;
+  unreachable?: true;
+  unreachableDetail?: string;
+  pass: number;
+  warn: number;
+  fail: number;
+  skip: number;
+  total: number;
+  tokensExtracted: number;
+  baseline: PriorRun | null;
+  previous: PriorRun | null;
+  driftChecks: CheckResult[];
+  monitorChecks: MonitorCheckResult[];
+  alerts: string[];
+};
+
+async function noContractMonitorRun(targetUrl: string, history: PriorRun[], scopeNamed: string): Promise<MonitorNoContractBody> {
+  const [core, designMd] = await Promise.all([
+    computeMonitor(targetUrl, history, false),
+    discoverDesignMd(targetUrl, safeFetch),
+  ]);
+  const extras: Pick<MonitorNoContractBody, 'hint' | 'deprecation'> = {
+    ...(scopeNamed === 'contract' ? { hint: MONITOR_NO_CONTRACT_STRICT } : {}),
+    ...(scopeNamed === 'universal'
+      ? {
+          deprecation: {
+            field: 'scope' as const,
+            value: 'universal' as const,
+            since: UNIVERSAL_RETIREMENT.since,
+            sunset: UNIVERSAL_RETIREMENT.sunset,
+            detail: NO_CONTRACT_COPY.universal,
+          },
+        }
+      : {}),
+  };
+  const head = {
+    ok: true as const,
+    mode: 'no-contract' as const,
+    scope: 'no-contract' as const,
+    url: targetUrl,
+    score: null,
+    grade: null,
+    nullReason: { code: 'no_contract' as const, detail: MONITOR_NO_CONTRACT_DETAIL },
+  };
+  if (!core.ok) {
+    return {
+      ...head,
+      ...extras,
+      designMd: null,
+      unreachable: true as const,
+      unreachableDetail: monitorNoContractUnreachable(targetUrl),
+      pass: 0,
+      warn: 0,
+      fail: 0,
+      skip: 0,
+      total: 0,
+      tokensExtracted: 0,
+      baseline: null,
+      previous: null,
+      driftChecks: [],
+      monitorChecks: [],
+      alerts: [],
+    };
+  }
+  return {
+    ...head,
+    ...extras,
+    designMd,
+    ...tallyCounts(core.monitorChecks),
+    tokensExtracted: core.tokensExtracted,
+    baseline: core.baseline,
+    previous: core.previous,
+    driftChecks: core.driftChecks,
+    monitorChecks: core.monitorChecks,
+    alerts: core.alerts,
   };
 }
 
 // Monitor score = governance health, not design quality. A SKIP (m10 on every
-// run, m01 and m02 on a first run) is not scored, as in every other Designesy
-// score. POST calls this again after it replaces m02, so the score always
-// matches the checks it is returned with (until 0.1.3 an m10 that changed after
-// the cache left the cached score and counts in place). Line comments, as in the rest of
-// this file: the drift-agreement gates strip block comments with a regex, and
-// the Accept header's any-type wildcard would open one that a block comment
-// here closes.
-function tallyMonitor(checks: MonitorCheckResult[]) {
+// run, m01 and m02 on a first run, m03/m04/m07 without a contract) is not
+// scored, as in every other Designesy score. POST calls this again after it
+// replaces m02, so the score always matches the checks it is returned with
+// (until 0.1.3 an m10 that changed after the cache left the cached score and
+// counts in place). Line comments, as in the rest of this file: the
+// drift-agreement gates strip block comments with a regex, and the Accept
+// header's any-type wildcard would open one that a block comment here closes.
+function tallyCounts(checks: MonitorCheckResult[]) {
   const pass = checks.filter((c) => c.status === 'PASS').length;
   const warn = checks.filter((c) => c.status === 'WARN').length;
   const fail = checks.filter((c) => c.status === 'FAIL').length;
+  const skip = checks.filter((c) => c.status === 'SKIP').length;
+  return { pass, warn, fail, skip, total: checks.length };
+}
+
+function tallyMonitor(checks: MonitorCheckResult[]) {
+  const { pass, warn, fail, total } = tallyCounts(checks);
   const scored = pass + warn + fail;
   const score = scored === 0 ? 0 : Math.round(((pass + warn * 0.5) / scored) * 100);
-  return { score, grade: computeGrade(score), pass, warn, fail, total: checks.length };
+  return { score, grade: computeGrade(score), pass, warn, fail, total };
 }
 
 // ── Cached wrapper ───────────────────────────────────────────────────────────
@@ -530,6 +752,11 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ ok: false, error: 'Invalid JSON body.' }, { status: 400, headers: noStore });
   }
+  // A request that names the retired universal scope carries the deprecation
+  // headers on every answer it gets, including a refused body (spec 16.2).
+  const parsedRecord = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : null;
+  const earlyScope = parsedRecord && typeof parsedRecord.scope === 'string' ? parsedRecord.scope.toLowerCase() : '';
+  const deprecation: Record<string, string> = earlyScope === 'universal' ? universalDeprecationHeaders() : {};
   // Shape and bounds (lib/monitor-history): a malformed field is a 400 that
   // names it. An `email` of any type is accepted and never read. The schema
   // checks each array's length before its elements; anything it throws is
@@ -538,10 +765,10 @@ export async function POST(request: Request) {
   try {
     checked = monitorRequestSchema.safeParse(parsed);
   } catch {
-    return NextResponse.json({ ok: false, path: 'body', error: 'body: the request could not be checked.' }, { status: 400, headers: noStore });
+    return NextResponse.json({ ok: false, path: 'body', error: 'body: the request could not be checked.' }, { status: 400, headers: { ...noStore, ...deprecation } });
   }
   if (!checked.success) {
-    return NextResponse.json({ ok: false, ...requestProblem(checked.error) }, { status: 400, headers: noStore });
+    return NextResponse.json({ ok: false, ...requestProblem(checked.error) }, { status: 400, headers: { ...noStore, ...deprecation } });
   }
   const body = checked.data;
 
@@ -549,7 +776,16 @@ export async function POST(request: Request) {
   if (!isValidUrl(targetUrl)) {
     return NextResponse.json(
       { ok: false, error: 'Invalid URL. Provide a public http(s) URL.' },
-      { status: 400, headers: noStore },
+      { status: 400, headers: { ...noStore, ...deprecation } },
+    );
+  }
+
+  const scopeRaw = typeof body.scope === 'string' ? body.scope.toLowerCase() : '';
+  const namesUniversal = scopeRaw === 'universal';
+  if (namesUniversal && universalRetired(new Date())) {
+    return NextResponse.json(
+      { ok: false, error: NO_CONTRACT_COPY.retired, code: 'scope_retired' },
+      { status: 400, headers: { ...noStore, ...deprecation } },
     );
   }
 
@@ -557,12 +793,57 @@ export async function POST(request: Request) {
   if (!Object.prototype.hasOwnProperty.call(CADENCE_DAYS, cadenceRaw)) {
     return NextResponse.json(
       { ok: false, error: 'cadence must be daily, weekly or monthly.' },
-      { status: 400, headers: noStore },
+      { status: 400, headers: { ...noStore, ...deprecation } },
     );
   }
   const cadence = cadenceRaw as Cadence;
 
   const history: PriorRun[] = body.history ?? [];
+
+  // A contract supplied runs contract mode: validated as /api/score validates
+  // one, then the strict monitor checks with a score and a grade, fetched
+  // fresh on every request.
+  if (body.contract !== undefined) {
+    const resolved = await resolveMonitorContract(body.contract, {
+      bodyBytes: Buffer.byteLength(raw, 'utf8'),
+      scopeRaw,
+      safeFetch,
+    });
+    if (!resolved.ok) {
+      return NextResponse.json(resolved.body, {
+        status: resolved.status,
+        headers: { ...noStore, ...deprecation },
+      });
+    }
+    const result = await contractMonitorRun(targetUrl, history, resolved.contract);
+    if (result.ok && result.monitorChecks) {
+      const i = result.monitorChecks.findIndex((c) => c.id === 'm02');
+      if (i >= 0) result.monitorChecks[i] = checkM02LastRunFresh(history, cadence, Date.now());
+      Object.assign(result, tallyMonitor(result.monitorChecks));
+    }
+    return NextResponse.json(result, {
+      status: result.ok ? 200 : 502,
+      headers: { ...noStore, ...deprecation },
+    });
+  }
+
+  // No contract, no grade: any outside host without a contract, and any request
+  // that names the retired universal scope (even designesy.org), gets the
+  // monitor and drift checks as findings with score and grade null. designesy.org
+  // without one of those stays Strict and graded, cached as before.
+  if (!isSelfHost(targetUrl) || namesUniversal) {
+    const result = await noContractMonitorRun(targetUrl, history, scopeRaw);
+    if (result.monitorChecks.length > 0) {
+      const i = result.monitorChecks.findIndex((c) => c.id === 'm02');
+      if (i >= 0) result.monitorChecks[i] = checkM02LastRunFresh(history, cadence, Date.now());
+      Object.assign(result, tallyCounts(result.monitorChecks));
+    }
+    return NextResponse.json(result, {
+      status: 200,
+      headers: { ...noStore, ...deprecation },
+    });
+  }
+
   const result = await scoreMonitor(targetUrl, history);
 
   // m02 is time-dependent, so it is measured now, not read from the cache.

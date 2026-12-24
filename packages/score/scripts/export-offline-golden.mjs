@@ -13,7 +13,7 @@
  * every verdict to a committed JSON file the Python test reads.
  *
  * WHAT IT RUNS
- * Every input goes through scoreFromParts (the same entry point the calibration
+ * Every input goes through scoreRawFromParts (the same entry point the calibration
  * corpus uses, offline: true), under scope=contract AND scope=universal, so the
  * scope filter is compared both ways:
  *   - corpus/*   every offline fixture in test/fixtures/corpus.mjs
@@ -39,7 +39,7 @@ import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { scoreFromParts, CONTRACT_VERSION } from '../dist/engine.js';
+import { scoreRawFromParts, CONTRACT_VERSION } from '../dist/engine.js';
 import { FIXTURES } from '../test/fixtures/corpus.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -235,7 +235,7 @@ const AUTO_SUBJECTS = [
 const sha256 = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
 
 async function run(html, css, scope, subject) {
-  const result = await scoreFromParts({ html, css, scope, subject, offline: true });
+  const result = await scoreRawFromParts({ html, css, scope, subject, offline: true });
   return {
     scope: scope ?? null,
     subject: subject ?? null,

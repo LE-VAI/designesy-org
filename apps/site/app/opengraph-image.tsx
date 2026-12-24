@@ -1,4 +1,5 @@
-import { ENGINE_CHECK_COUNT } from './lib/check-definitions';
+import { BASELINE_IDS } from './lib/own-contract/baseline';
+import { FIDELITY_IDS } from './lib/own-contract/formula';
 import { renderOgCard } from './lib/og-card';
 
 export const size = { width: 1200, height: 630 };
@@ -11,7 +12,7 @@ export default function OpenGraphImage() {
   return renderOgCard({
     eyebrow: 'The design standard, verified live',
     title: 'AI makes execution free. We make execution provable.',
-    lede: `Verify any site against a real design contract. ${ENGINE_CHECK_COUNT} checks. One grade.`,
+    lede: `Check a live page against its own design contract. ${FIDELITY_IDS.length} fidelity checks, ${BASELINE_IDS.length} baseline checks, a receipt you can re-run.`,
     path: 'designesy.org',
     kind: 'default',
   });

@@ -1,10 +1,13 @@
 // /api/badge: the site's score as a badge, in two forms.
 //
-//   ?url=<site>[&theme=light]  The live badge (SVG): "Scored by Designesy", the
-//                              site, its grade and score, and the date of the
-//                              run, from the score cache. Any site; one that
-//                              cannot be read or that the SSRF guard refuses
-//                              draws "Not scored". See lib/badge/.
+//   ?url=<site>[&theme=light]  The live badge (SVG). For designesy.org:
+//                              "Scored by Designesy", the site, its grade and
+//                              score, and the date of the run, from the score
+//                              cache. Any other site: "No contract", because an
+//                              embed cannot carry one and outside sites are no
+//                              longer graded without one. One that cannot be
+//                              read or that the SSRF guard refuses draws "Not
+//                              scored". See lib/badge/.
 //   ?site=designesy.org        shields.io "endpoint" JSON for the site's own
 //                              seed score (below), for shields-style READMEs.
 //                              Any other host gets the unknown-host reply.

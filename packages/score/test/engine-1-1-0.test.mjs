@@ -12,7 +12,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreFromParts } from '../dist/engine.js';
+import { scoreRawFromParts } from '../dist/engine.js';
 
 const HTML_WITH_FIELD = `<!doctype html><html lang="en"><head><title>Fixture</title>
 <meta name="description" content="Engine 1.1.0 fixture."></head><body><main><h1>Fixture</h1>
@@ -24,7 +24,7 @@ const HTML_NO_FIELD = `<!doctype html><html lang="en"><head><title>Fixture</titl
 <p>Body copy with no form.</p></main></body></html>`;
 
 async function check(id, { html = HTML_WITH_FIELD, css = '', scope = 'universal' } = {}) {
-  const result = await scoreFromParts({ html, css, scope, offline: true });
+  const result = await scoreRawFromParts({ html, css, scope, offline: true });
   const c = result.checks.find((x) => x.id === id);
   assert.ok(c, `${id} absent from the result`);
   return c;

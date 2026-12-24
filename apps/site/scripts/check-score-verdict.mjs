@@ -45,8 +45,15 @@ const emitWarning = process.emitWarning;
 process.emitWarning = (warning, ...rest) =>
   String(warning).includes('Module type of') ? undefined : emitWarning.call(process, warning, ...rest);
 
-const { verdictLine, isEmptyRun, emptyRunReason, readEvidence, describeCss, categoryChips, resultAnnouncement, topCategories, categoryOrder } = await import(
+const verdictModule = await import(
   pathToFileURL(path.join(APP, 'app', 'score', 'verdict.ts')).href
+);
+const { verdictLine, isEmptyRun, emptyRunReason, readEvidence, describeCss, categoryChips, resultAnnouncement, topCategories, categoryOrder, isNoContract, noContractReason, noContractFound, noContractAction, noContractAnnouncement, NO_CONTRACT_TITLE } = verdictModule;
+const { SAMPLE_CONTRACT, SAMPLE_CONTRACT_URL, SAMPLE_CONTRACT_NAME } = await import(
+  pathToFileURL(path.join(APP, 'app', 'score', 'sample-contract.ts')).href
+);
+const { detectFormat, readAsLabel } = await import(
+  pathToFileURL(path.join(APP, 'app', 'lib', 'own-contract', 'detect.ts')).href
 );
 
 const failures = [];
@@ -118,6 +125,37 @@ check('graded verdicts: failed checks named by where they are, then what needs w
   }
 });
 
+check('no-contract results say no contract, so no grade, and offer the contract run', () => {
+  assert.equal(isNoContract({ mode: 'no-contract' }), true);
+  assert.equal(isNoContract({ mode: 'own-contract' }), false);
+  assert.equal(isNoContract(null), false);
+  const base = { mode: 'no-contract', total: 18, pass: 12, fail: 1, warn: 1, manual: 2, skip: 2 };
+  assert.equal(NO_CONTRACT_TITLE, 'No contract, so no grade');
+  assert.match(noContractReason(base), /^Designesy grades a site against a design contract, and none was sent, so the 18 baseline checks below are findings, with no score and no grade\.$/);
+  assert.equal(noContractReason({ ...base, pageNote: { detail: 'No CSS was read.' } }), `${noContractReason(base)} No CSS was read.`);
+  assert.equal(noContractFound({ ...base, designMd: null }), undefined);
+  assert.equal(noContractFound({ ...base, designMd: { found: false, usable: false, url: 'https://example.com/DESIGN.md' } }), undefined);
+  assert.equal(noContractFound({ ...base, designMd: { found: true, usable: true, url: 'https://example.com/DESIGN.md' } }), 'This site publishes a DESIGN.md at https://example.com/DESIGN.md.');
+  assert.equal(noContractFound({ ...base, designMd: { found: true, usable: false, url: 'https://example.com/DESIGN.md' } }), 'This site publishes a DESIGN.md at https://example.com/DESIGN.md, larger than a contract may be.');
+  assert.deepEqual(noContractAction({ ...base, designMd: null }, 'https://example.com/a b'), { label: 'Score it against a contract', href: '/score/contract?url=https%3A%2F%2Fexample.com%2Fa%20b' });
+  assert.deepEqual(noContractAction({ ...base, designMd: { found: true, usable: true, url: 'https://example.com/DESIGN.md' } }, 'https://example.com'), {
+    label: 'Score it against its DESIGN.md',
+    href: '/score/contract?url=https%3A%2F%2Fexample.com&contract=https%3A%2F%2Fexample.com%2FDESIGN.md',
+  });
+  assert.equal(noContractAnnouncement(base), 'No contract, so no grade. 18 baseline findings: 1 failed, 1 needs work.');
+  assert.equal(noContractAnnouncement({ ...base, fail: 0, warn: 0 }), 'No contract, so no grade. 18 baseline findings, none failed.');
+  assert.equal(noContractAnnouncement({ ...base, fail: 0, warn: 2, total: 0 }), 'No contract, so no grade. 0 baseline findings: 2 need work.');
+});
+
+check('the bundled sample contract is the fixture DESIGN.md and runs against /score/contract', () => {
+  const fixture = fs.readFileSync(path.join(APP, 'scripts', 'fixtures', 'own-contract', 'acme-design.md'), 'utf8').replace(/\r\n/g, '\n');
+  assert.equal(SAMPLE_CONTRACT.replace(/\r\n/g, '\n'), fixture, 'app/score/sample-contract.ts drifted from scripts/fixtures/own-contract/acme-design.md');
+  assert.equal(SAMPLE_CONTRACT_NAME, 'Acme Design System');
+  assert.equal(detectFormat(SAMPLE_CONTRACT).format, 'design.md');
+  assert.match(readAsLabel(detectFormat(SAMPLE_CONTRACT)) ?? '', /^Read as DESIGN\.md/);
+  assert.equal(SAMPLE_CONTRACT_URL, 'https://www.designesy.org/score/contract');
+});
+
 check('every scored category is listed, heaviest first', () => {
   // The 14 categories and weights of a stripe.com run (the engine's weights).
   const weights = { tokens: 9, responsive: 3, interaction: 6, poise: 7, motion: 10, accessibility: 15, identity: 6, takt: 8, cadence: 18, performance: 6, semantic: 12, security: 5, copywriting: 8, spec: 4 };
@@ -186,11 +224,50 @@ check('the empty-run card renders a title, the reason and a retry button, and no
 check('score-form renders the empty-run card and gates the graded result', () => {
   const form = fs.readFileSync(path.join(APP, 'app', 'score', 'score-form.tsx'), 'utf8');
   assert.match(form, /result\.ok && isEmptyRun\(result\) && \(\s*<div className="score-results[^"]*"[^>]*>\s*<ScoreEmptyRun/);
-  assert.match(form, /result\.ok && !isEmptyRun\(result\) && \(\s*<div className="score-results/);
-  // Nothing else renders the grade ring: the only score-results blocks are the two above.
-  assert.equal((form.match(/className="score-results/g) || []).length, 2);
-  // No history entry for a run that read nothing.
-  assert.match(form, /if \(isEmptyRun\(data\)\) \{[\s\S]{0,120}return;\s*\}[\s\S]{0,400}saveScore\(/);
+  assert.match(form, /result\.ok && !isEmptyRun\(result\) && !isNoContract\(result\) && result\.mode !== 'own-contract' && \(\s*<div className="score-results/);
+  // Four score-results blocks: no-contract, empty run, own contract, graded.
+  assert.equal((form.match(/className="score-results/g) || []).length, 4);
+  assert.match(form, /result\.ok && isNoContract\(result\) && !isEmptyRun\(result\) && \(\s*<div className="score-results[^"]*"[^>]*>\s*<NoContractResult/);
+  // No history entry for a run that read nothing, and no contract mode or scope on the request body.
+  assert.match(form, /if \(isEmptyRun\(data\)\) \{[\s\S]{0,120}return;\s*\}[\s\S]{0,1500}saveScore\(/);
+  assert.doesNotMatch(form, /scope:\s*scopeMode/, 'the retired scope control is back in the score form');
+});
+
+check('the no-contract result renders the findings and the contract action, and never a grade', () => {
+  const ts = require('typescript');
+  const V = { isNoContract, noContractReason, noContractFound, noContractAction, noContractAnnouncement, NO_CONTRACT_TITLE, NO_CONTRACT_EYEBROW: verdictModule.NO_CONTRACT_EYEBROW };
+  const src = fs.readFileSync(path.join(APP, 'app', 'score', 'no-contract-result.tsx'), 'utf8');
+  const { outputText } = ts.transpileModule(src, {
+    compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+  });
+  const mod = { exports: {} };
+  const req = (id) => (id === './verdict' ? verdictModule : require(id));
+  new Function('require', 'module', 'exports', outputText)(req, mod, mod.exports);
+  const React = require('react');
+  const { renderToStaticMarkup } = require('react-dom/server');
+  const body = {
+    mode: 'no-contract', total: 18, pass: 12, fail: 1, warn: 1, skip: 2, manual: 2,
+    pageNote: { code: 'no_css', detail: 'No CSS was read.' },
+    designMd: { url: 'https://example.com/DESIGN.md', found: true, usable: true, bytes: 8000, detail: '' },
+    checks: [
+      { id: 'v01', item: 'Viewport meta', category: 'responsive', status: 'PASS', detail: 'Present.' },
+      { id: 'v03', item: 'Focus rings', category: 'accessibility', status: 'FAIL', detail: 'No focus ring.', remediation: 'Add :focus-visible.' },
+      { id: 'v04', item: 'Sound switch', category: 'poise', status: 'MANUAL', detail: 'Needs a browser.' },
+    ],
+  };
+  const html = renderToStaticMarkup(
+    React.createElement(mod.exports.NoContractResult, { url: 'https://example.com', result: body }),
+  );
+  assert.match(html, /No contract, so no grade/);
+  assert.match(html, /Designesy grades a site against a design contract/);
+  assert.match(html, /No CSS was read\./);
+  assert.match(html, /This site publishes a DESIGN\.md at https:\/\/example\.com\/DESIGN\.md\./);
+  assert.match(html, /href="\/score\/contract\?url=https%3A%2F%2Fexample\.com&amp;contract=https%3A%2F%2Fexample\.com%2FDESIGN\.md"/);
+  assert.match(html, /Score it against its DESIGN\.md/);
+  assert.match(html, /Add :focus-visible\./);
+  assert.doesNotMatch(html.replace(/href="[^"]*"/g, ''), /\/100|%|\bgrade [A-F]\b|class="rs-grade"/, 'the no-contract card drew a score or a grade');
+  assert.match(html, /12 passed · 1 failed · 1 needs work · 2 need a browser run · 2 do not apply/);
+  assert.ok(V.NO_CONTRACT_EYEBROW === 'No grade');
 });
 
 check('the report renders the empty-run card, never a defaulted F 0.0%', () => {
@@ -219,8 +296,9 @@ check('the report announces a finished run in the approved words', () => {
   const report = fs.readFileSync(path.join(APP, 'app', 'score', 'report', 'score-report.tsx'), 'utf8');
   assert.match(report, /role="status" aria-live="polite">\s*\{liveText\}\s*<\/p>/);
   assert.match(report, /resultAnnouncement\(result\)/);
-  // Five branches: no address yet (idle), loading, failed, empty run, result.
-  assert.equal((report.match(/\{live\}/g) || []).length, 5, 'the live region is not in all five branches');
+  // Six branches: no address yet (idle), loading, failed, no contract, empty run, result.
+  assert.equal((report.match(/\{live\}/g) || []).length, 6, 'the live region is not in all six branches');
+  assert.match(report, /if \(noContract\) \{[\s\S]{0,400}<NoContractResult/);
 });
 
 if (failures.length) {

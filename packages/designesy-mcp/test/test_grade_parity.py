@@ -47,6 +47,13 @@ class TestNoAWhileAnyCheckFails:
             "body{line-height:1.55;font-size:1rem}h1{line-height:1.08;text-wrap:balance;font-size:2rem}p{text-wrap:pretty}"
             + "".join(f".n{i}{{font-variant-numeric:tabular-nums}}" for i in range(8))
             + "::selection{background:var(--signal)}a:focus-visible{outline:2px solid}input{font-size:1rem}"
+            # The graded path is now Strict (designesy.org, contract scope), so
+            # the page also satisfies the Poise/Takt/reduced-motion checks that
+            # the retired universal filter used to skip.
+            + "@media (prefers-reduced-motion: reduce){*{animation:none}}"
+            + "@media (hover:hover) and (pointer:fine){.b:hover{opacity:.9}}"
+            + ".b:active{transform:scale(.97)}a:focus{box-shadow:0 0 0 2px}"
+            + ".row{animation-delay:80ms;transition:transform 200ms ease-out;border-radius:8px}"
             + fail_css
         )
         html = (
@@ -54,7 +61,7 @@ class TestNoAWhileAnyCheckFails:
             '<meta name="description" content="Grade fixture."></head><body><main><h1>Fixture</h1>'
             '<label for="e">Email</label><input id="e" type="email"></main></body></html>'
         )
-        return mcp._offline_result("https://fixture.local/", html, css, "universal")
+        return mcp._offline_result("https://www.designesy.org/", html, css, "contract")
 
     def test_a_fail_caps_an_a_at_89_9_and_the_note_says_why(self):
         clean = self._page()
@@ -71,7 +78,7 @@ class TestNoAWhileAnyCheckFails:
         assert "A FAIL caps the grade at B: v11 fails" in capped["note"]
 
     def test_a_score_under_the_cap_is_left_as_it_is(self):
-        r = mcp._offline_result("https://fixture.local/", "<html></html>", "a:focus{outline:none}", "contract")
+        r = mcp._offline_result("https://www.designesy.org/", "<html></html>", "a:focus{outline:none}", "contract")
         s = r["summary"]
         assert s["fail"] > 0
         raw = (s["pass"] + 0.5 * s["warn"]) / (s["total"] - s["skip"] - s["manual"])

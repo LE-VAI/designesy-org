@@ -1490,9 +1490,11 @@ async function readiness(url) {
 
 /**
  * Asserts a scan's ten checks: those in `expect` ([status, detail]) as given,
- * the others as on a site with none of the files (EMPTY_SITE), and the score,
- * grade and counts as the route's rule makes them (PASS 1, WARN 0.5, FAIL 0;
- * A at 90, B 80, C 70, D 60). Says what the checks in `expect` reported.
+ * the others as on a site with none of the files (EMPTY_SITE), and the counts.
+ * Every host this gate scans is outside designesy.org and sends no contract,
+ * so since C1 stage 2 the answer is the no-contract one: the ten checks as
+ * findings, score and grade null, mode and scope no-contract, reason no
+ * contract. Says what the checks in `expect` reported.
  */
 function checksAre(scan, expect) {
   const want = { ...EMPTY_SITE, ...expect };
@@ -1507,13 +1509,11 @@ function checksAre(scan, expect) {
   const statuses = Object.values(want).map(([s]) => s);
   const pass = statuses.filter((s) => s === 'PASS').length;
   const warn = statuses.filter((s) => s === 'WARN').length;
-  const score = Math.round(((pass + warn * 0.5) / statuses.length) * 100);
-  const grade = score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'F';
-  const got = { score: scan.score, grade: scan.grade, pass: scan.pass, warn: scan.warn, fail: scan.fail, total: scan.total };
-  assert.deepEqual(got, { score, grade, pass, warn, fail: statuses.length - pass - warn, total: 10 }, `scored ${JSON.stringify(got)}`);
+  const got = { mode: scan.mode, scope: scan.scope, score: scan.score, grade: scan.grade, pass: scan.pass, warn: scan.warn, fail: scan.fail, total: scan.total };
+  assert.deepEqual(got, { mode: 'no-contract', scope: 'no-contract', score: null, grade: null, pass, warn, fail: statuses.length - pass - warn, total: 10 }, `no-contract findings ${JSON.stringify(got)}`);
   const ids = Object.keys(expect);
   const said = ids.length === 1 ? `${ids[0]} ${scan.checks.find((x) => x.id === ids[0]).status}: "${expect[ids[0]][1]}"` : ids.map((id) => `${id} ${expect[id][0]}`).join(', ');
-  return `${said || 'every check as on an empty site'}; score ${score} ${grade}`;
+  return `${said || 'every check as on an empty site'}; ${pass} pass, ${warn} warn, no grade`;
 }
 
 /**
@@ -2350,7 +2350,7 @@ const CONCURRENT = [
     },
   },
   {
-    name: `a server that sends nothing for ${QUIET_S} s before it answers is read by each caller whose signal ends at ${CALLER_DEADLINE_S} s: readiness r02 is PASS, the score route scores the page and page-fetch reads it`,
+    name: `a server that sends nothing for ${QUIET_S} s before it answers is read by each caller whose signal ends at ${CALLER_DEADLINE_S} s: readiness r02 is PASS, the score route returns its findings and page-fetch reads it`,
     run: async () => {
       const timed = async (work) => {
         const t0 = performance.now();
@@ -2369,8 +2369,11 @@ const CONCURRENT = [
           const { out: r, s } = await timed(() => h.post('app/api/score/route.ts', { url: 'https://score-quiet.example.com/' }));
           assert.equal(r.status, 200, `HTTP ${r.status}: ${r.body && r.body.error}`);
           assert.notEqual(r.body.unreachable, true, `unreachable after ${s.toFixed(2)} s: ${r.body.unreachableDetail}`);
-          assert.equal(typeof r.body.score, 'number', `score ${r.body.score}`);
-          return `score ${r.body.score} ${r.body.grade}, after ${s.toFixed(2)} s`;
+          // Engine 2.0.0: an outside site without a contract gets the 18 baseline findings, no grade.
+          assert.equal(r.body.mode, 'no-contract');
+          assert.equal(r.body.score, null, `score ${r.body.score}`);
+          assert.equal(r.body.total, 18);
+          return `${r.body.total} findings, no grade, after ${s.toFixed(2)} s`;
         }],
         ['page-fetch', async () => {
           const { out: page, s } = await timed(() => fetchPageResilient('https://page-quiet.example.com/'));

@@ -40,6 +40,7 @@
 // reduced to [a-z0-9.-] and escaped (live-badge.ts).
 
 import { autoDetectScope, scoreUrl } from '../../api/score/route';
+import { isSelfHost } from '../own-contract/no-contract';
 import { withScoreMissGate } from '../score-miss-gate';
 import { isValidUrl, normalizeInputUrl } from '../url-guard';
 import { renderLiveBadge, type BadgeTheme, type LiveBadgeState } from './live-badge';
@@ -53,6 +54,8 @@ export const BADGE_CACHE = {
   unread: 'public, max-age=300, s-maxage=300',
   /** No URL, or one the guard refuses: the answer cannot change. */
   refused: 'public, max-age=86400, s-maxage=86400',
+  /** A site other than designesy.org: an embed carries no contract, so the badge says so. */
+  noContract: 'public, max-age=86400, s-maxage=86400',
   /** A cache miss the miss limit refused: ask again in a minute. */
   limited: 'public, max-age=60, s-maxage=60',
 } as const;
@@ -105,6 +108,12 @@ export async function liveBadgeResponse(request: Request): Promise<Response> {
   if (!site) return svgResponse({ kind: 'not-scored', host: null }, theme, BADGE_CACHE.refused);
 
   const host = new URL(site).hostname;
+  // Engine 2.0.0: only designesy.org is graded without a contract. An <img>
+  // embed cannot carry one, so every other site's badge says "No contract":
+  // no score, no miss gate, no fetch, no limiter.
+  if (!isSelfHost(site)) {
+    return svgResponse({ kind: 'no-contract', host }, theme, BADGE_CACHE.noContract);
+  }
   // Set only when the cache missed: the gate runs on a miss, never on a hit.
   const miss: { decision: MissDecision | null } = { decision: null };
   try {
