@@ -1117,3 +1117,66 @@ interface AuditNoContractBody {
 - A graded designesy.org run (scope `contract`) keeps the existing path: audit with `scope: "contract"` then `/api/score/rescore`, as before.
 - Copy for the no-contract audit answer lives in `app/lib/audit-copy.ts`; `check-results-language`, `check-voice`, `check-jsx-glue` and `check-retired-literals` hold the surfaces. `scripts/check-v04-sound-toggle.mjs` sends a valid contract for its Strict cases and asserts the `skipped: no contract, sound is optional` detail for the others.
 - Out of scope for this PR and unchanged: `/api/score`, `/api/score/rescore`, `/api/drift`, `/api/readiness`, `/api/compare`, `/api/monitor`, `/api/guardrails` and `/api/report`.
+
+---
+
+## 19. Stage 2: AI readiness (the no-grade rule on /api/readiness)
+
+C1 stage 2 applies the same no-grade-without-a-contract rule to AI readiness, the third instrument, one instrument per PR. Code: `app/api/readiness/route.ts`, `app/lib/readiness-mode.ts`, `app/lib/readiness-copy.ts`, `app/readiness/readiness-no-contract.tsx`, `app/readiness/readiness-form.tsx` and `app/readiness/page.tsx`. Gate: `scripts/check-readiness-no-contract.mjs`. The other stage 2 instruments (compare, monitor, guardrails) follow in their own PRs.
+
+### 19.1 The rule
+
+| Host | `contract` sent | Answer |
+|---|---|---|
+| designesy.org or www.designesy.org | absent (no scope, or `scope: "contract"`) | Strict rules: the 10 readiness checks, graded, cached, response shape unchanged (`{ ok, url, score, grade, pass, warn, fail, total, checks }`) |
+| designesy.org or www.designesy.org | present | contract mode: the contract is validated as `/api/score` validates one, then the 10 checks with `scope: "contract"`, a score and grade, and the contract metadata reported |
+| any other host | present | contract mode: the contract is validated, then the 10 checks with `scope: "contract"`, a score and grade, and the contract metadata reported |
+| any other host | absent | the no-contract answer: the 10 checks as findings, `score` and `grade` null, reason `no_contract`, mode `no-contract` |
+| any host | `scope: "universal"` named | the no-contract answer with the section 16.2 deprecation (see 19.2) |
+
+- "No contract, no grade": an outside host without a contract is never given a score or a letter. The readiness answer returns the 10 checks `r01` to `r10` with their status, detail and counts (`pass`, `warn`, `fail`, `total`), the same probes as before, none of them contract-dependent.
+- `scope: "contract"` (Strict) applies to designesy.org only without a contract. Sent for another host without a contract, it gets the no-contract answer with the `READINESS_NO_CONTRACT_STRICT` hint telling the caller to send the site's contract, or `https://www.designesy.org/DESIGN.md` as `contract.url`.
+- `contract` takes the same shape as `/api/score` (section 10.1): exactly one of `contract.content` and `contract.url`, an optional `format` (`auto`, `design.md`, `dtcg`) and `tokenMap`, the 300 KB body cap and the 256 KB contract cap. Intake is `readContract` (sections 4 to 5) and returns the same problem codes and sentences, with `readContractField` shape errors and `fetchContract` for a linked URL. An accepted contract answers with `scope: "contract"`, `contract: { name, format, formatVersion, source, url?, digest }`, the 10 checks, a score and a grade. The readiness score is computed as before: pass 1, warn 0.5, fail 0, over the 10 checks, A at 90 and up.
+- No-contract and contract-mode readiness runs are fetched fresh on every request, carry `Cache-Control: no-store`, and store or log nothing. designesy.org without a contract keeps its response shape, its cached `scoreReadiness` wrapper and `Cache-Control: no-store`.
+
+### 19.2 `scope: "universal"` on /api/readiness
+
+The same retirement as section 16.2 (`UNIVERSAL_RETIREMENT`: since 2026-12-23, sunset 2027-01-22):
+
+- During the window, a readiness request that names `scope: "universal"` gets the no-contract answer with the `Deprecation`, `Sunset` and `Link` headers and the body `deprecation` object (`detail: NO_CONTRACT_COPY.universal`), for any host including designesy.org.
+- From the sunset on it is refused with 400 `{ ok: false, code: "scope_retired", error: NO_CONTRACT_COPY.retired }`.
+
+### 19.3 No-contract response
+
+Status 200. `ReadinessNoContractBody` in `app/api/readiness/route.ts`:
+
+```ts
+interface ReadinessNoContractBody {
+  ok: true;
+  mode: 'no-contract';
+  scope: 'no-contract';
+  url: string;
+  score: null;
+  grade: null;
+  nullReason: { code: 'no_contract'; detail: READINESS_NO_CONTRACT_DETAIL };
+  hint?: string;              // scope: "contract" named for another host
+  deprecation?: { field: 'scope'; value: 'universal'; since: string; sunset: string; detail: string };
+  designMd: DesignMdDiscovery | null;  // section 16.4
+  unreachable?: true;
+  unreachableDetail?: string;
+  pass: number; warn: number; fail: number;
+  total: number;               // 10, or 0 when unreachable
+  checks: Array<CheckResult>;  // r01 to r10, or [] when unreachable
+}
+```
+
+- The designesy.org self response is unchanged: `{ ok: true, url, score, grade, pass, warn, fail, total, checks }` under Strict rules.
+- A contract request error answers as `/api/score` does: 413 `body_too_large` or `contract_too_large`, 400 `contract_shape` or `scope_conflict`, 422 `contract_not_scoreable` with `problems`, `warnings` and `linter`.
+- A page the engine cannot fetch answers the no-contract body with `unreachable: true`, `checks: []`, zero counts, `designMd: null` and the `readinessNoContractUnreachable` sentence, as Drift Radar does. An invalid or non-public URL answers 400 with the shared guard's wording before any probe, as before.
+
+### 19.4 The /readiness page and no-contract findings
+
+- A no-contract result (`mode: "no-contract"`) draws `ReadinessNoContractSide` in place of the verdict: "No grade", "No contract, so no grade", the reason, the counts and the contract-run action. It draws no grade, no `/100`, no scale marker and no tally row. The 10 findings are listed below the instrument. Its live region reads `readinessNoContractAnnouncement`.
+- The form keeps `ContractAttach` ("Add your contract") and sends `contract` when one is attached. When a no-contract answer reports a usable `/DESIGN.md`, it fills it in as a linked contract so one click runs contract mode. designesy.org and contract-mode runs keep the verdict on the grade scale.
+- The page copy and metadata drop "Score any URL" and state the rule: score and grade apply in contract mode, and without a contract the checks are findings. The `/contracts/readiness` link says "Probe a URL for AI readiness". `check-voice`, `check-jsx-glue`, `check-results-language` and `check-retired-literals` hold the copy.
+- Out of scope for this PR and unchanged: `/api/score`, `/api/score/rescore`, `/api/score/audit`, `/api/drift`, `/api/compare`, `/api/monitor`, `/api/guardrails` and `/api/report`.

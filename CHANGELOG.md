@@ -6,6 +6,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**Readiness (C1 stage 2)**. The no-grade-without-a-contract rule reaches AI
+readiness, the third stage 2 instrument. `POST /api/readiness` without a
+`contract` answers any host other than designesy.org with the 10 readiness
+checks (`r01` to `r10`) as findings, `score` and `grade` null,
+`mode: "no-contract"` and `nullReason.code: "no_contract"`, plus the site's own
+`/DESIGN.md` when it publishes one (`designMd`), fresh and
+`Cache-Control: no-store`. designesy.org keeps Strict rules, the cached
+wrapper and its response shape unchanged. A `contract` field (the same
+DESIGN.md or DTCG shape and intake as `/api/score`) runs contract mode: the
+10 checks with a score, a grade and the contract's name, format, source and
+digest reported. `scope: "universal"` is retired on readiness too: the
+no-contract answer with `Deprecation`, `Sunset` and `Link` headers until
+2027-01-22, then 400 `scope_retired`; `scope: "contract"` for an outside host
+without a contract gets the no-contract answer with a hint. The `/readiness`
+page adds "Add your contract" and draws a no-contract side column with no
+grade, no `/100` and no scale marker. Contract-mode spec §19, OpenAPI and
+`scripts/check-readiness-no-contract.mjs` state and pin the rule.
+
 **Browser audit (C1 stage 2)**. The no-grade-without-a-contract rule reaches
 the browser audit, the second stage 2 instrument. `POST /api/score/audit`
 without a `contract` answers any host other than designesy.org with the three

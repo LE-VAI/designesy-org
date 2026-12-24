@@ -167,9 +167,13 @@ const SURFACES = [
   'app/lib/engine/instrument.tsx',
   'app/lib/audit-copy.ts',
   'app/lib/drift-copy.ts',
+  'app/lib/readiness-copy.ts',
   'app/drift/page.tsx',
   'app/drift/drift-form.tsx',
   'app/drift/drift-no-contract.tsx',
+  'app/readiness/page.tsx',
+  'app/readiness/readiness-form.tsx',
+  'app/readiness/readiness-no-contract.tsx',
   'app/report/page.tsx',
   'app/report/report-form.tsx',
   // /score/contract: its builders and every result component.
