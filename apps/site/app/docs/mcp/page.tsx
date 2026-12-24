@@ -6,6 +6,8 @@ import { pageMeta } from '../../lib/site-meta';
 import { AgentActions } from '../../lib/agent-actions';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { ENGINE_CHECK_COUNT, ENGINE_SCORED_CHECK_COUNT, ENGINE_MANUAL_CHECK_COUNT, ENGINE_VERSION } from '../../lib/check-definitions';
+import { BASELINE_IDS } from '../../lib/own-contract/baseline';
+import { FIDELITY_IDS } from '../../lib/own-contract/formula';
 import { openIndex } from '../../lib/open-index';
 import { LEADERBOARD_ENGINE_VERSION } from '../../leaderboard/seed';
 import { CURSOR_MCP_DEEPLINK } from '../../lib/agent-plugin';
@@ -87,8 +89,8 @@ const TOOLS = [
   {
     name: 'designesy_score',
     kind: 'Executable',
-    desc: `The ${ENGINE_CHECK_COUNT}-check verification engine. Fetches the page HTML, extracts all CSS, parses :root custom properties, and evaluates ${ENGINE_CHECK_COUNT} checks (${ENGINE_SCORED_CHECK_COUNT} automated, ${ENGINE_MANUAL_CHECK_COUNT} browser-manual) with provenance back to contract tokens. Returns overall score, letter grade, and per-check breakdown. Browser-only checks (Core Web Vitals, viewport overflow, sound toggle) return MANUAL; run the full audit (/api/score/audit) to resolve them. Checks that do not apply to the site (no tokens, no buttons, no DESIGN.md) return SKIP (does not apply).`,
-    args: 'url?: string (defaults to designesy.org), format?: designesy, canonical, review or google, scope?: contract or universal',
+    desc: `Check a live URL against its own design contract. With a contract (a DESIGN.md or DTCG file) it runs ${FIDELITY_IDS.length} fidelity checks against your contract and ${BASELINE_IDS.length} baseline checks that read no contract, returning contract fidelity, baseline, and a re-runnable receipt. Without a contract it returns the ${BASELINE_IDS.length} baseline checks as findings, with score and grade null; designesy.org is held to its own contract automatically. The registry holds ${ENGINE_CHECK_COUNT} checks (${ENGINE_SCORED_CHECK_COUNT} automated, ${ENGINE_MANUAL_CHECK_COUNT} browser-manual). Browser-only checks (Core Web Vitals, viewport overflow, sound toggle) return MANUAL; run the full audit (/api/score/audit) to resolve them. Checks that do not apply to the site (no tokens, no buttons, no DESIGN.md) return SKIP (does not apply).`,
+    args: `url?: string (defaults to designesy.org), format?: designesy, canonical, review or google, contract?: DESIGN.md or DTCG file (${FIDELITY_IDS.length} fidelity checks); omit for the ${BASELINE_IDS.length} baseline checks (scope universal deprecated)`,
     source: '/api/score',
   },
   {

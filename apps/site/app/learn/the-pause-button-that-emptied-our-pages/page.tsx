@@ -5,7 +5,8 @@ import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { pageMeta } from '../../lib/site-meta';
 import { AgentActions } from '../../lib/agent-actions';
-import { ENGINE_CHECK_COUNT } from '../../lib/check-definitions';
+import { BASELINE_IDS } from '../../lib/own-contract/baseline';
+import { FIDELITY_IDS } from '../../lib/own-contract/formula';
 
 export const metadata: Metadata = pageMeta({
   title: 'The pause button that emptied our pages',
@@ -152,16 +153,16 @@ export default function PauseCaseStudyPage() {
           <p className="surface-note">
             If your site has a pause control or a reduced-motion rule that pauses animations, turn
             it on and reload a page that fades in. If the content does not appear, the same rule is
-            holding it on its first frame. The score engine now runs this check as v45 (engine
-            1.2.0), so a score reports it for any URL.
+            holding it on its first frame. The score engine runs this check as v45 (engine
+            1.2.0) in the baseline layer, so it runs on every page, with or without a contract.
           </p>
           <div className="row-stack" role="list">
             <div role="listitem">
               <Link href="/score" className="row" data-cuelume-hover="bloom" data-cuelume-press>
                 <span className="row-index">01</span>
                 <span className="row-body">
-                  <span className="row-title">Score any URL</span>
-                  <span className="row-meta">Run the {ENGINE_CHECK_COUNT}-check engine against your own site</span>
+                  <span className="row-title">Check a page against its contract</span>
+                  <span className="row-meta">Run the {FIDELITY_IDS.length} fidelity and {BASELINE_IDS.length} baseline checks against your own site</span>
                 </span>
                 <span className="row-side">
                   <span className="row-side-line">/score</span>
@@ -174,7 +175,7 @@ export default function PauseCaseStudyPage() {
                 <span className="row-index">02</span>
                 <span className="row-body">
                   <span className="row-title">Why we built a public design score</span>
-                  <span className="row-meta">The same checks grade our site and yours</span>
+                  <span className="row-meta">The same check definitions run on our site and yours</span>
                 </span>
                 <span className="row-side">
                   <span className="row-side-line">/learn/why-we-built-a-public-design-score</span>

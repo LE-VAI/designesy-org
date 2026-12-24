@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * @designesy/score CLI — Score a URL against the 45-check Designesy engine.
+ * @designesy/score CLI - Check a URL against its own design contract, or read the 18 baseline checks.
  *
- * Runs the full 45-check scoring engine locally — no server required.
+ * Runs the contract-mode engine locally - no server required.
  * Fetches the target URL, extracts CSS + :root tokens, runs all checks,
  * and prints a formatted report. Exits with code 1 when the score drops
  * below --min-score or the grade drops below --min-grade.
@@ -14,7 +14,7 @@
  *
  * Options:
  *   --format <f>      Emission format: designesy (default), canonical, review, google
- *   --scope <s>       Scoring scope: contract (strict) or universal (fair, default auto)
+ *   --scope <s>       Scoring scope: contract (Designesy contract, for designesy.org) or universal (deprecated)
  *   --min-score <n>   Fail (exit 1) if score < n (default: 0 = disabled)
  *   --min-grade <g>   Fail (exit 1) if grade is worse than g (default: "" = disabled)
  *   --json            Output raw JSON (no formatted report)
@@ -101,17 +101,17 @@ function formatReport(result: Awaited<ReturnType<typeof scoreUrl>>, url: string)
 
 function printUsage(): void {
   console.log(`
-designesy-score: Score a URL against the 45-check Designesy engine.
+designesy-score: Check a URL against its own design contract, or read the 18 baseline checks.
 
 Runs locally: no server required. Fetches the URL, extracts CSS + tokens,
-and runs all 45 checks in one process.
+and runs the checks in one process.
 
 Usage:
   designesy-score <url> [options]
 
 Options:
   --format <f>      Emission format: designesy (default), canonical, review, google
-  --scope <s>       Scoring scope: contract (strict) or universal (fair, default auto)
+  --scope <s>       Scoring scope: contract (Designesy contract, for designesy.org) or universal (deprecated)
   --min-score <n>   Exit 1 if score < n (default: 0 = disabled)
   --min-grade <g>   Exit 1 if grade worse than g (A/B/C/D/F, default: disabled)
   --json            Output raw JSON (no formatted report)
@@ -187,7 +187,7 @@ async function main(): Promise<void> {
   // Progress and the gate verdict go to stderr: stdout carries only the
   // result, so --json and the JSON formats pipe straight into a parser.
   if (!args.quiet) {
-    console.error(`${DIM}Scoring ${url} locally (45-check engine, scope=${scope || 'auto'})…${RESET}`);
+    console.error(`${DIM}Scoring ${url} locally (engine, scope=${scope || 'auto'})…${RESET}`);
   }
 
   let result;

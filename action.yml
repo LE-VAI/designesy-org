@@ -1,5 +1,5 @@
 name: "Designesy Contract Check"
-description: "Design quality gate for AI-generated UI: score any URL on 45 deterministic checks, A–F grade. Fails CI on regression; SARIF and baseline ratchet supported."
+description: "Design quality gate for AI-generated UI: check a URL against your own design contract (14 fidelity checks) and the 18 baseline checks. Fails CI on contract regression; SARIF and baseline ratchet supported."
 author: "designesy"
 branding:
   icon: "check-circle"
@@ -21,7 +21,7 @@ inputs:
     required: false
     default: "designesy"
   scope:
-    description: "Scoring scope. 'universal' (default) — scores any URL; absence of Designesy-specific features is SKIP. 'contract' — strict mode for Designesy-owned sites; absence of contract tokens is WARN/FAIL."
+    description: "Deprecated. 'universal' is accepted with a Deprecation header until 2027-01-22, then rejected with 400 scope_retired; without a contract the engine returns the 18 baseline findings and no grade. 'contract' applies to Designesy-owned sites. Contract mode against your own DESIGN.md or DTCG file is the contract input in Action v2."
     required: false
     default: "universal"
   api:

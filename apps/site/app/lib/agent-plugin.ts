@@ -1,5 +1,7 @@
 import { CONTRACT_VERSION } from './design-system-contract';
 import { ENGINE_CHECK_COUNT, ENGINE_SCORED_CHECK_COUNT } from './check-definitions';
+import { BASELINE_IDS } from './own-contract/baseline';
+import { FIDELITY_IDS } from './own-contract/formula';
 import { MCP_SERVER_VERSION } from './mcp-version';
 
 const SITE_ORIGIN = 'https://www.designesy.org';
@@ -27,7 +29,7 @@ export function buildAgentPluginManifest() {
     $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
     name: 'designesy',
     version: MCP_SERVER_VERSION,
-    description: `Design quality gate for AI-generated UI: score any URL on ${ENGINE_CHECK_COUNT} deterministic checks, drift radar, AI readiness, and WCAG 2.2 AA.`,
+    description: `Design quality gate for AI-generated UI: check a URL against its own design contract, or read the ${BASELINE_IDS.length} baseline checks, with drift, readiness, and WCAG 2.2 AA.`,
     author: {
       name: 'Designesy',
       url: SITE_ORIGIN,
@@ -48,7 +50,7 @@ export function buildAgentPluginManifest() {
       'com.openai': {
         interface: {
           displayName: 'Designesy',
-          shortDescription: `Score any URL on ${ENGINE_CHECK_COUNT} deterministic design, drift, and accessibility checks.`,
+          shortDescription: `Check a URL against its own design contract, or read the ${BASELINE_IDS.length} baseline checks.`,
           logo: './assets/logo.png',
           composerIcon: './assets/icon.png',
           brandColor: '#0A94FF',
@@ -107,9 +109,9 @@ Use this skill after generating or editing any web page, landing page, web app, 
 
 Call \`designesy_report\` on the deployed preview URL (or staging URL) with \`detail: "summary"\` to keep context compact:
 
-- Returns the composite score (Score x 0.5 + Drift x 0.3 + Readiness x 0.2), per-engine grades (A to F), and every non-PASS check with remediation.
-- For single-file HTML prototypes or external sites, Designesy automatically runs in \`scope: "universal"\`, skipping Designesy-specific token naming while holding universal accessibility, focus, reduced-motion, contrast, and typography floors firm.
-- If you only need the ${ENGINE_CHECK_COUNT}-check design audit, call \`designesy_score\` directly.
+- Returns the engine results and every non-PASS check with remediation.
+- For a site you do not own, the engine without a contract returns the ${BASELINE_IDS.length} baseline checks as findings and no grade. designesy.org is held to its own contract automatically. To check your own site against your own system, paste or link a DESIGN.md or DTCG file at ${SITE_ORIGIN}/score/contract (${FIDELITY_IDS.length} fidelity checks against your contract and ${BASELINE_IDS.length} baseline checks).
+- Call \`designesy_score\` for the URL check: it returns the ${BASELINE_IDS.length} baseline findings when no contract is present, and contract fidelity, baseline, and a receipt when a contract is supplied. \`scope: "universal"\` is deprecated.
 
 ## Step 2: Resolve browser-only WCAG 2.2 AA checks
 
@@ -134,7 +136,7 @@ Address every \`FAIL\` before tuning \`WARN\` items:
 ## Step 4: Re-verify and report receipts
 
 - Re-run \`designesy_report\` (or \`npx @designesy/score <url>\` locally) after every fix pass.
-- Report the exact measured numbers (score, grade, PASS / WARN / FAIL counts, and \`axe-core\` violation count). Never claim a page is accessible or verified without running both the static gate and a rendered DOM check.
+- Report the exact measured numbers (contract fidelity score and grade only when a contract is present, baseline findings, PASS / WARN / FAIL counts, and \`axe-core\` violation count). Never claim a page is accessible or verified without running both the static gate and a rendered DOM check.
 
 ## Other useful tools in this server
 
@@ -227,8 +229,8 @@ export function buildOpenApiSpec() {
         post: {
           tags: ['Verification'],
           operationId: 'scoreUrl',
-          summary: `Run the ${ENGINE_CHECK_COUNT}-check deterministic design score`,
-          description: `Fetches the target URL, extracts CSS and :root custom properties, runs ${ENGINE_CHECK_COUNT} checks (${ENGINE_SCORED_CHECK_COUNT} automated, 3 browser-manual) under contract ${CONTRACT_VERSION}, and returns a 0 to 100 score, A to F grade, slop deductions, originality signals, and per-check breakdown.`,
+          summary: `Check a URL against its own design contract, or read the ${BASELINE_IDS.length} baseline checks`,
+          description: `Fetches the target URL, extracts CSS and :root custom properties, and runs the contract-mode engine. With a contract (a DESIGN.md or DTCG file) it runs ${FIDELITY_IDS.length} fidelity checks against the contract you supply and ${BASELINE_IDS.length} baseline checks that read no contract, returning contract fidelity, baseline, and a re-runnable receipt. Without a contract it returns the ${BASELINE_IDS.length} baseline checks as findings with score and grade null: no grade without a contract. designesy.org is checked against its own contract (${CONTRACT_VERSION}) automatically. The registry holds ${ENGINE_CHECK_COUNT} checks (${ENGINE_SCORED_CHECK_COUNT} automated). scope "universal" is deprecated until 2027-01-22 and then returns 400 scope_retired; scope "contract" applies to designesy.org.`,
           requestBody: {
             required: true,
             content: {
@@ -240,7 +242,7 @@ export function buildOpenApiSpec() {
                     scope: {
                       type: 'string',
                       enum: ['universal', 'contract'],
-                      description: 'Auto-detected when omitted (contract for designesy.org, universal for external sites).',
+                      description: 'Deprecated. universal is accepted with a Deprecation header until 2027-01-22, then rejected with 400 scope_retired. contract applies to designesy.org. Omitted: contract for designesy.org, baseline findings with no grade for every other site.',
                     },
                     format: {
                       type: 'string',

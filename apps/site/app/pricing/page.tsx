@@ -6,6 +6,8 @@ import { Footer } from '../lib/footer';
 import { pageMeta } from '../lib/site-meta';
 import { AgentActions } from '../lib/agent-actions';
 import { ENGINE_CHECK_COUNT, ENGINE_SCORED_CHECK_COUNT } from '../lib/check-definitions';
+import { BASELINE_IDS } from '../lib/own-contract/baseline';
+import { FIDELITY_IDS } from '../lib/own-contract/formula';
 import {
   REVIEW_CHECKOUT_URL,
   REVIEW_CTA_LABEL,
@@ -38,7 +40,7 @@ export default function PricingPage() {
             Open core stays free.
           </h1>
           <p className="surface-lede">
-            Score any site against the contract for free, forever, and gate your
+            Score your site against your own contract, free, forever, and gate your
             CI on it. Continuity, on a waitlist today, will add scheduled scans,
             drift alerts, and score history at $29 a month for 5 sites. Enterprise runs the engine on your
             own infrastructure. A Designesy Review puts a person on your store
@@ -242,8 +244,7 @@ export default function PricingPage() {
                 How many scores can I run on the free tier?
               </summary>
               <p className="pricing-faq-a">
-                No hard cap. The free tier scores any URL with the full {ENGINE_CHECK_COUNT}-check
-                engine and keeps your last 5 scores in your browser. Continuity,
+                No hard cap. The free tier checks any URL against your own contract ({FIDELITY_IDS.length} fidelity checks) and runs the {BASELINE_IDS.length} baseline checks, and keeps your last 5 runs in your browser. Continuity,
                 once it opens, adds scheduled scans, server-side history, and
                 email drift alerts.
               </p>
@@ -253,8 +254,8 @@ export default function PricingPage() {
                 Can I score against my own design system?
               </summary>
               <p className="pricing-faq-a">
-                Soon, on every tier, free: point the engine at your DESIGN.md or
-                DTCG tokens in place of the Designesy contract. Continuity
+                Free on every tier: point the engine at your DESIGN.md or DTCG
+                tokens and check your live page against your own system. Continuity
                 watches your contract over time with scheduled scans, drift
                 alerts, and history. Enterprise runs a private contract instance
                 on your own infrastructure (on-prem or VPC) with an audit
@@ -276,7 +277,7 @@ export default function PricingPage() {
                 Can I use the free tier commercially?
               </summary>
               <p className="pricing-faq-a">
-                Yes. Score any site, embed the badge, and export the receipt,
+                Yes. Check any site against your own contract, embed the badge, and export the receipt,
                 commercially or otherwise. The open contract and machine feed
                 are published for any agent or tool to consume.
               </p>
@@ -385,7 +386,7 @@ export default function PricingPage() {
                   <td><span className="pricing-compare-check">✓</span></td>
                 </tr>
                 <tr>
-                  <td>Score against your own contract (coming)</td>
+                  <td>Score against your own contract</td>
                   <td><span className="pricing-compare-check">✓</span></td>
                   <td><span className="pricing-compare-check">✓</span></td>
                   <td><span className="pricing-compare-check">✓</span></td>
@@ -412,7 +413,7 @@ export default function PricingPage() {
             </table>
           </div>
           <p className="surface-note" style={{ marginTop: '0.75rem' }}>
-            Open features are live today, except those marked coming.
+            Open features are live today, except the row marked coming.
             Continuity features are in early access. Enterprise features are available by conversation:{' '}
             <a href="mailto:hello@designesy.org" className="text-link">
               contact us

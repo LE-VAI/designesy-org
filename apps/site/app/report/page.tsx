@@ -26,7 +26,7 @@ export async function generateMetadata({
   const base = pageMeta({
     title: 'Design-intelligence report',
     description:
-      'Generate a unified design-intelligence report for any URL: score, drift, and readiness synthesized into one combined score. One input, one output, one grade. The synthesis capstone.',
+      'Generate a unified design-intelligence report for a URL: contract conformance (14 fidelity and 18 baseline checks), drift, and readiness, with a grade only where a contract is present. No grade without a contract.',
     path: '/report',
 
     machineSibling: '/contracts/report.json',
@@ -71,7 +71,7 @@ export default async function ReportPage({ searchParams }: { searchParams?: Prom
         <EngineHead
           route="/report"
           name="Report"
-          thesis={`One URL through three engines, weighted into one grade you can cite: the ${ENGINE_CHECK_COUNT}-check contract score 50%, drift 30%, AI readiness 20%.`}
+          thesis="One URL through three engines: contract conformance, drift, and AI readiness, with a combined grade only when a contract is present."
           facts={['3 engines', `${ENGINE_CHECK_COUNT + 12 + 10} checks`, `${reg.count} synthesis checks`]}
           contract={{ href: '/contracts/report', label: `contract ${reg.version} ${reg.status}` }}
         />

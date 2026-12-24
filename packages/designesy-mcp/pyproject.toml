@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "designesy-mcp"
 version = "1.13.11"
-description = "Design quality gate for AI-generated UI: score any URL on 45 deterministic checks, A–F grade."
+description = "Design quality gate for AI UI: check a URL against its own contract, or read the 18 baseline checks."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
