@@ -1490,9 +1490,11 @@ async function readiness(url) {
 
 /**
  * Asserts a scan's ten checks: those in `expect` ([status, detail]) as given,
- * the others as on a site with none of the files (EMPTY_SITE), and the score,
- * grade and counts as the route's rule makes them (PASS 1, WARN 0.5, FAIL 0;
- * A at 90, B 80, C 70, D 60). Says what the checks in `expect` reported.
+ * the others as on a site with none of the files (EMPTY_SITE), and the counts.
+ * Every host this gate scans is outside designesy.org and sends no contract,
+ * so since C1 stage 2 the answer is the no-contract one: the ten checks as
+ * findings, score and grade null, mode and scope no-contract, reason no
+ * contract. Says what the checks in `expect` reported.
  */
 function checksAre(scan, expect) {
   const want = { ...EMPTY_SITE, ...expect };
@@ -1507,13 +1509,11 @@ function checksAre(scan, expect) {
   const statuses = Object.values(want).map(([s]) => s);
   const pass = statuses.filter((s) => s === 'PASS').length;
   const warn = statuses.filter((s) => s === 'WARN').length;
-  const score = Math.round(((pass + warn * 0.5) / statuses.length) * 100);
-  const grade = score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'F';
-  const got = { score: scan.score, grade: scan.grade, pass: scan.pass, warn: scan.warn, fail: scan.fail, total: scan.total };
-  assert.deepEqual(got, { score, grade, pass, warn, fail: statuses.length - pass - warn, total: 10 }, `scored ${JSON.stringify(got)}`);
+  const got = { mode: scan.mode, scope: scan.scope, score: scan.score, grade: scan.grade, pass: scan.pass, warn: scan.warn, fail: scan.fail, total: scan.total };
+  assert.deepEqual(got, { mode: 'no-contract', scope: 'no-contract', score: null, grade: null, pass, warn, fail: statuses.length - pass - warn, total: 10 }, `no-contract findings ${JSON.stringify(got)}`);
   const ids = Object.keys(expect);
   const said = ids.length === 1 ? `${ids[0]} ${scan.checks.find((x) => x.id === ids[0]).status}: "${expect[ids[0]][1]}"` : ids.map((id) => `${id} ${expect[id][0]}`).join(', ');
-  return `${said || 'every check as on an empty site'}; score ${score} ${grade}`;
+  return `${said || 'every check as on an empty site'}; ${pass} pass, ${warn} warn, no grade`;
 }
 
 /**
