@@ -103,6 +103,9 @@ type Props = {
   /** The page carries the announcements in its own live region: the
       instrument draws none. */
   quiet?: boolean;
+  /** The done-state live line where the engine answers without a graded
+      verdict (Drift Radar's no-contract findings). Ignored when a verdict landed. */
+  doneAnnouncement?: string;
   /** engines: each register is one Tab stop; the arrow keys move along it,
       Home and End jump to its ends. */
   roving?: boolean;
@@ -626,6 +629,8 @@ export function Instrument(props: Props) {
   const announce =
     phase === 'done' && verdict
       ? `${name}: ${props.verdictLabel ? `${props.verdictLabel.toLowerCase()} ` : ''}grade ${verdict.grade}, ${fmtScore(verdict.score)} out of 100. ${verdict.pass} ${statusCountWords('PASS', verdict.pass)}, ${verdict.warn} ${statusCountWords('WARN', verdict.warn)}, ${verdict.fail} ${statusCountWords('FAIL', verdict.fail)}.`
+      : phase === 'done' && props.doneAnnouncement
+        ? `${name}: ${props.doneAnnouncement}`
       : phase === 'error'
         ? `${name} stopped without a result.${props.errorText ? ` ${props.errorText}` : ''}`
         : '';

@@ -6,6 +6,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**Drift Radar (C1 stage 2)**. The no-grade-without-a-contract rule reaches the
+first stage 2 instrument. `POST /api/drift` without a `contract` answers any
+host other than designesy.org with the 12 drift checks as findings, `score` and
+`grade` null, `mode: "no-contract"` and `nullReason.code: "no_contract"`, plus
+the site's own `/DESIGN.md` when it publishes one (`designMd`), fresh and
+`Cache-Control: no-store`. designesy.org keeps Strict rules and its cached
+graded answer. A `contract` field (the same DESIGN.md or DTCG shape and intake
+as `/api/score`) runs contract mode: the Strict drift checks, graded, with the
+contract's name, format, source and digest reported. `scope: "universal"` is
+retired on `/api/drift` too: the no-contract answer with `Deprecation`,
+`Sunset` and `Link` headers until 2027-01-22, then 400 `scope_retired`;
+`scope: "contract"` for an outside host without a contract gets the no-contract
+answer with a hint. The `/drift` page drops the scope control, adds "Add your
+contract", and shows the no-contract side column and findings with no grade,
+no score and no scale marker. Contract-mode spec §17 and
+`scripts/check-drift-no-contract.mjs` state and pin the rule.
+
 **@designesy/score 0.10.0, designesy-mcp 1.15.0 and Designesy Contract Check v2**
 (C1 stage 1, PR 4; versions bumped here, the release and tags are a separate
 step). The no-grade-without-a-contract rule reaches the packages and the
