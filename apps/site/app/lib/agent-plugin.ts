@@ -493,11 +493,11 @@ export function buildOpenApiSpec() {
           tags: ['Verification'],
           operationId: 'generateReport',
           summary: 'Run the unified composite report (Score + Drift + Readiness)',
-          description: 'Executes /api/score, /api/drift, and /api/readiness in parallel and returns a single weighted composite (score x 0.5 + drift x 0.3 + readiness x 0.2).',
+          description: 'Executes /api/score, /api/drift, and /api/readiness in parallel and returns a single weighted composite (score x 0.5 + drift x 0.3 + readiness x 0.2) when a contract is present. No grade without a contract: designesy.org is held to its own contract and gets the composite score and grade; any other host sends no contract, so the engines answer with findings (noContract true, score and grade null on each sub-result, no compositeScore or compositeGrade).',
           requestBody: urlBody,
           responses: {
             '200': {
-              description: 'Composite design-intelligence report',
+              description: 'Composite design-intelligence report: a combined score and grade when a contract is present, findings only (noContract true) otherwise',
               content: {
                 'application/json': {
                   schema: {
@@ -505,13 +505,19 @@ export function buildOpenApiSpec() {
                     properties: {
                       ok: { type: 'boolean' },
                       url: { type: 'string' },
+                      noContract: { type: 'boolean' },
+                      compositeScore: { type: ['number', 'null'] },
+                      compositeGrade: { type: ['string', 'null'] },
                       composite: {
                         type: 'object',
                         properties: {
-                          score: { type: 'number' },
-                          grade: { type: 'string' },
+                          score: { type: ['number', 'null'] },
+                          grade: { type: ['string', 'null'] },
                         },
                       },
+                      score: { type: 'object', properties: { mode: { type: 'string' }, score: { type: ['number', 'null'] }, grade: { type: ['string', 'null'] } } },
+                      drift: { type: 'object', properties: { mode: { type: 'string' }, score: { type: ['number', 'null'] }, grade: { type: ['string', 'null'] } } },
+                      readiness: { type: 'object', properties: { mode: { type: 'string' }, score: { type: ['number', 'null'] }, grade: { type: ['string', 'null'] } } },
                     },
                   },
                 },

@@ -7,24 +7,31 @@ import { Findings, type FindingsHandle } from '../lib/engine/findings';
 import { EngineShare } from '../lib/engine/engine-share';
 import { normalizeUrl, stamp, useAutoRun, useEngineRun } from '../lib/engine/use-engine-run';
 import { bandOf, hostOf, toOutcomes, type RegistryView } from '../lib/engine/types';
+import { isNoContract } from '../score/verdict';
+import { ReportNoContractSide, reportNoContractAnnouncement } from './report-no-contract';
 
 type Check = { id: string; item: string; status: string; detail: string };
 
 type SubEngineResult = {
   ok: boolean;
-  score?: number;
-  grade?: string;
+  /** Engine 2.0.0: 'no-contract' carries findings with score and grade null. */
+  mode?: string;
+  score?: number | null;
+  grade?: string | null;
   pass?: number;
   warn?: number;
   fail?: number;
   total?: number;
   checks?: Check[];
+  designMd?: { url: string; found: boolean; usable: boolean; bytes?: number | null; detail?: string } | null;
   error?: string;
 };
 
 type ReportResponse = {
   ok: boolean;
   url?: string;
+  /** Engine 2.0.0: no contract sent, so the engines answered with findings and no grade. */
+  noContract?: boolean;
   compositeScore?: number;
   compositeGrade?: string;
   score?: SubEngineResult;
@@ -72,14 +79,20 @@ export function ReportForm({
   const r = result;
   const host = scanned ? hostOf(scanned) : '';
   const synthesis = toOutcomes(r?.synthesis);
+  const noContractReport =
+    phase === 'done' && !!r && (
+      r.noContract === true ||
+      [r.score, r.drift, r.readiness].some((s) => s?.ok && isNoContract(s))
+    );
 
   const weights = (
-    <div className="eg-weights" aria-label="Combined score weighting">
-      <span className="eg-label">The combined score, drawn to its weights</span>
+    <div className="eg-weights" aria-label={noContractReport ? 'Engine weighting, findings only' : 'Combined score weighting'}>
+      <span className="eg-label">{noContractReport ? 'The three engines, drawn to their weights' : 'The combined score, drawn to its weights'}</span>
       <div className="eg-weights-row">
         {ENGINES.map((e) => {
           const sub = phase === 'done' ? r?.[e.key] : undefined;
           const ran = !!sub?.ok && typeof sub.score === 'number';
+          const findingsOnly = !!sub?.ok && isNoContract(sub);
           const score = ran ? (sub!.score as number) : 0;
           return (
             <div className="eg-weight" key={e.key} style={{ '--w': e.weight } as CSSProperties}>
@@ -93,7 +106,11 @@ export function ReportForm({
                 <span className="eg-weight-name">{e.name}</span>
                 <span className="eg-weight-meta">
                   {e.weight}% · {engines[e.key].checks.length} checks
-                  {phase === 'done' && (ran ? <> · <b>{sub!.grade} {score}</b> gives {(score * e.weight / 100).toFixed(1)}</> : ' · no result')}
+                  {phase === 'done' && (ran
+                    ? <> · <b>{sub!.grade} {score}</b> gives {(score * e.weight / 100).toFixed(1)}</>
+                    : findingsOnly
+                      ? ' · findings only, no grade'
+                      : ' · no result')}
                 </span>
               </span>
             </div>
@@ -110,6 +127,8 @@ export function ReportForm({
     { value: 'synthesis', label: `Synthesis ${r?.synthesis?.length ?? 0}`, registry, checks: r?.synthesis },
   ];
   const current = tabs.find((t) => t.value === tab) ?? tabs[0];
+  const currentSub = tab === 'synthesis' ? undefined : r?.[tab];
+  const currentFindingsOnly = !!currentSub?.ok && isNoContract(currentSub);
 
   // Where to begin: the engine with the lowest score, since its share of the
   // composite has the most room to move.
@@ -160,7 +179,7 @@ export function ReportForm({
         target={host}
         outcomes={synthesis}
         verdict={
-          r && phase === 'done' && typeof r.compositeGrade === 'string' && typeof r.compositeScore === 'number'
+          r && phase === 'done' && !noContractReport && typeof r.compositeGrade === 'string' && typeof r.compositeScore === 'number'
             ? {
                 score: r.compositeScore ?? 0,
                 grade: r.compositeGrade ?? 'F',
@@ -173,6 +192,12 @@ export function ReportForm({
               }
             : null
         }
+        verdictNode={
+          noContractReport && r
+            ? <ReportNoContractSide url={scanned} result={r} />
+            : undefined
+        }
+        doneAnnouncement={noContractReport && r ? reportNoContractAnnouncement(r) : undefined}
         error={
           <>
             <p><b>{host || 'This URL'}</b> could not be reported on.</p>
@@ -224,7 +249,7 @@ export function ReportForm({
             heading={tab === 'synthesis' ? 'Synthesis' : `${ENGINES.find((e) => e.key === tab)?.name}`}
             sub={[
               `${current.checks?.length ?? 0} checks on ${host}`,
-              tab === 'synthesis' ? 'did the report itself run correctly' : '',
+              tab === 'synthesis' ? 'did the report itself run correctly' : currentFindingsOnly ? 'findings only, no grade' : '',
               stamp(when),
             ].filter(Boolean).join(' · ')}
           />

@@ -32,7 +32,7 @@ export async function generateMetadata({
     machineSibling: '/contracts/report.json',
     ogTitle: 'Design-intelligence report · Designesy',
     ogDescription:
-      'One URL, three engines, one combined score. Contract score, drift and readiness in a single report.',
+      'One URL, three engines, one combined score when a contract is present. Contract score, drift and readiness in a single report.',
     twitterDescription: 'Designesy report · designesy.org/report',
   });
 
@@ -85,14 +85,15 @@ export default async function ReportPage({ searchParams }: { searchParams?: Prom
         <EngineMethod
           steps={[
             { title: 'Fire three engines', text: 'The contract score, the drift radar and AI readiness, in parallel, each fetching the page itself.' },
-            { title: 'Weigh them', text: 'Contract score counts 50%, drift 30%, readiness 20%. If one returns nothing, the others are re-weighted.' },
-            { title: 'Check the report', text: 'Eight synthesis checks confirm every engine ran and that no engine sits more than 30 points from the combined score.' },
-            { title: 'Grade', text: 'The weighted sum, rounded, takes the same letter scale as every engine. A is 90 and up.' },
+            { title: 'Weigh them', text: 'Contract score counts 50%, drift 30%, readiness 20%. All three carry a score only when a contract is present (designesy.org is held to its own); otherwise the checks come back as findings. If one engine returns nothing, the others are re-weighted.' },
+            { title: 'Check the report', text: 'Eight synthesis checks confirm every engine ran and, when a contract is present, that no engine sits more than 30 points from the combined score.' },
+            { title: 'Grade', text: 'With a contract, the weighted sum, rounded, takes the same letter scale as every engine. A is 90 and up. Without a contract there is no combined score and no grade.' },
           ]}
           formula={
             <>
               <span><b>combined score</b> = round(contract score × 0.5 + drift × 0.3 + readiness × 0.2)</span>
               <GradeLine />
+              <span>The combined score and grade appear only when a contract is present. Without one, the three engines return findings and no grade.</span>
               <span>The synthesis checks grade the report itself, apart from the combined score.</span>
             </>
           }

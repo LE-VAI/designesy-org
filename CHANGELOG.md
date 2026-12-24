@@ -6,6 +6,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**C1 follow-up cleanups**. Three coherence gaps left by the per-instrument
+stage 1 and stage 2 PRs are closed. `POST /api/score/rescore` now follows the
+same no-grade-without-a-contract rule as `/api/score`: an outside host without
+a contract gets the no-contract answer (the 18 baseline checks as findings with
+the audit's verdicts folded in, `mode` and `scope` "no-contract", `score` and
+`grade` null, `nullReason.code` "no_contract", fresh and
+`Cache-Control: no-store`), a `contract` field runs contract mode through the
+own-contract engine with the audit's verdicts merged into its baseline layer,
+designesy.org keeps its Strict graded path unchanged, and `scope: "universal"`
+is retired (deprecation headers until 2027-01-22, then 400 `scope_retired`).
+The MCP tool descriptions on the hosted endpoint, the PyPI stdio server, the
+`/docs/mcp` registry page and the OpenAPI spec now state the rule for
+`designesy_drift_score`, `designesy_readiness_score`, `designesy_guardrails`,
+`designesy_monitor_score`, `designesy_compare` and `designesy_report`; the five
+whose engine routes accept a contract also accept an optional `contract`
+argument and forward it, while `designesy_report` takes no contract because
+`/api/report` accepts only a URL. `/report` tolerates the no-contract drift and
+readiness sub-results: `/api/report` treats them as answered findings runs
+(synthesis `rp03` and `rp04` SKIP instead of FAIL, no composite score or grade,
+`noContract: true`), the report page shows findings only with no letter grade,
+no `/100` and no scale marker, the report MCP App withholds the dial, and the
+report's synthesis and headline state that a combined score and grade appear
+only when a contract is present. Contract-mode spec 23, OpenAPI and
+`scripts/check-c1-cleanup.mjs` state and pin the three cleanups.
+
 **Guardrails (C1 stage 2)**. The no-grade-without-a-contract rule reaches
 Guardrails, the sixth and last stage 2 instrument. `POST /api/guardrails`
 without a `contract` answers any host other than designesy.org with the six

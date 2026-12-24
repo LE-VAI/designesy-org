@@ -102,12 +102,12 @@ The server exposes 17 tools, all fetched live from `https://www.designesy.org/`:
 ### Executable engines (added in v1.10.0)
 | Tool | What it does |
 |---|---|
-| `designesy_drift_score` | 12-check AI-drift radar: detects token fabrication, within-session drift, between-session amnesia, and silent breaking changes. |
-| `designesy_readiness_score` | 10-check AI readiness probe: tests for DTCG tokens, llms.txt, agent.json, MCP endpoint, DESIGN.md, sitemap, robots, and social meta. |
-| `designesy_guardrails` | Generate a frozen build-contract bundle: DTCG tokens, Stylelint config, AGENTS.md rules, component contract, anti-patterns, DESIGN.md. The full bundle runs from about 7 KB to about 530 KB of JSON; `parts` (for example `["designMd"]`) returns only the files named. |
-| `designesy_monitor_score` | Continuous drift governance: 10 monitor checks with history deltas and trend slope; alerts come back in the result. |
-| `designesy_compare` | Diff two design systems from live URLs: 8-dimension structured diff (added, removed, renamed, value-changed, scale, contrast, structure, score). |
-| `designesy_report` | Composite synthesis: fires score + drift + readiness in parallel and computes a weighted composite grade. The full result runs to about 75 to 100 KB of JSON; `detail: "summary"` keeps the composite, each engine's score and grade, the totals and only the checks that did not PASS. |
+| `designesy_drift_score` | 12-check AI-drift radar: detects token fabrication, within-session drift, between-session amnesia, and silent breaking changes. No grade without a contract: designesy.org is graded under Strict rules, any other host gets findings only unless it sends its own `contract`. |
+| `designesy_readiness_score` | 10-check AI readiness probe: tests for DTCG tokens, llms.txt, agent.json, MCP endpoint, DESIGN.md, sitemap, robots, and social meta. No grade without a contract; pass `contract` for contract mode. |
+| `designesy_guardrails` | Generate a frozen build-contract bundle: DTCG tokens, Stylelint config, AGENTS.md rules, component contract, anti-patterns, DESIGN.md. The bundle is written for every host; a grade needs a contract (designesy.org or a supplied `contract`). The full bundle runs from about 7 KB to about 530 KB of JSON; `parts` (for example `["designMd"]`) returns only the files named. |
+| `designesy_monitor_score` | Continuous drift governance: 10 monitor checks with history deltas and trend slope; alerts come back in the result. No grade without a contract; pass `contract` for contract mode. |
+| `designesy_compare` | Diff two design systems from live URLs: 8-dimension structured diff (added, removed, renamed, value-changed, scale, contrast, structure, score). No grade without a contract; pass `contract` for contract mode. |
+| `designesy_report` | Synthesis: fires score + drift + readiness in parallel and computes a weighted combined score and grade only when a contract is present (designesy.org); any other host gets findings only with no grade. It takes no contract field. The full result runs to about 75 to 100 KB of JSON; `detail: "summary"` keeps the composite, each engine's score and grade, the totals and only the checks that did not PASS. |
 
 ## Resources (7)
 
