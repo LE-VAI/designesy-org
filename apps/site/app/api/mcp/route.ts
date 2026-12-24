@@ -384,9 +384,15 @@ const handler = createMcpHandler(
           url: z.string().optional().describe('URL to check. Defaults to https://www.designesy.org/ if not provided.'),
           format: z.enum(['designesy', 'canonical', 'review', 'google']).optional().describe('Output format. designesy (default): the native JSON. canonical: the review-findings.json schema. review: a markdown report. google: the @google/design.md-compatible JSON.'),
           scope: z.enum(['contract', 'universal']).optional().describe('Scoring scope. contract: the Designesy contract, for designesy.org. universal: deprecated; accepted with a Deprecation header until 2027-01-22, then rejected with 400 scope_retired. Omit for contract on designesy.org and the baseline-only answer (no score, no grade) for every other site.'),
+          contract: z.object({
+            content: z.string().optional().describe('The DESIGN.md or DTCG contract text (send this or url).'),
+            url: z.string().optional().describe('An https address serving the contract (send this or content).'),
+            format: z.enum(['auto', 'design.md', 'dtcg']).optional().describe('Contract format; auto (default) detects it.'),
+            tokenMap: z.record(z.string(), z.string()).optional().describe('Contract paths to CSS custom property names.'),
+          }).optional().describe('Your own design contract (a DESIGN.md or DTCG file): 14 fidelity checks against it and 18 baseline checks. Send exactly one of content or url.'),
         }),
       },
-      async ({ url, format, scope }) => {
+      async ({ url, format, scope, contract }) => {
         const targetUrl = url || `${BASE_URL}/`;
         const outputFormat = format ?? 'designesy';
         // Call the internal /api/score endpoint (same Vercel project, same runtime)
@@ -395,8 +401,8 @@ const handler = createMcpHandler(
           method: 'POST',
           // The user agent names this surface for the usage counters (lib/usage.ts).
           headers: { 'Content-Type': 'application/json', 'User-Agent': `designesy-mcp/${MCP_SERVER_VERSION} (https://www.designesy.org)` },
-          // scope is sent only when given, so the engine's auto-detection still applies.
-          body: JSON.stringify({ url: targetUrl, format: outputFormat, ...(scope ? { scope } : {}) }),
+          // scope and contract are sent only when given, so the engine's auto-detection still applies.
+          body: JSON.stringify({ url: targetUrl, format: outputFormat, ...(scope ? { scope } : {}), ...(contract ? { contract } : {}) }),
         });
 
         if (!res.ok) {

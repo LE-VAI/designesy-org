@@ -32,7 +32,7 @@ import https from 'node:https';
 import zlib from 'node:zlib';
 import { Readable } from 'node:stream';
 import { syncBuiltinESMExports } from 'node:module';
-import { scoreUrl } from '../dist/engine.js';
+import { scoreRawUrl } from '../dist/engine.js';
 
 const MiB = 1024 * 1024;
 const page = (head = '', body = '') =>
@@ -67,7 +67,7 @@ async function withSite(routes, url) {
   };
   syncBuiltinESMExports();
   try {
-    return { result: await scoreUrl(url, 'universal'), calls: calls.filter((c) => !/\/DESIGN\.md$/i.test(c.key)) };
+    return { result: await scoreRawUrl(url, 'universal'), calls: calls.filter((c) => !/\/DESIGN\.md$/i.test(c.key)) };
   } finally {
     https.get = real;
     syncBuiltinESMExports();

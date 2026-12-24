@@ -1,7 +1,7 @@
 {
   "name": "@designesy/score",
-  "version": "0.9.4",
-  "description": "Design quality gate for AI UI: check a URL against its own contract, or read the 18 baseline checks. Runs locally; browser checks return MANUAL. No required dependencies.",
+  "version": "0.10.0",
+  "description": "Design quality gate for AI UI: check a URL against its own contract, or read the 18 baseline checks. Runs locally; browser checks return MANUAL. One required dependency (yaml) for DESIGN.md contracts.",
   "license": "MIT",
   "author": "Designesy <hello@designesy.org>",
   "homepage": "https://www.designesy.org/score",
@@ -42,6 +42,9 @@
   ],
   "engines": {
     "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
   },
   "optionalDependencies": {
     "@google/design.md": "0.5.0"

@@ -70,7 +70,7 @@ import zlib
 from typing import Any, Callable
 
 SERVER_NAME = "designesy-mcp-server"
-SERVER_VERSION = "1.13.11"
+SERVER_VERSION = "1.15.0"
 
 # ── Configuration ────────────────────────────────────────────────────────────
 
@@ -4858,6 +4858,132 @@ def _offline_checks(
     return effective, raw_tokens, _scrub_check_details(_apply_scope_filter(checks, effective))
 
 
+# Engine 2.0.0: the eighteen baseline checks in the site registry's order,
+# with their contract titles. The offline port runs the nine marked in
+# OFFLINE_CHECK_IDS; the other nine are listed in _OFFLINE_NOT_IMPLEMENTED.
+BASELINE_IDS: tuple[str, ...] = (
+    "v02", "v03", "v09", "v05", "v11", "v12", "v45", "v21", "v25",
+    "v27", "v35", "v44", "v07", "v34", "v36", "v38", "v39", "v40",
+)
+OFFLINE_BASELINE_TITLES: dict[str, str] = {
+    "v02": "Pages render without horizontal overflow",
+    "v03": "Interactive elements show focus-visible rings",
+    "v09": "Keyboard affordances are present",
+    "v05": "Reduced motion is honored",
+    "v11": "No transition: all in the stylesheet",
+    "v12": "will-change stays on transform and opacity",
+    "v21": "Core Web Vitals are in range",
+    "v27": "Form fields are at least 16px",
+    "v07": "Semantic HTML: h1, title, description, landmark",
+}
+OFFLINE_BASELINE_IDS: tuple[str, ...] = tuple(c for c in BASELINE_IDS if c in OFFLINE_CHECK_IDS)
+NO_CONTRACT_DETAIL = (
+    "Designesy grades a site against a design contract, and this request sent none, "
+    f"so the {len(BASELINE_IDS)} baseline checks come back as findings, with no score "
+    "and no grade. Send the site's DESIGN.md or DTCG tokens as `contract` to score "
+    "the page against them."
+)
+UNIVERSAL_RETIREMENT = {"since": "2026-12-23", "sunset": "2027-01-22"}
+
+
+def _is_self_host(url: str) -> bool:
+    try:
+        host = (urlparse(url.strip()).hostname or "").lower()
+    except ValueError:
+        return False
+    return host in SCOPE_CONTRACT_HOSTS
+
+
+def _offline_no_contract_result(
+    url: str,
+    html: str,
+    css: str,
+    scope: str | None,
+    browser_probes: bool,
+) -> dict[str, Any]:
+    """Engine 2.0.0 no-contract answer from the offline engine: baseline findings, no grade."""
+    named = (scope or "").lower()
+    _, raw_tokens, all_checks = _offline_checks(html, css, url, "contract", browser_probes)
+    by_id = {c["id"]: c for c in all_checks}
+    checks: list[dict[str, Any]] = []
+    for cid in OFFLINE_BASELINE_IDS:
+        c = by_id.get(cid)
+        if c is None:
+            continue
+        titled = dict(c)
+        titled["item"] = OFFLINE_BASELINE_TITLES.get(cid, c["item"])
+        titled["layer"] = "baseline"
+        checks.append(titled)
+    counts = {s: sum(1 for c in checks if c["status"] == s) for s in ("PASS", "FAIL", "WARN", "SKIP", "MANUAL")}
+    total = len(checks)
+    scored = total - counts["SKIP"] - counts["MANUAL"]
+    not_run = list(_OFFLINE_NOT_IMPLEMENTED)
+    in_engine = len(OFFLINE_CHECK_IDS) + len(not_run)
+    missing_baseline = [c for c in BASELINE_IDS if c not in OFFLINE_BASELINE_IDS]
+    out: dict[str, Any] = {
+        "url": url,
+        "mode": "no-contract",
+        "engine": {
+            "kind": "offline",
+            "mirrors_engine_version": OFFLINE_ENGINE_MIRRORS,
+            "checks_run": total,
+            "checks_in_live_engine": in_engine,
+            "not_run": not_run,
+        },
+        "scope": "no-contract",
+        "contract_version": OFFLINE_CONTRACT_VERSION,
+        "engine_version": OFFLINE_ENGINE_MIRRORS,
+        "null_reason": {"code": "no_contract", "detail": NO_CONTRACT_DETAIL},
+        "summary": {
+            "total": total,
+            "pass": counts["PASS"],
+            "fail": counts["FAIL"],
+            "warn": counts["WARN"],
+            "skip": counts["SKIP"],
+            "manual": counts["MANUAL"],
+            "score": None,
+            "score_percent": None,
+            "grade": None,
+        },
+        "tokens_extracted": len(raw_tokens),
+        "checks": checks,
+        "note": (
+            f"Offline engine, not the live one: {BASE_URL}/api/score could not "
+            f"be used, so {total} of the live engine's {in_engine} checks ran "
+            f"locally. They mirror live engine {OFFLINE_ENGINE_MIRRORS}: for the "
+            "same HTML, CSS and scope (no-contract) each one reaches the live "
+            f"engine's verdict. No contract, no grade: the {total} baseline "
+            "checks the offline engine runs are findings, with score and grade "
+            f"null; the live engine returns all {len(BASELINE_IDS)} baseline "
+            f"checks (not run offline: {', '.join(missing_baseline)}). The "
+            f"other {len(not_run)} ({', '.join(not_run)}) do not run offline; "
+            "unlike the live engine's weighted score, an offline score when a "
+            f"host is graded is an unweighted pass rate. {counts['PASS']} passed, "
+            f"{counts['FAIL']} failed, {counts['WARN']} warned, {counts['SKIP']} "
+            f"skipped, {counts['MANUAL']} manual (need a browser)."
+        ),
+    }
+    if named == "contract" and not _is_self_host(url):
+        out["hint"] = (
+            'Strict rules (`scope: "contract"`) hold designesy.org to Designesy\'s own '
+            "contract and apply to designesy.org only. To measure this site against "
+            "Designesy's contract, send https://www.designesy.org/DESIGN.md as `contract.url`."
+        )
+    if named == "universal":
+        out["deprecation"] = {
+            "field": "scope",
+            "value": "universal",
+            "since": UNIVERSAL_RETIREMENT["since"],
+            "sunset": UNIVERSAL_RETIREMENT["sunset"],
+            "detail": (
+                '`scope: "universal"` is retired: it is ignored until '
+                f"{UNIVERSAL_RETIREMENT['sunset']} and refused from then on. Send the "
+                "site's own contract as `contract` to score it."
+            ),
+        }
+    return out
+
+
 def _offline_result(
     url: str,
     html: str,
@@ -4865,7 +4991,16 @@ def _offline_result(
     scope: str | None = None,
     browser_probes: bool = False,
 ) -> dict[str, Any]:
-    """Score fetched parts and shape the result the way designesy_score returns it."""
+    """Score fetched parts and shape the result the way designesy_score returns it.
+
+    Engine 2.0.0: a site is graded against a contract only. Without a contract
+    any host other than designesy.org gets the baseline findings and no score
+    or grade; scope universal is retired (deprecated, no-grade); designesy.org
+    keeps its Strict score (the offline engine's subset pass rate).
+    """
+    named = (scope or "").lower()
+    if not (_is_self_host(url) and named != "universal"):
+        return _offline_no_contract_result(url, html, css, scope, browser_probes)
     effective, raw_tokens, checks = _offline_checks(html, css, url, scope, browser_probes)
     counts = {s: sum(1 for c in checks if c["status"] == s) for s in ("PASS", "FAIL", "WARN", "SKIP", "MANUAL")}
     total = len(checks)
@@ -4933,11 +5068,11 @@ SCORE_FORMATS = ("designesy", "canonical", "review", "google")
 SCORE_SCOPES = ("contract", "universal")
 
 
-def _post_score_api(url: str, fmt: str, scope: str | None = None) -> str:
+def _post_score_api(url: str, fmt: str, scope: str | None = None, contract: dict[str, Any] | None = None) -> str:
     """POST one scoring request to /api/score and return the response body.
 
-    The body carries format always and scope only when given, so the engine's
-    scope auto-detection still applies when the caller omits it. The
+    The body carries format always, scope and contract only when given, so the
+    engine's auto-detection still applies when the caller omits them. The
     User-Agent names this server: the site's usage counters classify
     `designesy-mcp/` as mcp, and the browser User-Agent this call sent before
     counted every MCP score as a browser visit. Raises on a network failure or
@@ -4946,6 +5081,8 @@ def _post_score_api(url: str, fmt: str, scope: str | None = None) -> str:
     body: dict[str, Any] = {"url": url, "format": fmt}
     if scope is not None:
         body["scope"] = scope
+    if contract is not None:
+        body["contract"] = contract
     req = urllib.request.Request(
         f"{BASE_URL}/api/score",
         data=json.dumps(body).encode("utf-8"),
@@ -4960,7 +5097,7 @@ def _post_score_api(url: str, fmt: str, scope: str | None = None) -> str:
         return resp.read().decode("utf-8")
 
 
-def _score_remote(url: str, scope: str | None = None) -> dict[str, Any] | None:
+def _score_remote(url: str, scope: str | None = None, contract: dict[str, Any] | None = None) -> dict[str, Any] | None:
     """POST to the canonical 45-check engine at /api/score.
 
     The site API is the single source of truth for the contract it serves
@@ -4985,7 +5122,7 @@ def _score_remote(url: str, scope: str | None = None) -> dict[str, Any] | None:
     next release.
     """
     try:
-        body = _post_score_api(url, "designesy", scope)
+        body = _post_score_api(url, "designesy", scope, contract)
     except urllib.error.HTTPError as exc:
         return _score_declined(url, _score_api_failure(exc))
     except urllib.error.URLError as exc:
@@ -5005,6 +5142,16 @@ def _score_remote(url: str, scope: str | None = None) -> dict[str, Any] | None:
         return _score_declined(url, _scrub_local_paths(str(data.get("error") or "the reply was not ok")))
 
     checks = data.get("checks", [])
+    raw_score = data.get("score")
+    raw_grade = data.get("grade")
+    mode = data.get("mode")
+    if isinstance(raw_score, (int, float)) and not isinstance(raw_score, bool):
+        score_01: float | None = round(raw_score / 100.0, 4)
+        score_pct: float | None = round(raw_score, 1)
+    else:
+        score_01 = None
+        score_pct = None
+    grade: str | None = raw_grade if isinstance(raw_grade, str) and raw_grade else None
     summary = {
         "total": data.get("total", len(checks)),
         "pass": data.get("pass", 0),
@@ -5012,39 +5159,83 @@ def _score_remote(url: str, scope: str | None = None) -> dict[str, Any] | None:
         "warn": data.get("warn", 0),
         "skip": data.get("skip", 0),
         "manual": data.get("manual", 0),
-        "score": round(data.get("score", 0) / 100.0, 4),
-        "score_percent": round(data.get("score", 0), 1),
-        "grade": data.get("grade", "F"),
+        "score": score_01,
+        "score_percent": score_pct,
+        "grade": grade,
     }
-    return {
+    check_rows = []
+    for c in checks:
+        row = {
+            "id": c.get("id"),
+            "item": c.get("item"),
+            "category": c.get("category"),
+            "status": c.get("status"),
+            "detail": c.get("detail"),
+        }
+        if mode:
+            # Contract-mode and no-contract answers carry the layer and
+            # remediation the native engine sends; the legacy graded answer
+            # keeps the long-standing reshape exactly (byte-identical).
+            for extra in ("layer", "remediation", "weight"):
+                if extra in c:
+                    row[extra] = c.get(extra)
+        check_rows.append(row)
+    if mode == "no-contract":
+        note = (
+            f"Canonical {data.get('total', len(checks))}-check engine ({data.get('contractVersion', 'unknown')}). "
+            f"No contract, no grade: {data.get('pass', 0)} passed, {data.get('fail', 0)} failed, "
+            f"{data.get('warn', 0)} warned, {data.get('skip', 0)} skipped, {data.get('manual', 0)} manual "
+            "(browser-only) baseline findings; score and grade are null. Pass a contract (a DESIGN.md or "
+            "DTCG file) to score the page against it."
+        )
+    elif score_pct is None:
+        note = (
+            f"Canonical {data.get('total', len(checks))}-check engine ({data.get('contractVersion', 'unknown')}). "
+            f"{data.get('pass', 0)} passed, {data.get('fail', 0)} failed, {data.get('warn', 0)} warned, "
+            f"{data.get('skip', 0)} skipped, {data.get('manual', 0)} manual (browser-only). No score reported."
+        )
+    else:
+        note = (
+            # Version and check count read from the engine's own reply
+            # rather than pinned here. This read "v0.4.0" while the site
+            # served v0.4.1: a second copy of a fact the response already
+            # carries, which is the shape that drifts every time the
+            # contract or the engine moves.
+            f"Canonical {data.get('total', len(checks))}-check engine ({data.get('contractVersion', 'unknown')}). "
+            f"{data.get('pass', 0)} passed, "
+            f"{data.get('fail', 0)} failed, {data.get('warn', 0)} warned, "
+            f"{data.get('skip', 0)} skipped, {data.get('manual', 0)} manual "
+            f"(browser-only). Score {score_pct}% "
+            f"({grade})."
+        )
+    out: dict[str, Any] = {
         "url": url,
         "contract_version": data.get("contractVersion", "unknown"),
         "summary": summary,
         "tokens_extracted": data.get("tokensExtracted", 0),
-        "checks": [
-            {
-                "id": c.get("id"),
-                "item": c.get("item"),
-                "category": c.get("category"),
-                "status": c.get("status"),
-                "detail": c.get("detail"),
-            }
-            for c in checks
-        ],
-            "note": (
-                # Version and check count read from the engine's own reply
-                # rather than pinned here. This read "v0.4.0" while the site
-                # served v0.4.1: a second copy of a fact the response already
-                # carries, which is the shape that drifts every time the
-                # contract or the engine moves.
-                f"Canonical {data.get('total', len(checks))}-check engine ({data.get('contractVersion', 'unknown')}). "
-                f"{data.get('pass', 0)} passed, "
-            f"{data.get('fail', 0)} failed, {data.get('warn', 0)} warned, "
-            f"{data.get('skip', 0)} skipped, {data.get('manual', 0)} manual "
-            f"(browser-only). Score {round(data.get('score', 0), 1)}% "
-            f"({data.get('grade', 'F')})."
-        ),
+        "checks": check_rows,
+        "note": note,
     }
+    if mode:
+        out["mode"] = mode
+        # The legacy graded answer keeps the long-standing reshape above
+        # (byte-identical golden); contract-mode and no-contract answers add
+        # their own fields.
+        for src_key, dst_key in (
+            ("nullReason", "null_reason"),
+            ("engineVersion", "engine_version"),
+            ("fidelity", "fidelity"),
+            ("baseline", "baseline"),
+            ("coverage", "coverage"),
+            ("ownContract", "own_contract"),
+            ("designMd", "design_md"),
+            ("hint", "hint"),
+            ("deprecation", "deprecation"),
+            ("receipt", "receipt"),
+        ):
+            if src_key in data:
+                out[dst_key] = data[src_key]
+    return out
 
 
 def _score_api_failure(exc: Exception) -> str:
@@ -5095,10 +5286,41 @@ def _score_declined(url: str, reason: str) -> dict[str, Any]:
     }
 
 
+def _valid_contract_arg(contract: Any) -> str | None:
+    """Why `contract` is not a valid /api/score contract object, or None when it is.
+
+    The same shape the API takes (contract-mode spec 10.1): exactly one of
+    `content` (the DESIGN.md or DTCG text) and `url` (an https address), an
+    optional format (auto, design.md, dtcg), and an optional tokenMap of
+    contract paths to CSS custom property names.
+    """
+    if not isinstance(contract, dict):
+        return "`contract` must be an object with `content` or `url`."
+    has_content = isinstance(contract.get("content"), str)
+    has_url = isinstance(contract.get("url"), str)
+    if has_content == has_url:
+        return "Send exactly one of `contract.content` and `contract.url`."
+    if "content" in contract and not has_content:
+        return "`contract.content` must be a string."
+    if "url" in contract and not has_url:
+        return "`contract.url` must be a string."
+    fmt = contract.get("format", "auto")
+    if fmt not in ("auto", "design.md", "dtcg"):
+        return '`contract.format` must be "auto", "design.md" or "dtcg".'
+    token_map = contract.get("tokenMap")
+    if token_map is not None and (
+        not isinstance(token_map, dict)
+        or any(not isinstance(k, str) or not isinstance(v, str) for k, v in token_map.items())
+    ):
+        return "`contract.tokenMap` must be an object of contract paths to CSS variable names."
+    return None
+
+
 def _score_impl(
     url: str | None = None,
     format: str | None = None,
     scope: str | None = None,
+    contract: dict[str, Any] | None = None,
 ) -> dict[str, Any] | str:
     """Score a live URL against the Designesy design contract.
 
@@ -5139,15 +5361,30 @@ def _score_impl(
             ),
             "url": url,
         }
+    if contract is not None:
+        why = _valid_contract_arg(contract)
+        if why is not None:
+            return {"success": False, "error": why, "url": url}
 
     if fmt == "designesy":
-        remote = _score_remote(url, scope)
+        remote = _score_remote(url, scope) if contract is None else _score_remote(url, scope, contract)
         if remote is not None:
             return remote
+        if contract is not None:
+            return {
+                "success": False,
+                "error": (
+                    f"Contract mode needs the live scoring engine at {BASE_URL}/api/score, "
+                    "and the call failed before it reached the engine. The local offline "
+                    "engine does not run contract mode (14 fidelity checks against your "
+                    "contract), so nothing was scored locally. Retry when the engine is reachable."
+                ),
+                "url": url,
+            }
         return _score_local_impl(url, scope)
 
     try:
-        body = _post_score_api(url, fmt, scope)
+        body = _post_score_api(url, fmt, scope, contract)
         if fmt == "review":
             return body
         return json.loads(body)
@@ -5577,13 +5814,24 @@ TOOLS = [
             "header until 2027-01-22, then rejected with 400 "
             "scope_retired. scope \"contract\" applies to designesy.org; "
             "omitting scope gives contract for designesy.org and the "
-            "baseline-only no-grade answer for every other site. If the network fails before "
+            "baseline-only no-grade answer for every other site. contract "
+            "supplies your own contract: an object with exactly one of "
+            "content (the DESIGN.md or DTCG text) or url (an https address), "
+            "an optional format (auto, design.md, dtcg; auto by default) and "
+            "an optional tokenMap (contract paths to CSS variable names). "
+            "With contract the engine runs 14 fidelity checks against your "
+            "contract and 18 baseline checks. If the network fails before "
             "the request reaches the engine (no DNS, no route, a refused "
             "connection), format designesy falls back to the offline "
             "engine: 27 of the 45 checks run locally, each mirroring the "
-            "live engine's verdict, under the same scope. Its result adds "
+            "live engine's verdict, under the same rule. Its result adds "
             "engine (kind offline, the engine version it mirrors, and the "
             "checks it did not run) and scope, and its note says so. "
+            "Without a contract the offline engine returns the baseline "
+            "checks it runs as findings, with score and grade null; it "
+            "never gives a grade without a contract, and contract mode "
+            "needs the live engine (the offline fallback returns an error "
+            "for a contract run). "
             "Offline, overflow (v02) and Core Web Vitals (v21) are measured "
             "only when the server sets DESIGNESY_CDP_URL to a Chrome "
             "DevTools endpoint, where the page opens in a new tab; otherwise "
@@ -5624,6 +5872,26 @@ TOOLS = [
                         "on designesy.org and the baseline-only answer "
                         "(no score, no grade) for every other site."
                     ),
+                },
+                "contract": {
+                    "type": "object",
+                    "description": (
+                        "Your own design contract (a DESIGN.md or DTCG file): "
+                        "14 fidelity checks against it and 18 baseline checks. "
+                        "Send exactly one of content (the contract text) or url "
+                        "(an https address); format is auto, design.md or dtcg; "
+                        "tokenMap maps contract paths to CSS variable names."
+                    ),
+                    "properties": {
+                        "content": {"type": "string", "description": "The DESIGN.md or DTCG text."},
+                        "url": {"type": "string", "description": "An https address serving the contract."},
+                        "format": {"type": "string", "enum": ["auto", "design.md", "dtcg"], "default": "auto"},
+                        "tokenMap": {
+                            "type": "object",
+                            "additionalProperties": {"type": "string"},
+                            "description": "Contract paths to CSS custom property names.",
+                        },
+                    },
                 },
             },
         },
@@ -7472,6 +7740,7 @@ def _dispatch(name: str, args: dict[str, Any]) -> dict[str, Any] | str:
             url=args.get("url"),
             format=args.get("format"),
             scope=args.get("scope"),
+            contract=args.get("contract"),
         )
     elif name == "designesy_tokens_score":
         return _tokens_score_impl(url=args.get("url"), dtcg_file=args.get("dtcg_file"))

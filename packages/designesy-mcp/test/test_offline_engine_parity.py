@@ -294,7 +294,7 @@ GOOD = next(c for c in G["case_detail"] if c["name"] == "corpus/good-baseline")
 
 class TestOfflineResult:
     def test_names_itself_offline_and_the_version_it_mirrors(self):
-        r = mcp._offline_result("https://example.com/", GOOD["html"], GOOD["css"])
+        r = mcp._offline_result("https://www.designesy.org/", GOOD["html"], GOOD["css"], scope="contract")
         assert r["engine"] == {
             "kind": "offline",
             "mirrors_engine_version": mcp.OFFLINE_ENGINE_MIRRORS,
@@ -307,15 +307,36 @@ class TestOfflineResult:
         assert "not the live engine's weighted score" in r["note"]
         assert r["contract_version"] == mcp.OFFLINE_CONTRACT_VERSION
 
+    def test_engine_2_no_contract_no_grade_on_an_outside_site(self):
+        r = mcp._offline_result("https://example.com/", GOOD["html"], GOOD["css"])
+        assert r["mode"] == "no-contract"
+        assert r["scope"] == "no-contract"
+        assert r["summary"]["score"] is None
+        assert r["summary"]["score_percent"] is None
+        assert r["summary"]["grade"] is None
+        assert r["null_reason"]["code"] == "no_contract"
+        assert [c["id"] for c in r["checks"]] == list(mcp.OFFLINE_BASELINE_IDS)
+        assert len(r["checks"]) == 9
+        assert all(c["layer"] == "baseline" for c in r["checks"])
+        assert all(c["item"] == mcp.OFFLINE_BASELINE_TITLES[c["id"]] for c in r["checks"])
+
     def test_scope_is_applied_and_reported(self):
         auto_ext = mcp._offline_result("https://example.com/", GOOD["html"], GOOD["css"])
         auto_own = mcp._offline_result("https://www.designesy.org/", GOOD["html"], GOOD["css"])
         forced = mcp._offline_result("https://example.com/", GOOD["html"], GOOD["css"], scope="contract")
-        assert (auto_ext["scope"], auto_own["scope"], forced["scope"]) == ("universal", "contract", "contract")
-        assert "scope (universal)" in auto_ext["note"]
+        universal = mcp._offline_result("https://example.com/", GOOD["html"], GOOD["css"], scope="universal")
+        assert auto_own["scope"] == "contract"
+        assert isinstance(auto_own["summary"]["grade"], str)
+        for r in (auto_ext, forced, universal):
+            assert r["mode"] == "no-contract"
+            assert r["scope"] == "no-contract"
+            assert r["summary"]["score"] is None and r["summary"]["grade"] is None
+        assert "hint" in forced and "DESIGN.md" in forced["hint"]
+        assert universal["deprecation"]["value"] == "universal"
+        assert "scope (no-contract)" in auto_ext["note"]
 
     def test_summary_counts_add_up_and_manual_is_not_scored(self):
-        r = mcp._offline_result("https://example.com/", GOOD["html"], GOOD["css"])
+        r = mcp._offline_result("https://www.designesy.org/", GOOD["html"], GOOD["css"], scope="contract")
         s = r["summary"]
         assert s["total"] == len(r["checks"]) == len(mcp.OFFLINE_CHECK_IDS)
         assert s["pass"] + s["fail"] + s["warn"] + s["skip"] + s["manual"] == s["total"]
@@ -325,6 +346,13 @@ class TestOfflineResult:
         # Any FAIL caps the score at 89.9%, as the live engine does from 1.3.0.
         expected = min(raw, mcp._ANY_FAIL_CAP) if s["fail"] > 0 else raw
         assert s["score"] == round(expected, 4)
+
+    def test_no_contract_summary_counts_add_up_and_never_grades(self):
+        r = mcp._offline_result("https://example.com/", GOOD["html"], GOOD["css"])
+        s = r["summary"]
+        assert s["total"] == len(r["checks"]) == len(mcp.OFFLINE_BASELINE_IDS)
+        assert s["pass"] + s["fail"] + s["warn"] + s["skip"] + s["manual"] == s["total"]
+        assert s["score"] is None and s["score_percent"] is None and s["grade"] is None
 
 
 class TestScoreLocalImpl:
@@ -369,16 +397,24 @@ class TestScoreLocalImpl:
         assert seen["css"] == ":root{--paper:#fff}\na{color:red}\nc{color:green}\nb{color:blue}"
         assert calls == ["https://example.com/", "https://example.com/a.css", "https://example.com/href-first.css", "https://cdn.example.com/b.css"]
         assert not any(c.startswith(mcp.BASE_URL) for c in calls)
-        assert r["scope"] == "universal"
+        assert r["scope"] == "no-contract"
+        assert r["mode"] == "no-contract"
+        assert r["summary"]["grade"] is None
 
     def test_passes_the_requested_scope(self):
         with patch.object(mcp, "_fetch", self._fake_fetch([])), patch.object(mcp, "_cdp_available", lambda: False):
-            assert mcp._score_local_impl("https://example.com/", "contract")["scope"] == "contract"
-            assert mcp._score_local_impl("https://example.com/")["scope"] == "universal"
+            # Engine 2.0.0: scope contract on an outside host is the no-contract
+            # answer with a hint; designesy.org keeps its Strict scope and grade.
+            outside = mcp._score_local_impl("https://example.com/", "contract")
+            assert outside["scope"] == "no-contract" and "hint" in outside
+            assert mcp._score_local_impl("https://example.com/")["scope"] == "no-contract"
+        page = "<html><head><style>:root{--paper:#fff}</style></head><body><main><h1>x</h1></main></body></html>"
+        own = mcp._offline_result("https://www.designesy.org/", page, ":root{--paper:#fff}", "contract")
+        assert own["scope"] == "contract" and isinstance(own["summary"]["grade"], str)
 
     def test_without_a_browser_the_probes_read_manual(self):
-        with patch.object(mcp, "_fetch", self._fake_fetch([])), patch.object(mcp, "_cdp_available", lambda: False):
-            r = mcp._score_local_impl("https://example.com/")
+        page = "<html><head><style>:root{--paper:#fff}</style></head><body><main><h1>x</h1></main></body></html>"
+        r = mcp._offline_result("https://www.designesy.org/", page, ":root{--paper:#fff}", "contract")
         by_id = {c["id"]: c for c in r["checks"]}
         assert by_id["v02"]["status"] == by_id["v04"]["status"] == by_id["v21"]["status"] == "MANUAL"
 

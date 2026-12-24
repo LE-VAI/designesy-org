@@ -127,8 +127,8 @@ describe('calibration corpus — known-answer fixtures', () => {
  */
 describe('unreachable targets are never graded', () => {
   it('returns no score for a domain that does not resolve', async () => {
-    const { scoreUrl } = await import('../dist/engine.js');
-    const r = await scoreUrl('https://designesy-nonexistent-probe-xyz987.invalid', { scope: 'universal' });
+    const { scoreUrl, scoreRawUrl } = await import('../dist/engine.js');
+    const r = await scoreUrl('https://designesy-nonexistent-probe-xyz987.invalid');
     assert.equal(r.score, null, 'a target we cannot read must not receive a numeric score');
     assert.equal(r.grade, null);
     assert.equal(r.unreachable, true);
@@ -138,13 +138,20 @@ describe('unreachable targets are never graded', () => {
     );
     assert.equal(r.checks.length, 0, 'no check can have run against an unfetched page');
     assert.ok(typeof r.unreachableDetail === 'string' && r.unreachableDetail.length > 20, 'the result must explain why');
-    assert.ok(Array.isArray(r.attemptedUrls) && r.attemptedUrls.length > 0, 'the result must list what was tried');
+    // The raw evaluator keeps the attempted-URL list the fetch layer builds.
+    const raw = await scoreRawUrl('https://designesy-nonexistent-probe-xyz987.invalid', 'universal');
+    assert.ok(Array.isArray(raw.attemptedUrls) && raw.attemptedUrls.length > 0, 'the result must list what was tried');
   });
 
-  it('still grades a reachable page, so the guard is not blanket', async () => {
-    const { scoreUrl } = await import('../dist/engine.js');
-    const r = await scoreUrl('https://example.com', { scope: 'universal' });
+  it('returns baseline findings without a grade for a reachable outside page, and the raw evaluator still grades', async () => {
+    const { scoreUrl, scoreRawUrl } = await import('../dist/engine.js');
+    const r = await scoreUrl('https://example.com');
     assert.equal(r.unreachable, undefined, 'example.com is reachable; the unreachable guard must not fire');
-    assert.equal(typeof r.score, 'number');
+    assert.equal(r.mode, 'no-contract');
+    assert.equal(r.score, null);
+    assert.equal(r.grade, null);
+    assert.equal(r.checks.length, 18);
+    const raw = await scoreRawUrl('https://example.com', 'universal');
+    assert.equal(typeof raw.score, 'number');
   });
 });

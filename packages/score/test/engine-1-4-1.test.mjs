@@ -14,14 +14,14 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreFromParts } from '../dist/engine.js';
+import { scoreRawFromParts } from '../dist/engine.js';
 
 const page = (body) =>
   `<!doctype html><html lang="en"><head><title>Fixture</title></head><body><main>${body}</main></body></html>`;
 const FIELD = page('<label for="e">Email address</label><input id="e" type="email">');
 
 async function check(id, html, css) {
-  const r = await scoreFromParts({ html, css, offline: true, scope: 'universal' });
+  const r = await scoreRawFromParts({ html, css, offline: true, scope: 'universal' });
   const c = r.checks.find((x) => x.id === id);
   assert.ok(c, `${id} missing from the result`);
   return c;

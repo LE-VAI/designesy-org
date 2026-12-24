@@ -218,11 +218,14 @@ describe('source drift — the package public API surface', () => {
     const EXPECTED = {
       fn: [
         'deriveVerdict', 'emitCanonical', 'emitDesignesy', 'emitGoogle', 'emitReview',
-        'isValidUrl', 'normalizeInputUrl', 'scoreFromParts', 'scoreUrl', 'statusToSeverity',
+        'isValidUrl', 'normalizeInputUrl', 'scoreFromParts', 'scoreRawFromParts', 'scoreRawUrl', 'scoreUrl', 'statusToSeverity',
       ],
       const: ['CONTRACT_VERSION'],
       // CheckEvidence: engine 1.2.0, the evidence v44 and v45 attach to their results.
-      type: ['CheckEvidence', 'CheckResult', 'PageOutcome', 'ScorePartsInput', 'ScoreResult', 'ScoreScope'],
+      // Engine 2.0.0: ScoreResultBody and ScoreUrlOptions are the contract-mode/no-contract
+      // result union and the { contract } options object; scoreRawFromParts and scoreRawUrl
+      // are the raw 45-check evaluators behind the Strict path and the calibration corpus.
+      type: ['CheckEvidence', 'CheckResult', 'PageOutcome', 'ScorePartsInput', 'ScoreResult', 'ScoreResultBody', 'ScoreScope', 'ScoreUrlOptions'],
     };
     const actual = surface();
     const added = {};
