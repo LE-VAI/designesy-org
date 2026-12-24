@@ -51,12 +51,19 @@ export function NoContractResult({
   result,
   titleRef,
   variant = 'full',
+  onAudit,
+  auditStatus = 'idle',
+  auditError = null,
 }: {
   url: string;
   result: NoContractBodyLike;
   /** Focus lands here when the run ends, as it does on the graded verdict line. */
   titleRef?: Ref<HTMLParagraphElement>;
   variant?: 'full' | 'compact';
+  /** Run the browser audit for this site: resolves the browser checks as findings only. */
+  onAudit?: () => void;
+  auditStatus?: 'idle' | 'loading' | 'ok' | 'error';
+  auditError?: string | null;
 }) {
   const action = noContractAction(result, url);
   const found = noContractFound(result);
@@ -95,7 +102,31 @@ export function NoContractResult({
         <a className="score-action-btn" href={action.href} data-cuelume-press="tick">
           {action.label}
         </a>
+        {onAudit && (
+          <button
+            type="button"
+            className="score-action-btn score-audit-btn"
+            onClick={onAudit}
+            disabled={auditStatus === 'loading'}
+            data-cuelume-press="tick"
+            title="Run the browser audit: Core Web Vitals (LCP/INP/CLS) via PageSpeed Insights, plus responsive overflow and sound toggle when a browser is enabled. Findings only: no contract, so no grade."
+          >
+            {auditStatus === 'loading'
+              ? 'Running browser audit…'
+              : auditStatus === 'ok'
+                ? 'Audit complete'
+                : auditStatus === 'error'
+                  ? 'Audit failed · retry'
+                  : 'Run full browser audit'}
+          </button>
+        )}
       </div>
+      {onAudit && (
+        <p className="nc-audit-note">The browser audit resolves the browser checks on this page as findings. With no contract there is no score and no grade.</p>
+      )}
+      {auditStatus === 'error' && auditError && (
+        <p className="score-audit-error" role="alert">{auditError}</p>
+      )}
       {checks.length > 0 && (
         <ul className="nc-findings" aria-label="Baseline findings">
           {checks.map((c) => (

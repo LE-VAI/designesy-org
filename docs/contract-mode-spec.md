@@ -1055,3 +1055,65 @@ interface DriftNoContractBody {
 - A no-contract answer shows the "No grade" side column ("No contract, so no grade", the reason, the findings counts, the DESIGN.md discovery and the contract-run link) and the 12 findings below the instrument. It draws no grade, no `/100`, no scale marker and no verdict row, and its live region reads `driftNoContractAnnouncement`. designesy.org and contract-mode runs keep the verdict on the grade scale.
 - The page copy and metadata drop "Score any URL" and state the rule: score and grade apply in contract mode, and without a contract the checks are findings. `check-voice`, `check-jsx-glue`, `check-results-language` and `check-retired-literals` hold the copy.
 - Out of scope for this PR and unchanged: `/api/score/audit`, `/api/readiness`, `/api/compare`, `/api/monitor`, `/api/guardrails` and `/api/report`.
+
+---
+
+## 18. Stage 2: Browser audit (the no-grade rule on /api/score/audit)
+
+C1 stage 2 applies the same no-grade-without-a-contract rule to the browser audit, the second instrument, one instrument per PR. Code: `app/api/score/audit/route.ts`, `app/lib/audit-mode.ts`, `app/lib/audit-copy.ts`, `app/score/no-contract-result.tsx` and `app/score/score-form.tsx`. Gate: `scripts/check-audit-no-contract.mjs`. The other stage 2 instruments (readiness, compare, monitor, guardrails) follow in their own PRs.
+
+### 18.1 The rule
+
+| Host | `contract` sent | Answer |
+|---|---|---|
+| designesy.org or www.designesy.org | absent (no scope, or `scope: "contract"`) | Strict rules: the three live-page checks, response shape unchanged (`{ ok, url, checks }`), fresh (`Cache-Control: no-store`) |
+| designesy.org or www.designesy.org | present | contract mode: the contract is validated as `/api/score` validates one, then the Strict checks with `scope: "contract"` and the contract metadata reported |
+| any other host | present | contract mode: the contract is validated, then the Strict checks with `scope: "contract"` and the contract metadata reported |
+| any other host | absent | the no-contract answer: the three checks as findings, `score` and `grade` null, reason `no_contract`, mode `no-contract` |
+| any host | `scope: "universal"` named | the no-contract answer with the section 16.2 deprecation (see 18.2) |
+
+- "No contract, no grade": an outside host without a contract is never given a score or a letter. The audit returns the three checks `v02` (responsive overflow), `v04` (sound control) and `v21` (Core Web Vitals) with their status, detail and counts (`pass`, `warn`, `fail`, `skip`, `manual`, `total`).
+- `v04` without a contract treats the sound control as optional (no control is `SKIP` with the detail `skipped: no contract, sound is optional`) and never reads `designesy:sound`. In contract mode (designesy.org or a supplied contract) a missing sound control is `WARN`, and the stored preference must move with the click, as before.
+- `scope: "contract"` (Strict) applies to designesy.org only without a contract. Sent for another host without a contract, it gets the no-contract answer with the `AUDIT_NO_CONTRACT_STRICT` hint telling the caller to send the site's contract, or `https://www.designesy.org/DESIGN.md` as `contract.url`.
+- `contract` takes the same shape as `/api/score` (section 10.1): exactly one of `contract.content` and `contract.url`, an optional `format` (`auto`, `design.md`, `dtcg`) and `tokenMap`, the 300 KB body cap and the 256 KB contract cap. Intake is `readContract` (sections 4 to 5) and returns the same problem codes and sentences, with `readContractField` shape errors and `fetchContract` for a linked URL. An accepted contract answers with `scope: "contract"`, `contract: { name, format, formatVersion, source, url?, digest }`, the three checks and their counts. The audit reports the three browser checks; it does not compute an overall score or grade (the run that requested them does, at `/api/score` for designesy.org or `/api/score/rescore` for its graded run).
+- No-contract and contract-mode audit runs are fetched fresh on every request, carry `Cache-Control: no-store`, and store or log nothing. designesy.org without a contract keeps its response shape and `Cache-Control: no-store`.
+
+### 18.2 `scope: "universal"` on /api/score/audit
+
+The same retirement as section 16.2 (`UNIVERSAL_RETIREMENT`: since 2026-12-23, sunset 2027-01-22):
+
+- During the window, an audit request that names `scope: "universal"` gets the no-contract answer with the `Deprecation`, `Sunset` and `Link` headers and the body `deprecation` object (`detail: NO_CONTRACT_COPY.universal`), for any host including designesy.org.
+- From the sunset on it is refused with 400 `{ ok: false, code: "scope_retired", error: NO_CONTRACT_COPY.retired }`.
+
+### 18.3 No-contract response
+
+Status 200. `AuditNoContractBody` in `app/api/score/audit/route.ts`:
+
+```ts
+interface AuditNoContractBody {
+  ok: true;
+  mode: 'no-contract';
+  scope: 'no-contract';
+  url: string;
+  score: null;
+  grade: null;
+  nullReason: { code: 'no_contract'; detail: AUDIT_NO_CONTRACT_DETAIL };
+  hint?: string;              // scope: "contract" named for another host
+  deprecation?: { field: 'scope'; value: 'universal'; since: string; sunset: string; detail: string };
+  designMd: DesignMdDiscovery | null;  // section 16.4
+  pass: number; warn: number; fail: number; skip: number; manual: number;
+  total: number;               // 3
+  checks: Array<CheckResult>;  // v02, v04, v21
+}
+```
+
+- The designesy.org self response is unchanged: `{ ok: true, url, checks }` with `checks` `v02`, `v04`, `v21` under Strict rules.
+- A contract request error answers as `/api/score` does: 413 `body_too_large` or `contract_too_large`, 400 `contract_shape` or `scope_conflict`, 422 `contract_not_scoreable` with `problems`, `warnings` and `linter`.
+- An invalid or non-public URL answers 400 with the shared guard's wording before any PageSpeed or browser work, as before.
+
+### 18.4 The score form and no-contract findings
+
+- A no-contract result (`mode: "no-contract"`) keeps `NoContractResult`: no grade, no score, no ring, no `/100` and no category scores. Its browser-audit control ("Run full browser audit") POSTs `/api/score/audit` with no scope and merges the returned verdicts for the checks the baseline findings already list (`v02`, `v21`) into the findings in place, with exact counts and no rescore. The card stays without a score or grade, and an audit error is announced in an alert inside the card.
+- A graded designesy.org run (scope `contract`) keeps the existing path: audit with `scope: "contract"` then `/api/score/rescore`, as before.
+- Copy for the no-contract audit answer lives in `app/lib/audit-copy.ts`; `check-results-language`, `check-voice`, `check-jsx-glue` and `check-retired-literals` hold the surfaces. `scripts/check-v04-sound-toggle.mjs` sends a valid contract for its Strict cases and asserts the `skipped: no contract, sound is optional` detail for the others.
+- Out of scope for this PR and unchanged: `/api/score`, `/api/score/rescore`, `/api/drift`, `/api/readiness`, `/api/compare`, `/api/monitor`, `/api/guardrails` and `/api/report`.

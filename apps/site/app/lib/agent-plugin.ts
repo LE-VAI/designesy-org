@@ -283,6 +283,76 @@ export function buildOpenApiSpec() {
           },
         },
       },
+      '/api/score/audit': {
+        post: {
+          tags: ['Verification'],
+          operationId: 'runBrowserAudit',
+          summary: 'Run the three live-page browser checks (v02 overflow, v04 sound control, v21 Core Web Vitals)',
+          description: 'Runs v02, v04 and v21 for a public URL. designesy.org is held to Strict rules without a contract. Any other host without a contract gets the three checks as findings with score and grade null (mode "no-contract"), plus the site\'s own /DESIGN.md when it publishes one (designMd). Send a DESIGN.md or DTCG file as contract to run contract mode: the Strict checks with the contract\'s metadata reported. The audit reports the three checks; it does not compute an overall score or grade. scope "universal" is retired.',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    url: { type: 'string', format: 'uri', example: 'https://www.designesy.org' },
+                    contract: {
+                      type: 'object',
+                      description: 'A DESIGN.md or DTCG file: exactly one of content or url, an optional format and token map. Its presence runs contract mode (Strict checks, contract metadata reported).',
+                      properties: {
+                        content: { type: 'string' },
+                        url: { type: 'string', format: 'uri' },
+                        format: { type: 'string', enum: ['auto', 'design.md', 'dtcg'] },
+                        tokenMap: { type: 'object', additionalProperties: { type: 'string' } },
+                      },
+                    },
+                    scope: { type: 'string', deprecated: true, description: '"universal" is retired (no-contract answer with deprecation headers until 2027-01-22, then 400 scope_retired). "contract" applies to designesy.org only without a contract.' },
+                  },
+                  required: ['url'],
+                },
+              },
+            },
+          },
+          responses: {
+            '200': {
+              description: 'Browser audit: graded only by the run that requested it for designesy.org, findings only with score and grade null in no-contract mode',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    properties: {
+                      ok: { type: 'boolean' },
+                      url: { type: 'string' },
+                      mode: { type: 'string', enum: ['no-contract'] },
+                      scope: { type: 'string', enum: ['contract', 'no-contract'] },
+                      score: { type: ['number', 'null'] },
+                      grade: { type: ['string', 'null'] },
+                      nullReason: {
+                        type: ['object', 'null'],
+                        properties: { code: { type: 'string' }, detail: { type: 'string' } },
+                      },
+                      designMd: { type: ['object', 'null'] },
+                      contract: { type: 'object' },
+                      pass: { type: 'integer' },
+                      warn: { type: 'integer' },
+                      fail: { type: 'integer' },
+                      skip: { type: 'integer' },
+                      manual: { type: 'integer' },
+                      total: { type: 'integer' },
+                      checks: { type: 'array', items: checkItemSchema },
+                    },
+                  },
+                },
+              },
+            },
+            '400': { description: 'Invalid URL, or a refused request (contract_shape, scope_conflict, scope_retired)', content: { 'application/json': { schema: errorSchema } } },
+            '413': { description: 'Contract or request body too large', content: { 'application/json': { schema: errorSchema } } },
+            '422': { description: 'Contract not scoreable', content: { 'application/json': { schema: errorSchema } } },
+            '429': { description: 'Rate limit exceeded', content: { 'application/json': { schema: errorSchema } } },
+          },
+        },
+      },
       '/api/drift': {
         post: {
           tags: ['Verification'],
