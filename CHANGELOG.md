@@ -6,6 +6,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**@designesy/score 0.10.0, designesy-mcp 1.15.0 and Designesy Contract Check v2**
+(C1 stage 1, PR 4; versions bumped here, the release and tags are a separate
+step). The no-grade-without-a-contract rule reaches the packages and the
+Action.
+
+- **@designesy/score 0.10.0 (engine 2.0.0).** `scoreUrl` / the CLI without a
+  contract return the 18 baseline checks as findings with `score` and `grade`
+  null for any host other than designesy.org; designesy.org keeps Strict rules;
+  `scope: "universal"` is retired (no-contract answer with the deprecation
+  notice). New `--contract <path>` CLI option and `scoreUrl(url, { contract })`
+  library option run contract mode locally: 14 fidelity checks against a
+  DESIGN.md or DTCG file and 18 baseline checks, with a receipt. The
+  contract-mode code is vendored from `apps/site/app/lib/own-contract` (no
+  Next.js imports) and `yaml` 2.9.1 becomes a required dependency; the
+  raw 45-check evaluators stay exported as `scoreRawUrl` / `scoreRawFromParts`.
+- **designesy-mcp 1.15.0 (1.14.0 stays reserved for #277).** `designesy_score`
+  (hosted and PyPI) gains an optional `contract` argument (content or url,
+  optional format and tokenMap) passed to `/api/score`; the reshape carries
+  fidelity, baseline, receipt, mode and nullReason. The offline engine never
+  grades without a contract: without one it returns the 9 baseline checks it
+  runs as findings with score and grade null; contract mode needs the live
+  engine and is a clear error from the offline fallback.
+- **Designesy Contract Check v2.** New `contract` input (a path in the repo to
+  a DESIGN.md or DTCG file): with it the gate runs 14 fidelity + 18 baseline
+  checks and applies `min-score`/`min-grade` to the contract fidelity layer;
+  without it the gate reports the 18 baseline findings with no grade and fails
+  when any baseline check is FAIL. `scope` is deprecated and empty by default;
+  the Action sends `designesy-contract-check/2`. v2 is a new major so pipelines
+  pinned to v1 do not change under them.
+
 **Engine 2.0.0** (the site; `@designesy/score` stays 0.9.4 and `designesy-mcp`
 stays 1.13.11 until the next package publish). A site is graded against a
 contract only. `POST /api/score` without a `contract`, for any site other than

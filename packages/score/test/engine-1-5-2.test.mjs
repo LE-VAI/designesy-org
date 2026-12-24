@@ -13,13 +13,13 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreFromParts } from '../dist/engine.js';
+import { scoreRawFromParts } from '../dist/engine.js';
 
 const HTML = '<!doctype html><html lang="en"><head><title>Fixture</title></head><body><main><p>Text</p></main></body></html>';
 const SCALE = ':root { --text-label: 0.8rem; --text-body: 1rem; --text-lead: 1.25rem; --text-h3: 1.563rem; --text-h2: 1.953rem; --mono: ui-monospace, monospace; }\n';
 
 async function v46(css) {
-  const r = await scoreFromParts({ html: HTML, css: SCALE + css, offline: true, scope: 'universal' });
+  const r = await scoreRawFromParts({ html: HTML, css: SCALE + css, offline: true, scope: 'universal' });
   const c = r.checks.find((x) => x.id === 'v46');
   assert.ok(c, 'v46 missing from the result');
   return c;

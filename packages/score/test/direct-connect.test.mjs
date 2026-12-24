@@ -240,7 +240,7 @@ if (cfg.cli) {
   });
   await import(cfg.cli);
 } else {
-  const { scoreUrl } = await import(cfg.engine);
+  const { scoreRawUrl } = await import(cfg.engine);
   envAt.loaded = proxyEnv();
   const globalAgentKept = { load: kept() };
   if (cfg.globalAgent === 'after') https.globalAgent = new TunnelAgent({ keepAlive: true });
@@ -253,7 +253,7 @@ if (cfg.cli) {
   }
   await sendControls('after');
   const globalAgentScoring = https.globalAgent;
-  const r = await scoreUrl(cfg.url, 'universal');
+  const r = await scoreRawUrl(cfg.url, 'universal');
   envAt.scored = proxyEnv();
   globalAgentKept.score = https.globalAgent === globalAgentScoring && http.globalAgent === httpAgentBefore;
   await sendControls('end');

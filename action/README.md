@@ -1,6 +1,6 @@
 # Designesy Contract Check (GitHub Action)
 
-Check a URL against your own **design contract** (14 fidelity checks covering tokens, motion, accessibility, cadence, takt, typography, and copywriting) and the **18 baseline checks**, and fail your workflow when contract conformance drops below your threshold. A design-contract quality gate for CI, enforcing design compliance alongside your test thresholds. Contract mode against your own DESIGN.md or DTCG file ships as the contract input in Action v2; without a contract the Action reports the 18 baseline findings and no grade.
+Check a URL against your own **design contract** (14 fidelity checks covering tokens, motion, accessibility, cadence, takt, typography, and copywriting) and the **18 baseline checks**, and fail your workflow when contract conformance drops below your threshold. A design-contract quality gate for CI, enforcing design compliance alongside your test thresholds. Pass your own DESIGN.md or DTCG file with the `contract` input (a path in the repo) in Action v2; without a contract the Action reports the 18 baseline findings and no grade, and fails when any baseline check is FAIL.
 
 Supports **4 emission formats** so the result integrates with any downstream tool: `designesy` (default native shape), `canonical` (the [review-findings.json schema](https://www.designesy.org/specs/review-findings.json) for design verification findings), `review` (jakubkrehel better-interface markdown), and `google` (`@google/design.md`-compatible `{findings, summary, designSystem}`).
 
@@ -8,14 +8,26 @@ Includes **SARIF v2.1.0 output** for GitHub code-scanning integration and a **ba
 
 ## Usage
 
-### Basic: score gate
+### Basic: contract gate
 
 ```yaml
-- uses: LE-VAI/designesy-org@v1
+- uses: actions/checkout@v7
+- uses: LE-VAI/designesy-org@v2
   with:
     url: https://your-app.vercel.app
-    min-score: 70      # fail if score < 70
-    min-grade: C       # fail if grade is worse than C (D or F)
+    contract: DESIGN.md   # a DESIGN.md or DTCG token file in the repo
+    min-score: 70         # fail if the contract fidelity score < 70
+    min-grade: C          # fail if the contract grade is worse than C (D or F)
+```
+
+### Baseline findings: no contract
+
+Without `contract`, the Action reports the 18 baseline checks as findings with no score and no grade, and fails the step when any baseline check is FAIL. `min-score` and `min-grade` need a contract outside designesy.org.
+
+```yaml
+- uses: LE-VAI/designesy-org@v2
+  with:
+    url: https://your-app.vercel.app
 ```
 
 ### SARIF: code-scanning integration
@@ -34,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: LE-VAI/designesy-org@v1
+      - uses: LE-VAI/designesy-org@v2
         with:
           url: https://preview-${{ github.event.number }}.your-app.vercel.app
           sarif-output: designesy-results.sarif
@@ -50,7 +62,7 @@ jobs:
 Commit a `.designesy-baseline.json` file to track your design score floor. The action fails when the score regresses below the baseline and writes an updated baseline on improvement, so the floor only ratchets up.
 
 ```yaml
-- uses: LE-VAI/designesy-org@v1
+- uses: LE-VAI/designesy-org@v2
   with:
     url: https://your-app.vercel.app
     baseline: .designesy-baseline.json
@@ -79,7 +91,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: LE-VAI/designesy-org@v1
+      - uses: LE-VAI/designesy-org@v2
         id: designesy
         with:
           url: https://your-app.vercel.app
@@ -112,7 +124,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: LE-VAI/designesy-org@v1
+      - uses: LE-VAI/designesy-org@v2
         id: designesy
         with:
           url: https://preview-${{ github.event.number }}.your-app.vercel.app
@@ -133,16 +145,17 @@ jobs:
 | input | required | default | description |
 |---|---|---|---|
 | `url` | yes | none | URL to score against the design contract |
-| `min-score` | no | `0` | Minimum acceptable score (0 to 100). `0` disables the score floor. |
+| `contract` | no | `""` | Path in the repo to your design contract (a DESIGN.md or DTCG token file). With it: 14 fidelity checks against the contract plus 18 baseline checks, and score/grade gates apply. Without it: the 18 baseline findings, no grade, and the step fails on any baseline FAIL. Contract mode answers `designesy` format only. |
+| `min-score` | no | `0` | Minimum acceptable score (0 to 100). `0` disables the score floor. Needs a contract outside designesy.org. |
 | `min-grade` | no | `""` | Minimum letter grade: `A`, `B`, `C`, `D`, or `F`. Applies only when a contract grade exists. Empty disables the grade floor. |
 | `format` | no | `designesy` | Emission format: `designesy` (native shape with score/grade/checks), `canonical` (review-findings.json schema), `review` (jakubkrehel markdown, no gating), `google` (design.md-compatible, no gating). |
-| `scope` | no | `universal` | Deprecated. `universal` is accepted with a Deprecation header until 2027-01-22 and then rejected with 400 `scope_retired`; without a contract the engine returns the 18 baseline findings and no grade. `contract` applies to Designesy-owned sites. Contract mode against your own DESIGN.md or DTCG file is the contract input in Action v2. |
+| `scope` | no | `""` | Deprecated in v2. `universal` is accepted with a Deprecation header until 2027-01-22 and then rejected with 400 `scope_retired`; without a contract the engine returns the 18 baseline findings and no grade. `contract` applies to Designesy-owned sites. Leave empty for contract mode on designesy.org and baseline findings for every other site. |
 | `api` | no | `https://www.designesy.org` | Base URL of the scoring engine (`/api/score` is appended). |
 | `fail-on-error` | no | `true` | Fail the step when the engine is unreachable. Set `false` to warn instead. |
 | `post-comment` | no | `true` | Post a summary comment on the pull request with the score and gate verdict. Only acts on `pull_request` events. Requires `pull-requests: write` permission. |
 | `github-token` | no | `${{ github.token }}` | GitHub token for posting PR comments. Defaults to the auto-provisioned workflow token. |
 | `sarif-output` | no | `""` | Path to write a SARIF v2.1.0 file. When set, the action writes a SARIF file for GitHub code-scanning. Upload with `github/codeql-action/upload-sarif@v4`. Only emitted for `designesy` format (carries per-check data). Empty disables. |
-| `baseline` | no | `""` | Path to a committed baseline JSON file (`{ score, grade, date }`). Fails on regression, writes updated baseline on improvement. Empty disables the ratchet. |
+| `baseline` | no | `""` | Path to a committed baseline JSON file (`{ score, grade, date }`). On a graded run (a contract, or designesy.org) fails on regression and writes the updated baseline on improvement; skipped when there is no grade. Empty disables the ratchet. |
 
 Leave both `min-score` at `0` and `min-grade` empty to report the score without gating.
 
@@ -152,8 +165,8 @@ Leave both `min-score` at `0` and `min-grade` empty to report the score without 
 
 | output | description |
 |---|---|
-| `score` | Numeric design-contract score (0 to 100). Available for `designesy` and `canonical` formats. |
-| `grade` | Letter grade (`A` to `F`). Present only when a contract grade exists. Available for `designesy` and `canonical` formats. |
+| `score` | Numeric contract fidelity score (0 to 100) when a contract is supplied (or designesy.org runs Strict); empty for a no-contract baseline findings run. |
+| `grade` | Letter grade (`A` to `F`) when a contract is supplied (or designesy.org runs Strict); empty for a no-contract baseline findings run. |
 | `pass-count` | Checks that returned PASS (designesy/canonical formats). |
 | `fail-count` | Checks that returned FAIL (designesy/canonical formats). |
 | `result` | Full scoring result as a JSON string (or markdown text for `review` format). Format depends on the `format` input. |
@@ -163,7 +176,7 @@ The step writes a markdown summary (score, grade, pass/warn/fail/skip, gate verd
 
 ## How it works
 
-The Action calls `/api/score`. With a contract it runs 14 fidelity checks and 18 baseline checks on the deterministic engine that powers [designesy.org](https://www.designesy.org) and applies the score gate; without one it reports the 18 baseline findings and the grade is empty. There is no LLM in the scoring loop: each check is grounded in the published design-system contract and returns PASS/FAIL/WARN/SKIP with remediation guidance. An accessibility floor applies: accessibility below 60% caps a contract grade at C.
+The Action calls `/api/score`. With a contract it runs 14 fidelity checks and 18 baseline checks on the deterministic engine that powers [designesy.org](https://www.designesy.org), and applies the score and grade gate to the contract fidelity layer; without one it reports the 18 baseline findings with score and grade empty, and fails the step when any baseline check is FAIL. v2 is a new major: pipelines pinned to `@v1` do not change under them, and the engine refuses v1 clients with 400 `contract_required` on a no-contract answer they cannot read. There is no LLM in the scoring loop: each check is grounded in the published design-system contract and returns PASS/FAIL/WARN/SKIP with remediation guidance. An accessibility floor applies: accessibility below 60% caps a contract grade at C.
 
 When triggered on a `pull_request` event with `post-comment: true` (default), the action posts a summary comment on the PR with the score, grade, and gate verdict. This requires `pull-requests: write` permission in the workflow.
 

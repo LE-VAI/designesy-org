@@ -10,7 +10,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreFromParts, emitReview } from '../dist/engine.js';
+import { scoreRawFromParts, emitReview } from '../dist/engine.js';
 
 /** Pipes a GFM table reads as cell separators: not escaped by an odd backslash run. */
 function liveSeparators(row) {
@@ -29,7 +29,7 @@ const HTML = `<!doctype html><html lang="en"><head><title>Fixture</title></head>
 
 describe('emitReview cell escaping', () => {
   it('keeps a detail holding backslashes and pipes inside its cell', async () => {
-    const result = await scoreFromParts({ html: HTML, css: 'body{color:#000}', subject: 'https://example.test/', scope: 'universal', offline: true });
+    const result = await scoreRawFromParts({ html: HTML, css: 'body{color:#000}', subject: 'https://example.test/', scope: 'universal', offline: true });
     const target = result.checks.find((c) => c.status === 'WARN' || c.status === 'FAIL');
     assert.ok(target, 'the fixture must produce at least one finding row');
     target.detail = 'label a\\|b, pattern x\\d+\\|y, plain e|f';

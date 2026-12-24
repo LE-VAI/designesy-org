@@ -776,15 +776,15 @@ A contract-mode run stores nothing about the contract or the page.
 
 ### 14.1 GitHub Action
 
-The GitHub Action v1 does not send a contract. Against engine 2.0.0 it is told to update with 400 `contract_required` (section 16.6); v2, with a contract input, ships in a later PR of this release.
+The GitHub Action v2 adds a `contract` input (a path in the repository to a DESIGN.md or DTCG token file) and sends it as `contract.content`. Without it, the Action reports the 18 baseline findings with score and grade empty, and fails the step when any baseline check is FAIL; with it, the score and grade gate applies to the fidelity layer. v2 is a new major (`designesy-contract-check/2`): v1 does not send a contract and against engine 2.0.0 is told to update with 400 `contract_required` (section 16.6), so pipelines pinned to v1 do not change under them.
 
 ### 14.2 MCP tool `designesy_score`
 
-`designesy_score` keeps its schema and still sends no contract. designesy-mcp 1.13.11 and older get 400 `contract_required` from engine 2.0.0 (section 16.6); the same rule in the offline engine and tool ships in a later PR of this release.
+The hosted and PyPI `designesy_score` tool takes an optional `contract` argument (an object with exactly one of `content` or `url`, optional `format` and `tokenMap`) and passes it to `/api/score`. Without it, the hosted tool returns the no-contract answer. designesy-mcp 1.15.0 carries the same rule in its offline engine: without a contract an outside site gets the baseline checks the port runs as findings, with score and grade null (never a grade); contract mode needs the live engine. designesy-mcp 1.13.11 and older still get 400 `contract_required` from engine 2.0.0 (section 16.6).
 
 ### 14.3 CLI
 
-The npm CLI scores locally with its own engine copy and has no contract mode in engine 1.5.x. The contract-mode code has no Next.js imports (`app/lib/own-contract/`), so a local engine can import it later instead of copying it. `packages/score/scripts/source-drift.mjs` compares the two engine copies; contract mode adds no top-level function to `route.ts`.
+@designesy/score 0.10.0 (engine 2.0.0) follows the no-grade-without-a-contract rule and adds `--contract <path>` (DESIGN.md or DTCG) to the CLI, plus `scoreUrl(url, { contract })` in the library. The contract-mode code has no Next.js imports; the package vendors `app/lib/own-contract/` into `packages/score/src/own-contract/` and `test/contract-mode.test.mjs` pins its golden models, baseline titles and versions against the site source. `packages/score/scripts/source-drift.mjs` compares the two 45-check engine copies (the raw evaluators behind the Strict path); the contract-mode rule lives in the package's `scoreUrl`/`scoreFromParts` wrappers.
 
 ### 14.4 Web
 

@@ -14,7 +14,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scoreFromParts, deriveVerdict, emitReview, emitCanonical } from '../dist/engine.js';
+import { scoreRawFromParts, deriveVerdict, emitReview, emitCanonical } from '../dist/engine.js';
 
 // The audit's "strong page": built to pass nearly every check, so one mutation
 // shows its effect. Its originality signals lift it to the 100 clamp.
@@ -63,7 +63,7 @@ button:active{transform:scale(.96)}
 .ok-text{color:var(--ok)}.warn-text{color:var(--warn)}.err-text{color:var(--error)}`;
 
 async function run({ html = HTML, css = STRONG_CSS, scope = 'contract' } = {}) {
-  return scoreFromParts({ html, css, scope, offline: true });
+  return scoreRawFromParts({ html, css, scope, offline: true });
 }
 
 /** The shared score arithmetic as shipped: read from the built engine, since it is not exported. */

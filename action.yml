@@ -1,5 +1,5 @@
 name: "Designesy Contract Check"
-description: "Design quality gate for AI-generated UI: check a URL against your own design contract (14 fidelity checks) and the 18 baseline checks. Fails CI on contract regression; SARIF and baseline ratchet supported."
+description: "Design quality gate for AI-generated UI (v2): check a URL against your own design contract (14 fidelity checks) and the 18 baseline checks. Without a contract it reports the 18 baseline findings and no grade. Fails CI on contract regression or a baseline FAIL; SARIF and baseline ratchet supported."
 author: "designesy"
 branding:
   icon: "check-circle"
@@ -8,22 +8,26 @@ inputs:
   url:
     description: "The URL to score against the design contract."
     required: true
+  contract:
+    description: "Path in the repository to your design contract (a DESIGN.md or DTCG token file). With it the gate runs 14 fidelity checks against your contract and 18 baseline checks, and score/grade gates apply. Without it the gate reports the 18 baseline findings and no grade, and fails when any baseline check is FAIL."
+    required: false
+    default: ""
   min-score:
-    description: "Minimum acceptable score (0–100). The step fails if the score is below this. 0 disables the score check."
+    description: "Minimum acceptable score (0-100). The step fails if the score is below this. 0 disables the score check. Needs a contract outside designesy.org; without a grade there is no score."
     required: false
     default: "0"
   min-grade:
-    description: "Minimum acceptable letter grade (A, B, C, D, F). The step fails if the grade is worse than this. Empty disables the grade check."
+    description: "Minimum acceptable letter grade (A, B, C, D, F). The step fails if the grade is worse than this. Empty disables the grade check. Needs a contract outside designesy.org; without a grade there is no grade check."
     required: false
     default: ""
   format:
-    description: "Emission format for the result JSON. designesy (default, native shape), canonical (review-findings.json schema — see /specs/review-findings.json), review (jakubkrehel better-interface markdown), google (@google/design.md-compatible {findings, summary, designSystem})."
+    description: "Emission format for the result JSON. designesy (default, native shape), canonical (review-findings.json schema - see /specs/review-findings.json), review (jakubkrehel better-interface markdown), google (@google/design.md-compatible {findings, summary, designSystem})."
     required: false
     default: "designesy"
   scope:
-    description: "Deprecated. 'universal' is accepted with a Deprecation header until 2027-01-22, then rejected with 400 scope_retired; without a contract the engine returns the 18 baseline findings and no grade. 'contract' applies to Designesy-owned sites. Contract mode against your own DESIGN.md or DTCG file is the contract input in Action v2."
+    description: "Deprecated in v2. 'universal' is accepted with a Deprecation header until 2027-01-22, then rejected with 400 scope_retired; without a contract the engine returns the 18 baseline findings and no grade. 'contract' applies to Designesy-owned sites. Leave empty (the default) for contract mode on designesy.org and baseline findings for every other site."
     required: false
-    default: "universal"
+    default: ""
   api:
     description: "Base URL of the scoring engine (the /api/score endpoint). Defaults to the public designesy.org engine."
     required: false
@@ -33,7 +37,7 @@ inputs:
     required: false
     default: "true"
   post-comment:
-    description: "Post a summary comment on the pull request with the score, grade, and gate verdict. Only acts on pull_request events; no-op on push/schedule/dispatch."
+    description: "Post a summary comment on the pull request with the score, grade (when a contract is supplied), findings, and gate verdict. Only acts on pull_request events; no-op on push/schedule/dispatch."
     required: false
     default: "true"
   github-token:
@@ -45,14 +49,14 @@ inputs:
     required: false
     default: ""
   baseline:
-    description: "Path to a committed baseline JSON file (e.g. .designesy-baseline.json with { score, grade, date }). The step fails when the current score regresses below the baseline score, and writes an updated baseline on improvement so the floor only ratchets up. Empty disables the ratchet."
+    description: "Path to a committed baseline JSON file (e.g. .designesy-baseline.json with { score, grade, date }). On a graded run (a contract, or designesy.org) the step fails when the current score regresses below the baseline score, and writes an updated baseline on improvement so the floor only ratchets up. Without a grade the ratchet is skipped. Empty disables the ratchet."
     required: false
     default: ""
 outputs:
   score:
-    description: "Numeric design-contract score (0–100)."
+    description: "Numeric design-contract score (0–100) when a contract is supplied or the host is designesy.org; empty for a no-contract baseline findings run."
   grade:
-    description: "Letter grade (A, B, C, D, or F)."
+    description: "Letter grade (A, B, C, D, or F) when a contract is supplied or the host is designesy.org; empty for a no-contract baseline findings run."
   pass-count:
     description: "Number of checks that returned PASS."
   fail-count:

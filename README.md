@@ -20,6 +20,8 @@ Design quality gate for AI-generated UI: check a live URL against its own design
 
 ```bash
 npx @designesy/score@latest https://your-site.com
+# or score it against your own contract:
+npx @designesy/score@latest https://your-site.com --contract DESIGN.md
 ```
 
 To check a live page against your own system, paste or link your DESIGN.md or DTCG file at [designesy.org/score/contract](https://www.designesy.org/score/contract): 14 fidelity checks against your contract and 18 baseline checks, with a re-runnable receipt.
@@ -36,18 +38,20 @@ pip install designesy-mcp && designesy-mcp
 
 **Clone this repo?** The `.mcp.json` at root adds the local server (`uvx designesy-mcp`) to Claude Code as a project server. Claude Code asks you to approve it the first time you open the project. It needs [uv](https://docs.astral.sh/uv/).
 
-**Gate your CI on design-contract compliance:**
+**Gate your CI on design-contract compliance (Action v2):**
 
 ```yaml
-- uses: LE-VAI/designesy-org@v1
+- uses: actions/checkout@v7
+- uses: LE-VAI/designesy-org@v2
   with:
     url: https://your-app.vercel.app
+    contract: DESIGN.md   # your DESIGN.md or DTCG token file in the repo
     min-score: 70
     min-grade: C
-    post-comment: true   # posts a summary comment on PRs (default)
+    post-comment: true    # posts a summary comment on PRs (default)
 ```
 
-The same 45-check engine powers an MCP server (17 tools for AI agents), a CLI with no required dependencies (`npx @designesy/score`), and a GitHub Action.
+The same 45-check engine powers an MCP server (17 tools for AI agents), a CLI (`npx @designesy/score`), and a GitHub Action.
 
 **Designesy Contract Check** is a GitHub Action that checks a URL against your design contract (14 fidelity checks) and the 18 baseline checks, and fails your CI workflow when contract conformance drops below your threshold. Pass your DESIGN.md or DTCG contract with the contract input; without one it reports baseline findings and no grade. No LLM in the loop: every check is a published, deterministic rule, so the same page gives the same verdicts.
 
@@ -125,32 +129,37 @@ See the [contract page](https://www.designesy.org/contracts/design-system) for t
 Gate your CI on design-contract compliance:
 
 ```yaml
-- uses: LE-VAI/designesy-org@v1
+- uses: actions/checkout@v7
+- uses: LE-VAI/designesy-org@v2
   with:
     url: https://your-app.vercel.app
+    contract: DESIGN.md   # your DESIGN.md or DTCG token file in the repo
     min-score: 70
     min-grade: C
-    post-comment: true   # posts a summary comment on PRs (default)
+    post-comment: true    # posts a summary comment on PRs (default)
 ```
 
-Scores a URL via the live `/api/score` engine and fails the workflow if the score or grade drops below your threshold. Runs on `node24`, posts PR comments via bare GitHub REST API (zero dependencies). See [`action/README.md`](action/README.md) for full usage.
+Checks a URL against your design contract via the live `/api/score` engine and fails the workflow if the contract score or grade drops below your threshold. Without `contract`, v2 reports the 18 baseline findings with no grade and fails on any baseline FAIL. v2 is a new major, so pipelines pinned to `@v1` do not change under them. Runs on `node24`, posts PR comments via bare GitHub REST API (zero dependencies). See [`action/README.md`](action/README.md) for full usage.
 
 ## CLI
 
 Score a URL from the command line for local development, pre-commit hooks, or CI scripts:
 
 ```bash
-# No install needed:
-npx @designesy/score designesy.org
+# No install needed: baseline findings for any site (18 checks, no grade)
+npx @designesy/score vercel.com
 
-# With gating (exit 1 on failure):
-npx @designesy/score linear.app --min-score 70 --min-grade B
+# Contract mode against your own DESIGN.md or DTCG file, with gating (exit 1 on failure)
+npx @designesy/score your-site.com --contract DESIGN.md --min-score 70 --min-grade B
+
+# designesy.org is held to its own contract automatically (Strict rules)
+npx @designesy/score designesy.org --min-grade B
 
 # JSON output for piping:
 npx @designesy/score vercel.com --format canonical --json
 ```
 
-No required dependencies. The engine runs locally, with no Designesy server; the checks that need a browser return MANUAL. See `--help` for all options and [`packages/score/README.md`](packages/score/README.md) for the full reference.
+The engine runs locally, with no Designesy server; the checks that need a browser return MANUAL. `yaml` is the one required dependency (DESIGN.md contracts); `@google/design.md` is optional. See `--help` for all options and [`packages/score/README.md`](packages/score/README.md) for the full reference.
 
 **From a clone of this repo:** the engine's `dist/` folder is not committed, so build it first.
 

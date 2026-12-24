@@ -15,14 +15,14 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreFromParts } from '../dist/engine.js';
+import { scoreRawFromParts } from '../dist/engine.js';
 
 const HTML = `<!doctype html><html lang="en"><head><title>Fixture</title>
 <meta name="description" content="v22 fixture."></head><body><main><h1>Fixture</h1>
 <p>Body copy.</p></main></body></html>`;
 
 async function v22(css) {
-  const r = await scoreFromParts({ html: HTML, css, scope: 'contract', offline: true });
+  const r = await scoreRawFromParts({ html: HTML, css, scope: 'contract', offline: true });
   const c = r.checks.find((x) => x.id === 'v22');
   assert.ok(c, 'v22 absent from the result');
   return c;

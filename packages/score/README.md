@@ -1,42 +1,46 @@
 # @designesy/score
 
-Design quality gate for AI-generated UI: check a live URL against its own design contract, or read the 18 baseline checks. This is the standalone engine: it fetches a URL, extracts CSS + `:root` tokens, and runs every check that needs no browser locally, with **no Designesy server required**; the browser checks return MANUAL. No required dependencies. With a contract (DESIGN.md or DTCG) it runs 14 fidelity checks against your contract and 18 baseline checks that read no contract; without one it returns the 18 baseline findings and no grade.
+Design quality gate for AI-generated UI: check a live URL against its own design contract, or read the 18 baseline checks. This is the standalone engine: it fetches a URL, extracts CSS + `:root` tokens, and runs every check that needs no browser locally, with **no Designesy server required**; the browser checks return MANUAL. With a contract (DESIGN.md or DTCG) it runs 14 fidelity checks against your contract and 18 baseline checks that read no contract. Without one, any site other than designesy.org gets the 18 baseline findings and no grade. One required dependency (`yaml`, the DESIGN.md parser); `@google/design.md` is optional and lints DESIGN.md contracts.
 
 ## Install
 
 ```bash
 npm install --save-dev @designesy/score
 # or
-npx @designesy/score <url>
+npx @designesy/score <url> --contract DESIGN.md
 ```
 
 ## CLI
 
 ```bash
-# Score a site (prints formatted report)
-npx @designesy/score designesy.org
+# Check a site against your own contract (DESIGN.md or DTCG token file)
+npx @designesy/score your-site.com --contract DESIGN.md
 
-# CI gate: fail if below threshold
-npx @designesy/score linear.app --min-score 70 --min-grade B
+# CI gate: fail if the contract score or grade is below threshold
+npx @designesy/score your-site.com --contract DESIGN.md --min-score 70 --min-grade B
+
+# Baseline findings, no grade (18 checks)
+npx @designesy/score your-site.com
 
 # JSON output for pipelines
-npx @designesy/score vercel.com --json
+npx @designesy/score your-site.com --contract tokens.json --json
 
-# Markdown review format (jakubkrehel-compatible)
+# Markdown review format (baseline findings when no contract is given)
 npx @designesy/score stripe.com --format review
 
-# Scoring scope: contract (Designesy contract, for designesy.org); universal is deprecated
-npx @designesy/score designesy.org --scope contract
+# designesy.org is held to its own contract automatically (Strict rules)
+npx @designesy/score designesy.org --min-grade B
 ```
 
 ### Options
 
 | Flag | Description |
 |---|---|
-| `--format <f>` | Emission format: `designesy` (default), `canonical`, `review`, `google` |
-| `--scope <s>` | Deprecated. `contract` applies to designesy.org; `universal` is retired and returns the baseline findings with no grade. The contract input for your own DESIGN.md or DTCG file ships in the next release |
-| `--min-score <n>` | Exit 1 if score < n |
-| `--min-grade <g>` | Exit 1 if grade worse than g (A/B/C/D/F) |
+| `--contract <p>` | Path to a DESIGN.md or DTCG token file: 14 fidelity checks against it plus 18 baseline checks |
+| `--format <f>` | Emission format: `designesy` (default), `canonical`, `review`, `google`. A contract run answers `designesy` only |
+| `--scope <s>` | Deprecated. `contract` applies to designesy.org; `universal` is retired and returns the baseline findings with no grade |
+| `--min-score <n>` | Exit 1 if score < n. Needs a contract outside designesy.org |
+| `--min-grade <g>` | Exit 1 if grade worse than g (A/B/C/D/F). Needs a contract outside designesy.org |
 | `--json` | Output raw JSON (no formatted report) |
 | `--quiet` | Only output on failure (CI noise reduction) |
 | `--help, -h` | Show help |
@@ -44,15 +48,32 @@ npx @designesy/score designesy.org --scope contract
 ## Library
 
 ```typescript
+import { readFileSync } from 'node:fs';
 import { scoreUrl } from '@designesy/score';
 
-const result = await scoreUrl('https://linear.app');
-console.log(result.score);  // 72.5
-console.log(result.grade);   // 'C'
-console.log(result.pass);    // 28
-console.log(result.fail);    // 3
-console.log(result.checks);  // [{ id: 'v01', status: 'PASS', detail: '...' }, ...]
+// Contract mode: 14 fidelity checks against your contract + 18 baseline checks.
+const run = await scoreUrl('https://your-site.com', {
+  contract: { content: readFileSync('DESIGN.md', 'utf8'), format: 'auto' },
+});
+console.log(run.fidelity.score, run.fidelity.grade);   // e.g. 76.6 'C'
+console.log(run.baseline.score, run.baseline.grade);   // baseline layer (findings)
+console.log(run.receipt.digest);                       // re-runnable receipt digest
+
+// Without a contract: 18 baseline findings, score and grade null (designesy.org is Strict).
+const findings = await scoreUrl('https://your-site.com');
+console.log(findings.mode);        // 'no-contract'
+console.log(findings.score);       // null
+console.log(findings.grade);       // null
+console.log(findings.checks);      // 18 baseline findings
 ```
+
+`scoreUrl(url)` returns a `no-contract` result for any host other than designesy.org:
+18 baseline checks as findings, `score` and `grade` null, `nullReason.code: 'no_contract'`.
+`scoreUrl('https://designesy.org')` keeps Strict rules (the 45-check score).
+`scope: 'universal'` is retired: it returns the same no-contract answer with a deprecation
+notice. `scoreFromParts({ html, css, contract })` runs the same modes offline over
+already-fetched parts. `scoreRawFromParts` and `scoreRawUrl` are the raw 45-check
+evaluators behind the Strict path and the calibration corpus.
 
 ## The 45 checks
 
@@ -73,7 +94,7 @@ console.log(result.checks);  // [{ id: 'v01', status: 'PASS', detail: '...' }, .
 | spec | v37 | 4 |
 | responsive | v02 | 3 |
 
-Plus 12 anti-slop deductions (S1 to S12) and 7 originality lifts (O1 to O7).
+Plus 12 anti-slop deductions (S1 to S12) and 7 originality lifts (O1 to O7) on the Strict path.
 
 ## Scoring
 
@@ -85,22 +106,25 @@ Plus 12 anti-slop deductions (S1 to S12) and 7 originality lifts (O1 to O7).
 
 ## Contract and baseline
 
-- **Contract mode:** check a live page against your own system. Pass a DESIGN.md or DTCG file at [designesy.org/score/contract](https://www.designesy.org/score/contract) or `/api/score`: 14 fidelity checks against your contract and 18 baseline checks that read no contract, with a re-runnable receipt.
+- **Contract mode:** check a live page against your own system. Pass a DESIGN.md or DTCG file with `--contract <path>` (CLI) or `{ contract: { content } }` (library): 14 fidelity checks against your contract and 18 baseline checks that read no contract, with a re-runnable receipt. It also runs at [designesy.org/score/contract](https://www.designesy.org/score/contract) or `/api/score`.
 - **Baseline only:** without a contract, the engine returns the 18 baseline checks as findings with no score and no grade.
-- **designesy.org:** held to its own contract automatically, in contract mode.
-- `scope: "universal"` is deprecated until 2027-01-22, then rejected. The npm CLI `--scope` flag follows the same rule; the `--contract` option ships in the next release.
+- **designesy.org:** held to its own contract automatically, in contract mode (Strict rules).
+- `scope: "universal"` is deprecated until 2027-01-22, then rejected. The CLI `--scope` flag follows the same rule.
 
 The registry holds the full 45 checks across 14 weighted categories; contract mode runs the 32 that read the contract or the page (14 fidelity and 18 baseline).
 
 
 ## Dependencies
 
-The engine uses only Node.js built-ins:
+The page fetch and the 45 checks use only Node.js built-ins:
 - `node:https` for URL fetching (avoids the Windows libuv/undici crash)
 - `node:dns` for SSRF guard (DNS resolution validation)
+- `node:crypto` for the contract and receipt digests
 - No `ipaddr.js`, no `undici`, no `fetch()`
 
-One optional dependency: Google's [`@google/design.md`](https://github.com/google-labs-code/design.md) linter (Apache-2.0), the version the hosted engine runs. v37 uses it to lint a site's `/DESIGN.md`. npm installs it by default, `npx` included. Installed without it (`npm install --omit=optional`), v37 reports MANUAL (not run, weight 0) for a site that serves a DESIGN.md, and every other check is unchanged.
+Required dependency: `yaml` (2.9.1), the DESIGN.md front-matter parser the format's linter also uses.
+
+One optional dependency: Google's [`@google/design.md`](https://github.com/google-labs-code/design.md) linter (Apache-2.0), the version the hosted engine runs. v37 uses it to lint a site's `/DESIGN.md`, and contract mode (DESIGN.md) uses it as the format linter. npm installs it by default, `npx` included. Installed without it (`npm install --omit=optional`), v37 reports MANUAL (not run, weight 0) for a site that serves a DESIGN.md, every other check is unchanged, and a DESIGN.md contract run reports that the reader is unavailable; DTCG contracts still run.
 
 ## SSRF guard
 

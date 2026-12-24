@@ -27,7 +27,7 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { scoreFromParts } from '../dist/engine.js';
+import { scoreRawFromParts } from '../dist/engine.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, '..', 'test', 'fixtures', 'parity-page.json');
@@ -66,7 +66,7 @@ if (css.length < 2000) {
   process.exit(1);
 }
 
-const result = await scoreFromParts({ html, css, scope, offline: true });
+const result = await scoreRawFromParts({ html, css, scope, offline: true });
 
 const expect = result.checks.map((c) => ({
   id: c.id,
