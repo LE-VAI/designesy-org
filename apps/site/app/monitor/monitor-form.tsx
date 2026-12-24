@@ -7,6 +7,10 @@ import { Findings, type FindingsHandle } from '../lib/engine/findings';
 import { EngineShare } from '../lib/engine/engine-share';
 import { normalizeUrl, stamp, useEngineRun } from '../lib/engine/use-engine-run';
 import { display, hostOf, toOutcomes, type RegistryView } from '../lib/engine/types';
+import { isNoContract } from '../score/verdict';
+import { ContractAttach, EMPTY_CONTRACT_DRAFT, attachedOf, contractPayload, type ContractDraft } from '../score/contract-attach';
+import { monitorNoContractAnnouncement } from '../lib/monitor-copy';
+import { MonitorNoContractSide } from './monitor-no-contract';
 
 type Check = { id: string; item: string; category?: string; status: string; detail: string };
 
@@ -21,12 +25,21 @@ type Snapshot = {
 type MonitorResponse = {
   ok: boolean;
   url?: string;
-  score?: number;
-  grade?: string;
+  mode?: 'no-contract';
+  scope?: 'contract' | 'no-contract';
+  score?: number | null;
+  grade?: string | null;
+  nullReason?: { code: string; detail: string };
+  designMd?: { url: string; found: boolean; usable: boolean; bytes: number | null; detail?: string } | null;
+  contract?: { name?: string | null; format?: string; source?: string; url?: string; digest?: string };
+  unreachable?: boolean;
+  unreachableDetail?: string;
   pass?: number;
   warn?: number;
   fail?: number;
+  skip?: number;
   total?: number;
+  tokensExtracted?: number;
   currentSnapshot?: Snapshot;
   baseline?: Snapshot | null;
   previous?: Snapshot | null;
@@ -120,6 +133,9 @@ export function MonitorForm({
   const [url, setUrl] = useState(initialUrl);
   const [history, setHistory] = useState<Snapshot[]>([]);
   const [watches, setWatches] = useState<ReturnType<typeof loadWatches>>([]);
+  const [draft, setDraft] = useState<ContractDraft>(EMPTY_CONTRACT_DRAFT);
+  const [attachOpen, setAttachOpen] = useState(false);
+  const [attachError, setAttachError] = useState<string | null>(null);
   const { phase, result, scanned, error, failure, when: at, run } = useEngineRun<MonitorResponse>('/api/monitor', 'monitor engine');
   const findings = useRef<FindingsHandle>(null);
 
@@ -137,7 +153,25 @@ export function MonitorForm({
     if (!u) return;
     const prior = loadHistory(u);
     setHistory(prior);
-    const data = await run(u, { url: u, history: prior });
+    let body: Record<string, unknown> = { url: u, history: prior };
+    if (attachedOf(draft).kind !== 'none') {
+      const payload = contractPayload(draft);
+      if (!payload.ok) {
+        setAttachError(payload.error);
+        setAttachOpen(true);
+        return;
+      }
+      body = { url: u, history: prior, contract: payload.contract };
+    }
+    setAttachError(null);
+    const data = await run(u, body);
+    // No contract, no grade: when the site publishes a usable /DESIGN.md,
+    // fill it in as a linked contract so one click runs contract mode.
+    if (data && isNoContract(data) && data.designMd?.usable) {
+      setDraft((d) => (attachedOf(d).kind === 'none' ? { ...d, source: 'link', link: data.designMd!.url } : d));
+    }
+    // Only a graded run (designesy.org or contract mode) returns a snapshot;
+    // a no-contract run is findings only and is never stored as history.
     if (data?.currentSnapshot) {
       const next = [...prior, data.currentSnapshot];
       saveHistory(u, next);
@@ -170,6 +204,8 @@ export function MonitorForm({
   const host = scanned ? hostOf(scanned) : '';
   const scores = history.map((s) => s.score);
   const alerts = result?.alerts ?? [];
+  const noContract = !!result && phase === 'done' && isNoContract(result);
+  const modeLabel = noContract ? 'No grade' : 'Strict rules';
 
   const sideExtra =
     phase === 'done' && result ? (
@@ -184,7 +220,7 @@ export function MonitorForm({
             </ul>
           </div>
         )}
-        {scores.length > 1 && (
+        {!noContract && scores.length > 1 && (
           <div className="eg-trend">
             <span className="eg-label">This URL, {scores.length} runs</span>
             <Sparkline scores={scores} />
@@ -201,13 +237,26 @@ export function MonitorForm({
     <div className="eg-bench">
       <EngineBar
         fields={[
-          { value: url, onChange: setUrl, label: 'URL to watch for drift', placeholder: 'Any public URL, like stripe.com' },
+          { value: url, onChange: setUrl, label: 'URL to watch for drift', placeholder: 'A public URL, like stripe.com' },
         ]}
         onSubmit={() => start(url)}
         busy={phase === 'running'}
         go="Run a check"
         goBusy="Checking"
-        note="History stays in this browser."
+        extra={
+          <ContractAttach
+            draft={draft}
+            onChange={(next) => {
+              setAttachError(null);
+              setDraft(next);
+            }}
+            open={attachOpen}
+            onToggle={setAttachOpen}
+            disabled={phase === 'running'}
+            error={attachError}
+          />
+        }
+        note="History stays in this browser. Contract mode grades the watch; with no contract the checks come back as findings."
       />
       {/* One pattern for every instrument run: Azure while
           the watch runs, the flame (the loading ignition) when its result
@@ -221,7 +270,7 @@ export function MonitorForm({
         target={host}
         outcomes={outcomes}
         verdict={
-          result && phase === 'done'
+          result && phase === 'done' && !noContract
             ? {
                 score: result.score ?? 0,
                 grade: result.grade ?? 'F',
@@ -232,6 +281,12 @@ export function MonitorForm({
               }
             : null
         }
+        verdictNode={
+          noContract && result
+            ? <MonitorNoContractSide url={scanned} result={result} />
+            : undefined
+        }
+        doneAnnouncement={noContract && result ? monitorNoContractAnnouncement(result) : undefined}
         error={
           <>
             <p><b>{host || 'This URL'}</b> could not be checked.</p>
@@ -247,8 +302,8 @@ export function MonitorForm({
           </>
         }
         errorText={error}
-        scoring="pass 1 · warn 0.5 · fail 0 · the grade measures the watch"
-        restNote="Run a URL and each governance check lights. The first run sets the baseline; later runs compare against it."
+        scoring="pass 1 · warn 0.5 · fail 0 · the grade measures the watch in contract mode"
+        restNote="Run a URL against its contract and each governance check lights. The first run sets the baseline; later runs compare against it. Without a contract the checks come back as findings."
         restCard={
           <div className="eg-ref">
             <span className="eg-label">{watches.length ? 'Run from this browser' : 'How a run works'}</span>
@@ -269,7 +324,7 @@ export function MonitorForm({
               <dl>
                 <div>
                   <dt>First run <span className="eg-ref-where">m01 m03</span></dt>
-                  <dd>Scores the page and stores the snapshot as the baseline.</dd>
+                  <dd>Scores the page in contract mode and stores the snapshot as the baseline.</dd>
                 </div>
                 <div>
                   <dt>Every run after <span className="eg-ref-where">m03 to m09</span></dt>
@@ -293,7 +348,7 @@ export function MonitorForm({
           registry={registry}
           outcomes={outcomes}
           heading="Governance"
-          sub={[`${result.total ?? registry.checks.length} checks on the watch of ${host}`, stamp(at)].filter(Boolean).join(' · ')}
+          sub={[`${result.total ?? registry.checks.length} checks on the watch of ${host}`, modeLabel, stamp(at)].filter(Boolean).join(' · ')}
         />
       )}
       {phase === 'done' && result?.driftChecks && (
@@ -306,7 +361,7 @@ export function MonitorForm({
           sub={`The 12 drift radar checks on ${host}, the input to every comparison above`}
         />
       )}
-      {phase === 'done' && history.length > 0 && (
+      {phase === 'done' && !noContract && history.length > 0 && (
         <section className="eg-section" aria-labelledby="eg-runs-h">
           <div className="eg-section-head">
             <div>

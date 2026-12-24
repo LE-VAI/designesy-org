@@ -1252,3 +1252,73 @@ interface CompareNoContractBody {
 - A no-contract result (`mode: "no-contract"`) draws `CompareNoContractSide` in place of the verdict: "No grade", "No contract, so no grade", the reason, the counts and the contract-run action. It draws no grade, no `/100`, no scale marker and no tally row, the `c08` row reads "no contract", and the 8 findings are listed below the instrument. Its live region reads `compareNoContractAnnouncement`. designesy.org on both sides and contract-mode runs keep the diff verdict with the completeness grade.
 - The page copy and metadata state the rule: score and grade apply in contract mode, and without a contract the checks are findings. `check-voice`, `check-jsx-glue`, `check-results-language` and `check-retired-literals` hold the copy.
 - Out of scope for this PR and unchanged: `/api/score`, `/api/score/rescore`, `/api/score/audit`, `/api/drift`, `/api/readiness`, `/api/monitor`, `/api/guardrails` and `/api/report`.
+
+---
+
+## 21. Stage 2: Drift monitor (the no-grade rule on /api/monitor)
+
+C1 stage 2 applies the same rule to the drift monitor, the fifth instrument, one instrument per PR. Code: `app/api/monitor/route.ts`, `app/lib/monitor-mode.ts`, `app/lib/monitor-copy.ts`, `app/monitor/monitor-form.tsx`, `app/monitor/monitor-no-contract.tsx` and `app/monitor/page.tsx`. Gate: `scripts/check-monitor-no-contract.mjs`. The remaining stage 2 instrument (guardrails) follows in its own PR.
+
+### 21.1 The rule
+
+| Host | `contract` sent | Answer |
+|---|---|---|
+| designesy.org or www.designesy.org | absent (no scope, or `scope: "contract"`) | Strict rules: the 10 monitor checks and 12 drift checks, score and grade, `currentSnapshot`, cached as before, response shape unchanged |
+| designesy.org or www.designesy.org | present | contract mode: the contract is validated as `/api/score` validates one, then the strict checks with `scope: "contract"`, a score and grade, a `currentSnapshot`, and the contract metadata reported |
+| any other host | present | contract mode: the strict checks with `scope: "contract"`, a score and grade, a `currentSnapshot`, and the contract metadata reported |
+| any other host | absent | the no-contract answer: the 10 monitor checks and the 12 drift checks as findings, `score` and `grade` null, reason `no_contract`, mode `no-contract`, no `currentSnapshot` |
+| any host | `scope: "universal"` named | the no-contract answer with the section 16.2 deprecation (see 21.2) |
+
+- "No contract, no grade": an outside host without a contract is never given a monitor score or letter. The monitor returns the 10 governance checks `m01` to `m10` and the 12 drift checks `d01` to `d12` with their status, detail and counts. The three score-based monitor checks SKIP with the reason stated: `m03` (`skipped: no contract: score delta runs in contract mode`), `m04` (`skipped: no contract: score trend runs in contract mode`) and `m07` (`skipped: no contract: score degradation runs in contract mode`). `m01` (history supplied), `m02` (last run fresh), `m05` (new violations), `m06` (resolved), `m08` (token-set mutation) and `m09` (contract version) read the history and the findings, so they still run; `m10` stays SKIP as before. The absence-only drift check `d01` SKIPs on a page with no custom properties at all, with the detail `skipped: no contract` (section 17.1).
+- Counts on the no-contract answer are `pass`, `warn`, `fail`, `skip`, `total` over the 10 monitor checks (`total` 10, or 0 when the page cannot be read). `tokensExtracted` is reported at the top level beside the drift findings, so a consumer can read the token count without a snapshot. `alerts[]` carries any FAIL alert the checks that still run raise (new violations, token-set mutation).
+- `scope: "contract"` (Strict) applies to designesy.org only without a contract. Sent for another host without a contract, it gets the no-contract answer with the `MONITOR_NO_CONTRACT_STRICT` hint telling the caller to send the site's contract, or `https://www.designesy.org/DESIGN.md` as `contract.url`.
+- `contract` takes the same shape as `/api/score` (section 10.1): exactly one of `contract.content` and `contract.url`, an optional `format` (`auto`, `design.md`, `dtcg`) and `tokenMap`, the 300 KB body cap and the 256 KB contract cap. Intake is `readContract` (sections 4 to 5) and returns the same problem codes and sentences, with `readContractField` shape errors and `fetchContract` for a linked URL. An accepted contract answers with `scope: "contract"`, `contract: { name, format, formatVersion, source, url?, digest }`, the strict monitor and drift checks, a score and grade, and `currentSnapshot`. The contract's tokens are not compared by the drift checks; its presence switches the checks to Strict rules and turns the grade on.
+- No-contract and contract-mode runs are fetched fresh on every request, carry `Cache-Control: no-store`, never use the cached `scoreMonitor` path, and store or log nothing. designesy.org without a contract keeps its cached path and its response shape unchanged (`{ ok, url, score, grade, pass, warn, fail, total, currentSnapshot, baseline, previous, driftChecks, monitorChecks, alerts }`).
+- A no-contract run produces no scored `currentSnapshot`, so it is never stored as history. History supplied with a no-contract request (from an earlier contract-mode or designesy.org run) still feeds `m01`, `m02`, `m05`, `m06` and `m08`, and `baseline` and `previous` echo the first and last supplied runs as in the graded response.
+- Body validation stays as before (512 KB cap, `lib/monitor-history` shape and bounds, 400 naming the field). A contract request error answers as `/api/score` does: 413 `body_too_large` or `contract_too_large`, 400 `contract_shape` or `scope_conflict`, 422 `contract_not_scoreable` with `problems`, `warnings` and `linter`.
+
+### 21.2 `scope: "universal"` on /api/monitor
+
+The same retirement as section 16.2 (`UNIVERSAL_RETIREMENT`: since 2026-12-23, sunset 2027-01-22):
+
+- During the window, a monitor request that names `scope: "universal"` gets the no-contract answer with the `Deprecation`, `Sunset` and `Link` headers and the body `deprecation` object (`detail: NO_CONTRACT_COPY.universal`), for any host including designesy.org.
+- From the sunset on it is refused with 400 `{ ok: false, code: "scope_retired", error: NO_CONTRACT_COPY.retired }`.
+
+### 21.3 No-contract response
+
+Status 200. `MonitorNoContractBody` in `app/api/monitor/route.ts`:
+
+```ts
+interface MonitorNoContractBody {
+  ok: true;
+  mode: 'no-contract';
+  scope: 'no-contract';
+  url: string;
+  score: null;
+  grade: null;
+  nullReason: { code: 'no_contract'; detail: MONITOR_NO_CONTRACT_DETAIL };
+  hint?: string;              // scope: "contract" named for another host
+  deprecation?: { field: 'scope'; value: 'universal'; since: string; sunset: string; detail: string };
+  designMd: DesignMdDiscovery | null;  // section 16.4; null when the page could not be read
+  unreachable?: true;
+  unreachableDetail?: string;  // monitorNoContractUnreachable(url)
+  pass: number; warn: number; fail: number; skip: number;
+  total: number;               // 10, or 0 when unreachable
+  tokensExtracted: number;
+  baseline: PriorRun | null;
+  previous: PriorRun | null;
+  driftChecks: Array<CheckResult>;          // d01 to d12, or [] when unreachable
+  monitorChecks: Array<MonitorCheckResult>; // m01 to m10, or [] when unreachable
+  alerts: string[];
+}
+```
+
+- The graded monitor response is unchanged for designesy.org: `{ ok: true, url, score, grade, pass, warn, fail, total, currentSnapshot, baseline, previous, driftChecks, monitorChecks, alerts }`. Contract mode adds `scope: "contract"` and `contract`.
+- An unreachable page answers 200 with `unreachable: true`, `unreachableDetail`, empty `driftChecks` and `monitorChecks`, zero counts, `designMd: null`, `score` and `grade` null and `tokensExtracted: 0`. An invalid or non-public URL answers 400 with the shared guard's wording before any fetch, as before.
+
+### 21.4 The /monitor page and no-contract findings
+
+- The form adds `ContractAttach` ("Add your contract") and sends `contract` when one is attached. When a no-contract answer reports a usable `/DESIGN.md`, it fills it in as a linked contract so one click runs contract mode.
+- A no-contract result (`mode: "no-contract"`) draws `MonitorNoContractSide` in place of the verdict: "No grade", "No contract, so no grade", the reason, the counts (monitor findings, failed, needs work, do not apply, drift findings), the DESIGN.md sentence and the contract-run action. It draws no grade, no `/100`, no scale marker and no verdict row; the governance and drift findings are listed below the instrument with the mode label "No grade". The score trend and the stored-runs table (the grade history) are not drawn for a no-contract result, and its live region reads `monitorNoContractAnnouncement`. designesy.org and contract-mode runs keep the verdict on the grade scale and store snapshots in history as before.
+- The page copy and metadata state the rule: score and grade apply in contract mode, designesy.org always or any site that sends a contract, and without a contract the checks come back as findings. The `/contracts/monitor` "Run it" line says "Watch a URL for drift over time". `check-voice`, `check-jsx-glue`, `check-results-language` and `check-retired-literals` hold the copy.
+- Out of scope for this PR and unchanged: `/api/score`, `/api/score/rescore`, `/api/score/audit`, `/api/drift`, `/api/readiness`, `/api/compare`, `/api/guardrails` and `/api/report`.
