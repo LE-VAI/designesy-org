@@ -1180,3 +1180,75 @@ interface ReadinessNoContractBody {
 - The form keeps `ContractAttach` ("Add your contract") and sends `contract` when one is attached. When a no-contract answer reports a usable `/DESIGN.md`, it fills it in as a linked contract so one click runs contract mode. designesy.org and contract-mode runs keep the verdict on the grade scale.
 - The page copy and metadata drop "Score any URL" and state the rule: score and grade apply in contract mode, and without a contract the checks are findings. The `/contracts/readiness` link says "Probe a URL for AI readiness". `check-voice`, `check-jsx-glue`, `check-results-language` and `check-retired-literals` hold the copy.
 - Out of scope for this PR and unchanged: `/api/score`, `/api/score/rescore`, `/api/score/audit`, `/api/drift`, `/api/compare`, `/api/monitor`, `/api/guardrails` and `/api/report`.
+
+---
+
+## 20. Stage 2: Compare (the no-grade rule on /api/compare)
+
+C1 stage 2 applies the same no-grade-without-a-contract rule to Compare, the fourth instrument, one instrument per PR. Code: `app/api/compare/route.ts`, `app/lib/compare-mode.ts`, `app/lib/compare-copy.ts`, `app/compare/compare-form.tsx`, `app/compare/compare-no-contract.tsx` and `app/compare/page.tsx`. Gate: `scripts/check-compare-no-contract.mjs`. The other stage 2 instruments (monitor, guardrails) follow in their own PRs.
+
+### 20.1 The rule
+
+| URLs | `contract` sent | Answer |
+|---|---|---|
+| designesy.org on both sides | absent (no scope, or `scope: "contract"`) | Strict rules: the 8 compare checks, the token diff, `scoreDelta`, score and grade, cached as before, response shape unchanged |
+| designesy.org on both sides | present | contract mode: the contract is validated as `/api/score` validates one, then the graded diff with `scope: "contract"` and the contract metadata reported |
+| at least one outside host | present | contract mode: the contract is validated, then the graded diff with `scope: "contract"`, the contract metadata reported, and the score delta on both URLs against the same contract |
+| at least one outside host | absent | the no-contract answer: the 8 compare checks as findings on the diff, `score` and `grade` null, reason `no_contract`, mode `no-contract`, `scoreDelta: null` |
+| any pair | `scope: "universal"` named | the no-contract answer with the section 16.2 deprecation (see 20.2) |
+
+- "No contract, no grade": Compare takes two URLs, and it grades only when both are designesy.org or when the request sends a contract. When at least one URL is an outside host and no contract is sent, Compare never gives a completeness score or letter, and the score delta is not run: `c08` SKIPs with the detail `skipped: no contract: score delta runs in contract mode`. All 8 checks (`c01` to `c08`) come back as findings with their status and detail and counts (`pass`, `warn`, `fail`, `skip`, `total`; `skip` is 1), and the token diff (`tokensA`, `tokensB`, `added`, `removed`, `renamed`, `valueChanged`, `scaleDiff`, `structureDelta`, `contrastDrift`) is unchanged.
+- `scope: "contract"` (Strict) applies to designesy.org on both sides only without a contract. Sent for a pair with an outside host without a contract, it gets the no-contract answer with the `COMPARE_NO_CONTRACT_STRICT` hint telling the caller to send the site's contract, or `https://www.designesy.org/DESIGN.md` as `contract.url`.
+- `contract` takes the same shape as `/api/score` (section 10.1): exactly one of `contract.content` and `contract.url`, an optional `format` (`auto`, `design.md`, `dtcg`) and `tokenMap`, the 300 KB body cap and the 256 KB contract cap. Intake is `readContract` (sections 4 to 5) and returns the same problem codes and sentences, with `readContractField` shape errors and `fetchContract` for a linked URL. An accepted contract answers with `scope: "contract"`, `contract: { name, format, formatVersion, source, url?, digest }`, the graded diff and counts. In contract mode `c08` runs `/api/score` on both URLs with the supplied contract forwarded in each request, so both sides are scored against the same contract and `scoreDelta` is computed; a score delta that cannot be computed stays `c08` FAIL as before. The contract's tokens are not diffed against the two sites.
+- No-contract and contract-mode runs are fetched fresh on every request, carry `Cache-Control: no-store`, never use the cached `scoreCompare` path, and store or log nothing. designesy.org on both sides without a contract keeps its cached `scoreCompare` path.
+- A run where either URL cannot be fetched keeps the existing 502 `{ ok: false, error }` answer. Invalid and identical URLs answer 400 before any fetch.
+- On the no-contract answer, `/DESIGN.md` discovery (section 16.4) is reported for both sides: `designMd` for `urlA`, `designMdB` for `urlB`.
+
+### 20.2 `scope: "universal"` on /api/compare
+
+The same retirement as section 16.2 (`UNIVERSAL_RETIREMENT`: since 2026-12-23, sunset 2027-01-22):
+
+- During the window, a compare request that names `scope: "universal"` gets the no-contract answer with the `Deprecation`, `Sunset` and `Link` headers and the body `deprecation` object (`detail: NO_CONTRACT_COPY.universal`), for any pair including designesy.org on both sides.
+- From the sunset on it is refused with 400 `{ ok: false, code: "scope_retired", error: NO_CONTRACT_COPY.retired }`.
+
+### 20.3 No-contract response
+
+Status 200. `CompareNoContractBody` in `app/api/compare/route.ts`:
+
+```ts
+interface CompareNoContractBody {
+  ok: true;
+  mode: 'no-contract';
+  scope: 'no-contract';
+  urlA: string;
+  urlB: string;
+  score: null;
+  grade: null;
+  nullReason: { code: 'no_contract'; detail: COMPARE_NO_CONTRACT_DETAIL };
+  hint?: string;              // scope: "contract" named for a pair with an outside host
+  deprecation?: { field: 'scope'; value: 'universal'; since: string; sunset: string; detail: string };
+  designMd: DesignMdDiscovery | null;   // urlA, section 16.4
+  designMdB: DesignMdDiscovery | null;  // urlB, section 16.4
+  pass: number; warn: number; fail: number; skip: number;
+  total: number;               // 8
+  tokensA: number; tokensB: number;
+  added: TokenDiffEntry[]; removed: TokenDiffEntry[]; renamed: RenameCandidate[];
+  valueChanged: TokenDiffEntry[];
+  scaleDiff: { spacing: { a: number; b: number; delta: number }; radius: { a: number; b: number; delta: number }; colors: { a: number; b: number; delta: number } };
+  structureDelta: { countA: number; countB: number; countDelta: number; categoriesA: Record<string, number>; categoriesB: Record<string, number> };
+  contrastDrift: ContrastDriftEntry[];
+  scoreDelta: null;
+  checks: Array<CheckResult>;  // c01 to c08; c08 is SKIP
+}
+```
+
+- The designesy.org self response is unchanged: `{ ok: true, urlA, urlB, score, grade, pass, warn, fail, total, tokensA, tokensB, added, removed, renamed, valueChanged, scaleDiff, structureDelta, contrastDrift, scoreDelta, checks }` under Strict rules.
+- A contract request error answers as `/api/score` does: 413 `body_too_large` or `contract_too_large`, 400 `contract_shape` or `scope_conflict`, 422 `contract_not_scoreable` with `problems`, `warnings` and `linter`.
+- An invalid or identical URL answers 400 with the existing wording before any fetch.
+
+### 20.4 The /compare page and no-contract findings
+
+- The form keeps its two URL fields and adds `ContractAttach` ("Add your contract"), sending `contract` when one is attached. When a no-contract answer reports a usable `/DESIGN.md` on site A, it fills it in as a linked contract so one click runs contract mode.
+- A no-contract result (`mode: "no-contract"`) draws `CompareNoContractSide` in place of the verdict: "No grade", "No contract, so no grade", the reason, the counts and the contract-run action. It draws no grade, no `/100`, no scale marker and no tally row, the `c08` row reads "no contract", and the 8 findings are listed below the instrument. Its live region reads `compareNoContractAnnouncement`. designesy.org on both sides and contract-mode runs keep the diff verdict with the completeness grade.
+- The page copy and metadata state the rule: score and grade apply in contract mode, and without a contract the checks are findings. `check-voice`, `check-jsx-glue`, `check-results-language` and `check-retired-literals` hold the copy.
+- Out of scope for this PR and unchanged: `/api/score`, `/api/score/rescore`, `/api/score/audit`, `/api/drift`, `/api/readiness`, `/api/monitor`, `/api/guardrails` and `/api/report`.

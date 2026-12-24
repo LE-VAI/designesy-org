@@ -6,6 +6,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**Compare (C1 stage 2)**. The no-grade-without-a-contract rule reaches Compare,
+the fourth stage 2 instrument. `POST /api/compare` without a `contract` answers
+any pair where at least one URL is a host other than designesy.org with the 8
+compare checks (`c01` to `c08`) as findings on the token diff, `score` and
+`grade` null, `mode: "no-contract"` and `nullReason.code: "no_contract"`,
+`scoreDelta: null`, `c08` skipped (`skipped: no contract: score delta runs in
+contract mode`), plus the site's own `/DESIGN.md` on each side when it
+publishes one (`designMd`, `designMdB`), fresh and `Cache-Control: no-store`.
+designesy.org on both sides keeps Strict rules, the cached `scoreCompare`
+wrapper and its response shape unchanged. A `contract` field (the same DESIGN.md
+or DTCG shape and intake as `/api/score`) runs contract mode: the graded diff
+with a completeness score and grade, the contract's name, format, source and
+digest reported, and the score delta on both URLs scored against the supplied
+contract. `scope: "universal"` is retired on compare too: the no-contract
+answer with `Deprecation`, `Sunset` and `Link` headers until 2027-01-22, then
+400 `scope_retired`; `scope: "contract"` for a pair with an outside host without
+a contract gets the no-contract answer with a hint. The `/compare` page adds
+"Add your contract" and draws a no-contract side column with no grade, no
+`/100` and no scale marker. Contract-mode spec 20, OpenAPI and
+`scripts/check-compare-no-contract.mjs` state and pin the rule.
+
 **Readiness (C1 stage 2)**. The no-grade-without-a-contract rule reaches AI
 readiness, the third stage 2 instrument. `POST /api/readiness` without a
 `contract` answers any host other than designesy.org with the 10 readiness
