@@ -288,7 +288,7 @@ export function buildOpenApiSpec() {
           tags: ['Verification'],
           operationId: 'scoreDrift',
           summary: 'Run the 12-check AI UI Drift Radar (d01 to d12)',
-          description: 'Measures fabricated tokens, inline color sprawl, spacing clustering, color/font/radius/shadow/transition/z-index consistency, and alias resolution.',
+          description: 'Measures fabricated tokens, inline color sprawl, spacing clustering, color/font/radius/shadow/transition/z-index consistency, and alias resolution. designesy.org is graded under Strict rules without a contract. Any other host without a contract gets the 12 checks as findings with score and grade null (mode "no-contract"); send a DESIGN.md or DTCG file as contract to run contract mode and get a score and grade. scope "universal" is retired.',
           requestBody: {
             required: true,
             content: {
@@ -297,7 +297,17 @@ export function buildOpenApiSpec() {
                   type: 'object',
                   properties: {
                     url: { type: 'string', format: 'uri', example: 'https://www.designesy.org' },
-                    scope: { type: 'string', enum: ['universal', 'contract'] },
+                    contract: {
+                      type: 'object',
+                      description: 'A DESIGN.md or DTCG file: exactly one of content or url, an optional format and token map. Its presence runs contract mode and returns a score and grade.',
+                      properties: {
+                        content: { type: 'string' },
+                        url: { type: 'string', format: 'uri' },
+                        format: { type: 'string', enum: ['auto', 'design.md', 'dtcg'] },
+                        tokenMap: { type: 'object', additionalProperties: { type: 'string' } },
+                      },
+                    },
+                    scope: { type: 'string', deprecated: true, description: '"universal" is retired (no-contract answer with deprecation headers until 2027-01-22, then 400 scope_retired). "contract" applies to designesy.org only without a contract.' },
                   },
                   required: ['url'],
                 },
@@ -306,7 +316,7 @@ export function buildOpenApiSpec() {
           },
           responses: {
             '200': {
-              description: 'Drift radar result',
+              description: 'Drift radar result: graded in contract mode (designesy.org or a supplied contract), findings only with score and grade null in no-contract mode',
               content: {
                 'application/json': {
                   schema: {
@@ -314,8 +324,16 @@ export function buildOpenApiSpec() {
                     properties: {
                       ok: { type: 'boolean' },
                       url: { type: 'string' },
-                      score: { type: 'integer' },
-                      grade: { type: 'string' },
+                      mode: { type: 'string', enum: ['no-contract'] },
+                      scope: { type: 'string', enum: ['contract', 'no-contract'] },
+                      score: { type: ['integer', 'null'] },
+                      grade: { type: ['string', 'null'] },
+                      nullReason: {
+                        type: ['object', 'null'],
+                        properties: { code: { type: 'string' }, detail: { type: 'string' } },
+                      },
+                      designMd: { type: ['object', 'null'] },
+                      contract: { type: 'object' },
                       tokensExtracted: { type: 'integer' },
                       checks: { type: 'array', items: checkItemSchema },
                     },
@@ -323,7 +341,9 @@ export function buildOpenApiSpec() {
                 },
               },
             },
-            '400': { description: 'Invalid URL', content: { 'application/json': { schema: errorSchema } } },
+            '400': { description: 'Invalid URL, or a refused request (contract_shape, scope_conflict, scope_retired)', content: { 'application/json': { schema: errorSchema } } },
+            '413': { description: 'Contract or request body too large', content: { 'application/json': { schema: errorSchema } } },
+            '422': { description: 'Contract not scoreable', content: { 'application/json': { schema: errorSchema } } },
             '429': { description: 'Rate limit exceeded', content: { 'application/json': { schema: errorSchema } } },
           },
         },
