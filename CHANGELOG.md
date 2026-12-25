@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**Admin purge covers guardrails.** `/api/admin/purge` now clears the
+`guardrails` Data Cache tag as well as `score`, so after a token or contract
+change deploys, `/api/guardrails` and `/DESIGN.md` re-extract on the next
+request instead of serving the previous extraction for up to 24 hours. The
+existing `CRON_SECRET` bearer check is unchanged; the response names both tags.
+
 **C1 follow-up cleanups**. Three coherence gaps left by the per-instrument
 stage 1 and stage 2 PRs are closed. `POST /api/score/rescore` now follows the
 same no-grade-without-a-contract rule as `/api/score`: an outside host without
