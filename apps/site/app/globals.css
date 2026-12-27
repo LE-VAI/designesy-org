@@ -347,8 +347,8 @@
   --text-compact: clamp(1.75rem, 1.1rem + 1.6vw, 2.441rem);        /* 28 to 39.056px */
   --text-hero: clamp(2.35rem, 2.35rem + 3.2vw, 4.9rem);         /* 37.6 to 78.4px */
   --text-hero-phone: clamp(1.75rem, 1.4rem + 2.4vw, 3.2rem);    /* 28 to 51.2px */
-  --text-home-hero: clamp(2.375rem, 1.2rem + 3.6vw, 4.25rem);      /* 38 to 68px */
-  --text-home-hero-phone: clamp(2.375rem, 1.2rem + 3.6vw, 4.25rem); /* 38 to 68px */
+  --text-home-hero: clamp(2.375rem, 1.4rem + 2.2vw, 3.25rem);      /* 38 to 52px (D206) */
+  --text-home-hero-phone: clamp(2.375rem, 1.4rem + 2.2vw, 3.25rem); /* 38 to 52px (D206) */
   --text-panel-title: clamp(1.55rem, 1.3rem + 1vw, 2.1rem);     /* 24.8 to 33.6px */
   --text-readout: clamp(2.441rem, 1.5rem + 2.5vw, 3.25rem);     /* 39.06 to 52px */
   --text-console-grade: clamp(1.75rem, 1.1rem + 1.6vw, 2.441rem);  /* 28 to 39.056px */
@@ -3187,12 +3187,21 @@ html[data-motion="paused"] :is(.surface-card, .pillar-grid > .pillar)::after {
 .footer-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: var(--space-24);
+  column-gap: 0;
 }
 
 .footer-col {
   position: relative;
   min-width: 0;
+  padding-inline: var(--space-24);
+}
+
+.footer-col:first-child {
+  padding-left: 0;
+}
+
+.footer-col:last-child {
+  padding-right: 0;
 }
 
 .footer-col--wall::before {
@@ -3200,7 +3209,7 @@ html[data-motion="paused"] :is(.surface-card, .pillar-grid > .pillar)::after {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(var(--space-24) / -2);
+  left: 0;
   width: 0;
   border-left: 1px solid var(--line);
   pointer-events: none;
@@ -3301,6 +3310,9 @@ html[data-motion="paused"] :is(.surface-card, .pillar-grid > .pillar)::after {
   .footer-grid {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-24);
+  }
+  .footer-col {
+    padding-inline: 0;
   }
   .footer-col--wall::before {
     display: none;

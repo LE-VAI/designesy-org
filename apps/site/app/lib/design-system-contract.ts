@@ -1316,18 +1316,18 @@ export const designSystemContract = {
       },
       home_hero: {
         token: '--text-home-hero',
-        value: 'clamp(2.375rem, 1.2rem + 3.6vw, 4.25rem)',
+        value: 'clamp(2.375rem, 1.4rem + 2.2vw, 3.25rem)',
         role: 'The home hero display',
         narrow: '38px',
-        wide: '68px',
+        wide: '52px',
         selectors: ['home.css .home .hero-display'],
       },
       home_hero_phone: {
         token: '--text-home-hero-phone',
-        value: 'clamp(2.375rem, 1.2rem + 3.6vw, 4.25rem)',
+        value: 'clamp(2.375rem, 1.4rem + 2.2vw, 3.25rem)',
         role: 'The home hero display at 560px and narrower',
         narrow: '38px',
-        wide: '68px',
+        wide: '52px',
         selectors: ['home-lvl.css .home .hero-display (max-width 560px)'],
       },
       panel_title: {

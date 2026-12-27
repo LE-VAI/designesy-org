@@ -63,7 +63,7 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Shared vertical 1px wall centered in the 24px gutter so text sits on the rail */
+/* Shared vertical 1px wall flush to the column seam (x = 420 / 720 / 1020) */
 .home-wall {
   position: relative;
 }
@@ -73,7 +73,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(var(--home-gutter) / -2);
+  left: 0;
   width: 0;
   border-left: 1px solid var(--line);
   pointer-events: none;
@@ -111,14 +111,14 @@
 
 .home .hero-display {
   font-size: var(--text-home-hero);
-  line-height: var(--leading-heading);
+  line-height: var(--leading-display);
   letter-spacing: -0.025em;
   margin: 0;
   max-width: none;
   text-align: left;
 }
 
-/* --- Chapter sections & 2-column header split (120 / 732 rails) ---------- */
+/* --- Chapter sections & 2-column header split (120 / 720 seam / 744 text) - */
 .home .section {
   padding-block: var(--space-56) var(--space-64);
   border-top: 1px solid var(--line);
@@ -131,9 +131,17 @@
 .home-sec-head {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: var(--home-gutter);
+  column-gap: 0;
   align-items: end;
   margin-bottom: var(--space-32);
+}
+
+.home-sec-head > :first-child {
+  padding-right: var(--home-gutter);
+}
+
+.home-sec-head > :last-child {
+  padding-left: var(--home-gutter);
 }
 
 .home-sec-lede {
@@ -144,7 +152,7 @@
   text-wrap: pretty;
 }
 
-/* --- Fold-1 Developer Integration Strip (4 shared-wall rails) ------------ */
+/* --- Fold-1 Developer Integration Strip (D207: col 3 wall x=720, text x=744) */
 .home-integrate {
   border-top: 1px solid var(--line);
   padding-block: 0;
@@ -153,15 +161,23 @@
 .home-integrate-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: var(--home-gutter);
+  column-gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .home-integrate-list > li {
-  padding-block: var(--space-12);
+  padding: var(--space-12) var(--home-gutter);
   min-width: 0;
+}
+
+.home-integrate-list > li:first-child {
+  padding-left: 0;
+}
+
+.home-integrate-list > li:last-child {
+  padding-right: 0;
 }
 
 .home-integrate-name {
@@ -170,16 +186,24 @@
   color: var(--ink);
 }
 
-/* --- Section 3: Four shared-wall claims (120 / 732 rails) ---------------- */
+/* --- Section 3: Four shared-wall claims (120 / 744 rails) ---------------- */
 .home .home-points {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: var(--home-gutter);
+  column-gap: 0;
   row-gap: var(--space-24);
   margin: 0;
   padding: var(--space-24) 0 0;
   list-style: none;
   border-top: 1px solid var(--line);
+}
+
+.home .home-points > li:nth-child(odd) {
+  padding-right: var(--home-gutter);
+}
+
+.home .home-points > li:nth-child(even) {
+  padding-left: var(--home-gutter);
 }
 
 .home .home-point {
@@ -221,17 +245,18 @@
   text-underline-offset: 0.2em;
 }
 
-/* --- Section 4: Nine principles (120 / 426) + Category ledger (732) ------ */
+/* --- Section 4: Nine principles (120..696) + Category ledger (720 wall / 744 text) */
 .home-two-col {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: var(--home-gutter);
+  column-gap: 0;
   align-items: start;
 }
 
 .home-principles-main {
   display: grid;
   gap: var(--space-16);
+  padding-right: var(--home-gutter);
   min-width: 0;
 }
 
@@ -263,7 +288,7 @@
   display: grid;
   gap: var(--space-16);
   min-width: 0;
-  padding: 0;
+  padding: 0 0 0 var(--home-gutter);
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -289,11 +314,11 @@
   color: var(--muted);
 }
 
-/* --- Section 5: Four Ways shared-wall ledger band (4 rails) -------------- */
+/* --- Section 5: Four Ways shared-wall ledger band (D207: col 3 wall x=720, text x=744) */
 .home-ways-band {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: var(--home-gutter);
+  column-gap: 0;
   border-block: 1px solid var(--line);
 }
 
@@ -301,13 +326,21 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  padding: var(--space-20) 0;
+  padding: var(--space-20) var(--home-gutter);
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
   min-width: 0;
   transition: color var(--duration-quick) var(--ease-out);
+}
+
+.home-ways-band > :first-child {
+  padding-left: 0;
+}
+
+.home-ways-band > :last-child {
+  padding-right: 0;
 }
 
 .home .field-card::before {
@@ -353,7 +386,7 @@
 .home .home-index-anchors {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: var(--home-gutter);
+  column-gap: 0;
   row-gap: var(--space-16);
   margin: 0 0 var(--space-24);
   padding: var(--space-20) 0 0;
@@ -361,15 +394,35 @@
   list-style: none;
 }
 
+.home .home-index-anchors > li:nth-child(odd) {
+  padding-right: var(--home-gutter);
+}
+
+.home .home-index-anchors > li:nth-child(even) {
+  padding-left: var(--home-gutter);
+}
+
 .home .home-index-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: var(--home-gutter);
+  column-gap: 0;
   row-gap: var(--space-20);
   margin: 0;
   padding: var(--space-20) 0 0;
   border-top: 1px solid var(--line);
   list-style: none;
+}
+
+.home .home-index-list > li {
+  padding-inline: var(--home-gutter);
+}
+
+.home .home-index-list > li:nth-child(4n + 1) {
+  padding-left: 0;
+}
+
+.home .home-index-list > li:nth-child(4n) {
+  padding-right: 0;
 }
 
 .home-index-anchor,
@@ -410,11 +463,11 @@
   }
 }
 
-/* --- Section 7: System State Unboxed Shared-Wall Ledger (120 / 732) ------ */
+/* --- Section 7: System State Unboxed Shared-Wall Ledger (120 / 744) ------ */
 .home .home-ledger {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: var(--home-gutter);
+  column-gap: 0;
   row-gap: var(--space-20);
   margin: 0;
   padding: var(--space-20) 0 0;
@@ -424,6 +477,14 @@
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+}
+
+.home .home-ledger > li:nth-child(odd) {
+  padding-right: var(--home-gutter);
+}
+
+.home .home-ledger > li:nth-child(even) {
+  padding-left: var(--home-gutter);
 }
 
 .home .home-ledger-row {
@@ -509,6 +570,18 @@
   .home .home-index-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .home .field-card,
+  .home .home-index-list > li {
+    padding-inline: var(--home-gutter);
+  }
+  .home-ways-band > :nth-child(odd),
+  .home .home-index-list > li:nth-child(odd) {
+    padding-left: 0;
+  }
+  .home-ways-band > :nth-child(even),
+  .home .home-index-list > li:nth-child(even) {
+    padding-right: 0;
+  }
   .home-ways-band > :nth-child(3).home-wall::before,
   .home .home-index-list > li:nth-child(2n + 1).home-wall::before {
     display: none;
@@ -535,12 +608,31 @@
   .home .home-ledger {
     grid-template-columns: minmax(0, 1fr);
   }
+  .home-sec-head > *,
+  .home .home-points > li,
+  .home-principles-main,
+  .home .home-health,
+  .home .field-card,
+  .home .home-index-anchors > li,
+  .home .home-index-list > li,
+  .home .home-ledger > li {
+    padding-inline: 0;
+  }
   .home .home-principle-list {
     grid-template-rows: auto;
     grid-auto-flow: row;
   }
   .home-integrate-list {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .home-integrate-list > li {
+    padding-inline: var(--home-gutter);
+  }
+  .home-integrate-list > li:nth-child(odd) {
+    padding-left: 0;
+  }
+  .home-integrate-list > li:nth-child(even) {
+    padding-right: 0;
   }
   .home-integrate-list > li:nth-child(3).home-wall::before,
   .home .home-points .home-wall::before,

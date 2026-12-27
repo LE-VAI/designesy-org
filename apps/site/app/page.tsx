@@ -331,20 +331,20 @@ export default function HomePage() {
       <Topbar />
 
       <main id="main-content" data-pagefind-body className="site-shell home">
-        {/* Vertical Slice 1: Fold 1 Hero */}
+        {/* Vertical Slice 1: Fold 1 Hero (D206-D207) */}
         <section className="hero home-hero" aria-labelledby="hero-title">
-          <h1 className="hero-title hero-display" id="hero-title" aria-label={HERO_HEADLINE}>
-            <span className="hero-display-line is-premise" aria-hidden="true">
-              {HERO_LINE_1}
-            </span>
-            <span className="hero-display-line is-accent" aria-hidden="true">
-              {HERO_LINE_2_PREFIX}
-              <span className="hero-accent">{HERO_ACCENT}</span>.
-            </span>
-          </h1>
-
           <div className="home-hero-grid">
             <div className="home-hero-copy hero-copy">
+              <h1 className="hero-title hero-display" id="hero-title" aria-label={HERO_HEADLINE}>
+                <span className="hero-display-line is-premise" aria-hidden="true">
+                  {HERO_LINE_1}
+                </span>
+                <span className="hero-display-line is-accent" aria-hidden="true">
+                  {HERO_LINE_2_PREFIX}
+                  <span className="hero-accent">{HERO_ACCENT}</span>.
+                </span>
+              </h1>
+
               <p className="hero-sub">
                 Designesy publishes design judgment as a versioned contract, then checks a live
                 page against yours: what follows your system, and what every page owes the web.

@@ -3,7 +3,7 @@
   "contract": "designesy.design-system",
   "version": "0.4.12",
   "scheme": 1,
-  "sha256": "9e146e6915b7ca1f36da9c6ef42397f5df91f85d234cccb7d06329269d3e6a2f",
+  "sha256": "a0cb259410f306ab191d52f2d2fe1261c8695373b7d1ec0172d238427f84411b",
   "excluded": [
     "adoption_history",
     "full_contract_url",
@@ -38,7 +38,7 @@
     "shadows": "01a207e1c05273eeaaa398cd40d6dace57ddba38c554b5431022eaff5e4f082a",
     "surfaces_and_lines": "23818f0feffe336b8260368ff4cbcb8406de2152237447eb8a143a58c443c2f5",
     "takt": "e702451a494afc7d249ced6e931ded4bc3d854b8b9aa69c646284418a2609e7f",
-    "typography": "e2bdfda5d74efa1c64598e90538a2c59ccba64fad8b798e902b426f7fda9613d",
+    "typography": "9efb63259f0db75603016646e25b4fcbd9d3e9ced0414f92de490ef103c1fe32",
     "verification": "9cc3ff5cc6606601619bc9f8b4734be36adc8e9a86d6c975fc7b3864ae702659"
   }
 }

@@ -14,7 +14,7 @@
   --ix-log-lh: 1.5rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: var(--home-gutter);
+  column-gap: 0;
   align-items: start;
 }
 
@@ -105,11 +105,11 @@ html[data-motion="paused"] .inspect .inspect-step-exit {
   min-width: 0;
 }
 
-/* D205: outer left edge flush to x = 732, outer right edge flush to x = 1320 */
+/* D207: outer left edge flush to x = 720, outer right edge flush to x = 1320, inner text at x = 744 */
 .inspect-window {
   position: relative;
   margin: 0;
-  padding: 0 var(--home-gutter) var(--space-16);
+  padding: 0 var(--space-24) var(--space-16);
   border: 1px solid var(--line);
   border-radius: var(--radius-xl);
   background: var(--surface);
