@@ -871,6 +871,12 @@ async function main() {
         colorScheme: theme,
         reducedMotion: 'reduce',
       });
+      await ctx.addCookies([{ name: 'theme', value: theme, url: BASE }]);
+      await ctx.addInitScript((t) => {
+        try {
+          localStorage.setItem('theme', t);
+        } catch {}
+      }, theme);
       // GET only: the probe reads pages and never writes to the site.
       await ctx.route('**/*', (route) => {
         const m = route.request().method();

@@ -626,11 +626,11 @@ async function sweepReadouts(page, fail) {
     }))));
     for (const r of m) {
       readouts++;
-      const mode = r.fit || (r.pairW < 416 - 0.5 ? 'row' : 'beside');
+      const mode = r.fit || (r.pairW < 416 ? 'row' : 'beside');
       modes[mode] = (modes[mode] || 0) + 1;
       const errs = [];
       if (r.spill.length) errs.push(`${r.spill.map((p) => p.c).join(', ')} past the column`);
-      const narrow = r.pairW < 416 - 0.5;
+      const narrow = r.pairW < 416;
       const row = narrow || r.fit === 'row';
       // The row from 26rem must be needed: only where numeral, gap and chip do not fit beside.
       // D8, D81: the two readouts never stack, and the numeral always fits its column.

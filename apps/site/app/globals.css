@@ -15352,6 +15352,9 @@ html[data-motion="paused"] :is(.back-button, .director-dock) {
    and focus brings it up (the phone's visibility: hidden would drop it from
    the Tab order; here the end of the page is not the only way in). */
 @media (min-width: 721px) and (max-width: 1319.98px) {
+  .footer {
+    padding-bottom: calc(1.25rem + 2.75rem + var(--space-12) + env(safe-area-inset-bottom, 0px));
+  }
   .back-button,
   .director-dock {
     animation: none;
@@ -15854,7 +15857,7 @@ html[data-motion="paused"] :is(.back-button, .director-dock) {
 
 .topbar-dropdown-menu {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 10px);
   left: -0.75rem;
   z-index: calc(var(--z-chrome) + 1);
   display: flex;
@@ -15870,6 +15873,15 @@ html[data-motion="paused"] :is(.back-button, .director-dock) {
   visibility: hidden;
   pointer-events: none;
   transition: opacity var(--duration-quick) var(--ease-out);
+}
+
+.topbar-dropdown-menu::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12px;
+  height: 12px;
 }
 
 @media (hover: hover) and (pointer: fine) {

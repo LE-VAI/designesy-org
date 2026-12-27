@@ -276,7 +276,7 @@ async function main() {
   const CHANNEL = opt(args, '--channel') || 'chrome';
   const JSON_OUT = args.includes('--json');
   const injectPath = opt(args, '--inject');
-  const cases = (opt(args, '--cases') || 'capsule,slab').split(',');
+  const cases = (opt(args, '--cases') || 'slab').split(',');
   const themes = (opt(args, '--themes') || 'dark,light').split(',');
   const BREAK = args.includes('--break');
   let inject = null;

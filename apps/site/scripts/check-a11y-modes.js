@@ -312,7 +312,7 @@ const RESULT_STATES = [
     ready: async (page) => {
       await page.waitForFunction(
         () => {
-          const f = document.querySelector('form.eg-bar');
+          const f = document.querySelector('form.eg-bar, form.home-cmd');
           return !!f && Object.keys(f).some((k) => k.startsWith('__react'));
         },
         null,
