@@ -991,7 +991,6 @@ export function CommandPalette() {
         // (globals.css). The shortcut lives in aria-keyshortcuts.
         aria-keyshortcuts="Control+K Meta+K"
         onClick={openPalette}
-        data-cuelume-hover="tick"
         data-cuelume-press="tick"
       >
         <BrandIcon name="search" size={15} className="cmdk-trigger-icon" />

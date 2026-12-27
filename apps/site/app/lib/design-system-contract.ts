@@ -68,13 +68,13 @@ import {
 
 export const designSystemContract = {
   id: 'designesy.design-system',
-  version: '0.4.11',
+  version: '0.4.12',
   status: 'public',
   name: 'Designesy design system',
   public_url: 'https://www.designesy.org/contracts/design-system',
   full_contract_url: 'https://www.designesy.org/contracts#design-system-contract',
   machine_url: 'https://www.designesy.org/contracts/design-system.json',
-  updated: '2026-12-24',
+  updated: '2026-12-27',
   schema_hints: {
     colors: 'primitive + semantic color roles',
     typography: 'type rules and stacks',
@@ -260,17 +260,18 @@ export const designSystemContract = {
       value: '#848790',
       role: 'Tertiary / meta text: clears 4.5:1 on paper, surface and raised in dark (on lifted planes the dim tier rides --muted); light #62626C clears 4.5:1 on all four light surfaces',
     },
-    paper: { token: '--paper', value: '#010102', role: 'Page background (light: #F7F7F5 studio mineral)' },
-    surface: { token: '--surface', value: '#0a0a0c', role: 'Card / panel base (light: #ffffff)' },
+    paper: { token: '--paper', value: '#050608', role: 'Page canvas background (light: #F7F7F5 studio mineral)' },
+    well: { token: '--well', value: '#010102', role: 'Recessed negative-depth well (light: #EFEFED)' },
+    surface: { token: '--surface', value: '#0B0D11', role: 'Card / panel base (light: #ffffff)' },
     surface_raised: {
       token: '--surface-raised',
-      value: '#121216',
-      role: 'Elevated surface (light: #F2F2EE)',
+      value: '#12151B',
+      role: 'Elevated surface (light: #ffffff)',
     },
     surface_lifted: {
       token: '--surface-lifted',
-      value: '#16161b',
-      role: 'Lifted / hover panel (light: #ECECE8)',
+      value: '#191D25',
+      role: 'Lifted / hover panel (light: #EFEFED)',
     },
     signal: {
       token: '--signal',
@@ -414,8 +415,8 @@ export const designSystemContract = {
     },
     grade_f_ink: {
       token: '--grade-f-ink',
-      value: 'var(--grade-f)',
-      role: 'Grade F used as text: --grade-f on dark (5.54:1 on paper, 4.79:1 on lifted); light #CD2323 (5.07:1 on paper, 4.59:1 on lifted). Light --grade-f itself (#dc2626, 4.08:1 on lifted) is for arcs, borders and tints',
+      value: '#ef5252',
+      role: 'Grade F used as text: #ef5252 on dark (5.79:1 on paper, 4.82:1 on lifted #191D25); light #CD2323 (5.07:1 on paper, 4.72:1 on lifted). Light --grade-f itself (#dc2626) is for arcs, borders and tints',
     },
     signal_pos: {
       token: '--signal-pos',
@@ -526,8 +527,8 @@ export const designSystemContract = {
     },
     line: {
       token: '--line',
-      value: 'rgba(255, 255, 255, 0.12)',
-      role: 'Default border',
+      value: 'rgba(255, 255, 255, 0.07)',
+      role: 'Default architectural hairline border (light: rgba(15, 18, 24, 0.08))',
     },
     line_strong: {
       token: '--line-strong',
@@ -536,8 +537,8 @@ export const designSystemContract = {
     },
     line_faint: {
       token: '--line-faint',
-      value: 'rgba(255, 255, 255, 0.06)',
-      role: 'Subtle divider',
+      value: 'rgba(255, 255, 255, 0.07)',
+      role: 'Subtle divider aligned with --line',
     },
     signal_dim: {
       token: '--signal-dim',
@@ -833,8 +834,8 @@ export const designSystemContract = {
     max_width: { token: '--maxw', value: '1080px', role: 'Content shell max width' },
     max_width_wide: {
       token: '--maxw-wide',
-      value: '1180px',
-      role: 'Wider shell for hero / section chrome (additive only)',
+      value: '1200px',
+      role: '1200px 4-rail architectural shell width (x = 120 / 426 / 732 / 1038 at 1440px)',
     },
     max_width_shell: {
       token: '--maxw-shell',
@@ -1260,27 +1261,27 @@ export const designSystemContract = {
       },
       home_section: {
         token: '--text-home-section',
-        value: 'clamp(2rem, 1.45rem + 1.9vw, 3.1rem)',
+        value: 'clamp(1.75rem, 1.1rem + 1.6vw, 2.441rem)',
         role: 'Home section headings',
-        narrow: '32px',
-        wide: '49.6px',
+        narrow: '28px',
+        wide: '39.056px',
         selectors: ['home.css .home .home-title--section'],
       },
       statement: {
         token: '--text-statement',
-        value: 'clamp(2.5rem, 1.5rem + 3.6vw, 4.5rem)',
+        value: 'clamp(1.75rem, 1.1rem + 1.6vw, 2.441rem)',
         role: 'The home statement heading',
-        narrow: '40px',
-        wide: '72px',
+        narrow: '28px',
+        wide: '39.056px',
         selectors: ['home.css .home .home-title--statement'],
       },
       compact: {
         token: '--text-compact',
-        value: 'clamp(1.6rem, 1.3rem + 1vw, 2.1rem)',
-        role: 'Compact home headings and the featured card title',
-        narrow: '25.6px',
-        wide: '33.6px',
-        selectors: ['home.css .home .home-title--compact', 'home.css .home .field-card.is-featured .field-card-title'],
+        value: 'clamp(1.75rem, 1.1rem + 1.6vw, 2.441rem)',
+        role: 'Compact home headings',
+        narrow: '28px',
+        wide: '39.056px',
+        selectors: ['home.css .home .home-title--compact'],
       },
       hero: {
         token: '--text-hero',
@@ -1300,18 +1301,18 @@ export const designSystemContract = {
       },
       home_hero: {
         token: '--text-home-hero',
-        value: 'clamp(2.6rem, 1rem + 4.5vw, 4.9rem)',
+        value: 'clamp(2.375rem, 1.2rem + 3.6vw, 4.25rem)',
         role: 'The home hero display',
-        narrow: '41.6px',
-        wide: '78.4px',
+        narrow: '38px',
+        wide: '68px',
         selectors: ['home.css .home .hero-display'],
       },
       home_hero_phone: {
         token: '--text-home-hero-phone',
-        value: 'clamp(1.85rem, 1.1rem + 3.4vw, 2.6rem)',
+        value: 'clamp(2.375rem, 1.2rem + 3.6vw, 4.25rem)',
         role: 'The home hero display at 560px and narrower',
-        narrow: '29.6px',
-        wide: '41.6px',
+        narrow: '38px',
+        wide: '68px',
         selectors: ['home-lvl.css .home .hero-display (max-width 560px)'],
       },
       panel_title: {
@@ -1332,10 +1333,10 @@ export const designSystemContract = {
       },
       console_grade: {
         token: '--text-console-grade',
-        value: 'clamp(2.441rem, 1.25rem + 4.5vw, 3.4rem)',
+        value: 'clamp(1.75rem, 1.1rem + 1.6vw, 2.441rem)',
         role: 'The grade in the home verify console',
-        narrow: '39.06px',
-        wide: '54.4px',
+        narrow: '28px',
+        wide: '39.056px',
         selectors: ['home-lvl.css .vc-grade'],
       },
       engine_grade: {
@@ -1884,6 +1885,17 @@ export const designSystemContract = {
       date: '2026-12-24',
       summary:
         'Floor and mask token pass. Four tokens join :root and the contract: --floor-bounce (oklch(0.55 0.2 251)) and --floor-navy (rgb(1 40 76)) are the dark-theme signal-hued light and the light-theme navy shadow that --floor-pool and the verdict-card floor gradient mix at each stop alpha with color-mix(); --mask-opaque (#000) and --mask-mid (rgb(0 0 0 / 0.5)) are the topbar fade mask stops. The gradients and the mask read the tokens, and rendered output is unchanged. No check, weight or verdict changed.',
+      evidence: [
+        'https://www.designesy.org/contracts/design-system.json',
+        'https://www.designesy.org/DESIGN.md',
+        'https://www.designesy.org/changelog',
+      ],
+    },
+    {
+      version: '0.4.12',
+      date: '2026-12-27',
+      summary:
+        'Obsidian dark default and 4-rail architectural facelift pass (D195-D197). Dark canvas lifts to #050608 with #010102 recessed --well, #0B0D11 / #12151B / #191D25 surface steps, and rgba(255, 255, 255, 0.07) hairlines; Studio Mineral light pairs #F7F7F5 canvas, #FFFFFF surfaces, #EFEFED well, and rgba(15, 18, 24, 0.08) hairlines. Shell width moves to 1200px (4 shared-wall X-rails), topbar goes solid 64px, footer moves to 4 static columns, and home hero/section clamps guarantee mobile H1 (38px) > H2 (28px).',
       evidence: [
         'https://www.designesy.org/contracts/design-system.json',
         'https://www.designesy.org/DESIGN.md',

@@ -88,17 +88,18 @@
   --ink: #f5f5f7;
   --muted: #a0a0a0;
   --muted-dim: #848790;
-  --paper: #010102;
-  /* Obsidian surface ladder: #010102 ground with subtle tonal steps. */
-  --surface: #0a0a0c;
-  --surface-raised: #121216;
-  --surface-lifted: #16161b;
+  --paper: #050608;
+  --well: #010102;
+  /* D195 Obsidian surface ladder: #050608 canvas, #010102 well, #0B0D11 / #12151B / #191D25 surfaces. */
+  --surface: #0B0D11;
+  --surface-raised: #12151B;
+  --surface-lifted: #191D25;
   --surface-soft: rgba(255, 255, 255, 0.03);
   --surface-hover: rgba(255, 255, 255, 0.06);
 
-  --line: rgba(255, 255, 255, 0.12);
+  --line: rgba(255, 255, 255, 0.07);
   --line-strong: rgba(255, 255, 255, 0.22);
-  --line-faint: rgba(255, 255, 255, 0.06);
+  --line-faint: rgba(255, 255, 255, 0.07);
 
   /* Identity v1: Azure. 6.65:1 on --paper, 5.75:1 on
      --surface-lifted, so on dark it is fill, text, link and focus at once. */
@@ -154,10 +155,8 @@
   --shadow-lg: 0 24px 80px rgba(0, 0, 0, 0.5);
 
   --maxw: 1080px;
-  /* Wider shell for hero/section chrome (Stage 3). Body copy and prose-heavy
-     blocks stay on --maxw to protect readability (the published contract
-     pins --maxw at 1080px; --maxw-wide is additive only). */
-  --maxw-wide: 1180px;
+  /* Wider 1200px shell for 4 shared-wall X-rails (120 / 426 / 732 / 1038 at 1440px). */
+  --maxw-wide: 1200px;
   /* Third tier: the shell CHROME on very large viewports. At 2560px the 1180
      island used 44% of the screen and the page gained dead margin instead of
      presence. Up to a 1440px viewport the shell is exactly --maxw-wide; above
@@ -271,7 +270,7 @@
   --grade-b-ink: var(--grade-b);
   --grade-c-ink: var(--ink);
   --grade-d-ink: var(--grade-d);
-  --grade-f-ink: var(--grade-f);
+  --grade-f-ink: #ef5252;
   --signal-pos: var(--ok);   /* positive signal points take pass's colour */
   --error-text: #fecaca;     /* light red-200 for error text on dark error surfaces */
   --amber-notice: var(--warn-ink); /* the score drawer's remediation heading */
@@ -338,16 +337,16 @@
   --text-card-title: clamp(1.3rem, 1.15rem + 0.75vw, 1.55rem);  /* 20.8 to 24.8px */
   --text-run-title: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);    /* 20 to 24px */
   --text-section: clamp(1.875rem, 1.875rem + 1.1vw, 2.75rem);   /* 30 to 44px */
-  --text-home-section: clamp(2rem, 1.45rem + 1.9vw, 3.1rem);    /* 32 to 49.6px */
-  --text-statement: clamp(2.5rem, 1.5rem + 3.6vw, 4.5rem);      /* 40 to 72px */
-  --text-compact: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);          /* 25.6 to 33.6px */
+  --text-home-section: clamp(1.75rem, 1.1rem + 1.6vw, 2.441rem);    /* 28 to 39.056px */
+  --text-statement: clamp(1.75rem, 1.1rem + 1.6vw, 2.441rem);      /* 28 to 39.056px */
+  --text-compact: clamp(1.75rem, 1.1rem + 1.6vw, 2.441rem);        /* 28 to 39.056px */
   --text-hero: clamp(2.35rem, 2.35rem + 3.2vw, 4.9rem);         /* 37.6 to 78.4px */
   --text-hero-phone: clamp(1.75rem, 1.4rem + 2.4vw, 3.2rem);    /* 28 to 51.2px */
-  --text-home-hero: clamp(2.6rem, 1rem + 4.5vw, 4.9rem);        /* 41.6 to 78.4px */
-  --text-home-hero-phone: clamp(1.85rem, 1.1rem + 3.4vw, 2.6rem); /* 29.6 to 41.6px */
+  --text-home-hero: clamp(2.375rem, 1.2rem + 3.6vw, 4.25rem);      /* 38 to 68px */
+  --text-home-hero-phone: clamp(2.375rem, 1.2rem + 3.6vw, 4.25rem); /* 38 to 68px */
   --text-panel-title: clamp(1.55rem, 1.3rem + 1vw, 2.1rem);     /* 24.8 to 33.6px */
   --text-readout: clamp(2.441rem, 1.5rem + 2.5vw, 3.25rem);     /* 39.06 to 52px */
-  --text-console-grade: clamp(2.441rem, 1.25rem + 4.5vw, 3.4rem); /* 39.06 to 54.4px */
+  --text-console-grade: clamp(1.75rem, 1.1rem + 1.6vw, 2.441rem);  /* 28 to 39.056px */
   --text-engine-grade: clamp(2.441rem, 2.8rem + 1.5vw, 3.6rem); /* 39.06 to 57.6px */
   --text-figure: clamp(2.5rem, 2.1rem + 0.6vw, 3rem);           /* 40 to 48px */
   --text-fidelity: clamp(1.5rem, min(1.6rem + 9cqi, 18.519cqi - 0.556rem), 4.25rem); /* 24 to 68px */
@@ -656,23 +655,24 @@ read-along {
      step under --muted (7.11:1). Verified with the WCAG relative-luminance
      formula against the actual surfaces, not #ffffff. */
   --ink: #1a1a1e;
-  --muted: #555560;
+  --muted: #55585F;
   --muted-dim: #62626C;
 
   /* Paper: warm studio mineral — clean separation against pure white elevated planes */
   --paper: #F7F7F5;
+  --well: #EFEFED;
 
-  /* 4-step studio mineral surface ladder — crisp white elevated sheets over warm mineral */
+  /* Studio mineral surface ladder (D195) */
   --surface: #ffffff;
-  --surface-raised: #F2F2EE;
-  --surface-lifted: #ECECE8;
+  --surface-raised: #ffffff;
+  --surface-lifted: #EFEFED;
   --surface-soft: rgba(0, 0, 0, 0.03);
   --surface-hover: rgba(0, 0, 0, 0.05);
 
-  /* Lines: dark on light, same alpha proportions */
-  --line: rgba(0, 0, 0, 0.10);
+  /* Lines: dark on light (D195) */
+  --line: rgba(15, 18, 24, 0.08);
   --line-strong: rgba(0, 0, 0, 0.18);
-  --line-faint: rgba(0, 0, 0, 0.05);
+  --line-faint: rgba(15, 18, 24, 0.08);
 
   /* Signal: one blue family in both themes. Azure is for fills, the
      mark's dot and data highlights only on light; never text (3.14:1 on
@@ -856,12 +856,16 @@ html {
 
      Do NOT also set scrollbar-gutter on body — that causes double-reservation. */
   overflow-y: auto;
-  scrollbar-gutter: stable;
   /* overflow-x: clip prevents horizontal scroll from sub-pixel drift at
-     browser zoom-out. Use clip (NOT hidden) — hidden creates a scroll
-     container that breaks scrollbar-gutter propagation. clip does not.
-     Supported: Chrome 90+, Firefox 81+, Safari 16+. */
+     browser zoom-out. */
   overflow-x: clip;
+}
+
+/* 1-frame transition suppression on theme toggle (D195) */
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
 }
 
 /* Anchor jump clearance derived from live --topbar-h so hash links never land
@@ -1017,17 +1021,7 @@ p {
   z-index: 1;
 }
 
-/* Quiet architectural border-x viewport rails framing the main shell where
-   side gutters exist. Drawn via zero-layout-cost hairline shadows so the
-   content box (--maxw-shell) and g12 7-line seam stay exact. */
-@media (min-width: 1240px) {
-  main.site-shell,
-  footer.site-shell {
-    box-shadow:
-      -1px 0 0 color-mix(in srgb, var(--line) 55%, transparent),
-      1px 0 0 color-mix(in srgb, var(--line) 55%, transparent);
-  }
-}
+/* Quiet shell alignment without extra tunnel box-shadows. */
 
 /* The 12-column region. Any region that holds surfaces side by side or stacked
    takes .g12: every child spans full by default (phones keep all 12 tracks;
@@ -3168,159 +3162,114 @@ html[data-motion="paused"] :is(.surface-card, .pillar-grid > .pillar)::after {
   font-variant-numeric: tabular-nums;
 }
 
-/* --- Footer --- */
+/* --- Footer (D196 Static 4-Column Shared-Wall SaaS Footer) --- */
 
 .footer {
   border-top: 1px solid var(--line);
-  /* 48px above the content in all: 40 here and 8 inside .footer-inner. */
-  padding: var(--space-40) 0 var(--space-40);
+  padding-block: var(--space-48) var(--space-32);
   margin-top: var(--space-32);
 }
 
-/* Wider than a phone the Back and Studio pills stay in the bottom corners, and
-   at the end of the page the Back pill sat on the footer's last line, the
-   contact link (tablets and small laptops, where the footer reaches the left
-   edge). The footer's foot clears the dock: its offset, its height, a gap.
-   Phones have their own clearance (body padding) and no Back pill. */
-@media (min-width: 721px) {
-  .footer {
-    padding-bottom: calc(1.25rem + 2.75rem + var(--space-12) + env(safe-area-inset-bottom, 0px));
-  }
-}
-
 .footer-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-16);
-  /* No max-width override here. This element is also .site-shell; a
-     `max-width: 100%` added for the dock-overflow fix (2026-07-15) beat the
-     shell's cap and made the footer full-bleed under a centred page: 2545px
-     wide at a 2560 viewport against a 1180px column. overflow and min-width
-     still contain the dock. */
+  display: grid;
+  gap: var(--space-40);
   min-width: 0;
-  overflow: hidden;
-  /* Room inside the clip for a focus ring on the first row (the house ring
-     reaches 5px out; the flame flip's keycaps sit on that row). Taken
-     from the footer's own top padding, so nothing moves. */
-  padding-top: var(--space-8);
-  /* The overflow clips at the padding box, and nothing padded the foot (the
-     shell pads the sides, the rule above the top). The contact link is the
-     last row, flush with this box's foot, so its ring (2px outline at a 3px
-     offset: 5px out, the 4px halo inside that) lost its bottom 5px on every
-     route (390px, 2026-10-11). Room below for the ring; the overflow still
-     contains the dock. */
-  padding-bottom: var(--space-8);
 }
 
-.footer-meta {
-  display: flex;
-  flex-direction: column;
-  /* The full row: sized to its content, the block narrowed to the rails'
-     links once they stopped scrolling, and the rails ended short of the
-     column edge everything above them ends on. */
-  flex: 1 1 100%;
-  gap: var(--space-fine-35);
-  font-size: var(--text-label);
-  color: var(--muted-dim);
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--space-24);
+}
+
+.footer-col {
+  position: relative;
   min-width: 0;
-  max-width: 100%;
 }
 
-.footer-meta strong {
-  color: var(--muted);
-  font-weight: 500;
+.footer-col--wall::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--space-24) / -2);
+  width: 0;
+  border-left: 1px solid var(--line);
+  pointer-events: none;
 }
 
-.footer-badge {
-  margin-top: var(--space-8);
-  opacity: 0.85;
-  transition: opacity var(--duration-fast) var(--ease-out);
+.footer-col-title {
+  margin: 0;
+  font: 600 var(--text-body) / var(--leading-body) var(--sans);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.footer-col-list {
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.footer-col-link {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 1.75rem;
+  font: 400 var(--text-body) / var(--leading-body) var(--sans);
+  color: var(--muted);
+  transition: color var(--duration-quick) var(--ease-out);
 }
 
 @media (hover: hover) {
-  .footer-badge:hover {
-    opacity: 1;
+  .footer-col-link:hover {
+    color: var(--ink);
   }
 }
 
-/* Focus lifts the badge to full opacity as hover does. Its ring is drawn on
-   the badge, so at rest the 0.85 dimmed the ring as well (2.76:1 measured). */
-.footer-badge:focus-visible {
-  opacity: 1;
-}
-
-.footer-badge-img {
-  display: block;
-}
-
-.footer-badge-img--light {
-  display: none;
-}
-
-[data-theme="light"] .footer-badge-img--dark {
-  display: none;
-}
-
-[data-theme="light"] .footer-badge-img--light {
-  display: block;
-}
-
-/* The wordmark and the flame flip's keycaps share the footer's first row. */
-.footer-mark {
+.footer-base {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-8);
+  align-items: center;
+  gap: var(--space-16);
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
+  color: var(--muted);
 }
 
-/* The flame flip's keycaps: "ctrl + i" in the mono face,
-   a real button (lib/flame-flip.tsx) with the house focus ring. 44px tall
-   like the wordmark beside it, so the hit area meets the target size. */
 .flip-keys {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-fine-35);
+  gap: var(--space-4);
   min-height: 2.75rem;
-  padding: 0 var(--space-8);
-  font: 500 var(--text-label)/1 var(--mono);
+  margin-left: auto;
+  padding: 0;
+  font: 400 var(--text-label) / var(--leading-prose) var(--mono);
   color: var(--muted);
-  background: none;
+  background: transparent;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
 .flip-keys kbd {
   font: inherit;
-  color: var(--ink);
-  background: var(--surface-raised);
-  border: 1px solid var(--line-strong);
-  border-bottom-width: 2px;
-  border-radius: var(--radius-sm);
-  padding: var(--space-fine-12) var(--space-8);
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  padding: 0;
 }
 
 @media (hover: hover) {
+  .flip-keys:hover,
   .flip-keys:hover kbd {
-    border-color: var(--muted);
+    color: var(--ink);
   }
 }
 
-/* The flame flip's layer (lib/flame-flip-run.ts creates it on the first
-   trigger). It inverts what lies beneath it: Azure #0A94FF reads as the
-   flame #F56B00, its exact inverse. Clipped to a circle from the header
-   logo's dot, which the run animates; hidden (display: none, so no backdrop
-   pass) whenever it is not running. It never takes a pointer event. */
 .flame-flip {
   position: fixed;
   inset: 0;
-  /* Over the page, its chrome and popovers; under the scrim, the drawer,
-     dialogs and toasts. Derived from the stacking scale, not a new step. */
   z-index: calc(var(--z-popover) + 20);
   pointer-events: none;
   -webkit-backdrop-filter: invert(1);
@@ -3328,306 +3277,28 @@ html[data-motion="paused"] :is(.surface-card, .pillar-grid > .pillar)::after {
   clip-path: circle(0px at 0 0);
 }
 
-/*
-  Footer docks — two separate horizontal auto-scrolling rows of pill cells.
-  Surfaces dock (human links) and Machine dock (agent links) are visually
-  distinct sections, each with its own label and track. Content duplicated
-  for seamless loop. Pauses on hover/focus. Edge fade on clip only.
-  Pure CSS, no JS. Respects prefers-reduced-motion.
-
-  Structure: .footer-dock > label + .footer-dock-clip > .footer-dock-track > pills
-  - .footer-dock-clip: width:100%, overflow:hidden, mask gradient (visible window)
-  - .footer-dock-track: width:max-content, animated translateX (the scroller)
-*/
-.footer-docks {
-  margin-top: var(--space-16);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-fine-60);
-  max-width: 100%;
-  min-width: 0;
-}
-
-.footer-dock {
-  position: relative;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
-  border: 1px solid var(--line-faint);
-  box-shadow: var(--specular);
-  display: flex;
-  flex-direction: column;
-  max-width: 100%;
-  overflow: hidden;
-}
-
-.footer-dock-label {
-  display: block;
-  padding: var(--space-fine-40) var(--space-12) var(--space-fine-30);
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted-dim);
-  flex-shrink: 0;
-}
-
-/* Visible window — clips the scrolling track */
-
-/* Inner scroller — as wide as content, animated. Exact loop: every pill
-   carries its own trailing space (no gap, no padding inside the track), so
-   the track is exactly two periods wide and -50% lands on the seam. The lead
-   offset is a margin, which the percentage does not count. */
-.footer-dock-track {
-  display: flex;
-  align-items: center;
-  margin-left: var(--space-12);
-  width: max-content;
-  animation: footer-dock-scroll 48s linear infinite;
-}
-
-.footer-dock-track > * {
-  margin-right: var(--space-fine-40);
-}
-
-.footer-dock:hover .footer-dock-track,
-.footer-dock:focus-within .footer-dock-track {
-  animation-play-state: paused;
-}
-.footer-dock-clip {
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  /* The pills' block keeps the label's 12px inset below as well as at the
-     sides (the track carries the side inset), so the dock reads as one panel
-     with one content box in every motion mode. */
-  padding: var(--space-fine-15) 0 var(--space-12);
-  touch-action: pan-y;
-  user-select: none;
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 8%,
-    #000 92%,
-    transparent
-  );
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent,
-    #000 8%,
-    #000 92%,
-    transparent
-  );
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
-}
-.footer-dock-clip::-webkit-scrollbar {
-  height: 3px;
-}
-.footer-dock-clip::-webkit-scrollbar-track {
-  background: transparent;
-}
-.footer-dock-clip::-webkit-scrollbar-thumb {
-  background: var(--line);
-  border-radius: var(--radius-full);
-}
-.footer-dock:hover .footer-dock-clip {
-  cursor: grab;
-}
-.footer-dock-clip--dragging {
-  cursor: grabbing !important;
-}
-
-@keyframes footer-dock-scroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.footer-dock-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-fine-35);
-  flex-shrink: 0;
-  padding: var(--space-fine-30) var(--space-fine-60);
-  font-size: var(--text-label);
-  font-weight: 500;
-  color: var(--muted);
-  background: var(--surface-raised);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  white-space: nowrap;
-  transition: transform 0.18s var(--ease-out),
-    background 0.18s var(--ease),
-    border-color 0.18s var(--ease),
-    color 0.18s var(--ease);
-}
-
-/* Signal dot accent before each surface pill. --signal at half strength was a
-   navy that vanished on the pill (about 1.4:1); --signal-text at .85 holds
-   4:1 on --surface-raised in dark and 6:1 in light, and hover still lifts it. */
-.footer-dock-pill--surface::before {
-  content: '';
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--signal-text);
-  opacity: 0.85;
-  transition: opacity 0.18s var(--ease);
-}
-
-@media (hover: hover) {
-  .footer-dock-pill--surface:hover {
-    background: var(--surface-hover);
-    border-color: var(--line-strong);
-    color: var(--ink);
-    transform: scale(1.06);
-  }
-  .footer-dock-pill--surface:hover::before {
-    opacity: 1;
-  }
-}
-
-/* --muted, not --muted-dim: at 11px the dim ink measured 4.49:1 on the light
-   pill (axe color-contrast) and 4.5:1 in dark. The mono face and the neutral
-   dot keep this dock distinct from Surfaces. */
-.footer-dock-pill--machine {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  font-family: var(--mono);
-  font-size: var(--text-label);
-}
-
-/* Neutral dot accent before each machine pill: --muted at .7 holds 4:1 on
-   --surface-raised in dark and 3.4:1 in light (it was --muted-dim at .4,
-   under 2:1), and brightens to full on hover. */
-.footer-dock-pill--machine::before {
-  content: '';
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--muted);
-  opacity: 0.7;
-  transition: opacity 0.18s var(--ease);
-}
-
-@media (hover: hover) {
-  .footer-dock-pill--machine:hover {
-    background: var(--surface-hover);
-    border-color: var(--line-strong);
-    color: var(--ink);
-    transform: scale(1.06);
-  }
-  .footer-dock-pill--machine:hover::before {
-    opacity: 1;
-  }
-}
-
-/* During an active drag, suppress hover effects and transitions on all
-   pills so they don't flicker as the pointer passes over them. Also
-   disable pointer events on pills so drag pointermove never gets
-   interrupted by a child element stealing the pointer. */
-.footer-dock-clip--dragging .footer-dock-pill {
-  pointer-events: none;
-  transition: none;
-  transform: none !important;
-  background: var(--surface-raised) !important;
-  border-color: var(--line) !important;
-  color: var(--muted) !important;
-}
-.footer-dock-clip--dragging .footer-dock-pill--machine {
-  color: var(--muted) !important;
-}
-.footer-dock-clip--dragging .footer-dock-pill::before {
-  opacity: 0.85 !important;
-}
-.footer-dock-clip--dragging .footer-dock-pill--machine::before {
-  opacity: 0.7 !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .footer-dock-track {
-    animation-duration: 200s;
-  }
-}
-
-/* Reduced motion: the rails hold still. Each rail becomes its links, wrapped,
-   once each: the loop's second copy is aria-hidden and goes.
-
-   Touch screens keep the marquee (the
-   wrapped rails turned the phone footer into a ~1000px wall of pills). The
-   two risks that froze it on 2026-09-28 are handled in scroll-pause.tsx: a
-   finger landing freezes the rail in place, so a tap resolves on the pill the
-   user saw, and a swipe stops the rail for the rest of the visit, which is
-   the pause mechanism WCAG 2.2.2 asks for when there is no hover. */
-@media (prefers-reduced-motion: reduce) {
-  .footer-dock-clip {
-    overflow: visible;
-    -webkit-mask-image: none;
-    mask-image: none;
-    touch-action: auto;
-    user-select: auto;
-  }
-  /* The wrapped rail keeps the label's 12px inset on both sides (margin-left:
-     0 put every pill on the dock's 1px rim under a 12px-inset label). */
-  .footer-dock-track {
-    flex-wrap: wrap;
-    gap: var(--space-8);
-    width: auto;
-    margin-inline: var(--space-12);
-    animation: none;
-  }
-  .footer-dock-track > [aria-hidden="true"] {
-    display: none;
-  }
-  /* Justified rows, same packing: every full row grows its pills to end on
-     the right inset, and the last row stays at natural width, as a justified
-     paragraph's last line does. The spacer takes the last row's free space;
-     its negative margin cancels the gap before it, so it never wraps onto a
-     row of its own. The pills pack at the desktop's 0.6rem side padding at
-     every width (the phone's 0.85rem would cost a row per rail once the
-     24px inset is taken; justified rows widen them again), so the phone
-     footer keeps its height. */
-  .footer-dock-track > * {
-    flex-grow: 1;
-    justify-content: center;
-    margin-right: 0;
-  }
-  .footer-dock-track > .footer-dock-pill {
-    padding-inline: var(--space-fine-60);
-  }
-  .footer-dock-track::after {
-    content: "";
-    flex: 999 1 0;
-    margin-left: calc(-1 * var(--space-8));
-  }
-}
-
-/* A rail whose links all fit holds still (footer.tsx sets data-fits on resize):
-   one row, the loop's duplicate gone, no edge fade, because there is nothing
-   off-screen to fade toward. It scrolls only when the links outrun the rail. */
-.footer-dock[data-fits] .footer-dock-clip {
-  overflow: visible;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-.footer-dock[data-fits] .footer-dock-track {
-  width: auto;
-  animation: none;
-}
-.footer-dock[data-fits] .footer-dock-track > [aria-hidden="true"] {
-  display: none;
-}
-
 .footer-link {
-  font-size: var(--text-label);
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
   color: var(--muted);
-  transition: color 0.2s var(--ease);
+  transition: color var(--duration-quick) var(--ease-out);
 }
 
 @media (hover: hover) {
   .footer-link:hover {
     color: var(--ink);
+  }
+}
+
+@media (max-width: 760px) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-24);
+  }
+  .footer-col--wall::before {
+    display: none;
+  }
+  .flip-keys {
+    margin-left: 0;
   }
 }
 
@@ -3685,7 +3356,8 @@ html[data-motion="paused"] :is(.surface-card, .pillar-grid > .pillar)::after {
   line-height: var(--leading-title);
   margin-bottom: var(--space-16);
   text-wrap: balance;
-  font-variation-settings: 'opsz' 32, 'SOFT' 40;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
 }
 
 .surface-lede {
@@ -8208,8 +7880,8 @@ a.lab-card:focus-visible .lab-card-arrow {
   top: 0.75rem;
   z-index: 100;
   padding: var(--space-fine-55) var(--space-fine-85);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
   background: var(--surface-raised);
   color: var(--ink);
   font-size: var(--text-body);
@@ -16059,3 +15731,198 @@ html[data-motion="paused"] :is(.back-button, .director-dock) {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Solid 64px Sticky Topbar (D195 / Lookdev Gate) & Reduced-Motion Delay Cap
+   Flush left lockup (x = 120 at 1440px), flush right Book a Review CTA
+   (x = 1320 at 1440px), 0 backdrop-filter, 0 capsule glass/grain/rims.
+   ========================================================================== */
+
+.topbar,
+[data-theme="light"] .topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-chrome);
+  padding: 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar .topbar-inner {
+  width: calc(100% - 2 * max(var(--shell-gutter), env(safe-area-inset-left)));
+  max-width: var(--maxw-shell);
+  height: 4rem;
+  margin: 0 auto;
+  padding: 0;
+  gap: var(--space-24);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.topbar .topbar-inner::before,
+.topbar .topbar-inner::after,
+.topbar .topbar-right::before,
+.topbar .topbar-right::after,
+.topbar .scroll-progress {
+  display: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.topbar .wordmark {
+  padding: 0;
+  margin: 0;
+}
+
+.topbar .wordmark-lockup {
+  height: 1.375rem;
+}
+
+.topbar .topbar-right {
+  gap: var(--space-8);
+}
+
+.topbar .nav-links {
+  padding: 0;
+  margin: 0 var(--space-8) 0 0;
+  gap: var(--space-20);
+  overflow: visible;
+}
+
+.topbar .nav-links a {
+  padding: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted);
+  font: 400 var(--text-body) / var(--leading-body) var(--sans);
+  letter-spacing: 0;
+}
+
+@media (hover: hover) {
+  .topbar .nav-links a:hover {
+    color: var(--ink);
+    background: transparent;
+  }
+}
+
+.topbar .nav-links a.is-active,
+.topbar .nav-links a[aria-current="page"] {
+  color: var(--ink);
+  background: transparent;
+  font-weight: 600;
+}
+
+.topbar .cmdk-trigger {
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted);
+  padding: 0 var(--space-8);
+  min-height: 2.75rem;
+  font: 400 var(--text-body) / var(--leading-body) var(--sans);
+  letter-spacing: 0;
+}
+
+.topbar .cmdk-trigger-label {
+  font: 400 var(--text-body) / var(--leading-body) var(--sans);
+  letter-spacing: 0;
+}
+
+@media (hover: hover) {
+  .topbar .cmdk-trigger:hover {
+    color: var(--ink);
+    background: transparent;
+  }
+}
+
+.topbar .cmdk-trigger-kbd {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  color: var(--muted);
+  font: 400 var(--text-label) / var(--leading-prose) var(--mono);
+}
+
+.topbar-theme-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .topbar-theme-btn:hover {
+    color: var(--ink);
+  }
+}
+
+.topbar-theme-btn:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+.topbar-theme-sig {
+  fill: var(--signal);
+}
+
+.topbar .senses-trigger {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.topbar .topbar-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-20);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--signal);
+  color: var(--paper-on-signal);
+  font: 600 var(--text-body) / var(--leading-body) var(--sans);
+  letter-spacing: 0;
+  box-shadow: none;
+}
+
+@media (max-width: 1020px) {
+  .topbar .nav-links {
+    gap: var(--space-12);
+  }
+}
+
+@media (max-width: 760px) {
+  .topbar .topbar-inner {
+    height: 3.5rem;
+    gap: var(--space-8);
+  }
+  .topbar .nav-links {
+    display: none;
+  }
+  .topbar .topbar-cta {
+    display: inline-flex;
+    padding: 0 var(--space-12);
+  }
+  .topbar .nav-trigger {
+    display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+

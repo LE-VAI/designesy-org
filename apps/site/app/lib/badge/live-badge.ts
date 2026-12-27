@@ -60,17 +60,17 @@ export type LiveBadgeState =
 
 /** The ground and its text colours, per theme (globals.css :root and [data-theme="light"]). */
 export const BADGE_GROUND: Record<BadgeTheme, { ground: string; rim: string; ink: string; muted: string; body: '#FFFFFF' | '#010102' }> = {
-  // --paper #010102; --ink #f5f5f7; --muted #a0a0a0. The rim is the static
+  // --paper #050608; --ink #f5f5f7; --muted #a0a0a0. The rim is the static
   // badge's (public/badge.svg).
-  dark: { ground: '#010102', rim: 'rgba(255,255,255,0.12)', ink: '#f5f5f7', muted: '#a0a0a0', body: '#FFFFFF' },
-  // --surface #ffffff; --ink #1a1a1e; --muted #555560. Rim as public/badge-light.svg.
-  light: { ground: '#ffffff', rim: 'rgba(0,0,0,0.12)', ink: '#1a1a1e', muted: '#555560', body: '#010102' },
+  dark: { ground: '#050608', rim: 'rgba(255,255,255,0.12)', ink: '#f5f5f7', muted: '#a0a0a0', body: '#FFFFFF' },
+  // --surface #ffffff; --ink #1a1a1e; --muted #55585f. Rim as public/badge-light.svg.
+  light: { ground: '#ffffff', rim: 'rgba(0,0,0,0.12)', ink: '#1a1a1e', muted: '#55585f', body: '#010102' },
 };
 
 /**
  * The grade letter's colour: the theme's --grade-<g>-ink, the grade's text
- * token. Dark -ink equals the dark base, except C, whose letter is ink; light
- * -ink is the darker text step.
+ * token. Dark -ink equals the dark base, except C, whose letter is ink, and F,
+ * lifted to #ef5252 for 4.82:1 on --surface-lifted; light -ink is the darker text step.
  */
 export const GRADE_INK: Record<BadgeTheme, Record<string, string>> = {
   dark: {
@@ -78,7 +78,7 @@ export const GRADE_INK: Record<BadgeTheme, Record<string, string>> = {
     B: '#36a7ff',
     C: '#f5f5f7',
     D: '#fb7185',
-    F: '#ef4444',
+    F: '#ef5252',
   },
   light: {
     A: '#005aa0',

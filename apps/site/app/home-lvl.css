@@ -1,1017 +1,344 @@
 /* ==========================================================================
-   Homepage level-up (2026-09-27): the hero, the verify console, the command
-   bar. Loaded after home.css; route-scoped. The inspection sequence has its
-   own sheet (home-inspect.css).
-
-   Motion law for this file:
-   - Claims hold still; proof moves. Nothing in a headline animates on its own.
-   - One schedule per instrument, compiled to @keyframes that share one
-     duration and one delay (lib/verify-console), so a loop is exact by
-     construction. Only transform and opacity animate: compositor work.
-   - Every animated element's static style is its hold state, so reduced
-     motion (and first paint, and every crawler) renders the complete verdict.
-   - Both themes are drawn from tokens. No baked media, nothing that turns into
-     a black rectangle when the theme flips.
+   Fold-1 Hero, Concentric Command Sheet, Dual-Axis VerifyConsole & Category
+   Bars (D195-D198 / Lookdev Contract v0.5).
+   Complete above y = 900 at 1440x900; 0 LED micro-cells; 0 resting animations.
    ========================================================================== */
 
-/* --- Declared defaults ----------------------------------------------------
-   Every custom property the instruments read is declared here once, so the
-   stylesheet never references a token it does not define (drift check d12).
-   Components override these inline with their real, data-derived values. */
-.home {
-  --vc-loop: 12s;
-  --vc-delay: 0s;
-  /* The console face's inner inset: where CATEGORY, the rows and the side
-     pane's content start. Declared on the page, not the window. */
-  --vc-face-x: 1.35rem;
-}
-
-.vc-window {
-  --vc-cols: 12;
-  --vc-log-rows: 5;
-  --vc-lh: 1.45rem;
-  --vc-dlh: 1.25em;
-  /* The verdict's hue and the light it casts when it lands (material §3.3:
-     component-scoped, never :root). A self-score that does not reconcile
-     resolves to the neutral "ran" ink below. */
-  --vc-hue: var(--lv-pass-glow);
-  --glow-verdict: 0 18px 44px -24px var(--vc-hue);
-}
-
-.vc[data-reconciled="no"] .vc-window {
-  --vc-hue: color-mix(in srgb, var(--ink) 30%, transparent);
-}
-
-.vc-cell { --vc-fa: none; }
-.vc-num-strip { --vc-na: none; }
-.vc-row-strip { --vc-ra: none; }
-
-.hm-row {
-  --hm-i: 0;
-  --hm-lit: 20;
-  --hm-full: 20;
-  --hm-part: 0;
-}
-
-/* ==========================================================================
-   Hero
-   ========================================================================== */
-
-/* The hero is a 12-column region (.g12 in page.tsx): the claim, the command
-   and the instrument hang on the same seam. The command ends on the 7-line,
-   exactly where the console's side pane begins, so control and instrument
-   read as one device split once (spec §2.2). */
-/* The bottom padding is the page's one rhythm unit (--home-rhythm, home.css),
-   so the hero hands off to the first chapter exactly as every chapter hands
-   off to the next. At 80px it ran 16px over the others' 64. */
+/* --- Fold-1 Hero Layout -------------------------------------------------- */
 .home .home-hero {
   min-height: 0;
-  display: grid;
+  padding-block: var(--space-40) var(--space-28);
+  display: block;
   overflow: visible;
-  padding-block: clamp(2.5rem, 4.6vw, 4rem) var(--home-rhythm);
+}
+
+.home .hero-display-line {
+  display: block;
+  white-space: normal;
+  overflow: visible;
+  padding: 0;
+  margin: 0;
+}
+
+.home .hero-display-line.is-premise {
+  font-weight: 400;
+}
+
+.home .hero-display-line.is-accent {
+  font-weight: 700;
+}
+
+.home-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: var(--home-gutter);
+  margin-top: var(--space-32);
 }
 
 .home-hero-copy {
-  position: relative;
-  z-index: 1;
-  grid-column: full-start / full-end;
-  display: grid;
-  /* The copy column shares the hero's twelve tracks, line names included, so
-     the form can end on `split`. Every track is minmax(0, 1fr): nothing in a
-     score's results can widen it (an implicit auto column once took the width
-     of the widest unbreakable result and ran the phone hero 330px off screen).
-     No width cap here: measures live on the text itself (edge rule d). */
-  grid-template-columns: subgrid;
-  justify-items: start;
-}
-
-.home-hero-copy > * {
-  grid-column: full-start / full-end;
+  grid-column: 1;
+  grid-row: 1;
+  padding-right: var(--space-24);
   min-width: 0;
-}
-
-/* The form fills its span; its results hold rows that scroll on their own. */
-.home-hero-copy > .score-hero-input {
-  justify-self: stretch;
-}
-
-/* From 64rem of hero width the command spans seven columns: its right edge is
-   the console's divider (121 to 802.67 at 1440; 492.5 to 1395.83 at 2560).
-   The literal repeats the .g12 switch: custom properties are invalid in
-   query conditions. */
-@container g12 (width >= 64rem) {
-  .home-hero-copy > .score-hero-input {
-    grid-column: full-start / split;
-  }
-}
-
-
-/* The premise and the claim. Both lines keep the ink; the weight carries
-   the hierarchy, so "AI makes execution free." reads as the setup and
-   "We make execution provable." as the answer. At 700 the premise was the
-   heaviest thing on the page, and it is not ours. */
-.home .hero-display-line.is-premise {
-  font-weight: 450;
-}
-
-
-/* The claim is a couplet: one sentence per line at every width from 721px.
-   The old 12.61em measure was sized for the rotating word, and once the
-   word stopped rotating it broke the static claim into a staircase that
-   left "provable." alone on a third line. The measure is now the second
-   line's own width ("We make execution provable." sets 13.86em in
-   Fraunces 700 at opsz 32) plus room, so it scales with the type, and the
-   size is capped at 7cqi of the hero (home.css) so that width always fits
-   the column: 49px at 768, 73.6px at 1440, 98.4px at 2560. */
-.home .home-hero .hero-title {
-  max-width: min(100%, 14.2em);
-  margin-bottom: 1.4rem;
-}
-
-.home .hero-accent {
-  position: relative;
-  display: inline-block;
-}
-
-/* The claim's underline: draws in once on the verdict beat and locks lit.
-   Same duration and delay as the console clock (VC_TIMING), so the two never
-   drift; the hero pauses as one unit off screen. Runs under the descenders at
-   -0.17em so its top clears the "p" at every width. */
-.hero-proof-line {
-  background: color-mix(in oklab, var(--ink) 16%, transparent);
-  position: absolute;
-  left: 0.02em;
-  right: 0.02em;
-  bottom: -0.17em;
-  height: max(3px, 0.05em);
-  border-radius: var(--radius-full);
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.hero-proof-line i {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--lv-pass-b), var(--lv-pass-a));
-  transform: translateX(0);
-  animation: vc-underline var(--vc-loop) linear var(--vc-delay) 1 both;
 }
 
 .home .home-hero .hero-sub {
-  max-width: 46rem;
-  margin: 0 0 1.75rem;
-  font-size: var(--text-lead);
-  line-height: var(--leading-body);
+  margin: 0;
+  max-width: 52ch;
+  font: 400 var(--text-lead) / var(--leading-body) var(--sans);
   color: var(--muted);
 }
 
-/* --- Command bar: the shared control surface (lib/engine/command-bar.css),
-   placed in the hero column. ----------------------------------------------
-   The slot decides the width: the five stacked caps this form used to carry
-   (score-form 680px and 720px in globals.css, 40rem in home.css, 44rem here,
-   46rem on the slab) are all lifted for the hero, so the slab, the results
-   and Recent Scores share the span set above. */
-
+/* --- Concentric Command Sheet (16px outer = 8px inner + 8px padding) ----- */
 .home-hero .score-hero-input {
+  margin-top: var(--space-24);
   width: 100%;
   max-width: none;
-  margin: 0;
 }
 
-.home-hero .score-hero-input .score-form,
-.home-hero .score-hero-input .eg-bar {
+.home-hero .score-form {
   max-width: none;
   margin: 0;
 }
 
-/* Docked: the slab, Recent Scores and the console stack on the grid gutter,
-   so the command reads as the lid of the instrument under it, not as a form
-   that happens to sit above it. */
-.home-hero .score-history-panel {
-  margin-top: var(--grid-gutter);
-}
-
-/* ==========================================================================
-   Verify console (lib/verify-console). The keyframes are generated per render
-   from one schedule; this sheet only binds them and draws the rest state.
-   ========================================================================== */
-
-/* The console docks under the command on the grid gutter (see
-   .score-history-panel above). Its stacking context (z-index 1) holds the
-   floor and the verdict light below the window. */
-.home .vc {
-  position: relative;
-  z-index: 1;
-  margin: var(--grid-gutter) 0 0;
-}
-
-/* An opaque, top-lit instrument (material tier 2). It sits over static paper,
-   so it carries no blur and no alpha: depth comes from the surface's own
-   lightness, the rim, one straight-down shadow and the floor beneath it.
-   No horizontal padding and no border, so --track-split resolves against the
-   full window and the side pane's border lands on the 7-line.
-   Not a stacking context and not clipped (no isolation, no overflow): the
-   floor (::after) and the verdict light (.vc-glow) sit at z-index -1 in the
-   figure's context, under the window rather than over its face. Nothing
-   inside reaches the rounded corners (the children paint no backgrounds), and
-   every moving part clips itself (.vc-log, .vc-num, .vc-row-count). */
-.vc-window {
-  --vc-cw: 2.25rem;
-  --vc-ch: 0.95rem;
-  --vc-gap: 0.32rem;
-  position: relative;
-  border-radius: var(--radius-xl);
-  background: var(--mat-instrument);
-  box-shadow: var(--specular), var(--elev-2);
-}
-
-/* The rim: a 1px top-lit edge on a masked layer, plus the hairline of light
-   along the top edge (12% in from each corner), the one specular note. Both
-   ride the same ring, so the sheen sits on the rim's brightest row. */
-.vc-window::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background:
-    linear-gradient(90deg, transparent 12%, var(--lv-sheen), transparent 88%) top / 100% 1px no-repeat,
-    var(--rim);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-
-/* The floor: light pooling under the page's one standing object. It never
-   moves; one per viewport (material law 2). The spec's proportions (bottom
-   -7%, height 18% of the window) hold at desktop and are capped there: a
-   floor's spread depends on the object's distance from the floor, not on its
-   height, and a phone's console runs about twice as tall, which pushed the
-   pool down under the caption. */
-.vc-window::after {
-  content: "";
-  position: absolute;
-  inset-inline: 4%;
-  bottom: -2.75rem;
-  z-index: -1;
-  height: clamp(5rem, 26%, 7.5rem);
-  background: var(--floor-pool);
-  opacity: 0.8;
-  pointer-events: none;
-}
-
-/* The verdict light: a pre-rendered layer whose opacity follows the console
-   clock (vc-glow, lib/verify-console). It lands with the verdict and the
-   claim's underline, holds with them, and leaves with the stage. Coloured
-   light is a state, so this is the one moving part whose static style is
-   NOT the hold state: at rest (reduced motion, paused) there is no glow. */
-.vc-glow {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  box-shadow: var(--glow-verdict);
-  opacity: 0;
-  animation-name: vc-glow;
-  pointer-events: none;
-}
-
-/* Every moving part runs once on the 3.6 s schedule and locks at 100%. */
-.vc-cell::before,
-.vc-log-list,
-.vc-num-strip,
-.vc-row-strip,
-.vc-running,
-.vc-verdict,
-.vc-glow,
-.vc-meter i {
-  animation-duration: var(--vc-loop);
-  animation-delay: var(--vc-delay);
-  animation-iteration-count: 1;
-  animation-fill-mode: both;
-  animation-timing-function: linear;
-}
-
-/* Off screen, the hero pauses as one unit: nothing inside can drift. */
-.home-hero[data-play="off"] *,
-.home-hero[data-play="off"] *::before,
-.home-hero[data-play="off"] *::after {
-  animation-play-state: paused !important;
-}
-
-/* --- Title bar --- */
-
-.vc-bar {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 1rem;
-  height: 2.9rem;
-  padding: 0 1rem;
-  border-bottom: 1px solid var(--line-faint);
-  font: 500 var(--text-label)/1 var(--sans);
-  color: var(--muted);
-}
-
-.vc-bar-app {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: var(--ink);
-}
-
-.vc-bar-mark {
-  display: grid;
-  place-items: center;
-  width: 1rem;
-  height: 1rem;
-  border-radius: var(--radius-sm);
-  box-shadow: inset 0 0 0 1.5px var(--lv-ink-accent);
-}
-
-.vc-bar-mark i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--lv-ink-accent);
-}
-
-.vc-bar-url {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.38rem 0.85rem;
-  border-radius: var(--radius-md);
-  background: var(--lv-well);
-  box-shadow: inset 0 0 0 1px var(--line-faint);
-  font: 500 var(--text-label)/1 var(--mono);
-  color: var(--muted);
-}
-
-.vc-bar-contract {
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font: 500 var(--text-label)/1 var(--mono);
-}
-
-
-/* --- Body --- */
-
-.vc-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-}
-
-.vc-grid {
-  padding: 1.15rem var(--vc-face-x) 1.35rem;
-  border-right: 1px solid var(--line-faint);
-  min-width: 0;
-}
-
-.vc-grid-head,
-.vc-label {
-  font: 500 var(--text-label)/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.vc-grid-head {
+.home-cmd {
   display: flex;
-  justify-content: space-between;
-  margin-bottom: 0.9rem;
-}
-
-.vc-rows {
-  display: grid;
-  gap: 0.44rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.vc-row {
-  display: grid;
-  grid-template-columns: 7.2rem minmax(0, 1fr) 1.6rem;
   align-items: center;
-  gap: 0.9rem;
-}
-
-.vc-row-label {
-  font: 500 var(--text-label)/1 var(--mono);
-  color: var(--muted);
-}
-
-/* Every row shares one column grid (as wide as the longest category), so a
-   cell sits under the cell above it and the rows read as one table. */
-.vc-row-cells {
-  display: grid;
-  grid-template-columns: repeat(var(--vc-cols), minmax(0, var(--vc-cw)));
-  gap: var(--vc-gap);
-}
-
-.vc-cell {
-  position: relative;
-  height: var(--vc-ch);
-  border-radius: var(--radius-sm);
-  background: var(--lv-well);
-  box-shadow: inset 0 0 0 1px var(--lv-well-line);
-}
-
-/* The resolved state: a lit glass tile. */
-.vc-cell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(180deg, var(--lv-pass-a), var(--lv-pass-b));
-  box-shadow: inset 0 1px 0 var(--lv-shine), 0 0 14px -3px var(--lv-pass-glow);
-  animation-name: var(--vc-fa);
-}
-
-.vc-cell.is-warn::before {
-  background: linear-gradient(180deg, var(--lv-warn-a), var(--lv-warn-b));
-  box-shadow:
-    inset 0 1px 0 var(--lv-shine),
-    0 0 12px -4px color-mix(in srgb, var(--lv-warn-a) 55%, transparent);
-}
-
-.vc-cell.is-fail::before {
-  background: linear-gradient(180deg, var(--lv-fail-a), var(--lv-fail-b));
-  box-shadow: inset 0 1px 0 var(--lv-shine);
-}
-
-.vc-cell.is-ran::before {
-  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
   box-shadow: none;
 }
 
-/* Checked by a person: hatched and outlined, the drawing convention for
-   "a different material". */
-.vc-cell.is-manual::before {
-  background: repeating-linear-gradient(135deg, var(--lv-hatch) 0 1px, transparent 1px 4px);
-  box-shadow: inset 0 0 0 1px var(--lv-hatch);
-}
-
-/* The count rolls up to a tick when the row completes. */
-.vc-row-count {
-  justify-self: end;
-  height: var(--vc-dlh);
-  overflow: hidden;
-  font: 500 var(--text-label)/1 var(--mono);
-  color: var(--muted-dim);
-  font-variant-numeric: tabular-nums;
-}
-
-.vc-row-strip {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  transform: translateY(calc(-1 * var(--vc-dlh)));
-  animation-name: var(--vc-ra);
-}
-
-.vc-row-n {
-  display: block;
-  height: var(--vc-dlh);
-  line-height: var(--vc-dlh);
-}
-
-.vc-row-done {
-  display: block;
-  width: 10px;
-  height: 10px;
-  padding-block: calc((var(--vc-dlh) - 10px) / 2);
-  box-sizing: content-box;
-  color: var(--lv-ink-accent);
-}
-
-/* --- Side: state, tally, log --- */
-
-.vc-side {
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  gap: 1rem;
-  padding: 1.15rem var(--vc-face-x) 1.2rem;
+.home-cmd-input {
+  flex: 1 1 0;
   min-width: 0;
-}
-
-.vc-state {
-  position: relative;
-  height: 5.6rem;
-}
-
-.vc-running,
-.vc-verdict {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  align-content: start;
-  gap: 0.7rem;
-}
-
-.vc-running {
-  opacity: 0;
-  animation-name: vc-run;
-}
-
-.vc-verdict {
-  animation-name: vc-verdict;
-  /* Self-score v45 proves the paused-motion override (-10s delay in the
-     data-motion="paused" block) covers this entrance, but only when the
-     duration resolves statically. The fallback mirrors LOOP_S (3.6) in
-     app/lib/verify-console.tsx — the value the console always sets inline
-     at runtime — so the proof is about the real run, not a placeholder. */
-  animation-duration: var(--vc-loop, 3.6s);
-}
-
-.vc-progress {
-  font: 500 var(--text-lead)/1.25 var(--sans);
+  height: 2.75rem;
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
   color: var(--ink);
+  font: 400 var(--text-body) / var(--leading-tight) var(--sans);
+}
+
+.home-cmd-input::placeholder {
+  color: var(--muted);
+}
+
+.home-cmd-input:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 0;
+}
+
+.home-cmd-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-20);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--signal);
+  color: var(--paper-on-signal);
+  font: 600 var(--text-body) / var(--leading-body) var(--sans);
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--duration-quick) var(--ease-out);
+}
+
+.home-cmd-btn:active {
+  transform: scale(0.97);
+}
+
+.home-cmd-btn:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+.home-cmd-note {
+  margin: var(--space-12) 0 0;
+  max-width: 56ch;
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
+  color: var(--muted);
+}
+
+/* --- Left-Column Unboxed 3-Row Scope Ledger (aligned to VerifyConsole) --- */
+.home-hero-ledger {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  margin: var(--space-20) var(--space-24) 0 0;
+  padding: var(--space-16) 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  display: grid;
+  gap: var(--space-12);
+}
+
+.home-hero-ledger-title {
+  display: block;
+  font: 600 var(--text-body) / var(--leading-body) var(--sans);
+  color: var(--ink);
+}
+
+.home-hero-ledger-desc {
+  margin: 0;
+  max-width: 56ch;
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
+  color: var(--muted);
+}
+
+/* --- Dual-Axis VerifyConsole (Hangs -24px so text lands on 732 & 1038) --- */
+.home .vc {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  margin: 0 0 0 calc(var(--home-gutter) * -1);
+  padding: var(--space-16) var(--home-gutter);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
+  box-shadow: none;
+}
+
+.vc-window {
+  position: relative;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.vc-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid var(--line);
+}
+
+.vc-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font: 600 var(--text-body) / var(--leading-body) var(--sans);
+  color: var(--ink);
+}
+
+.vc-name svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--signal-text);
+}
+
+.vc-head-ver {
+  margin-left: auto;
+}
+
+.vc-two {
+  display: grid;
+  grid-template-columns: var(--home-q) minmax(0, 1fr);
+  column-gap: var(--home-gutter);
+}
+
+.vc-axes {
+  padding-block: var(--space-12);
+}
+
+.vc-axis-label {
+  margin: 0;
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
+  color: var(--muted);
+}
+
+.vc-axis-value {
+  margin: var(--space-2) 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: var(--text-h1);
+  line-height: var(--leading-heading);
   letter-spacing: -0.02em;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* A number that rolls: one line of a strip of every value it takes. */
-.vc-num {
-  display: inline-block;
-  height: 1.25em;
-  overflow: hidden;
-  vertical-align: bottom;
-  font-family: var(--mono);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.25em;
+.vc-axis-sub {
+  margin: 0;
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
+  color: var(--muted);
 }
 
-.vc-num-strip {
+.vc-verdict-band {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  animation-name: var(--vc-na);
-  animation-timing-function: step-end;
-}
-
-.vc-num-strip > span {
-  display: block;
-  height: 1.25em;
-}
-
-.vc-meter {
-  display: block;
-  height: 3px;
-  border-radius: var(--radius-sm);
-  background: var(--lv-well-line);
-  overflow: hidden;
-}
-
-.vc-meter i {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--lv-pass-b), var(--lv-pass-a));
-  transform-origin: left center;
-  animation-name: vc-meter;
-}
-
-.vc-verdict-row {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
+  align-items: center;
+  gap: var(--space-16);
+  padding-block: var(--space-10);
+  border-block: 1px solid var(--line);
 }
 
 .vc-grade {
   font-family: var(--display);
   font-weight: 700;
-  /* Fluid: --text-h1 on phones, rising to 3.4rem from about 765px wide. */
   font-size: var(--text-console-grade);
   line-height: var(--leading-numeral);
   letter-spacing: -0.02em;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
   color: var(--ink);
 }
 
-.vc-score {
-  font: 500 var(--text-h3)/1 var(--mono);
+.vc-verdict-copy {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.vc-verdict-text {
+  margin: 0;
+  font: 600 var(--text-body) / var(--leading-body) var(--sans);
+  color: var(--ink);
+}
+
+.vc-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
+  color: var(--muted);
+}
+
+.vc-tally span[data-value] {
+  font-weight: 400;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
-.vc-score small {
-  margin-left: 0.1em;
-  font-size: var(--text-body);
-  color: var(--muted);
+.vc-groups {
+  padding-top: var(--space-12);
 }
 
-.vc-tally {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem 1rem;
-  margin: 0;
-  padding: 0.85rem 0;
-  border-block: 1px solid var(--line-faint);
-  list-style: none;
-  font: 400 var(--text-label)/1.25 var(--sans);
-  color: var(--muted);
-}
-
-.vc-tally li {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.vc-tally .vc-num {
-  color: var(--ink);
-}
-
-.vc-tally i {
-  flex: 0 0 auto;
-  width: 0.7rem;
-  height: 0.45rem;
-  border-radius: var(--radius-sm);
-}
-
-.vc-tally i.is-pass { background: linear-gradient(180deg, var(--lv-pass-a), var(--lv-pass-b)); }
-/* A warning swatch is an unfilled Orange outline; a filled Orange means live. */
-.vc-tally i.is-warn { background: transparent; box-shadow: inset 0 0 0 1.5px var(--lv-warn-b); }
-.vc-tally i.is-fail { background: linear-gradient(180deg, var(--lv-fail-a), var(--lv-fail-b)); }
-.vc-tally i.is-ran { background: color-mix(in srgb, var(--ink) 30%, transparent); }
-.vc-tally i.is-manual {
-  background: repeating-linear-gradient(135deg, var(--lv-hatch) 0 1px, transparent 1px 3px);
-  box-shadow: inset 0 0 0 1px var(--lv-hatch);
-}
-
-/* The log reads in full at every width without touching the clock: row
-   height is fixed in rem (--vc-lh, the unit the schedule scrolls by), and only
-   the type scales. The log is a size container and its lines set their type
-   to the room they have, capped at the design's 0.72rem; the line's columns
-   are in em, so the whole row scales together. Budget, in em of the line's
-   own size, measured in Chrome with Geist Mono (0.66em advance, -0.005em
-   tracking): the longest label ("Status colors for ok, warn, error, info", 39
-   characters) is 25.66em, the id column 3.33em, two gaps 1.67em, a "Pass"
-   status 2.49em: 33.15em, so /34 leaves 2.5% slack ("Person" rows carry 35
-   characters at most and need less). Full size needs a 392px log: the side
-   pane gives 455px at 1440; at 1024 it gives 341px and the type steps to
-   10px instead of cutting 19px off a label. */
-.vc-log {
-  position: relative;
-  align-self: end;
-  height: calc(var(--vc-log-rows) * var(--vc-lh));
-  overflow: hidden;
-  container-type: inline-size;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, var(--ink) 42%);
-  mask-image: linear-gradient(180deg, transparent 0, var(--ink) 42%);
-}
-
-.vc-log-list {
-  position: absolute;
-  inset: 0 0 auto;
-  margin: 0;
+.vc-bar-list {
+  margin: var(--space-8) 0 0;
   padding: 0;
   list-style: none;
-  animation-name: vc-log;
-}
-
-.vc-log-line {
   display: grid;
-  /* The id column and gap in em, so they track the label size (12.8px, the floor). */
-  grid-template-columns: 3.3333em minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.8333em;
-  height: var(--vc-lh);
-  font: 400 var(--text-label)/1 var(--mono);
-  color: var(--muted);
-}
-
-.vc-log-id {
-  color: var(--muted-dim);
-}
-
-.vc-log-item {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.vc-log-status {
-  font-weight: 500;
-  font-size: 1em; /* the line's own size: the 12.8px floor */
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.vc-log-line.is-pass .vc-log-status { color: var(--lv-ink-accent); }
-.vc-log-line.is-warn .vc-log-status { color: var(--warn-ink); }
-.vc-log-line.is-fail .vc-log-status { color: var(--error-ink); }
-.vc-log-line.is-manual .vc-log-status,
-.vc-log-line.is-ran .vc-log-status { color: var(--muted); }
-
-.vc-log-line.is-verdict {
-  color: var(--ink);
-}
-
-.vc-log-line.is-verdict .vc-log-status {
-  color: var(--lv-ink-accent);
-}
-
-/* The caption stands clear of the floor and the verdict light: at 0.9rem the
-   pool sat under its first line and took the light theme's --muted-dim meta
-   to 4.2:1. At 24px the light has faded before the text starts. No inline
-   padding: its text starts and ends on the window's edges (a 4px inset read
-   as a near miss under the console, 126.5 against 122.5 at 1440). */
-.vc-caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem 1.5rem;
-  margin-top: var(--space-24);
-  padding-inline: 0;
-  font: 400 var(--text-body)/1.45 var(--sans);
-  color: var(--muted);
-}
-
-.vc-caption-actions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-12);
-}
-
-.vc-caption-meta {
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  color: var(--muted-dim);
-}
-
-/* Keyboard-accessible 44px replay control outside role="img". */
-.vc-replay {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   gap: var(--space-8);
-  min-height: 2.75rem;
-  min-width: 2.75rem;
-  padding: 0 var(--space-14);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  color: var(--ink);
-  font: 500 var(--text-label)/1 var(--mono);
-  cursor: pointer;
-  transition: border-color var(--duration-quick) var(--ease-out),
-    background var(--duration-quick) var(--ease-out),
-    transform var(--duration-quick) var(--ease-out);
 }
 
-@media (hover: hover) {
-  .vc-replay:hover {
-    border-color: var(--signal-access);
-    background: var(--surface-raised);
-  }
-}
-
-.vc-replay:active {
-  transform: scale(0.97);
-}
-
-.vc-replay:focus-visible {
-  outline: 2px solid var(--signal-access);
-  outline-offset: 2px;
-}
-
-.vc-replay-ico {
-  flex: none;
-  width: 0.5rem;
-  height: 0.625rem;
-  background: currentColor;
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-}
-
-/* --- The 7-line through the console --------------------------------------
-   From 64rem of hero width the console splits on the hero's own seam: the
-   face takes seven columns (681.67px at 1440, 903.33px at 2560) and the side
-   pane's border is the divider, on the same x as the command's right edge.
-   The title bar follows the panes, so the line runs from the top of the bar
-   to the foot of the window: app and host over the face, the contract's state
-   over the side, starting on the side pane's padding edge. Below 64rem the
-   console keeps its own split and the 900/640 rules below. */
-@container g12 (width >= 64rem) {
-  .vc-bar {
-    grid-template-columns: var(--track-split) minmax(0, 1fr);
-    gap: 0;
-    padding-inline: 0;
-  }
-  /* App and host share the face's cell, one at each end. */
-  .vc-bar-app {
-    grid-area: 1 / 1;
-    justify-self: start;
-    margin-inline-start: 1rem;
-  }
-  .vc-bar-url {
-    grid-area: 1 / 1;
-    justify-self: end;
-    margin-inline-end: 1rem;
-  }
-  .vc-bar-contract {
-    grid-area: 1 / 2;
-    justify-self: stretch;
-    align-self: stretch;
-    padding-inline: var(--vc-face-x);
-    border-left: 1px solid var(--line-faint);
-  }
-  .vc-body {
-    grid-template-columns: var(--track-split) minmax(0, 1fr);
-  }
-  .vc-grid {
-    border-right: 0;
-  }
-  .vc-side {
-    border-left: 1px solid var(--line-faint);
-  }
-}
-
-/* --- Rest state: reduced motion and Pause jump straight to the landed frame -
-   A negative delay past the 3.6 s duration lands every one-shot animation at
-   100% (verdict lit, cells lit, underline filled, glow off). Explicit
-   html[data-motion="paused"] selectors keep v45 and check-motion-pause clean.
-   Pressing "Play the run again" temporarily sets data-vc-replay="on" on the hero
-   so the explicit demo can play even under calm motion settings. */
-@media (prefers-reduced-motion: reduce) {
-  .vc-cell::before,
-  .vc-log-list,
-  .vc-num-strip,
-  .vc-row-strip,
-  .vc-running,
-  .vc-verdict,
-  .vc-meter i,
-  .hero-proof-line i {
-    animation-delay: -10s;
-  }
-  .vc-glow {
-    display: none;
-  }
-}
-
-html[data-motion="paused"] .vc-cell::before,
-html[data-motion="paused"] .vc-log-list,
-html[data-motion="paused"] .vc-num-strip,
-html[data-motion="paused"] .vc-row-strip,
-html[data-motion="paused"] .vc-running,
-html[data-motion="paused"] .vc-verdict,
-html[data-motion="paused"] .vc-meter i,
-html[data-motion="paused"] .hero-proof-line i {
-  animation-delay: -10s;
-}
-
-html[data-motion="paused"] .vc-glow {
-  display: none;
-}
-
-/* Explicit user-requested replay ("Play the run again"): restarts only the console
-   and headline underline together, overriding calm rest while playing. */
-.home-hero[data-vc-replay="on"] .vc-cell::before,
-.home-hero[data-vc-replay="on"] .vc-log-list,
-.home-hero[data-vc-replay="on"] .vc-num-strip,
-.home-hero[data-vc-replay="on"] .vc-row-strip,
-.home-hero[data-vc-replay="on"] .vc-running,
-.home-hero[data-vc-replay="on"] .vc-verdict,
-.home-hero[data-vc-replay="on"] .vc-glow,
-.home-hero[data-vc-replay="on"] .vc-meter i,
-.home-hero[data-vc-replay="on"] .hero-proof-line i {
-  animation-delay: 0s !important;
-  animation-play-state: running !important;
-}
-
-.home-hero.is-vc-restarting .vc-cell::before,
-.home-hero.is-vc-restarting .vc-log-list,
-.home-hero.is-vc-restarting .vc-num-strip,
-.home-hero.is-vc-restarting .vc-row-strip,
-.home-hero.is-vc-restarting .vc-running,
-.home-hero.is-vc-restarting .vc-verdict,
-.home-hero.is-vc-restarting .vc-glow,
-.home-hero.is-vc-restarting .vc-meter i,
-.home-hero.is-vc-restarting .hero-proof-line i {
-  animation: none !important;
-}
-
-/* --- Material floors ----------------------------------------------------- */
-@media (prefers-contrast: more) {
-  .vc-window::before {
-    background: var(--line-strong);
-  }
-}
-
-@media (forced-colors: active) {
-  /* The ring was light, and forced colours drop shadows: draw the edge in
-     system ink (an outline, so the window keeps zero border for its split). */
-  .vc-window {
-    outline: 1px solid CanvasText;
-  }
-  .vc-window::before,
-  .vc-window::after,
-  .vc-glow {
-    display: none;
-  }
-}
-
-/* --- Narrow screens ------------------------------------------------------ */
-@media (max-width: 900px) {
-  .vc-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .vc-grid {
-    border-right: 0;
-    border-bottom: 1px solid var(--line-faint);
-  }
-  .vc-side {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    grid-template-rows: auto auto;
-    column-gap: 1.35rem;
-  }
-  .vc-state { grid-column: 1; grid-row: 1; }
-  .vc-tally { grid-column: 1; grid-row: 2; }
-  .vc-log { grid-column: 2; grid-row: 1 / span 2; }
-  /* The log's room shrinks to a half pane (287px at 641) and then a phone's
-     full pane (329px at 390), so the id column closes to the ids' own three
-     characters and the gaps to half an em. The size holds at the 12.8px floor
-     rather than shrinking to fit; the longest labels ellipsize instead. */
-  .vc-log-line {
-    grid-template-columns: 3ch minmax(0, 1fr) auto;
-    gap: 0.5em;
-    font-size: var(--text-label);
-  }
-}
-
-/* In a log under 25rem (tablets, the half pane and phones) the id goes, so the
-   label and its status keep the line at the 12.8px floor; only the
-   longest labels ellipsize, on the narrowest phones. */
-@container (width < 25rem) {
-  .vc-log-id {
-    display: none;
-  }
-  .vc-log-line {
-    grid-template-columns: minmax(0, 1fr) auto;
-    font-size: var(--text-label);
-  }
-}
-
-@media (max-width: 640px) {
-  .home {
-    --vc-face-x: 0.9rem;
-  }
-  .vc-window {
-    --vc-cw: 1.1rem;
-    --vc-ch: 0.62rem;
-    --vc-gap: 0.18rem;
-    border-radius: var(--radius-lg);
-  }
-  .vc-bar {
-    grid-template-columns: auto 1fr;
-    padding-inline: 0.85rem;
-  }
-  .vc-bar-contract { display: none; }
-  .vc-bar-url { justify-self: end; }
-  .vc-grid { padding: 1rem var(--vc-face-x) 1.1rem; }
-  .vc-row {
-    grid-template-columns: 6.9rem minmax(0, 1fr) 1rem;   /* "accessibility" at the 12.8px floor */
-    gap: 0.5rem;
-  }
-  .vc-row-label { font-size: var(--text-label); }
-  .vc-side {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 1rem var(--vc-face-x) 1.1rem;
-  }
-  .vc-state, .vc-tally, .vc-log { grid-column: 1; grid-row: auto; }
-}
-
-/* ==========================================================================
-   This site, by category: cell meters (contract-health-rack.tsx). Twenty
-   cells a meter, five points a cell; the leftover points show as one dimmer
-   cell. Where scroll-driven animation exists, meters fill cell by cell as the
-   rack scrolls in and are full once it is wholly on screen; everywhere else
-   they are simply full.
-   ========================================================================== */
-
-.hm {
-  --hm-cw: 9px;
-  --hm-gap: 3px;
-  --hm-h: 12px;
-  --hm-step: calc(var(--hm-cw) + var(--hm-gap));
-  /* viewBox + preserveAspectRatio none: the cell scales with its step, so a
-     meter narrower than its twenty cells draws them narrower (see .hm-meter). */
-  --hm-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' preserveAspectRatio='none' width='12' height='12'%3E%3Crect width='9' height='12' rx='2.25'/%3E%3C/svg%3E");
+.vc-bar-row {
   display: grid;
-  gap: 0.55rem;
-  /* In the health panel's flex column (home.css) the rack takes the height
-     left under the head, and spare height goes between the meters, never
-     below the last one: the rack spans the panel, which spans the cells'
-     row. With no spare height both lines do nothing. */
-  flex: 1 1 auto;
-  align-content: space-between;
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: var(--space-4);
+  align-items: baseline;
+}
+
+.vc-bar-name {
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
+  color: var(--ink);
+}
+
+.vc-bar-val {
+  color: var(--ink);
+}
+
+.vc-bar-track {
+  grid-column: 1 / -1;
+  display: block;
+  height: 4px;
+  background: var(--surface-lifted);
+  overflow: hidden;
+}
+
+.vc-bar-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--signal);
+  transform-origin: left center;
+}
+
+.vc-foot {
+  margin: var(--space-12) 0 0;
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
+  color: var(--muted);
+}
+
+/* --- Static Category Bars (Section 4 ContractHealthRack, 0 LED cells) ---- */
+.hm {
+  display: grid;
+  grid-template-columns: var(--home-q) minmax(0, 1fr);
+  column-gap: var(--home-gutter);
+  row-gap: var(--space-12);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1019,153 +346,110 @@ html[data-motion="paused"] .vc-glow {
 
 .hm-row {
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr) 2.4rem;
-  align-items: center;
-  gap: 0.9rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: var(--space-4);
+  align-items: baseline;
 }
 
 .hm-label {
-  font: 500 var(--text-label)/1 var(--mono);
-  color: var(--muted);
-  transition: color var(--duration-fast) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hm-row:hover .hm-label {
-    color: var(--ink);
-  }
-}
-
-.hm-meter {
-  position: relative;
-  display: block;
-  width: calc(20 * var(--hm-step) - var(--hm-gap));
-  max-width: 100%;
-  height: var(--hm-h);
-  /* A phone's card leaves the meter less room than twenty cells take, and the
-     cells used to keep their size and run on over the score beside them
-     (every width below about 420px). The meter is a size container instead,
-     and inside it a step is its width over twenty, never more than the
-     design's step: full size where there is room, finer where there is not. */
-  container-type: inline-size;
-}
-
-/* The idle cells, and the lit run, share one mask: a rounded cell every step. */
-.hm-meter::before,
-.hm-lit {
-  --hm-step: min(var(--hm-cw) + var(--hm-gap), (100cqw + var(--hm-gap)) / 20);
-  -webkit-mask: var(--hm-mask) left top / var(--hm-step) var(--hm-h) repeat-x;
-  mask: var(--hm-mask) left top / var(--hm-step) var(--hm-h) repeat-x;
-}
-
-.hm-meter::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--lv-well-line);
-}
-
-.hm-lit {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: calc(var(--hm-lit) * var(--hm-step));
-  overflow: hidden;
-}
-
-.hm-fill {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      90deg,
-      transparent calc(var(--hm-full) * var(--hm-step)),
-      color-mix(in srgb, var(--surface) calc((1 - var(--hm-part)) * 100%), transparent) 0
-    ),
-    linear-gradient(180deg, var(--lv-pass-a), var(--lv-pass-b));
-  transform-origin: left center;
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
+  color: var(--ink);
 }
 
 .hm-value {
-  justify-self: end;
-  font: 500 var(--text-label)/1 var(--mono);
   color: var(--ink);
-  font-variant-numeric: tabular-nums;
 }
 
-@supports (animation-timeline: view()) {
-  .hm {
-    view-timeline-name: --hm;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    html:not([data-motion="paused"]) .hm-fill {
-      animation: hm-fill linear both;
-      animation-timeline: --hm;
-      animation-range: entry min(45%, calc(15% + var(--hm-i) * 3%)) entry 100%;
-      animation-timing-function: steps(var(--hm-lit), end);
-    }
-  }
-  @keyframes hm-fill {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
-  }
+.hm-track {
+  grid-column: 1 / -1;
+  display: block;
+  height: 4px;
+  background: var(--surface-lifted);
+  overflow: hidden;
 }
 
-@media (max-width: 420px) {
-  .hm {
-    --hm-cw: 8px;
-    --hm-step: calc(var(--hm-cw) + var(--hm-gap));
-  }
-  .hm-row {
-    grid-template-columns: 6.8rem minmax(0, 1fr) 2.2rem;
-    gap: 0.6rem;
-  }
+.hm-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--signal);
+  transform-origin: left center;
 }
 
-@media (forced-colors: active) {
-  .hm-meter::before { background: GrayText; }
-  .hm-fill { background: Highlight; }
-}
-
-/* What the rack leaves out, and the run it came from: small print under the
-   meters, in the panel's unit colour. */
 .home-health-note {
-  margin: var(--space-12) 0 0;
-  font-size: var(--text-label);
-  line-height: 1.45;
+  margin: 0;
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
   color: var(--muted);
 }
 
-/* --- The static headline wraps like text ---------------------------------
-   The nowrap and clip-bleed on .hero-display-line existed to hold a
-   scrambling, rotating word on one line. The headline no longer moves, so on
-   narrow screens it wraps like any sentence instead of running off the edge. */
-.home .hero-display-line {
-  white-space: normal;
-  overflow: visible;
-  padding-inline: 0;
-  margin-inline: 0;
+/* --- Phone & Narrow Breakpoints ------------------------------------------ */
+@media (max-width: 760px) {
+  .home .home-hero {
+    padding-block: var(--space-32) var(--space-24);
+  }
+  .home-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    margin-top: var(--space-20);
+  }
+  .home-hero-copy,
+  .home .vc,
+  .home-hero-ledger {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .home-hero-copy {
+    padding-right: 0;
+  }
+  .home-cmd {
+    flex-wrap: wrap;
+  }
+  .home-cmd-input {
+    flex-basis: 100%;
+  }
+  .home-cmd-btn {
+    width: 100%;
+  }
+  .home .vc {
+    margin: var(--space-24) 0 0;
+    padding: var(--space-16);
+  }
+  .vc-head {
+    flex-wrap: wrap;
+  }
+  .vc-head-ver {
+    margin-left: 0;
+  }
+  .vc-two,
+  .hm {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .home-hero-ledger {
+    margin: var(--space-24) 0 0;
+  }
 }
 
 @media (max-width: 560px) {
-  .home .home-hero {
-    padding-block: var(--space-24) var(--home-rhythm);
-  }
-  .home .home-hero .hero-title {
-    margin-bottom: var(--space-12);
-  }
-  .home .home-hero .hero-sub {
-    margin-bottom: var(--space-16);
-    font-size: var(--text-body);
-  }
   .home .hero-display {
     font-size: var(--text-home-hero-phone);
     line-height: var(--leading-heading);
   }
-  .home .hero-display-line {
-    text-wrap: balance;
+  .hm {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-
+@media (forced-colors: active) {
+  .home .vc,
+  .home-cmd {
+    border: 1px solid CanvasText;
+  }
+  .vc-bar-track,
+  .hm-track {
+    background: GrayText;
+  }
+  .vc-bar-fill,
+  .hm-bar {
+    background: Highlight;
+  }
+}

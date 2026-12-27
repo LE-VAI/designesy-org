@@ -55,7 +55,6 @@ function Row({
       aria-pressed={on}
       aria-describedby={`${id}-h`}
       onClick={onToggle}
-      data-cuelume-hover="whisper"
       data-sound-toggle={sound ? '' : undefined}
     >
       {/* Named by its content, the label; the hint is its description. An

@@ -824,43 +824,101 @@ export function ScoreForm({
     void runScore(SAMPLE_CONTRACT_URL, sampleDraft);
   }
 
+  const heroInputRef = useRef<HTMLInputElement | null>(null);
+
+  function handleHeroSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (status === 'loading') return;
+    const clean = normalizeInput(url);
+    if (!clean) {
+      heroInputRef.current?.focus();
+      return;
+    }
+    void runScore(clean);
+  }
+
   return (
     <div className="score-form">
-      <EngineBar
-        fields={[{ value: url, onChange: setUrl, label: 'Site URL to score', placeholder: 'A public page, like example.com' }]}
-        onSubmit={() => void runScore(normalizeInput(url))}
-        busy={status === 'loading'}
-        go={hero ? 'Score' : 'Score it'}
-        goBusy="Scoring"
-        buoyant={hero}
-        hideArrow={hero}
-        starters={STARTERS}
-        onSample={runSample}
-        extra={
-          <ContractAttach
-            draft={draft}
-            onChange={(next) => {
-              setAttachError(null);
-              setDraft(next);
-            }}
-            open={attachOpen}
-            onToggle={setAttachOpen}
-            disabled={status === 'loading'}
-            error={attachError}
-          />
-        }
-        note={
-          <>
-            No login. Checked against your contract: {FIDELITY_DEFS.length} fidelity checks and {BASELINE_IDS.length} web baseline checks.
-            {noteAfter && (
-              <>
-                {' '}
-                <span aria-hidden="true">·</span> {noteAfter}
-              </>
-            )}
-          </>
-        }
-      />
+      {hero ? (
+        <>
+          <form
+            className="home-cmd"
+            onSubmit={handleHeroSubmit}
+            noValidate
+            role="search"
+            aria-label="Score a page against a contract"
+            aria-busy={status === 'loading'}
+          >
+            <label className="sr-only" htmlFor="hero-score-url">
+              Site URL to score
+            </label>
+            <input
+              ref={heroInputRef}
+              id="hero-score-url"
+              name="url"
+              type="url"
+              inputMode="url"
+              autoComplete="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              className="home-cmd-input"
+              placeholder="https://your.site"
+              value={url}
+              readOnly={status === 'loading'}
+              onChange={(e) => setUrl(e.target.value)}
+            />
+            <button
+              type="submit"
+              className="home-cmd-btn"
+              aria-busy={status === 'loading'}
+              data-cuelume-press="tick"
+            >
+              {status === 'loading' ? 'Scoring…' : 'Score against my contract'}
+            </button>
+          </form>
+          <p className="home-cmd-note">
+            Attach a DESIGN.md or DTCG tokens file on the next step.{' '}
+            {noteAfter}
+          </p>
+        </>
+      ) : (
+        <EngineBar
+          fields={[{ value: url, onChange: setUrl, label: 'Site URL to score', placeholder: 'A public page, like example.com' }]}
+          onSubmit={() => void runScore(normalizeInput(url))}
+          busy={status === 'loading'}
+          go="Score it"
+          goBusy="Scoring"
+          buoyant={false}
+          hideArrow={false}
+          starters={STARTERS}
+          onSample={runSample}
+          extra={
+            <ContractAttach
+              draft={draft}
+              onChange={(next) => {
+                setAttachError(null);
+                setDraft(next);
+              }}
+              open={attachOpen}
+              onToggle={setAttachOpen}
+              disabled={status === 'loading'}
+              error={attachError}
+            />
+          }
+          note={
+            <>
+              No login. Checked against your contract: {FIDELITY_DEFS.length} fidelity checks and {BASELINE_IDS.length} web baseline checks.
+              {noteAfter && (
+                <>
+                  {' '}
+                  <span aria-hidden="true">·</span> {noteAfter}
+                </>
+              )}
+            </>
+          }
+        />
+      )}
 
       {/* A failed run is the answer to the visitor's request, and nothing else
           says so: the loading log's live region leaves with the run. The card
