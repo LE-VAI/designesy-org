@@ -9,10 +9,10 @@ import { ENGINE_CHECK_COUNT, ENGINE_SCORED_CHECK_COUNT, ENGINE_MANUAL_CHECK_COUN
 import { BASELINE_IDS } from '../../lib/own-contract/baseline';
 import { FIDELITY_IDS } from '../../lib/own-contract/formula';
 import { openIndex } from '../../lib/open-index';
-import { LEADERBOARD_ENGINE_VERSION } from '../../leaderboard/seed';
 import { CURSOR_MCP_DEEPLINK } from '../../lib/agent-plugin';
 import selfReportRaw from '../self-report.json';
-import '../docs.css';
+import { McpClientConfigs, McpToolsExplorer } from './mcp-tools-explorer';
+import '../../waveb.css';
 
 export const metadata: Metadata = pageMeta({
   title: 'MCP server',
@@ -27,11 +27,6 @@ export const metadata: Metadata = pageMeta({
 
 const ENDPOINT = 'https://www.designesy.org/api/mcp';
 
-// The contract-score card reads designesy.org's own reading from
-// self-report.json, which a hand-run re-score writes from the live engine
-// (scripts/rescore-leaderboard.mjs), in the same run that records the engine
-// version in seed.ts. It used to print every scored check as PASS, derived
-// from the registry, while the engine returned 40 PASS and 1 WARN.
 type ScoreReading = { score: number; grade: string; pass: number; warn: number; fail: number; skip?: number; checks: number | null };
 const SELF = (selfReportRaw as { generatedAt: string; engines: { score: ScoreReading } } | null) ?? null;
 const SELF_SCORE = SELF?.engines.score ?? null;
@@ -170,7 +165,7 @@ const CLIENT_CONFIGS = [
     }
   }
 }`,
-    note: 'Claude Code (the CLI agent) supports Streamable HTTP natively via type: "http". Or skip the JSON: claude mcp add --transport http designesy ' + ENDPOINT + '. This is separate from Claude Desktop (below).',
+    note: 'Claude Code (the CLI agent) supports Streamable HTTP natively via type: "http". Or skip the JSON: claude mcp add --transport http designesy ' + ENDPOINT + '. This is separate from Claude Desktop.',
   },
   {
     client: 'Cursor',
@@ -247,7 +242,7 @@ Authentication: None (public read-only)`,
     }
   }
 }`,
-    note: 'Claude Desktop\'s JSON config is stdio-only: a url field silently deletes the entire mcpServers block (bug #37286). Use the mcp-remote npm package as a stdio bridge. Alternatively, add the server via Settings → Connectors → Add custom connector (no JSON editing, supports public HTTPS directly).',
+    note: 'Claude Desktop\'s JSON config is stdio-only: a url field silently deletes the entire mcpServers block (bug #37286). Use the mcp-remote npm package as a stdio bridge, or add the server via Settings → Connectors → Add custom connector.',
   },
 ];
 
@@ -265,418 +260,227 @@ const RELATED = [
 export default function McpDocsPage() {
   return (
     <>
-      <Topbar scrolled />
+      <Topbar />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Integration surface</p>
-          <h1 className="surface-title" data-scramble>MCP server</h1>
-          <p className="surface-lede">
+      <main id="main-content" data-pagefind-body className="wb-page">
+        <section className="wb-hero">
+          <h1 className="wb-h1">MCP server</h1>
+          <p className="wb-lede">
             Designesy design intelligence over the Model Context Protocol:
-            seventeen tools, one endpoint, one MCP App, no wrapper.
+            seventeen tools, one Streamable HTTP endpoint, one MCP App, zero
+            wrapper.
           </p>
-          <p className="surface-note">
-            The Designesy MCP server runs natively on the same Vercel project
-            as this site. It speaks the 2026-07-28 Streamable HTTP spec:
-            stateless, no sessions, no handshake. Any MCP-compatible client
-            can connect.
+          <p className="wb-note">
+            The server runs natively on the same Vercel project as this site
+            and speaks the 2026-07-28 Streamable HTTP spec: stateless, no
+            sessions, no API key. Any MCP-compatible client can connect.
           </p>
-          <AgentActions mdPath="/docs/mcp.md" label="the MCP documentation" />
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <div className="definition">
-            <p className="definition-label">Endpoint</p>
-            <p>
-              <code>{ENDPOINT}</code>
-            </p>
-          </div>
-          <div className="definition">
-            <p className="definition-label">Transport</p>
-            <p>
-              Streamable HTTP · POST · JSON or SSE response · stateless
-            </p>
-          </div>
-          <div className="definition">
-            <p className="definition-label">Registry</p>
-            <p>
-              <code>io.github.LE-VAI/designesy-org</code> on <code>registry.modelcontextprotocol.io</code>
-            </p>
-          </div>
-        </section>
-
-        <section className="doctrine-section fade-up">
-          {/* Left-aligned like every other card: the copy starts 20px in, on
-              the card's own edge, and the link sits under it at the same
-              edge (centred, the copy started 274px further in than the
-              definitions above it). */}
-          <div
-            className="surface-card mcp-card"
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'flex-start',
-              justifyContent: 'flex-start',
-              gap: 'var(--space-8)',
-            }}
-          >
-            <div>
-              <p className="definition-label" style={{ marginBottom: '0.25rem' }}>
-                Published on the MCP Registry
-              </p>
-              <p className="surface-note" style={{ margin: 0 }}>
-                Discoverable by any MCP-compatible client. Search{' '}
-                <code>designesy</code> on the registry or connect directly.
-              </p>
-            </div>
+          <div className="wb-actions">
+            <a href={CURSOR_MCP_DEEPLINK} className="wb-btn wb-btn--primary">
+              Add to Cursor
+            </a>
             <a
-              href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.LE-VAI%2Fdesignesy-org/versions/latest"
-              rel="noopener noreferrer"
-              className="mono-link"
-              style={{
-                whiteSpace: 'nowrap',
-                fontSize: '0.8rem',
-                // 44px target. This class carries no CSS rule of its own, so the
-                // link defaulted to display:block and measured 144x22px -- a real
-                // target with no vertical area.
-                minHeight: '44px',
-                display: 'inline-flex',
-                alignItems: 'center',
-              }}
+              href="/plugins/designesy/designesy-plugin.zip"
+              download="designesy-plugin.zip"
+              className="wb-btn wb-btn--secondary"
             >
-              View registry entry →
+              Download plugin zip
             </a>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Quick install and agent packaging</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            Install Designesy in one click, import the portable{' '}
-            <code>agent-plugins.org</code> 1.0 bundle, or load the universal
-            verification skill alongside any UI generator.
-          </p>
-          <div className="g12 mcp-install-grid">
-            <div className="surface-card mcp-install-card">
-              <div>
-                <p className="definition-label" style={{ marginBottom: '0.25rem' }}>
-                  Portable plugin bundle (agent-plugins.org 1.0)
-                </p>
-                <p className="surface-note" style={{ margin: 0 }}>
-                  Bundles <code>plugin.json</code>, <code>mcp.json</code>, the
-                  universal <code>designesy-verify</code> skill, and icons into
-                  one zero-auth archive for Codex, ChatGPT, and plugin-capable
-                  clients.
-                </p>
-              </div>
-              <div className="mcp-install-actions">
-                <a
-                  href={CURSOR_MCP_DEEPLINK}
-                  className="mcp-action-primary"
-                >
-                  Add to Cursor
-                </a>
-                <a
-                  href="/plugins/designesy/designesy-plugin.zip"
-                  download="designesy-plugin.zip"
-                  className="mcp-action-secondary"
-                >
-                  Download plugin zip
-                </a>
-              </div>
-              <ul className="mcp-artifact-links" aria-label="Plugin manifest files">
-                <li>
-                  <a href="/plugins/designesy/plugin.json">/plugins/designesy/plugin.json</a>
-                </li>
-                <li>
-                  <a href="/plugins/designesy/mcp.json">/plugins/designesy/mcp.json</a>
-                </li>
-              </ul>
+        <section className="wb-section" aria-label="Endpoint and transport">
+          <div className="wb-grid-4">
+            <div className="wb-cell">
+              <p className="wb-label">Endpoint</p>
+              <p className="wb-mono" style={{ margin: 0, color: 'var(--ink)', overflowWrap: 'anywhere' }}>
+                {ENDPOINT}
+              </p>
+              <p className="wb-note">Public HTTPS endpoint, no OAuth handshake.</p>
             </div>
-
-            <div className="surface-card mcp-install-card">
-              <div>
-                <p className="definition-label" style={{ marginBottom: '0.25rem' }}>
-                  Universal verify skill and OpenAPI 3.1
-                </p>
-                <p className="surface-note" style={{ margin: 0 }}>
-                  Drop <code>designesy-verify</code> into any workspace so coding
-                  agents automatically run <code>designesy_report</code> and
-                  WCAG 2.2 AA checks after generating UI. Use{' '}
-                  <code>/openapi.json</code> for REST clients and Custom GPT
-                  Actions.
-                </p>
-              </div>
-              <ul className="mcp-artifact-links" aria-label="Skill and OpenAPI artifacts">
-                <li>
-                  <a href="/skills/verify/SKILL.md">/skills/verify/SKILL.md</a>
-                </li>
-                <li>
-                  <a href="/contracts/skill">/contracts/skill (brand contract)</a>
-                </li>
-                <li>
-                  <a href="/openapi.json">/openapi.json</a>
-                </li>
-              </ul>
+            <div className="wb-cell wb-wall">
+              <p className="wb-label">Transport</p>
+              <h3 className="wb-h3">Streamable HTTP</h3>
+              <p className="wb-note">POST · JSON or SSE response · stateless.</p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-label">MCP Registry</p>
+              <p className="wb-mono" style={{ margin: 0, color: 'var(--ink)', overflowWrap: 'anywhere' }}>
+                io.github.LE-VAI/designesy-org
+              </p>
+              <p className="wb-note">
+                <a
+                  href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.LE-VAI%2Fdesignesy-org/versions/latest"
+                  rel="noopener noreferrer"
+                  className="wb-link"
+                >
+                  View registry entry →
+                </a>
+              </p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-label">Surface</p>
+              <h3 className="wb-h3">17 tools + 1 MCP App</h3>
+              <p className="wb-note">Engine {ENGINE_VERSION} · contract {CONTRACT_VERSION}.</p>
             </div>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Conformance</h2>
-          {/* A 12-column row (docs.css): three 4-column cards whose label,
-              value and note share rows (the cards' subgrid), so the three
-              values sit on one baseline. */}
-          <div className="g12 mcp-conformance">
-            <div className="surface-card mcp-card">
-              <p className="definition-label" style={{ marginBottom: '0.5rem' }}>
-                WCAG 2.2 AA
-              </p>
-              <p
-                style={{
-                  fontSize: '1.563rem',
-                  fontWeight: 600,
-                  margin: 0,
-                  color: 'var(--ink)',
-                }}
-              >
-                0 violations
-              </p>
-              {/* Re-measured 2026-10-11 on a production build: axe-core 4.12.1
-                  (the site's pinned devDependency) with the wcag2a, wcag2aa,
-                  wcag21a, wcag21aa and wcag22aa tags, on every sitemap page
-                  that stays on designesy.org (70), in the light and dark
-                  themes: 140 scans, 0 violations. The line used to name
-                  axe-core 4.13.0 "pinned to current npm latest", verified
-                  2026-08-30; the repo pins 4.12.1 and npm's latest is 4.14.0.
-                  Automated rules cover part of WCAG, not all of it. axe has
-                  no wcag22a tag (4.12.1 to 4.14.0): its only WCAG 2.2 rule,
-                  target-size, is tagged wcag22aa, so the line names 2.2 at
-                  AA only. */}
-              <p className="surface-note" style={{ marginTop: '0.25rem', marginBottom: 0 }}>
-                axe-core 4.12.1, automated rules for WCAG 2.0 and 2.1 at A and AA, and 2.2 at AA · 70 pages, light and dark · measured 2026-10-11
-              </p>
-            </div>
-            <div className="surface-card mcp-card">
-              <p className="definition-label" style={{ marginBottom: '0.5rem' }}>
-                DTCG 2025.10
-              </p>
-              <p
-                style={{
-                  fontSize: '1.563rem',
-                  fontWeight: 600,
-                  margin: 0,
-                  color: 'var(--ink)',
-                }}
-              >
-                100 A
-              </p>
-              <p className="surface-note" style={{ marginTop: '0.25rem', marginBottom: 0 }}>
-                /export/dtcg · 9 of 10 checks pass, 1 does not apply (t07: no custom types) · designesy_tokens_score, 2026-10-11
+        <section className="wb-section" aria-labelledby="mcp-tools-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="mcp-tools-h">Seventeen tools</h2>
+            <p className="wb-note">
+              Seven read-only tools fetch public machine exports. Nine
+              executable tools run live verification ({ENGINE_CHECK_COUNT}-check
+              score, DTCG tokens, Lottie motion, drift, AI readiness,
+              guardrails, monitor, compare, and composite report). One framework
+              provides the WCAG 2.2 Playwright + axe-core script template.
+            </p>
+          </div>
+          <McpToolsExplorer tools={TOOLS} />
+        </section>
+
+        <section className="wb-section" aria-labelledby="mcp-clients-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="mcp-clients-h">Client configuration</h2>
+            <p className="wb-note">
+              Pick your client to copy its exact configuration. Modern clients
+              connect over Streamable HTTP directly; stdio-only clients use the
+              mcp-remote bridge.
+            </p>
+          </div>
+          <McpClientConfigs configs={CLIENT_CONFIGS} />
+        </section>
+
+        <section className="wb-section" aria-labelledby="mcp-conformance-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="mcp-conformance-h">Conformance and runtime</h2>
+            <p className="wb-note">
+              Native TypeScript on Vercel Fluid Compute with mcp-handler 2.x,
+              MCP SDK v2, and Zod 4. Zero Python, zero child processes, zero
+              proxy bridge.
+            </p>
+          </div>
+          <div className="wb-grid-4">
+            <div className="wb-cell">
+              <p className="wb-label">WCAG 2.2 AA</p>
+              <p className="wb-figure">0 violations</p>
+              <p className="wb-note">
+                axe-core 4.12.1 across 70 pages, light and dark · measured
+                2026-10-11.
               </p>
             </div>
-            <div className="surface-card mcp-card">
-              <p className="definition-label" style={{ marginBottom: '0.5rem' }}>
-                Contract score
+            <div className="wb-cell wb-wall">
+              <p className="wb-label">DTCG 2025.10</p>
+              <p className="wb-figure">100 A</p>
+              <p className="wb-note">
+                /export/dtcg · 9 of 10 checks pass, 1 skipped (t07: no custom
+                types).
               </p>
-              {/* designesy.org as the engine last scored it: read from
-                  self-report.json (see SELF above). The browser-only checks are
-                  the engine's total less the checks it ran. */}
-              <p
-                style={{
-                  fontSize: '1.563rem',
-                  fontWeight: 600,
-                  margin: 0,
-                  color: 'var(--ink)',
-                }}
-              >
-                {SELF_SCORE ? `${SELF_SCORE.score} ${SELF_SCORE.grade}` : 'See the live score'}
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-label">Contract score</p>
+              <p className="wb-figure">
+                {SELF_SCORE ? `${SELF_SCORE.score} ${SELF_SCORE.grade}` : 'Live'}
               </p>
-              <p className="surface-note" style={{ marginTop: '0.25rem', marginBottom: 0 }}>
+              <p className="wb-note">
                 {SELF && SELF_SCORE
-                  ? `${ENGINE_CHECK_COUNT}-check engine ${LEADERBOARD_ENGINE_VERSION} · ${SELF_SCORE.pass} PASS / ${SELF_SCORE.fail} FAIL / ${SELF_SCORE.warn} WARN / ${SELF_SCORE.skip ?? 0} SKIP / ${ENGINE_CHECK_COUNT - (SELF_SCORE.checks ?? ENGINE_SCORED_CHECK_COUNT)} MANUAL · scored ${SELF.generatedAt}`
+                  ? `${ENGINE_CHECK_COUNT}-check engine ${ENGINE_VERSION} · ${SELF_SCORE.pass} PASS / ${SELF_SCORE.fail} FAIL / ${SELF_SCORE.warn} WARN / ${SELF_SCORE.skip ?? 0} SKIP / ${ENGINE_CHECK_COUNT - (SELF_SCORE.checks ?? ENGINE_SCORED_CHECK_COUNT)} MANUAL · scored ${SELF.generatedAt}`
                   : `${ENGINE_CHECK_COUNT}-check engine ${ENGINE_VERSION} · ${ENGINE_SCORED_CHECK_COUNT} automated, ${ENGINE_MANUAL_CHECK_COUNT} manual`}
               </p>
             </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-label">Caching</p>
+              <p className="wb-figure">5 min / 24 h</p>
+              <p className="wb-note">
+                5-minute in-memory cache on read-only tools; 24-hour per-URL
+                cache on scoring engines with retrieved_at receipts.
+              </p>
+            </div>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Tools</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            Seven read-only tools fetch public machine exports from
-            designesy.org. Nine executable tools run live verification: the{' '}
-            {ENGINE_CHECK_COUNT}-check score engine, DTCG token validation, Lottie motion
-            validation, drift scoring, AI-readiness scoring, guardrails
-            generation, monitor scoring, design-system comparison, and the
-            composite report. One accessibility framework provides the WCAG
-            2.2 Playwright + axe-core script template. All tools return JSON.
-          </p>
-          {/* Each tool's args and source are data, so they sit in the row's
-              side pane (globals, "THE ROW CONTRACT"): two mono lines on the
-              7-line, never a wrapped pair in the face with a blank line
-              between them. A source that names two endpoints links each. */}
-          <div className="row-stack mcp-tools" role="list">
-            {TOOLS.map((tool, i) => (
-              <div key={tool.name} className="row" role="listitem">
-                <span className="row-index">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span className="row-body">
-                  <span className="row-title">
-                    {tool.name}
-                    <span className="mcp-kind">{tool.kind}</span>
-                  </span>
-                  <span className="row-meta row-meta--prose">{tool.desc}</span>
-                </span>
-                <span className="row-side">
-                  <span className="row-side-line">
-                    <span className="mcp-key">args</span>
-                    <span>{tool.args}</span>
-                  </span>
-                  <span className="row-side-line">
-                    <span className="mcp-key">source</span>
-                    <span>
-                      {tool.source.split(' + ').map((path, j) => (
-                        <span key={path}>
-                          {j > 0 && ' + '}
-                          <a href={path}>{path}</a>
-                        </span>
-                      ))}
-                    </span>
-                  </span>
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Client configuration</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            Copy-paste the config for your client. Most modern clients support
-            Streamable HTTP natively: just point them at the endpoint. For
-            stdio-only clients, use the mcp-remote bridge.
-          </p>
-          <div className="g12 config-cols">
-            {CLIENT_CONFIGS.map((cfg) => (
-              <div key={cfg.client}>
-                <div className="mcp-client-head">
-                  <h3 className="mcp-client">{cfg.client}</h3>
-                  {'deeplink' in cfg && cfg.deeplink && (
-                    <a href={cfg.deeplink} className="mcp-action-secondary">
-                      {cfg.deeplinkLabel}
-                    </a>
-                  )}
-                </div>
-                {/* One path per line (docs.css, .mcp-paths). */}
-                <ul className="mcp-paths" aria-label={`${cfg.client} config file`}>
-                  {cfg.file.split('\n').map((path) => (
-                    <li key={path}>{path}</li>
-                  ))}
-                </ul>
-                <pre className="mcp-pre">
-                  <code data-scroll-region={`${cfg.client} config`}>{cfg.config}</code>
-                </pre>
-                <p className="mcp-client-note">
-                  {cfg.note}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">How it works</h2>
-          <div className="definition">
-            <p className="definition-label">Runtime</p>
-            <p>
-              Vercel Node.js serverless · mcp-handler 2.x (Vercel&apos;s official
-              MCP adapter) · @modelcontextprotocol/server (SDK v2) · Zod 4 ·
-              stateless 2026-07-28 spec native · 300-second max duration (Pro Plan)
-            </p>
-          </div>
-          <div className="definition">
-            <p className="definition-label">Caching</p>
-            <p>
-              5-minute in-memory cache on read-only tools. Vercel Fluid
-              Compute reuses warm instances, so cache hits are common. The
-              tools that score a URL (designesy_score, drift, readiness,
-              guardrails, monitor, compare and report) call the site&apos;s own
-              engines, which cache each result for 24 hours per URL (monitor: per URL and history). A
-              designesy_score receipt carries retrieved_at, the time the page
-              was read.
-            </p>
-          </div>
-          <div className="definition">
-            <p className="definition-label">No Python</p>
-            <p>
-              The server is native TypeScript. It runs in the same Vercel
-              runtime as this site, with no child processes, no mcp-proxy bridge,
-              and no external dependencies beyond the MCP SDK.
-            </p>
-          </div>
-          <p className="surface-note">
-            The seven read-only tools fetch the same public machine exports
-            that any HTTP client can fetch directly. The MCP server adds
-            structured tool schemas, Zod validation, and a single public
-            endpoint with no key or sign-in, useful for agents that prefer the
-            MCP protocol over raw HTTP.
-          </p>
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Quick test</h2>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Verify the endpoint is live with a single curl:
-          </p>
-          <pre className="mcp-pre">
-            <code data-scroll-region="curl test command">{`curl -X POST ${ENDPOINT} \\
+        <section className="wb-section" aria-labelledby="mcp-test-h">
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <h2 className="wb-h2" id="mcp-test-h">Quick test</h2>
+              <p className="wb-note">
+                Verify the endpoint with a single curl. The Accept header must
+                name both JSON and event-stream; without it the server returns
+                HTTP 406.
+              </p>
+              <pre className="wb-pre">
+                <code data-scroll-region="curl test command">{`curl -X POST ${ENDPOINT} \\
   -H "Content-Type: application/json" \\
   -H "Accept: application/json, text/event-stream" \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`}</code>
-          </pre>
-          <p className="surface-note" style={{ marginTop: '1rem' }}>
-            The response is one server-sent event carrying a JSON-RPC 2.0
-            result that lists all seventeen tools with their schemas. The
-            Accept header must name both types; without it the endpoint answers
-            HTTP 406.
-          </p>
+              </pre>
+            </div>
+            <div className="wb-cell wb-wall">
+              <h2 className="wb-h2">Packaging and manifests</h2>
+              <p className="wb-note">
+                Import the agent-plugins.org 1.0 archive, drop the universal
+                verification skill into your workspace, or connect REST clients
+                via OpenAPI 3.1.
+              </p>
+              <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--space-12)' }}>
+                <li>
+                  <a href="/plugins/designesy/plugin.json" className="wb-link">
+                    /plugins/designesy/plugin.json
+                  </a>
+                </li>
+                <li>
+                  <a href="/plugins/designesy/mcp.json" className="wb-link">
+                    /plugins/designesy/mcp.json
+                  </a>
+                </li>
+                <li>
+                  <a href="/skills/verify/SKILL.md" className="wb-link">
+                    /skills/verify/SKILL.md
+                  </a>
+                </li>
+                <li>
+                  <a href="/contracts/skill" className="wb-link">
+                    /contracts/skill (brand contract)
+                  </a>
+                </li>
+                <li>
+                  <a href="/openapi.json" className="wb-link">
+                    /openapi.json
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Related</h2>
-          {/* Link rows show where they go: the route in the side pane, with
-              the arrow at its end. */}
-          <div className="row-stack" role="list">
-            {RELATED.map((item, i) => (
-              <div role="listitem" key={item.href}>
-                <RouteLink
-                  href={item.href}
-                  className="row"
-                  data-cuelume-hover="bloom"
-                  data-cuelume-press
-                >
-                  <span className="row-index">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="row-body">
-                    <span className="row-title">{item.title}</span>
-                    <span className="row-meta">{item.meta}</span>
-                  </span>
-                  <span className="row-side">
-                    <span className="row-side-line">{item.href}</span>
-                    <span className="row-side-arrow" aria-hidden="true" />
-                  </span>
-                </RouteLink>
+        <section className="wb-section" aria-labelledby="mcp-related-h">
+          <h2 className="wb-h2" id="mcp-related-h">Related surfaces</h2>
+          <div className="wb-grid-4">
+            {RELATED.map((item, idx) => (
+              <div key={item.href} className={`wb-cell${idx > 0 ? ' wb-wall' : ''}`}>
+                <p className="wb-mono" style={{ margin: 0 }}>{item.href}</p>
+                <h3 className="wb-h3">
+                  <RouteLink href={item.href} className="wb-link">
+                    {item.title}
+                  </RouteLink>
+                </h3>
+                <p className="wb-note">{item.meta}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <div className="status-note">
-          The MCP server is a native integration surface: no wrapper, no
-          proxy, no Python. It is the same design intelligence, available to
-          any agent that speaks the protocol.
-        </div>
+        <section className="wb-section" aria-label="Page summary and markdown exports">
+          <div className="wb-closing">
+            <p className="wb-note">
+              The MCP server is a native integration surface: no wrapper, no
+              proxy, no Python. It is the same design intelligence, available to
+              any agent that speaks the protocol.
+            </p>
+            <AgentActions mdPath="/docs/mcp.md" label="the MCP documentation" />
+          </div>
+        </section>
       </main>
 
       <Footer />

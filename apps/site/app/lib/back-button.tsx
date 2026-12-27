@@ -19,13 +19,15 @@ import { useDockPacing } from './director-dock';
  * (2026-09-27: it was an unlabelled circle at mid-height on the left edge,
  * opposite another on the right; the pair read as carousel arrows.)
  */
+const BACK_HIDDEN_ROUTES = new Set(['/', '/index', '/docs/mcp', '/pricing', '/benchmarks/slop-off']);
+
 export function BackButton() {
   const rawPathname = usePathname();
   const pathname = !rawPathname || rawPathname === '/index' ? '/' : rawPathname;
   const [visible, setVisible] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const ref = useRef<HTMLButtonElement | null>(null);
-  const shown = visible && pathname !== '/';
+  const shown = visible && !BACK_HIDDEN_ROUTES.has(pathname);
   useDockPacing(ref, shown);
 
   useEffect(() => {

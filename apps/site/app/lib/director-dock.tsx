@@ -152,13 +152,15 @@ export function useDockPacing(ref: RefObject<HTMLElement | null>, active = true)
  * content column. The phone menu carries the Studio link too, so on a phone
  * it is never more than a tap away.
  */
+const DOCK_HIDDEN_ROUTES = new Set(['/', '/index', '/docs/mcp', '/pricing', '/benchmarks/slop-off']);
+
 export function DirectorDock() {
   const pathname = usePathname();
-  const isHome = !pathname || pathname === '/' || pathname === '/index';
+  const isHidden = !pathname || DOCK_HIDDEN_ROUTES.has(pathname);
   const ref = useRef<HTMLAnchorElement | null>(null);
-  useDockPacing(ref, !isHome);
+  useDockPacing(ref, !isHidden);
 
-  if (isHome) return null;
+  if (isHidden) return null;
 
   // The link sits after the footer, outside every landmark, which axe reports
   // (region): its own labelled nav puts it in one. The nav takes no room, as

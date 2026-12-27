@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import '../waveb.css';
 import './pricing.css';
 import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
@@ -17,7 +18,6 @@ import {
 } from '../lib/review-offer';
 import { TIERS } from './tiers';
 
-// ISR — static content that revalidates hourly
 export const revalidate = 3600;
 
 export const metadata: Metadata = pageMeta({
@@ -30,73 +30,79 @@ export const metadata: Metadata = pageMeta({
     'Open core free forever, CI gate included. Continuity, on a waitlist today: $29 a month for 5 sites, with scheduled scans and drift alerts. Enterprise for private, on-prem scoring.',
 });
 
+function Included() {
+  return (
+    <>
+      <span className="pricing-compare-check" aria-hidden="true">✓</span>
+      <span className="sr-only">Included</span>
+    </>
+  );
+}
+
+function NotIncluded() {
+  return (
+    <>
+      <span className="pricing-compare-dash" aria-hidden="true">–</span>
+      <span className="sr-only">Not included</span>
+    </>
+  );
+}
+
 export default function PricingPage() {
   return (
     <>
       <Topbar />
-      <main id="main-content" data-pagefind-body className="surface-page">
-        <section className="surface-header fade-up">
-          <h1 className="surface-title">
-            Open core stays free.
-          </h1>
-          <p className="surface-lede">
-            Score your site against your own contract, free, forever, and gate your
-            CI on it. Continuity, on a waitlist today, will add scheduled scans,
-            drift alerts, and score history at $29 a month for 5 sites. Enterprise runs the engine on your
-            own infrastructure. A Designesy Review puts a person on your store
-            or app flow, one time, for {REVIEW_PRICE}.
+      <main id="main-content" data-pagefind-body className="wb-page">
+        <section className="wb-hero">
+          <h1 className="wb-h1">Open core stays free.</h1>
+          <p className="wb-lede">
+            Score your site against your own contract, free, forever, and gate
+            your CI on it. Continuity adds scheduled scans, drift alerts, and
+            score history at $29 a month for 5 sites. Enterprise runs the engine
+            on your own infrastructure, and a Designesy Review puts a person on
+            your store or app flow for {REVIEW_PRICE}.
           </p>
-          <p className="surface-note">
+          <p className="wb-note">
             No credit card to start. The free tier is the whole score engine.
           </p>
-          <AgentActions mdPath="/pricing.md" label="the pricing page" />
         </section>
 
-        {/* The tiers follow the header directly. A desk paragraph between
-            them restated the lede almost word for word in a hairline-bounded
-            section of its own. */}
-        <section className="doctrine-section fade-up fade-up-delay-1">
-          <div className="pricing-grid">
-            {TIERS.map((tier) => (
+        <section className="wb-section" aria-label="Pricing tiers">
+          <div className="wb-grid-4 pricing-tiers-4">
+            {TIERS.map((tier, idx) => (
               <div
                 key={tier.name}
-                className={`pricing-card${tier.primary ? ' pricing-card--primary' : ''}`}
-                data-cuelume-press
+                className={`wb-cell pricing-tier-col${idx > 0 ? ' wb-wall' : ''}`}
               >
-                <div className="pricing-card-head">
-                  <span className="pricing-card-name">{tier.name}</span>
-                  <div className="pricing-card-price">
-                    <span className="pricing-card-price-value" data-tabular>
+                <div className="pricing-tier-head">
+                  <h3 className="wb-h3">{tier.name}</h3>
+                  <div className="pricing-tier-price">
+                    <span className="wb-figure" data-tabular>
                       {tier.price}
                     </span>
                     {tier.suffix && (
-                      <span className="pricing-card-price-suffix">
-                        {tier.suffix}
-                      </span>
+                      <span className="wb-label">{tier.suffix}</span>
                     )}
                   </div>
-                  <p className="pricing-card-sub">{tier.sub}</p>
+                  <p className="wb-note">{tier.sub}</p>
                 </div>
-                <ul className="pricing-card-bullets">
+                <ul className="pricing-tier-list">
                   {tier.bullets.map((b) => (
                     <li key={b}>{b}</li>
                   ))}
                 </ul>
-                <div className="pricing-card-cta">
+                <div className="pricing-tier-action">
                   {tier.cta.href.startsWith('mailto:') ? (
                     <a
                       href={tier.cta.href}
-                      className="pricing-cta-link"
-                      data-cuelume-press="tick"
+                      className="wb-btn wb-btn--ghost pricing-cta-link"
                     >
-                      {tier.cta.label}
+                      {tier.cta.label} →
                     </a>
                   ) : (
                     <Link
                       href={tier.cta.href}
-                      className="pricing-cta-link"
-                      data-cuelume-hover="tick"
-                      data-cuelume-press="tick"
+                      className={`wb-btn ${tier.primary ? 'wb-btn--primary' : 'wb-btn--secondary'} pricing-cta-link`}
                     >
                       {tier.cta.label}
                     </Link>
@@ -104,57 +110,60 @@ export default function PricingPage() {
                 </div>
               </div>
             ))}
-          </div>
-        </section>
 
-        {/* The one-time Review sits under the recurring tiers as a card of
-            its own, so the row above stays a like-for-like ladder of plans.
-            It is the tier card's anatomy laid on the firewall's face/side
-            split (pricing.css): name, price and one line in the face, ending
-            on the 7-line, with the call to action under them; what the buyer
-            receives as key rows behind the divider. Its button takes the
-            secondary recipe: Open keeps the page's one filled primary. The
-            disclosure follows the card whole, as the offer requires wherever
-            the Review is described. */}
-        <section
-          className="doctrine-section fade-up fade-up-delay-2"
-          aria-labelledby="pricing-review-name"
-        >
-          <div className="pricing-review definition-split">
-            <div className="definition-face">
-              <div className="pricing-card-head">
-                <h2 className="pricing-card-name" id="pricing-review-name">
-                  Designesy Review
-                </h2>
-                <div className="pricing-card-price">
-                  <span className="pricing-card-price-value" data-tabular>
+            <div className="wb-cell wb-wall pricing-tier-col">
+              <div className="pricing-tier-head">
+                <h3 className="wb-h3">Designesy Review</h3>
+                <div className="pricing-tier-price">
+                  <span className="wb-figure" data-tabular>
                     {REVIEW_PRICE}
                   </span>
-                  <span className="pricing-card-price-suffix">one-time</span>
+                  <span className="wb-label">one-time</span>
                 </div>
-                <p className="pricing-card-sub">
+                <p className="wb-note">
                   A person reviews your store or app flow and hands you a
                   prioritized fix list for the barriers your shoppers hit.
                 </p>
               </div>
-              <div className="pricing-review-actions">
+              <ul className="pricing-tier-list">
+                <li>{ENGINE_CHECK_COUNT} automated checks, each failure named</li>
+                <li>8 review dimensions with verdict and evidence</li>
+                <li>Manual WCAG 2.2 AA accessibility spot-check</li>
+                <li>Prioritized P0 to P2 fix list</li>
+                <li>1 re-score within 30 days after fixes</li>
+                <li>Delivered in 5 business days</li>
+              </ul>
+              <div className="pricing-tier-action">
                 <a
                   href={REVIEW_CHECKOUT_URL}
-                  className="pricing-cta-link"
-                  data-cuelume-press="tick"
+                  className="wb-btn wb-btn--secondary pricing-cta-link"
                 >
                   {REVIEW_CTA_LABEL}
                 </a>
-                <Link
-                  href={REVIEW_OFFER_PATH}
-                  className="text-link"
-                  data-cuelume-hover="tick"
-                >
-                  See what a Review covers
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="wb-section" aria-labelledby="pricing-review-name">
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <h2 className="wb-h2" id="pricing-review-name">
+                Designesy Review
+              </h2>
+              <p className="wb-note">
+                One-time human review of one online store (up to 5 pages) or one
+                app flow (up to 5 screens), for {REVIEW_PRICE}. Delivered in 5
+                business days with one re-score within 30 days.
+              </p>
+              <p className="wb-note">{REVIEW_DISCLOSURE}</p>
+              <div className="wb-actions">
+                <Link href={REVIEW_OFFER_PATH} className="wb-link">
+                  See what a Review covers →
                 </Link>
               </div>
             </div>
-            <dl className="definition-side">
+            <dl className="wb-cell wb-wall pricing-dl">
               <div>
                 <dt>Score</dt>
                 <dd>{ENGINE_CHECK_COUNT} checks ({ENGINE_SCORED_CHECK_COUNT} automated), each failure named</dd>
@@ -181,35 +190,28 @@ export default function PricingPage() {
               </div>
             </dl>
           </div>
-          <p className="surface-note pricing-review-note">{REVIEW_DISCLOSURE}</p>
         </section>
 
-        {/* The firewall is one reading card in two panes (pricing.css, on
-            the shared face/side split): the statement in the face, ending
-            on the 7-line, and what is not for sale as key rows behind the
-            divider. Its eyebrow names it; no resting stripe. The offer page
-            links here by its id. */}
-        <section
-          className="doctrine-section fade-up fade-up-delay-2"
-          id="independence-firewall"
-        >
-          <div className="pricing-firewall definition-split">
-            <div className="definition-face">
-              <p className="pricing-firewall-label">Independence firewall</p>
-              <p className="pricing-firewall-text">
+        <section className="wb-section" id="independence-firewall" aria-labelledby="pricing-firewall-h">
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <h2 className="wb-h2" id="pricing-firewall-h">
+                Independence firewall
+              </h2>
+              <p className="wb-prose">
                 <strong>
                   Designesy does not accept payment for scores or methodology
                   changes.
                 </strong>{' '}
-                Every score is computed by the same deterministic {ENGINE_CHECK_COUNT}-check engine
-                against the same published contract. Enterprise customers pay for
-                private scoring on their own infrastructure, never for a public
-                score. If a scored site is also an
-                enterprise customer, their public score is computed identically to
-                any non-customer&rsquo;s score.
+                Every score is computed by the same deterministic{' '}
+                {ENGINE_CHECK_COUNT}-check engine against the same published
+                contract. Enterprise customers pay for private scoring on their
+                own infrastructure, never for a public score. If a scored site
+                is also an enterprise customer, their public score is computed
+                identically to any non-customer&rsquo;s score.
               </p>
             </div>
-            <dl className="definition-side">
+            <dl className="wb-cell wb-wall pricing-dl">
               <div>
                 <dt>Scores</dt>
                 <dd>Not for sale</dd>
@@ -222,214 +224,246 @@ export default function PricingPage() {
           </div>
         </section>
 
-        <section className="doctrine-section fade-up fade-up-delay-2">
-          <h2 className="doctrine-heading">Questions</h2>
-          <div className="pricing-faq">
-            <details className="pricing-faq-item">
-              <summary className="pricing-faq-q">
-                What does &ldquo;early access&rdquo; mean?
-              </summary>
-              <p className="pricing-faq-a">
-                Continuity is not yet live. We are talking to builders who score
-                work with agents to shape the monitoring features before
-                billing starts. Join the{' '}
-                <Link href="/continuity" className="text-link">
-                  waitlist
-                </Link>{' '}
-                if you want in early.
-              </p>
-            </details>
-            <details className="pricing-faq-item">
-              <summary className="pricing-faq-q">
-                How many scores can I run on the free tier?
-              </summary>
-              <p className="pricing-faq-a">
-                No hard cap. The free tier checks any URL against your own contract ({FIDELITY_IDS.length} fidelity checks) and runs the {BASELINE_IDS.length} baseline checks, and keeps your last 5 runs in your browser. Continuity,
-                once it opens, adds scheduled scans, server-side history, and
-                email drift alerts.
-              </p>
-            </details>
-            <details className="pricing-faq-item">
-              <summary className="pricing-faq-q">
-                Can I score against my own design system?
-              </summary>
-              <p className="pricing-faq-a">
-                Free on every tier: point the engine at your DESIGN.md or DTCG
-                tokens and check your live page against your own system. Continuity
-                watches your contract over time with scheduled scans, drift
-                alerts, and history. Enterprise runs a private contract instance
-                on your own infrastructure (on-prem or VPC) with an audit
-                trail.
-              </p>
-            </details>
-            <details className="pricing-faq-item">
-              <summary className="pricing-faq-q">
-                How many sites are included in Continuity?
-              </summary>
-              <p className="pricing-faq-a">
-                Continuity is $29 a month for 5 sites. Each site gets scheduled
-                scans, drift alerts, and its own score history.
-                Need more? Enterprise covers unlimited sites.
-              </p>
-            </details>
-            <details className="pricing-faq-item">
-              <summary className="pricing-faq-q">
-                Can I use the free tier commercially?
-              </summary>
-              <p className="pricing-faq-a">
-                Yes. Check any site against your own contract, embed the badge, and export the receipt,
-                commercially or otherwise. The open contract and machine feed
-                are published for any agent or tool to consume.
-              </p>
-            </details>
-            <details className="pricing-faq-item">
-              <summary className="pricing-faq-q">
-                What happens to my score history if I upgrade?
-              </summary>
-              <p className="pricing-faq-a">
-                Your 5 local scores stay in your browser. Continuity picks up
-                server-side history from the moment it activates. Local and
-                server-side history are separate stores; neither overwrites the other.
-              </p>
-            </details>
+        <section className="wb-section" aria-labelledby="pricing-compare-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="pricing-compare-h">
+              Feature comparison
+            </h2>
+            <p className="wb-note">
+              All tiers use the same {ENGINE_CHECK_COUNT}-check engine and the
+              same contract. The difference is monitoring, history, and
+              infrastructure.
+            </p>
           </div>
-        </section>
-
-        <section className="doctrine-section fade-up fade-up-delay-3">
-          <h2 className="doctrine-heading">Feature comparison</h2>
-          <div className="surface-note" style={{ marginBottom: '1rem' }}>
-            All tiers use the same {ENGINE_CHECK_COUNT}-check engine and the same contract. The
-            difference is monitoring, history, and infrastructure.
-          </div>
-          {/* The table sits in one rimmed reading surface, the FAQ's. */}
-          <div className="pricing-compare-wrap" data-scroll-region="Feature comparison">
-            <table className="pricing-compare">
+          <div className="wb-table-wrap" data-scroll-region="Feature comparison">
+            <table className="wb-table pricing-compare">
+              <caption className="sr-only">
+                Feature comparison across Open, Continuity, and Enterprise tiers.
+              </caption>
               <thead>
                 <tr>
-                  <th>Feature</th>
-                  <th>Open</th>
-                  <th>Continuity</th>
-                  <th>Enterprise</th>
+                  <th scope="col">Feature</th>
+                  <th scope="col" className="is-center">Open</th>
+                  <th scope="col" className="is-center">Continuity</th>
+                  <th scope="col" className="is-center">Enterprise</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>{ENGINE_CHECK_COUNT}-check verification engine</td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
                 </tr>
                 <tr>
                   <td>12-check drift radar</td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
                 </tr>
                 <tr>
                   <td>10-check AI readiness</td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
                 </tr>
                 <tr>
                   <td>DTCG token validation</td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
                 </tr>
                 <tr>
                   <td>Embeddable SVG badge + receipt export</td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
                 </tr>
                 <tr>
                   <td>Score history</td>
-                  <td>5 local</td>
-                  <td>30-day server</td>
-                  <td>1-year server</td>
+                  <td className="is-center">5 local</td>
+                  <td className="is-center">30-day server</td>
+                  <td className="is-center">1-year server</td>
                 </tr>
                 <tr>
                   <td>Scheduled scans</td>
-                  <td><span className="pricing-compare-dash" aria-hidden="true">–</span><span className="sr-only">Not included</span></td>
-                  <td>Daily or weekly</td>
-                  <td>Custom schedule</td>
+                  <td className="is-center"><NotIncluded /></td>
+                  <td className="is-center">Daily or weekly</td>
+                  <td className="is-center">Custom schedule</td>
                 </tr>
                 <tr>
                   <td>Email drift alerts</td>
-                  <td><span className="pricing-compare-dash" aria-hidden="true">–</span><span className="sr-only">Not included</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
+                  <td className="is-center"><NotIncluded /></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
                 </tr>
                 <tr>
                   <td>Baseline snapshots</td>
-                  <td><span className="pricing-compare-dash" aria-hidden="true">–</span><span className="sr-only">Not included</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
+                  <td className="is-center"><NotIncluded /></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
                 </tr>
                 <tr>
                   <td>Multi-site dashboard</td>
-                  <td><span className="pricing-compare-dash" aria-hidden="true">–</span><span className="sr-only">Not included</span></td>
-                  <td>5 sites</td>
-                  <td>Unlimited</td>
+                  <td className="is-center"><NotIncluded /></td>
+                  <td className="is-center">5 sites</td>
+                  <td className="is-center">Unlimited</td>
                 </tr>
                 <tr>
                   <td>Monitor your own contract (coming)</td>
-                  <td><span className="pricing-compare-dash" aria-hidden="true">–</span><span className="sr-only">Not included</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
+                  <td className="is-center"><NotIncluded /></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
                 </tr>
                 <tr>
                   <td>CI gate (GitHub Action or CLI) + score API</td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
                 </tr>
                 <tr>
                   <td>Score against your own contract</td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
+                  <td className="is-center"><Included /></td>
                 </tr>
                 <tr>
                   <td>Audit trail</td>
-                  <td><span className="pricing-compare-dash" aria-hidden="true">–</span><span className="sr-only">Not included</span></td>
-                  <td><span className="pricing-compare-dash" aria-hidden="true">–</span><span className="sr-only">Not included</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
+                  <td className="is-center"><NotIncluded /></td>
+                  <td className="is-center"><NotIncluded /></td>
+                  <td className="is-center"><Included /></td>
                 </tr>
                 <tr>
                   <td>On-prem scoring engine</td>
-                  <td><span className="pricing-compare-dash" aria-hidden="true">–</span><span className="sr-only">Not included</span></td>
-                  <td><span className="pricing-compare-dash" aria-hidden="true">–</span><span className="sr-only">Not included</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
+                  <td className="is-center"><NotIncluded /></td>
+                  <td className="is-center"><NotIncluded /></td>
+                  <td className="is-center"><Included /></td>
                 </tr>
                 <tr>
                   <td>SLA + dedicated CSM</td>
-                  <td><span className="pricing-compare-dash" aria-hidden="true">–</span><span className="sr-only">Not included</span></td>
-                  <td><span className="pricing-compare-dash" aria-hidden="true">–</span><span className="sr-only">Not included</span></td>
-                  <td><span className="pricing-compare-check">✓</span></td>
+                  <td className="is-center"><NotIncluded /></td>
+                  <td className="is-center"><NotIncluded /></td>
+                  <td className="is-center"><Included /></td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p className="surface-note" style={{ marginTop: '0.75rem' }}>
+          <p className="wb-note">
             Open features are live today, except the row marked coming.
-            Continuity features are in early access. Enterprise features are available by conversation:{' '}
-            <a href="mailto:hello@designesy.org" className="text-link">
+            Continuity features are in early access. Enterprise features are
+            available by conversation:{' '}
+            <a href="mailto:hello@designesy.org" className="wb-link">
               contact us
             </a>
             .
           </p>
         </section>
 
-        <section className="doctrine-section fade-up fade-up-delay-4">
-          <p className="pricing-desk-note">
-            Continuity is in early access at $29 a month for 5 sites. Join the{' '}
-            <Link href="/continuity" className="text-link">
-              Continuity waitlist
-            </Link>{' '}
-            to shape the monitoring features before billing starts.
-          </p>
+        <section className="wb-section" aria-labelledby="pricing-faq-h">
+          <h2 className="wb-h2" id="pricing-faq-h">
+            Questions
+          </h2>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <details className="wb-details pricing-faq-item">
+                <summary className="wb-summary pricing-faq-q">
+                  What does &ldquo;early access&rdquo; mean?
+                </summary>
+                <div className="wb-details-body">
+                  <p className="wb-prose">
+                    Continuity is not yet live. We are talking to builders who
+                    score work with agents to shape the monitoring features
+                    before billing starts. Join the{' '}
+                    <Link href="/continuity" className="wb-link">
+                      waitlist
+                    </Link>{' '}
+                    if you want in early.
+                  </p>
+                </div>
+              </details>
+              <details className="wb-details pricing-faq-item">
+                <summary className="wb-summary pricing-faq-q">
+                  How many scores can I run on the free tier?
+                </summary>
+                <div className="wb-details-body">
+                  <p className="wb-prose">
+                    No hard cap. The free tier checks any URL against your own
+                    contract ({FIDELITY_IDS.length} fidelity checks) and runs
+                    the {BASELINE_IDS.length} baseline checks, keeping your last
+                    5 runs in your browser. Continuity adds scheduled scans,
+                    server-side history, and email drift alerts.
+                  </p>
+                </div>
+              </details>
+              <details className="wb-details pricing-faq-item">
+                <summary className="wb-summary pricing-faq-q">
+                  Can I score against my own design system?
+                </summary>
+                <div className="wb-details-body">
+                  <p className="wb-prose">
+                    Free on every tier: point the engine at your DESIGN.md or
+                    DTCG tokens and check your live page against your own
+                    system. Continuity watches your contract over time with
+                    scheduled scans and alerts. Enterprise runs a private
+                    instance on your own infrastructure with an audit trail.
+                  </p>
+                </div>
+              </details>
+            </div>
+            <div className="wb-cell wb-wall">
+              <details className="wb-details pricing-faq-item">
+                <summary className="wb-summary pricing-faq-q">
+                  How many sites are included in Continuity?
+                </summary>
+                <div className="wb-details-body">
+                  <p className="wb-prose">
+                    Continuity is $29 a month for 5 sites. Each site gets
+                    scheduled scans, drift alerts, and its own score history.
+                    Need more? Enterprise covers unlimited sites.
+                  </p>
+                </div>
+              </details>
+              <details className="wb-details pricing-faq-item">
+                <summary className="wb-summary pricing-faq-q">
+                  Can I use the free tier commercially?
+                </summary>
+                <div className="wb-details-body">
+                  <p className="wb-prose">
+                    Yes. Check any site against your own contract, embed the
+                    badge, and export the receipt, commercially or otherwise.
+                    The open contract and machine feed are published for any
+                    agent or tool to consume.
+                  </p>
+                </div>
+              </details>
+              <details className="wb-details pricing-faq-item">
+                <summary className="wb-summary pricing-faq-q">
+                  What happens to my score history if I upgrade?
+                </summary>
+                <div className="wb-details-body">
+                  <p className="wb-prose">
+                    Your 5 local scores stay in your browser. Continuity picks
+                    up server-side history from the moment it activates. Local
+                    and server-side history are separate stores; neither
+                    overwrites the other.
+                  </p>
+                </div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section className="wb-section" aria-label="Continuity waitlist and markdown export">
+          <div className="wb-closing">
+            <p className="wb-note">
+              Continuity is in early access at $29 a month for 5 sites. Join the{' '}
+              <Link href="/continuity" className="wb-link">
+                Continuity waitlist
+              </Link>{' '}
+              to shape the monitoring features before billing starts.
+            </p>
+            <AgentActions mdPath="/pricing.md" label="the pricing page" />
+          </div>
         </section>
       </main>
       <Footer />

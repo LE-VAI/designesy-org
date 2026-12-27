@@ -1,0 +1,537 @@
+/* ==========================================================================
+   Wave B architectural surface system (D195-D198 / Lookdev Contract v0.5).
+   Shared by /docs/mcp, /pricing, and /benchmarks/slop-off.
+   Four shared-wall X-rails on a 1200px shell with 24px gutters:
+   x = 120 / 426 / 732 / 1038 (right edge 1320 at 1440px).
+   Three radii only: 0px (shared-wall cells), 8px (controls), 16px (panels).
+   Zero gradients, zero backdrop-blur, zero pills, zero uppercase mono caps.
+   ========================================================================== */
+
+.wb-page {
+  max-width: var(--shell-outer);
+  margin-inline: auto;
+  padding-inline: var(--shell-gutter);
+  padding-bottom: var(--space-64);
+  --wb-gutter: var(--space-24);
+}
+
+/* --- Hero band (Fold 1) -------------------------------------------------- */
+.wb-hero {
+  padding-block: var(--space-56) var(--space-56);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+
+.wb-h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2.375rem, 1.2rem + 3.6vw, 4.25rem);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-synthesis: none;
+  text-wrap: balance;
+}
+
+.wb-h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--text-h1);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-synthesis: none;
+  text-wrap: balance;
+}
+
+.wb-h3 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-lead);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.wb-lede {
+  margin: 0;
+  max-width: 58ch;
+  font-family: var(--sans);
+  font-size: var(--text-lead);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.wb-note,
+.wb-prose {
+  margin: 0;
+  max-width: 62ch;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.wb-prose strong,
+.wb-note strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.wb-label {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.wb-mono {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.wb-figure {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--text-h1);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* --- Chapter sections & 4-rail shared-wall grids ------------------------- */
+.wb-section {
+  padding-block: var(--space-56) var(--space-64);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+}
+
+.wb-sec-head {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--wb-gutter);
+  row-gap: var(--space-16);
+  align-items: end;
+}
+
+.wb-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--wb-gutter);
+  row-gap: var(--space-32);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--wb-gutter);
+  row-gap: var(--space-32);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+/* Shared 1px vertical wall centered in the 24px gutter so text stays on the rail */
+.wb-wall {
+  position: relative;
+}
+
+.wb-wall::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--wb-gutter) / -2);
+  width: 0;
+  border-left: 1px solid var(--line);
+  pointer-events: none;
+}
+
+/* --- Controls (8px radius, flat fills, zero gradients/shadows) ----------- */
+.wb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.wb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-md);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.wb-btn--primary {
+  background: var(--signal);
+  color: var(--paper-on-signal);
+}
+
+.wb-btn--secondary {
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.wb-btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  padding-inline: 0;
+  justify-content: flex-start;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.2em;
+}
+
+.wb-btn:focus-visible,
+.wb-link:focus-visible,
+.wb-input:focus-visible,
+.wb-summary:focus-visible,
+.wb-pre > code:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .wb-btn--primary:hover {
+    background: var(--signal-light);
+  }
+  .wb-btn--secondary:hover {
+    background: var(--surface-lifted);
+  }
+  .wb-btn--ghost:hover {
+    color: var(--signal-text);
+    text-decoration-color: var(--signal-text);
+  }
+}
+
+.wb-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--signal-text);
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  .wb-link:hover {
+    color: var(--signal-text);
+  }
+}
+
+/* --- Code block (8px radius, 1px --line border, horizontal scroll) ------- */
+.wb-pre {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  line-height: 1.6;
+  overflow: hidden;
+}
+
+.wb-pre > code {
+  display: block;
+  padding: var(--space-16) var(--space-20);
+  overflow-x: auto;
+  font: inherit;
+  color: inherit;
+  white-space: pre;
+}
+
+/* --- Clean unboxed data table (tr-only hairlines, zero outer cage) ------- */
+.wb-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.wb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-prose);
+}
+
+.wb-table thead tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.wb-table tbody tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.wb-table tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.wb-table th {
+  padding: var(--space-16) var(--space-12);
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink);
+  vertical-align: top;
+}
+
+.wb-table td {
+  padding: var(--space-16) var(--space-12);
+  color: var(--muted);
+  vertical-align: top;
+}
+
+.wb-table th:first-child,
+.wb-table td:first-child {
+  padding-left: 0;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.wb-table th:last-child,
+.wb-table td:last-child {
+  padding-right: 0;
+}
+
+.wb-table .is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+.wb-table .is-center {
+  text-align: center;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* --- Disclosures (FAQ & tool accordions, zero pseudo-rims) --------------- */
+.wb-details {
+  border-top: 1px solid var(--line);
+}
+
+.wb-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-16);
+  min-height: 44px;
+  padding-block: var(--space-16);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.wb-summary::-webkit-details-marker {
+  display: none;
+}
+
+.wb-summary::after {
+  content: "+";
+  flex: none;
+  font-family: var(--mono);
+  font-size: var(--text-body);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.wb-details[open] > .wb-summary::after {
+  content: "−";
+  color: var(--signal-text);
+}
+
+.wb-details-body {
+  padding-bottom: var(--space-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+/* --- Inline filter / pagination controls --------------------------------- */
+.wb-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.wb-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.wb-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--muted);
+  border: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.wb-tab[aria-pressed="true"],
+.wb-tab[aria-selected="true"] {
+  background: var(--surface-lifted);
+  color: var(--ink);
+}
+
+.wb-tab:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+.wb-input {
+  min-height: 44px;
+  min-width: 14rem;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+}
+
+.wb-input::placeholder {
+  color: var(--muted-dim);
+}
+
+/* --- Closing band (AgentActions flattened onto 8px radius) --------------- */
+.wb-closing {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--wb-gutter);
+  row-gap: var(--space-20);
+  align-items: start;
+}
+
+.wb-page .agent-actions {
+  margin-top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+
+.wb-page .agent-action {
+  min-height: 44px;
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+/* --- Responsive collapse (<= 960px: 2-col, <= 720px: 1-col, H1 >= 38px) -- */
+@media (max-width: 960px) {
+  .wb-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wb-grid-4 > .wb-wall:nth-child(odd)::before {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .wb-hero {
+    padding-block: var(--space-32) var(--space-40);
+  }
+  .wb-section {
+    padding-block: var(--space-40) var(--space-40);
+  }
+  .wb-h1 {
+    font-size: 2.375rem;
+  }
+  .wb-h2,
+  .wb-figure {
+    font-size: 1.75rem;
+  }
+  .wb-sec-head,
+  .wb-grid-4,
+  .wb-grid-2,
+  .wb-closing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wb-wall::before {
+    display: none;
+  }
+  .wb-wall {
+    padding-top: var(--space-20);
+    border-top: 1px solid var(--line);
+  }
+  .wb-input {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .wb-btn,
+  .wb-tab,
+  .wb-pre {
+    border: 1px solid CanvasText;
+  }
+}
