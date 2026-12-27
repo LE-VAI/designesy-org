@@ -135,29 +135,57 @@
 .wb-sec-head {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--wb-gutter);
+  column-gap: 0;
   row-gap: var(--space-16);
   align-items: end;
+}
+
+.wb-sec-head > :first-child {
+  padding-right: var(--wb-gutter);
+}
+
+.wb-sec-head > :last-child {
+  padding-left: var(--wb-gutter);
 }
 
 .wb-grid-4 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: var(--wb-gutter);
+  column-gap: 0;
   row-gap: var(--space-32);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.wb-grid-4 > * {
+  padding-inline: var(--wb-gutter);
+}
+
+.wb-grid-4 > :nth-child(4n + 1) {
+  padding-left: 0;
+}
+
+.wb-grid-4 > :nth-child(4n) {
+  padding-right: 0;
+}
+
 .wb-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--wb-gutter);
+  column-gap: 0;
   row-gap: var(--space-32);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.wb-grid-2 > :nth-child(odd) {
+  padding-right: var(--wb-gutter);
+}
+
+.wb-grid-2 > :nth-child(even) {
+  padding-left: var(--wb-gutter);
 }
 
 .wb-cell {
@@ -167,7 +195,7 @@
   gap: var(--space-12);
 }
 
-/* Shared 1px vertical wall centered in the 24px gutter so text stays on the rail */
+/* D207: Shared 1px vertical wall flush to x=420/720/1020 seam; 24px left padding puts text on x=444/744/1044 */
 .wb-wall {
   position: relative;
 }
@@ -177,7 +205,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(var(--wb-gutter) / -2);
+  left: 0;
   width: 0;
   border-left: 1px solid var(--line);
   pointer-events: none;
@@ -209,8 +237,8 @@
 }
 
 .wb-btn--primary {
-  background: var(--signal);
-  color: var(--paper-on-signal);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
 }
 
 .wb-btn--secondary {
@@ -240,7 +268,7 @@
 
 @media (hover: hover) {
   .wb-btn--primary:hover {
-    background: var(--signal-light);
+    background: var(--cta-bg-hover);
   }
   .wb-btn--secondary:hover {
     background: var(--surface-lifted);
@@ -460,9 +488,17 @@
 .wb-closing {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--wb-gutter);
+  column-gap: 0;
   row-gap: var(--space-20);
   align-items: start;
+}
+
+.wb-closing > :first-child {
+  padding-right: var(--wb-gutter);
+}
+
+.wb-closing > :last-child {
+  padding-left: var(--wb-gutter);
 }
 
 .wb-page .agent-actions {
@@ -490,6 +526,15 @@
   .wb-grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .wb-grid-4 > * {
+    padding-inline: var(--wb-gutter);
+  }
+  .wb-grid-4 > :nth-child(odd) {
+    padding-left: 0;
+  }
+  .wb-grid-4 > :nth-child(even) {
+    padding-right: 0;
+  }
   .wb-grid-4 > .wb-wall:nth-child(odd)::before {
     display: none;
   }
@@ -514,6 +559,12 @@
   .wb-grid-2,
   .wb-closing {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .wb-sec-head > *,
+  .wb-grid-4 > *,
+  .wb-grid-2 > *,
+  .wb-closing > * {
+    padding-inline: 0;
   }
   .wb-wall::before {
     display: none;

@@ -1,9 +1,229 @@
-/* ScoreForm + ScoreReport CSS moved back to globals.css.
-   ScoreForm is a shared component — imported by both homepage page.tsx
-   (line 10: import { ScoreForm } from './score/score-form') and the
-   /score route target-landing.tsx. Its CSS must load on all routes, so
-   it belongs in globals.css, not a route-local file that only loads on
-   /score.
+/* /score route D203-D207 architectural surface lift.
+   Flattens engine chrome onto Obsidian/Mineral tokens, 0.07 shared-wall
+   hairlines, Deep Azure #016ABB white CTAs, Fraunces opsz:auto/SOFT 0,
+   and x=720 midpoint column alignment (0 gradients, 0 blur, 0 shadows). */
 
-   This file is kept (not deleted) so the import in score/page.tsx doesn't
-   break. It's empty — all score-* and report-* CSS lives in globals.css. */
+.eg--score * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+.eg--score .eg-head {
+  padding-block: var(--space-56) var(--space-48);
+}
+
+.eg--score .eg-path {
+  font-family: var(--sans);
+  font-weight: 400;
+}
+
+.eg--score .eg-title,
+.eg--score .eg-h2 {
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+}
+
+.eg--score .eg-thesis {
+  max-width: 62ch;
+}
+
+.eg--score .doctrine-section {
+  padding-block: var(--space-40) var(--space-56);
+  border-top: 1px solid var(--line);
+}
+
+.eg--score .score-form,
+.eg--score .score-hero-input {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+.eg--score .score-bar,
+.eg--score .eg-bar,
+.eg--score .score-card,
+.eg--score .eg-inst {
+  background: var(--surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-xl) !important;
+}
+
+.eg--score .eg-bar::before,
+.eg--score .eg-bar::after,
+.eg--score .eg-inst::before,
+.eg--score .eg-inst::after,
+.eg--score .score-bar::before,
+.eg--score .score-bar::after {
+  display: none !important;
+}
+
+.eg--score .score-attach,
+.eg--score .score-recent,
+.eg--score .score-samples {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  margin-top: var(--space-48);
+}
+
+.eg--score .eg-section {
+  padding-block: var(--space-56) var(--space-56);
+  border-top: 1px solid var(--line);
+}
+
+.eg--score .eg-steps-box {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0;
+}
+
+.eg--score .eg-steps-box::before,
+.eg--score .eg-steps-box::after,
+.eg--score .eg-rule {
+  display: none !important;
+}
+
+.eg--score .eg-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: var(--space-24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eg--score .eg-step {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-16) var(--space-24);
+  border: 0;
+  background: transparent;
+}
+
+.eg--score .eg-step:first-child {
+  padding-left: 0;
+}
+
+.eg--score .eg-step:last-child {
+  padding-right: 0;
+}
+
+.eg--score .eg-step + .eg-step::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  border-left: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.eg--score .eg-step p {
+  max-width: 58ch;
+}
+
+.eg--score .eg-next {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: var(--space-24);
+  border-top: 1px solid var(--line);
+}
+
+.eg--score .eg-next-card {
+  position: relative;
+  padding: var(--space-20) var(--space-24);
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  background-image: none !important;
+}
+
+.eg--score .eg-next-card::before,
+.eg--score .eg-next-card::after {
+  display: none !important;
+}
+
+.eg--score .eg-next-card:first-child {
+  padding-left: 0;
+}
+
+.eg--score .eg-next-card:last-child {
+  padding-right: 0;
+}
+
+.eg--score .eg-next-card + .eg-next-card {
+  border-left: 1px solid var(--line);
+}
+
+.eg--score .score-submit,
+.eg--score .btn-primary,
+.eg--score button[type="submit"] {
+  background: var(--cta-bg) !important;
+  background-image: none !important;
+  color: var(--cta-ink) !important;
+  border-color: var(--cta-bg) !important;
+  border-radius: var(--radius-md);
+}
+
+@media (hover: hover) {
+  .eg--score .score-submit:hover,
+  .eg--score .btn-primary:hover,
+  .eg--score button[type="submit"]:hover {
+    background: var(--cta-bg-hover) !important;
+    border-color: var(--cta-bg-hover) !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .eg--score .eg-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eg--score .eg-step {
+    padding-inline: var(--space-16);
+  }
+  .eg--score .eg-step:nth-child(odd) {
+    padding-left: 0;
+  }
+  .eg--score .eg-step:nth-child(even) {
+    padding-right: 0;
+  }
+  .eg--score .eg-step:nth-child(odd)::before {
+    display: none;
+  }
+  .eg--score .eg-next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eg--score .eg-next-card {
+    padding-inline: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .eg--score .eg-next-card:first-child {
+    border-top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .eg--score .eg-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eg--score .eg-step {
+    padding-inline: 0;
+  }
+  .eg--score .eg-step + .eg-step::before {
+    display: none;
+  }
+  .eg--score .eg-step + .eg-step {
+    border-top: 1px solid var(--line);
+  }
+}

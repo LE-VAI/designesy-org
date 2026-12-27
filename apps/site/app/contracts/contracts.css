@@ -153,7 +153,11 @@
   border-radius: 50%;
   background: var(--signal-light);
   transform: translateY(-50%);
-  animation: demo-easing-slide 2.5s var(--ease) infinite;
+  animation: none;
+}
+
+.demo-easing[data-playing="true"] .demo-easing-dot {
+  animation: demo-easing-slide 2.5s var(--ease) 1;
 }
 
 .demo-easing-row[data-ease="out"] .demo-easing-dot { animation-timing-function: var(--ease-out); }
@@ -235,28 +239,28 @@
 }
 
 .demo-state-btn.s-default {
-  background: var(--signal);
-  color: var(--paper-on-signal);
-  border: 1px solid var(--signal);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  border: 1px solid var(--cta-bg);
 }
 
 .demo-state-btn.s-hover {
-  background: var(--signal-light);
-  color: var(--paper-on-signal);
-  border: 1px solid var(--signal-light);
+  background: var(--cta-bg-hover);
+  color: var(--cta-ink);
+  border: 1px solid var(--cta-bg-hover);
 }
 
 .demo-state-btn.s-active {
-  background: var(--signal);
-  color: var(--paper-on-signal);
-  border: 1px solid var(--signal);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  border: 1px solid var(--cta-bg);
   transform: scale(0.97);
 }
 
 .demo-state-btn.s-focus {
-  background: var(--signal);
-  color: var(--paper-on-signal);
-  border: 1px solid var(--signal);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  border: 1px solid var(--cta-bg);
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -302,47 +306,218 @@
   --kv-m: calc((100% - 11 * var(--grid-gutter)) / 12);
   --kv-edge: calc(var(--kv-m) + var(--grid-gutter) / 2 - 0.5px);
   --kv-mid: calc(var(--kv-m) + var(--grid-gutter) - 1px);
-  --rim-rest: 0.6;
   position: relative;
   isolation: isolate;
   display: grid;
   grid-template-columns: var(--kv-edge) repeat(10, var(--kv-mid)) var(--kv-edge);
   gap: 1px;
   container: kv / inline-size;
-  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
   overflow: hidden;
-  background: var(--mat-reading);
-  box-shadow: var(--elev-1);
+  background: var(--surface);
+  box-shadow: none;
 }
 
-[data-theme="light"] .kv-grid {
-  --rim-rest: 0.75;
-}
-
-/* The rim: read, never pressed, so it never heats. */
 .kv-grid::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  padding: 1px;
-  border-radius: inherit;
-  background: var(--rim-hot);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: var(--rim-rest);
-  pointer-events: none;
+  display: none;
 }
 
-/* A cell paints its own seams into the 1px gaps after it (right, below); the
-   grid clips the ones that fall past its edge. */
 .kv-cell {
   grid-column: 1 / -1;
   min-width: 0;
   padding: var(--space-16) var(--space-24);
-  background: var(--mat-reading);
-  box-shadow: 1px 0 0 0 var(--line-faint), 0 1px 0 0 var(--line-faint);
+  background: var(--surface);
+  box-shadow: 1px 0 0 0 var(--line), 0 1px 0 0 var(--line);
+}
+
+/* D203-D207 /contracts architectural lift: flat Obsidian/Mineral, 0 gradients/blur/rims/pills, x=720 seam */
+.contracts-page * {
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: var(--line);
+  border-radius: 0;
+}
+
+.contracts-page .surface-header {
+  padding-block: var(--space-56) var(--space-72);
+}
+
+.contracts-page h4,
+.contracts-page summary,
+.contracts-page button {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+}
+
+.contracts-page .btn-primary,
+.contracts-page .demo-state-btn {
+  border-radius: var(--radius-md);
+}
+
+.contracts-page .surface-title,
+.contracts-page .doctrine-heading {
+  font-family: var(--display);
+  font-weight: 700;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+}
+
+.contracts-page .surface-lede,
+.contracts-page .surface-note,
+.contracts-page .doctrine-section p {
+  max-width: 64ch;
+}
+
+.contracts-page .doctrine-card,
+.contracts-page .check-grid,
+.contracts-page .check-cell,
+.contracts-page .demo-grid,
+.contracts-page .demo-cell,
+.contracts-page .route-list,
+.contracts-page .route-row,
+.contracts-page .kv-grid,
+.contracts-page .kv-cell,
+.contracts-page .status-note,
+.contracts-page .doctrine-note {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+.contracts-page .doctrine-card::before,
+.contracts-page .doctrine-card::after,
+.contracts-page .check-grid::before,
+.contracts-page .check-cell::before,
+.contracts-page .demo-grid::before,
+.contracts-page .demo-cell::before,
+.contracts-page .route-list::before,
+.contracts-page .route-row::before,
+.contracts-page .kv-grid::before {
+  display: none !important;
+}
+
+.contracts-page .route-list,
+.contracts-page .check-grid,
+.contracts-page .demo-grid,
+.contracts-page .kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: var(--space-20);
+  border-top: 1px solid var(--line) !important;
+  padding-top: var(--space-20);
+}
+
+.contracts-page .route-list > :nth-child(odd),
+.contracts-page .check-grid > :nth-child(odd),
+.contracts-page .demo-grid > :nth-child(odd),
+.contracts-page .kv-grid > :nth-child(odd) {
+  padding: 0 var(--space-24) 0 0;
+}
+
+.contracts-page .route-list > :nth-child(even),
+.contracts-page .check-grid > :nth-child(even),
+.contracts-page .demo-grid > :nth-child(even),
+.contracts-page .kv-grid > :nth-child(even) {
+  padding: 0 0 0 var(--space-24);
+  border-left: 0 !important;
+}
+
+.contracts-page table,
+.contracts-page tr,
+.contracts-page td,
+.contracts-page th {
+  border-color: var(--line) !important;
+}
+
+.contracts-page tbody tr {
+  border-bottom: 0 !important;
+}
+
+.contracts-page h2 {
+  font: 700 var(--text-h1)/var(--leading-heading) var(--display);
+}
+
+.contracts-page h3 {
+  font: 600 var(--text-lead)/var(--leading-prose) var(--sans);
+}
+
+.contracts-page p,
+.contracts-page li,
+.contracts-page td,
+.contracts-page dd,
+.contracts-page a,
+.contracts-page span {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+}
+
+.contracts-page th,
+.contracts-page dt,
+.contracts-page strong,
+.contracts-page b {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+}
+
+.contracts-page code,
+.contracts-page pre {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+}
+
+.contracts-page .route-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.contracts-page .route-row-side {
+  padding: 0;
+  border: 0;
+}
+
+.contracts-page .status-badge,
+.contracts-page .contents-back,
+.contracts-page .pill,
+.contracts-page .tag {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.contracts-page .agent-action {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+@media (max-width: 760px) {
+  .contracts-page .route-list,
+  .contracts-page .check-grid,
+  .contracts-page .demo-grid,
+  .contracts-page .kv-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contracts-page .route-list > *,
+  .contracts-page .check-grid > *,
+  .contracts-page .demo-grid > *,
+  .contracts-page .kv-grid > * {
+    padding-inline: 0 !important;
+    border-left: 0 !important;
+  }
 }
 
 .kv-cell > dt {
