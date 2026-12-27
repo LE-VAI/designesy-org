@@ -443,6 +443,52 @@
   font: 700 var(--text-h1)/var(--leading-heading) var(--display);
 }
 
+.contracts-page .surface-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 46rem;
+  padding-block: var(--space-56) var(--space-72);
+}
+
+.contracts-page .demo-swatch-chip,
+.contracts-page .demo-radius-box,
+.contracts-page .demo-easing-track,
+.contracts-page .demo-easing-dot,
+.contracts-page .demo-btn,
+.contracts-page .demo-state-btn,
+.contracts-page .agent-action,
+.contracts-page .row,
+.contracts-page [class*="badge"],
+.contracts-page [class*="pill"] {
+  border-radius: var(--radius-md) !important;
+  border-color: var(--line) !important;
+}
+
+.contracts-page .demo-btn.primary {
+  border-color: transparent !important;
+}
+
+.contracts-page .demo-swatch-chip,
+.contracts-page .demo-cell-note,
+.contracts-page .token-table-row {
+  border: 0 !important;
+}
+
+@media (max-width: 720px) {
+  .contracts-page .surface-header {
+    min-height: 0;
+    padding-block: var(--space-32) var(--space-40);
+  }
+  .contracts-page h1,
+  .contracts-page .surface-header h1 {
+    font-size: var(--text-h1);
+  }
+  .contracts-page h2 {
+    font-size: var(--text-h3);
+  }
+}
+
 .contracts-page h3 {
   font: 600 var(--text-lead)/var(--leading-prose) var(--sans);
 }

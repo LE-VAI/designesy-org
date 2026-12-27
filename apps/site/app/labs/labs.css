@@ -390,6 +390,16 @@ html[data-motion="paused"] .labs-rack-row::before {
   font: 700 var(--text-h1)/var(--leading-heading) var(--display);
 }
 
+@media (max-width: 720px) {
+  .labs-page h1,
+  .labs-page .surface-header h1 {
+    font-size: var(--text-h1);
+  }
+  .labs-page h2 {
+    font-size: var(--text-h3);
+  }
+}
+
 .labs-page h3,
 .labs-page .lab-card-title,
 .labs-page .labs-rack-name {
