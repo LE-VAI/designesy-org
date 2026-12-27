@@ -97,7 +97,7 @@ export function VerifyConsole({
 
         <div className="vc-two vc-groups">
           <div>
-            <p className="vc-axis-label">Craft, on the rendered page</p>
+            <p className="vc-axis-label">Rendered craft</p>
             <ul className="vc-bar-list">
               {CRAFT_BARS.map((row) => (
                 <li className="vc-bar-row" key={row.name}>
@@ -111,7 +111,7 @@ export function VerifyConsole({
             </ul>
           </div>
           <div>
-            <p className="vc-axis-label">Hygiene, from your contract</p>
+            <p className="vc-axis-label">Contract hygiene</p>
             <ul className="vc-bar-list">
               {HYGIENE_BARS.map((row) => (
                 <li className="vc-bar-row" key={row.name}>

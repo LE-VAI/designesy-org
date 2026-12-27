@@ -3,7 +3,7 @@
   "contract": "designesy.design-system",
   "version": "0.4.12",
   "scheme": 1,
-  "sha256": "812d737eddc336823e5f79055c4724c4d535bf185b32cd24ac9977d992ee01b0",
+  "sha256": "9e146e6915b7ca1f36da9c6ef42397f5df91f85d234cccb7d06329269d3e6a2f",
   "excluded": [
     "adoption_history",
     "full_contract_url",
@@ -24,7 +24,7 @@
     "acoustic": "ba4d6f3a6f2dd5093fb1491b97c23da69713cfed8b83f8dc727c239d0c00884b",
     "anti_patterns": "ee6473030d14bb0ed06311f737b55d60317b8f0d961a671cb319796319c06a3a",
     "cadence": "fc9f6e98f6f73ae4a455903b55f00a07062f71fb50f86df1a9dddd9ba54be76d",
-    "colors": "8a6460cdc38c9e4104c0dac036aaec056275ecf4d8b60680e3b48452c632de9a",
+    "colors": "e9de9fc05f69b11e91a9b550fcbe5fe674347f0d6c0d0a4d15fde4a3ff3c0c3a",
     "components": "2bc979d1d17dac93ef3bd71a964cbdb894cafe193771e4f30a8f577cc622cba1",
     "copywriting": "038245754edd6a9977a50e7d9d1dbf3afae6684bfa95973ac2a60fa3479a2253",
     "implementation": "38b471e9f4c68b99a22d7a5c590c32a650c11e59d446247457cdde13b462ae74",

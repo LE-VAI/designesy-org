@@ -323,20 +323,35 @@ export const designSystemContract = {
       value: '#2CEBCA',
       role: 'Gradient end only (Azure to Teal, on black or white). Never a standalone colour, never behind body text, never paired with the activation colour',
     },
+    cta_bg: {
+      token: '--cta-bg',
+      value: '#016ABB',
+      role: 'Primary filled button fill (D203): Deep Azure in both themes (5.51:1 WCAG 2.2 AA with --cta-ink)',
+    },
+    cta_bg_hover: {
+      token: '--cta-bg-hover',
+      value: '#0158A0',
+      role: 'Primary filled button hover/active fill (D203): darker Deep Azure in both themes',
+    },
+    cta_ink: {
+      token: '--cta-ink',
+      value: '#FFFFFF',
+      role: 'Primary filled button label (D203): crisp white on --cta-bg, 5.51:1 in both themes',
+    },
     action: {
       token: '--action',
-      value: 'var(--signal) · light: #0A94FF',
-      role: 'Primary action fill: Azure in both themes',
+      value: 'var(--cta-bg) · #016ABB',
+      role: 'Primary action fill: Deep Azure in both themes (D203)',
     },
     on_action: {
       token: '--on-action',
-      value: '#010102',
-      role: 'Primary action label: ink on --action, 6.65:1 in both themes',
+      value: 'var(--cta-ink) · #FFFFFF',
+      role: 'Primary action label: crisp white on --action, 5.51:1 in both themes (D203)',
     },
     action_pressed: {
       token: '--action-pressed',
-      value: '#087ED9',
-      role: 'Primary action pressed fill, and the light-theme hover: --on-action on it is 4.96:1',
+      value: 'var(--cta-bg-hover) · #0158A0',
+      role: 'Primary action hover and pressed fill (D203)',
     },
     ok: {
       token: '--ok',

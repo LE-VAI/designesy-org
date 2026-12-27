@@ -12,11 +12,16 @@ import { lockScroll, scrollLocked } from './scroll-lock';
 import { pushLayer } from './overlay-stack';
 import { Lockup } from './brand-logotype';
 
-// Primary nav — 6 items on the solid 64px topbar.
+// Primary nav — 6 items on the solid 64px topbar (D204: MCP reveals quiet 2-row hover/focus menu).
+const MCP_SUBMENU = [
+  { href: '/docs/mcp', label: 'MCP server' },
+  { href: '/guardrails', label: 'CLI and GitHub Action' },
+] as const;
+
 const NAV_ROUTES = [
   { href: '/score', label: 'Score' },
   { href: '/contracts', label: 'Contract' },
-  { href: '/docs/mcp', label: 'MCP and CLI' },
+  { href: '/docs/mcp', label: 'MCP', hasDropdown: true },
   { href: '/benchmarks/slop-off', label: 'Benchmarks' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/docs', label: 'Docs' },
@@ -66,6 +71,7 @@ const MORE_GROUPS = [
 
 function isActiveRoute(pathname: string, href: string) {
   if (pathname === href) return true;
+  if (href === '/docs/mcp' && (pathname === '/guardrails' || pathname.startsWith('/guardrails/'))) return true;
   if (href === '/docs' && pathname.startsWith('/docs/mcp')) return false;
   return pathname.startsWith(`${href}/`);
 }
@@ -317,6 +323,43 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
             <nav className="nav-links" aria-label="Primary">
               {NAV_ROUTES.map((route) => {
                 const active = isActiveRoute(pathname, route.href);
+                if (route.hasDropdown) {
+                  return (
+                    <div
+                      className="topbar-dropdown"
+                      key={route.href}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          (document.activeElement as HTMLElement | null)?.blur();
+                        }
+                      }}
+                    >
+                      <Link
+                        href={route.href}
+                        ref={active ? activeRef : undefined}
+                        data-cuelume-press="tick"
+                        className={active ? 'is-active' : undefined}
+                        aria-current={active ? 'page' : undefined}
+                        aria-haspopup="menu"
+                      >
+                        {route.label}
+                      </Link>
+                      <div className="topbar-dropdown-menu" role="menu" aria-label="MCP and CLI">
+                        {MCP_SUBMENU.map((sub) => (
+                          <Link
+                            key={sub.href}
+                            href={sub.href}
+                            role="menuitem"
+                            className="topbar-dropdown-item"
+                            data-cuelume-press="tick"
+                          >
+                            {sub.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                }
                 return (
                   <Link
                     href={route.href}

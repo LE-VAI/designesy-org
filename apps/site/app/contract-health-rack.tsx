@@ -44,10 +44,12 @@ export function ContractHealthRack() {
         const ratio = Math.round(points * 10) / 1000;
         return (
           <li className="hm-row" key={d.key}>
-            <span className="hm-label">{d.label}</span>
-            <span className="home-code hm-value" data-tabular>
-              {fmtCategory(d.v)}
-            </span>
+            <div className="hm-row-head">
+              <span className="hm-label">{d.label}</span>
+              <span className="home-code hm-value" data-tabular>
+                {fmtCategory(d.v)}
+              </span>
+            </div>
             <span className="hm-track" aria-hidden="true">
               <i className="hm-bar" style={{ transform: `scaleX(${ratio})` }} />
             </span>

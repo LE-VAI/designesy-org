@@ -18,11 +18,11 @@
   align-items: start;
 }
 
-/* --- Left Column: Four Compact Scroll Steps on the 120 Rail -------------- */
+/* --- Left Column: Four Compact Scroll Steps on the 120..684 Rail --------- */
 .inspect-steps {
   position: relative;
   margin: 0;
-  padding: var(--space-16) 0 0;
+  padding: var(--space-16) var(--space-24) 0 0;
   list-style: none;
   border-top: 1px solid var(--line);
 }
@@ -105,10 +105,10 @@ html[data-motion="paused"] .inspect .inspect-step-exit {
   min-width: 0;
 }
 
-/* Hangs -24px to the left so every internal block starts cleanly on x = 732 */
+/* D205: outer left edge flush to x = 732, outer right edge flush to x = 1320 */
 .inspect-window {
   position: relative;
-  margin: 0 0 0 calc(var(--home-gutter) * -1);
+  margin: 0;
   padding: 0 var(--home-gutter) var(--space-16);
   border: 1px solid var(--line);
   border-radius: var(--radius-xl);
@@ -327,7 +327,7 @@ html[data-motion="paused"] .inspect .inspect-step-exit {
   gap: var(--space-12);
 }
 
-/* Identity v1 Azure CTA (replaces #2dd4bf Tailwind teal) */
+/* D203 Primary CTA (Deep Azure #016ABB + crisp white #FFFFFF) */
 .mp-btn {
   position: relative;
   display: inline-flex;
@@ -336,8 +336,8 @@ html[data-motion="paused"] .inspect .inspect-step-exit {
   padding: 0 var(--space-16);
   border: 0;
   border-radius: var(--radius-md);
-  background: var(--signal);
-  color: var(--paper-on-signal);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
   font: 600 var(--text-body) / var(--leading-body) var(--sans);
   letter-spacing: 0;
 }
@@ -345,7 +345,7 @@ html[data-motion="paused"] .inspect .inspect-step-exit {
 .mp-cards {
   position: relative;
   display: grid;
-  grid-template-columns: var(--home-q) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: var(--home-gutter);
   border-top: 1px solid var(--line);
   padding-top: var(--space-12);
@@ -602,6 +602,7 @@ html[data-motion="paused"] .inspect .inspect-step-exit {
   }
   .inspect-steps {
     grid-row: 2;
+    padding-right: 0;
   }
   .inspect-window {
     margin-left: 0;

@@ -126,10 +126,15 @@
   --activation: #F56B00;
   --activation-ink: var(--activation);
 
-  /* Primary action: the same pair in both themes, Azure + ink. */
-  --action: var(--signal);
-  --on-action: #010102;
-  --action-pressed: #087ED9;
+  /* Primary action (D203): Deep Azure #016ABB + crisp white #FFFFFF in both
+     themes (5.51:1 WCAG 2.2 AA). Azure #0A94FF stays for bars, checkmarks,
+     links on dark, and active accents. */
+  --cta-bg: #016ABB;
+  --cta-bg-hover: #0158A0;
+  --cta-ink: #FFFFFF;
+  --action: var(--cta-bg);
+  --on-action: var(--cta-ink);
+  --action-pressed: var(--cta-bg-hover);
 
   /* Ambient field — separate from the signal family on purpose.
      The field is the largest single surface in the composition: at 1440x900 it
@@ -690,10 +695,13 @@ read-along {
   --activation: #F56B00;
   --activation-ink: #B04D00;
 
-  /* Primary action: Azure + ink in light too. */
-  --action: #0A94FF;
-  --on-action: #010102;
-  --action-pressed: #087ED9;
+  /* Primary action (D203): Deep Azure #016ABB + crisp white #FFFFFF in light too (5.51:1 AA). */
+  --cta-bg: #016ABB;
+  --cta-bg-hover: #0158A0;
+  --cta-ink: #FFFFFF;
+  --action: var(--cta-bg);
+  --on-action: var(--cta-ink);
+  --action-pressed: var(--cta-bg-hover);
 
   --focus-ring: var(--signal-access);
 
@@ -2271,12 +2279,12 @@ html[data-motion="paused"] .cmdk-overlay[data-state] .cmdk-panel {
 
 @media (hover: hover) {
   .button.primary:hover {
-    background: var(--signal-light);
-    border-color: var(--signal-light);
+    background: var(--cta-bg-hover);
+    border-color: var(--cta-bg-hover);
   }
   [data-theme="light"] .button.primary:hover {
-    background: var(--action-pressed);
-    border-color: var(--action-pressed);
+    background: var(--cta-bg-hover);
+    border-color: var(--cta-bg-hover);
   }
 }
 
@@ -15780,52 +15788,143 @@ html[data-motion="paused"] :is(.back-button, .director-dock) {
 }
 
 .topbar .topbar-right {
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-8);
 }
 
 .topbar .nav-links {
+  display: inline-flex;
+  align-items: center;
   padding: 0;
   margin: 0 var(--space-8) 0 0;
   gap: var(--space-20);
   overflow: visible;
 }
 
-.topbar .nav-links a {
+.topbar .nav-links > a,
+.topbar .topbar-dropdown > a {
+  display: inline-flex;
+  align-items: center;
+  height: 2.25rem;
   padding: 0;
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--muted);
-  font: 400 var(--text-body) / var(--leading-body) var(--sans);
+  font: 400 var(--text-body) / 1 var(--sans);
   letter-spacing: 0;
 }
 
 @media (hover: hover) {
-  .topbar .nav-links a:hover {
+  .topbar .nav-links > a:hover,
+  .topbar .topbar-dropdown > a:hover {
     color: var(--ink);
     background: transparent;
   }
 }
 
-.topbar .nav-links a.is-active,
-.topbar .nav-links a[aria-current="page"] {
+.topbar .nav-links > a.is-active,
+.topbar .nav-links > a[aria-current="page"],
+.topbar .topbar-dropdown > a.is-active,
+.topbar .topbar-dropdown > a[aria-current="page"] {
   color: var(--ink);
   background: transparent;
   font-weight: 600;
 }
 
+/* D204: Quiet 2-row MCP hover/focus dropdown with 0px layout shift */
+.topbar-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 2.25rem;
+}
+
+.topbar-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: -0.75rem;
+  z-index: calc(var(--z-chrome) + 1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 13.5rem;
+  padding: var(--space-8);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .topbar-dropdown:hover .topbar-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+
+.topbar-dropdown:focus-within .topbar-dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.topbar .topbar-dropdown-item {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  font: 400 var(--text-body) / 1.2 var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .topbar .topbar-dropdown-item:hover {
+    color: var(--ink);
+    background: var(--surface-hover);
+  }
+}
+
+.topbar .topbar-dropdown-item:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: -2px;
+  color: var(--ink);
+}
+
+/* D204: Find + Ctrl K locked onto exact same horizontal centerline */
 .topbar .cmdk-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 2.25rem;
+  min-height: 2.25rem;
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--muted);
   padding: 0 var(--space-8);
-  min-height: 2.75rem;
-  font: 400 var(--text-body) / var(--leading-body) var(--sans);
+  font: 400 var(--text-body) / 1 var(--sans);
   letter-spacing: 0;
 }
 
+.topbar .cmdk-trigger-icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
 .topbar .cmdk-trigger-label {
-  font: 400 var(--text-body) / var(--leading-body) var(--sans);
+  display: inline-flex;
+  align-items: center;
+  font: 400 var(--text-body) / 1 var(--sans);
   letter-spacing: 0;
 }
 
@@ -15837,19 +15936,24 @@ html[data-motion="paused"] :is(.back-button, .director-dock) {
 }
 
 .topbar .cmdk-trigger-kbd {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
   border: 0;
   background: transparent;
   box-shadow: none;
   padding: 0;
+  margin: 0;
   color: var(--muted);
-  font: 400 var(--text-label) / var(--leading-prose) var(--mono);
+  font: 400 var(--text-label) / 1 var(--mono);
 }
 
 .topbar-theme-btn {
-  display: inline-grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
   padding: 0;
   border: 0;
   border-radius: var(--radius-md);
@@ -15875,6 +15979,10 @@ html[data-motion="paused"] :is(.back-button, .director-dock) {
 }
 
 .topbar .senses-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -15883,15 +15991,25 @@ html[data-motion="paused"] :is(.back-button, .director-dock) {
 .topbar .topbar-cta {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
+  justify-content: center;
+  height: 2.5rem;
+  min-height: 2.5rem;
   padding: 0 var(--space-20);
   border: 0;
   border-radius: var(--radius-md);
-  background: var(--signal);
-  color: var(--paper-on-signal);
-  font: 600 var(--text-body) / var(--leading-body) var(--sans);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font: 600 var(--text-body) / 1 var(--sans);
   letter-spacing: 0;
   box-shadow: none;
+  transition: background var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .topbar .topbar-cta:hover {
+    background: var(--cta-bg-hover);
+    color: var(--cta-ink);
+  }
 }
 
 @media (max-width: 1020px) {
