@@ -300,7 +300,7 @@ export default function McpDocsPage() {
             </div>
             <div className="wb-cell wb-wall">
               <p className="wb-label">Transport</p>
-              <h3 className="wb-h3">Streamable HTTP</h3>
+              <h2 className="wb-h3">Streamable HTTP</h2>
               <p className="wb-note">POST · JSON or SSE response · stateless.</p>
             </div>
             <div className="wb-cell wb-wall">
@@ -320,7 +320,7 @@ export default function McpDocsPage() {
             </div>
             <div className="wb-cell wb-wall">
               <p className="wb-label">Surface</p>
-              <h3 className="wb-h3">17 tools + 1 MCP App</h3>
+              <h2 className="wb-h3">17 tools + 1 MCP App</h2>
               <p className="wb-note">Engine {ENGINE_VERSION} · contract {CONTRACT_VERSION}.</p>
             </div>
           </div>

@@ -3,10 +3,18 @@
    hairlines, Deep Azure #016ABB white CTAs, Fraunces opsz:auto/SOFT 0,
    and x=720 midpoint column alignment (0 gradients, 0 blur, 0 shadows). */
 
-.eg--score * {
+.eg--score *:not(.ig-dot):not(.ig-halo) {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
+}
+
+/* The well owns the focus ring for its field, as in the base engine form:
+   an outline on the well itself so the flat score surface (which retires
+   box-shadows) still draws a four-side ring. */
+.eg--score .eg-bar-field:focus-within {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
 }
 
 .eg--score .eg-head {

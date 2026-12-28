@@ -75,7 +75,7 @@ export default function PricingPage() {
                 className={`wb-cell pricing-tier-col${idx > 0 ? ' wb-wall' : ''}`}
               >
                 <div className="pricing-tier-head">
-                  <h3 className="wb-h3">{tier.name}</h3>
+                  <h2 className="wb-h3">{tier.name}</h2>
                   <div className="pricing-tier-price">
                     <span className="wb-figure" data-tabular>
                       {tier.price}
@@ -113,7 +113,7 @@ export default function PricingPage() {
 
             <div className="wb-cell wb-wall pricing-tier-col">
               <div className="pricing-tier-head">
-                <h3 className="wb-h3">Designesy Review</h3>
+                <h2 className="wb-h3">Designesy Review</h2>
                 <div className="pricing-tier-price">
                   <span className="wb-figure" data-tabular>
                     {REVIEW_PRICE}

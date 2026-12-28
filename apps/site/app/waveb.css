@@ -258,12 +258,20 @@
 }
 
 .wb-btn:focus-visible,
-.wb-link:focus-visible,
 .wb-input:focus-visible,
 .wb-summary:focus-visible,
 .wb-pre > code:focus-visible {
   outline: 2px solid var(--signal-access);
   outline-offset: 2px;
+}
+
+/* Inline prose links use the house focus-fill so the 4-side outline never
+   reaches into trailing punctuation on the same line. */
+.wb-link:focus-visible {
+  outline: 2px solid transparent;
+  background-color: var(--signal-access);
+  color: var(--paper);
+  text-decoration-color: currentColor;
 }
 
 @media (hover: hover) {
@@ -304,7 +312,9 @@
   font-family: var(--mono);
   font-size: var(--text-label);
   line-height: 1.6;
-  overflow: hidden;
+  /* The code block inside owns the horizontal scroll; leaving the frame's
+     overflow visible keeps its focus outline from being clipped at 390px. */
+  overflow: visible;
 }
 
 .wb-pre > code {

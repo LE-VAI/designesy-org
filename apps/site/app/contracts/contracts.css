@@ -550,6 +550,13 @@
   background: var(--surface);
 }
 
+/* Long hyphenated code tokens (e.g. prefers-reduced-motion) wrap inside the
+   narrow 2-up contracts check cells instead of clipping at the cell edge. */
+.contracts-page .check-cell code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 760px) {
   .contracts-page .route-list,
   .contracts-page .check-grid,
