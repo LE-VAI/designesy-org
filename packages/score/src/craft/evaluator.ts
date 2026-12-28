@@ -86,6 +86,40 @@ function extractGradientStopsRgb(bgImage: string): Array<[number, number, number
   return stops;
 }
 
+function extractGradientLayers(bg: string): string[] {
+  const layers: string[] = [];
+  const lower = bg.toLowerCase();
+  const prefixes = ['linear-gradient(', 'radial-gradient(', 'conic-gradient('];
+  let idx = 0;
+  while (idx < lower.length) {
+    let nextPos = -1;
+    let prefixLen = 0;
+    for (const prefix of prefixes) {
+      const pos = lower.indexOf(prefix, idx);
+      if (pos !== -1 && (nextPos === -1 || pos < nextPos)) {
+        nextPos = pos;
+        prefixLen = prefix.length;
+      }
+    }
+    if (nextPos === -1) break;
+    let depth = 1;
+    let cur = nextPos + prefixLen;
+    while (cur < bg.length && depth > 0) {
+      const ch = bg[cur];
+      if (ch === '(') depth++;
+      else if (ch === ')') depth--;
+      cur++;
+    }
+    if (depth === 0) {
+      layers.push(bg.slice(nextPos, cur));
+      idx = cur;
+    } else {
+      break;
+    }
+  }
+  return layers.length > 0 ? layers : [bg];
+}
+
 function analyzeGradientsT07(m: DomMetricsInput): {
   count: number;
   maxMud: number;
@@ -116,7 +150,7 @@ function analyzeGradientsT07(m: DomMetricsInput): {
 
   for (const g of nonMask) {
     const bg = String(g.backgroundImage ?? '');
-    const layers = bg.match(/(?:linear|radial|conic)-gradient\((?:[^()]+|\([^()]*\))*\)/gi) ?? [bg];
+    const layers = extractGradientLayers(bg);
     const rw = Number(g.rect?.w ?? 0);
     const rh = Number(g.rect?.h ?? 0);
 
