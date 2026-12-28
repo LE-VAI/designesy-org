@@ -623,7 +623,7 @@ html[data-motion="paused"] .inspect .inspect-step-exit {
   .inspect-mobile-tabs {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-4);
+    gap: var(--space-8);
     margin-bottom: var(--space-12);
   }
   .inspect-mobile-tab {
@@ -632,7 +632,7 @@ html[data-motion="paused"] .inspect .inspect-step-exit {
     justify-content: center;
     gap: var(--space-4);
     min-height: 2.75rem;
-    padding: 0 var(--space-8);
+    padding: 0 var(--space-4);
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
     background: transparent;
@@ -649,6 +649,8 @@ html[data-motion="paused"] .inspect .inspect-step-exit {
     color: var(--ink);
   }
   .inspect-mobile-tab:focus-visible {
+    position: relative;
+    z-index: 1;
     outline: 2px solid var(--signal-access);
     outline-offset: 2px;
   }
