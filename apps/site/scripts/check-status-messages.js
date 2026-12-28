@@ -330,7 +330,7 @@ async function probe(browser, surface) {
           const f = document.querySelector(sel);
           return !!f && Object.keys(f).some((k) => k.startsWith('__react'));
         },
-        surface.hydrated ?? 'form.eg-bar',
+        surface.hydrated ?? 'form.eg-bar, form.home-cmd',
         { timeout: 30000 },
       );
     }
@@ -548,14 +548,14 @@ async function probeAtPress(browser) {
     await page.goto(BASE + '/', { waitUntil: 'load', timeout: 60000 });
     await page.waitForFunction(
       () => {
-        const f = document.querySelector('form.eg-bar');
+        const f = document.querySelector('form.eg-bar, form.home-cmd');
         return !!f && Object.keys(f).some((k) => k.startsWith('__react'));
       },
       null,
       { timeout: 30000 },
     );
     await page.getByRole('textbox', { name: 'Site URL to score' }).fill('example.com');
-    await page.locator('form.eg-bar button[type="submit"]').first().focus();
+    await page.locator('form.eg-bar button[type="submit"], form.home-cmd button[type="submit"]').first().focus();
     await page.keyboard.press('Enter');
     await page.locator('.score-verdict-line').first().waitFor({ timeout: 20000 });
     await page.waitForTimeout(1200);

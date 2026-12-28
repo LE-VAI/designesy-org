@@ -146,7 +146,7 @@ export function ReadoutPair({ children }: { children: ReactNode }) {
       const remPx = parseFloat(root.fontSize) || 16;
       const token = root.getPropertyValue('--space-8').trim();
       const inner = token.endsWith('rem') ? parseFloat(token) * remPx : parseFloat(token) || 0;
-      const beside = w >= 26 * remPx - 0.5;
+      const beside = w >= 26 * remPx;
       setFit(beside && num + inner + grade > column + 0.5 ? 'row' : '');
     };
     measure();

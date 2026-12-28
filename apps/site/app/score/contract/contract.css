@@ -229,6 +229,10 @@
   gap: var(--space-8);
 }
 
+.cf-run-actions .eg-share-btn {
+  min-height: 2.75rem;
+}
+
 /* -- The verdict line, above the instrument -------------------------------- */
 
 /* score-verdict-line is the house sentence (words before numbers). In the

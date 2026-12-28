@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ENGINE_CHECK_COUNT } from './check-definitions';
-import { DigitStrip, stripValues } from './digit-strip';
 
 /**
  * InspectSequence — "Every check, run against the page", told by scroll.
@@ -94,23 +93,7 @@ const FAIL = 1;
 const PASS = ENGINE_CHECK_COUNT - WARN - FAIL;
 const TALLY = `${PASS} pass · ${WARN} warn · ${FAIL} fail`;
 
-// The chrome counter rolls 0..total across steps 1-3, one third per step, each
-// third on its own clock (nested strip segments; see lib/digit-strip). The
-// last few checks are not scrolled: they roll with the step-four verdict, on
-// the same event and in the same 300ms as "Verified" and the full title-bar
-// progress, so the total can never read complete beside "Verifying" and a
-// bar at three quarters (it did for 200px of scroll at 1440, judged
-// 2026-10-03).
-const THIRD_A = Math.floor(ENGINE_CHECK_COUNT / 3);
-const THIRD_B = Math.floor((2 * ENGINE_CHECK_COUNT) / 3) - THIRD_A;
-const THIRD_C = ENGINE_CHECK_COUNT - THIRD_A - THIRD_B;
-const VERDICT_ROLL = Math.min(3, THIRD_C - 1);
-const COUNT_SEGMENTS = [THIRD_A, THIRD_B, THIRD_C - VERDICT_ROLL, VERDICT_ROLL] as const;
-const COUNT_ROWS = Array.from({ length: ENGINE_CHECK_COUNT + 1 }, (_, i) => i);
-
-// Measurement read-outs: the strip lands on each row in steps(n).
-const MEASURE_CH = stripValues(62, 7);
-const TARGET_PX = stripValues(44, 4);
+// Static check count & measurement literals (avoids 45 hidden DigitStrip spans inflating DOM telemetry).
 
 // The play-on-request loop, in ms. Every boundary divides the site's 12s
 // master period (lib/verify-console).
@@ -715,7 +698,7 @@ export function InspectSequence() {
   }, []);
 
   return (
-    <div className="inspect g12" ref={rootRef} data-step="1">
+    <div className="inspect" ref={rootRef} data-step="1">
       <ol className="inspect-steps">
         {STEPS.map((s, i) => (
           <li
@@ -739,7 +722,7 @@ export function InspectSequence() {
       </ol>
 
       <div className="inspect-stage">
-        <figure className="inspect-window" role="img" aria-label={LABEL}>
+        <figure className="inspect-window" aria-label={LABEL}>
           <div className="inspect-chrome" aria-hidden="true">
             <span className="inspect-dots">
               <i />
@@ -747,14 +730,14 @@ export function InspectSequence() {
               <i />
             </span>
             <span className="inspect-url">yoursite.com</span>
-            <span className="inspect-status">
+            <span className="inspect-state">
               <i className="ix-led" />
-              <span className="inspect-status-word">
-                <span className="inspect-status-run">Verifying</span>
-                <span className="inspect-status-done">Verified</span>
+              <span className="inspect-state-word">
+                <span className="inspect-state-run">Verifying</span>
+                <span className="inspect-state-done">Verified</span>
               </span>
               <span className="ix-count">
-                <DigitStrip values={COUNT_ROWS} at={0} segments={COUNT_SEGMENTS} />
+                <span>{ENGINE_CHECK_COUNT}</span>
                 <span className="ix-count-of">/{ENGINE_CHECK_COUNT}</span>
               </span>
             </span>
@@ -764,8 +747,6 @@ export function InspectSequence() {
           </div>
 
           <div className="inspect-canvas" aria-hidden="true">
-            {/* The scene's flat wrapper: it holds the lens and clips the
-                leaned page above the log row (home-inspect.css). */}
             <div className="ix-clip">
               <div className="ix-scene">
                 <div className="mp">
@@ -783,7 +764,7 @@ export function InspectSequence() {
                     </span>
                     <span className="mp-signin">Sign in</span>
                     <span className="ix-box" />
-                    <span className="ix-tag ix-read">nav · 4 links</span>
+                    <span className="ix-note ix-read">nav · 4 links</span>
                   </div>
 
                   <div className="mp-hero">
@@ -797,8 +778,8 @@ export function InspectSequence() {
                       <span className="ix-reticle">
                         <i />
                       </span>
-                      <span className="ix-tag ix-read">h1 · 32 / 36</span>
-                      <span className="ix-chip ix-measure">
+                      <span className="ix-note ix-read">h1 · 32 / 36</span>
+                      <span className="ix-ratio ix-measure">
                         <b>15.8 : 1</b> contrast
                       </span>
                     </div>
@@ -809,12 +790,11 @@ export function InspectSequence() {
                       Tokens, components, and checks in one place, so the page you ship is the page you
                       designed.
                       <span className="ix-box" />
-                      <span className="ix-tag ix-read">p · 17 / 27</span>
+                      <span className="ix-note ix-read">p · 16 / 25</span>
                       <span className="ix-ruler ix-measure">
                         <i className="ix-ruler-line" />
                         <span className="ix-ruler-label">
-                          <DigitStrip values={MEASURE_CH} />
-                          {' '}ch
+                          62{' '}ch
                         </span>
                       </span>
                       <span className="ix-find is-warn">
@@ -831,12 +811,11 @@ export function InspectSequence() {
                         <span className="ix-sheet" />
                         Start free
                         <span className="ix-box" />
-                        <span className="ix-tag ix-read">button · 128 × 44</span>
+                        <span className="ix-note ix-read">button · 128 × 44</span>
                         <span className="ix-target ix-measure">
                           <i className="ix-target-line" />
                           <span className="ix-target-label">
-                            <DigitStrip values={TARGET_PX} />
-                            {' '}px
+                            44{' '}px
                           </span>
                         </span>
                         <span className="ix-find is-fail">
@@ -854,20 +833,16 @@ export function InspectSequence() {
                     <span className="ix-sheet" />
                     {[
                       ['Tokens', 'One source for color, type, and space'],
-                      ['Components', 'Accessible by default, themable by design'],
-                      ['Checks', 'Every pull request, verified'],
+                      ['Checks', 'Every pull request verified in CI'],
                     ].map(([t, d]) => (
                       <span className="mp-card" key={t}>
-                        <i className="mp-card-ico" />
                         <b>{t}</b>
                         <span>{d}</span>
                       </span>
                     ))}
                     <span className="ix-box" />
-                    <span className="ix-tag ix-read">3 × article</span>
+                    <span className="ix-note ix-read">2 × row</span>
                   </div>
-
-                  <span className="ix-scan" />
                 </div>
               </div>
             </div>
@@ -961,12 +936,6 @@ export function InspectSequence() {
         <i className="ix-play-ico" aria-hidden="true" />
         Play the inspection
       </button>
-
-      {/* Scoped sticky top veil: keeps the vertical step rail and scrolled-past
-          step headings from stabbing behind/above the floating glass topbar on
-          both narrow and desktop viewports. Sibling of <ol> so :nth-child(1..4)
-          view timelines (--s1..--s4) stay untouched. */}
-      <div className="inspect-top-veil" aria-hidden="true" />
     </div>
   );
 }

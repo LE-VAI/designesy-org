@@ -14,13 +14,21 @@ function readTheme(): Theme {
 }
 
 function persistTheme(theme: Theme) {
-  document.documentElement.setAttribute('data-theme', theme);
+  const root = document.documentElement;
+  root.setAttribute('data-theme-switching', '');
+  root.setAttribute('data-theme', theme);
   document.cookie = `theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`;
   try {
     localStorage.setItem('theme', theme);
   } catch {
     /* storage blocked: the attribute and cookie still carry it */
   }
+  void root.offsetHeight;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      root.removeAttribute('data-theme-switching');
+    });
+  });
 }
 
 /**
@@ -45,29 +53,12 @@ export function useTheme() {
     return () => mo.disconnect();
   }, []);
 
-  const toggle = useCallback(async (origin?: { x: number; y: number }) => {
+  const toggle = useCallback((_origin?: { x: number; y: number }) => {
     const next: Theme = readTheme() === 'dark' ? 'light' : 'dark';
-    const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-    };
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!doc.startViewTransition || reduced || !origin) {
+    flushSync(() => {
       persistTheme(next);
       setTheme(next);
-      return;
-    }
-    const { x, y } = origin;
-    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    await doc.startViewTransition(() => {
-      flushSync(() => {
-        persistTheme(next);
-        setTheme(next);
-      });
-    }).ready;
-    document.documentElement.animate(
-      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-      { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
-    );
+    });
   }, []);
 
   return { theme, mounted, toggle };

@@ -33,10 +33,10 @@ export const metadata: Metadata = pageMeta({
 export default function PricingPage() {
   return (
     <>
-      <Topbar scrolled />
+      <Topbar />
       <main id="main-content" data-pagefind-body className="surface-page">
         <section className="surface-header fade-up">
-          <h1 className="surface-title" data-scramble>
+          <h1 className="surface-title">
             Open core stays free.
           </h1>
           <p className="surface-lede">

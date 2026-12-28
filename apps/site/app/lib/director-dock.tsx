@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, type RefObject } from 'react';
 
 export const STUDIO_HREF = 'https://designesy.ai.studio/';
@@ -152,8 +153,12 @@ export function useDockPacing(ref: RefObject<HTMLElement | null>, active = true)
  * it is never more than a tap away.
  */
 export function DirectorDock() {
+  const pathname = usePathname();
+  const isHome = !pathname || pathname === '/' || pathname === '/index';
   const ref = useRef<HTMLAnchorElement | null>(null);
-  useDockPacing(ref);
+  useDockPacing(ref, !isHome);
+
+  if (isHome) return null;
 
   // The link sits after the footer, outside every landmark, which axe reports
   // (region): its own labelled nav puts it in one. The nav takes no room, as
@@ -166,7 +171,6 @@ export function DirectorDock() {
         href={STUDIO_HREF}
         target="_blank"
         rel="noopener noreferrer"
-        data-cuelume-hover="bloom"
         data-cuelume-press="tick"
         aria-label={STUDIO_LABEL}
       >

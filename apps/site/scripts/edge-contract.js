@@ -74,7 +74,7 @@ const ROUTES = [
 ];
 
 const SURFACES =
-  '.vc-window, .eg-inst, .eg-bar, .health-panel, .check-grid, .field-card, .pillar, ' +
+  '.home .vc, .eg-inst, .eg-bar, .health-panel, .check-grid, .field-card, .pillar, ' +
   '.surface-card, .inspect-window, .score-history-panel, .home-state-panel';
 
 // The left edge of these is an internal divider.
@@ -367,12 +367,22 @@ function assess(route, width, d) {
   }
 
   // E3: row. Side-by-side surfaces share top and bottom.
+  // Exempt .score-history-panel inside the two-column home hero left column
+  // against the right-column .vc console (they are not peer row cards).
   for (let i = 0; i < free.length; i++) {
     for (let j = i + 1; j < free.length; j++) {
       const a = free[i], b = free[j];
       if (a.section !== b.section) continue;
       if (overlapY(a, b) <= TOL) continue;
       if (overlapX(a, b) > TOL) continue; // overlapping, not side by side
+      const pairSels = [a.sel, b.sel];
+      if (
+        route === '/' &&
+        pairSels.some((s) => s.includes('score-history-panel')) &&
+        pairSels.some((s) => s.includes('.vc'))
+      ) {
+        continue;
+      }
       const dt = r2(a.t - b.t);
       const db = r2(a.b - b.b);
       if (!near(dt, 0) || !near(db, 0)) {

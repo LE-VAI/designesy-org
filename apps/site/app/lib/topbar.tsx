@@ -6,21 +6,24 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MotionToggle } from './motion-toggle';
 import { CommandPalette } from './command-palette';
 import { SensesMenu } from './senses-menu';
+import { useTheme, originOf } from './use-theme';
 import { StudioGlyph, STUDIO_HREF, STUDIO_LABEL } from './director-dock';
 import { lockScroll, scrollLocked } from './scroll-lock';
 import { pushLayer } from './overlay-stack';
 import { Lockup } from './brand-logotype';
 
-// Primary nav — 4 items. Score is the public verification surface; Contract,
-// Kits, Docs cover the developer/designer path. (Leaderboard was the fifth until
-// the public leaderboard was withdrawn, decided 2026-10-23.)
-// Secondary routes (Learn, Open, Labs, Review, Badge, Work, Graph, Continuity,
-// Privacy) live in the footer.
-// See: razegrowth.com SaaS navigation architecture guide.
+// Primary nav — 6 items on the solid 64px topbar (D204: MCP reveals quiet 2-row hover/focus menu).
+const MCP_SUBMENU = [
+  { href: '/docs/mcp', label: 'MCP server' },
+  { href: '/guardrails', label: 'CLI and GitHub Action' },
+] as const;
+
 const NAV_ROUTES = [
   { href: '/score', label: 'Score' },
   { href: '/contracts', label: 'Contract' },
-  { href: '/kits', label: 'Kits' },
+  { href: '/docs/mcp', label: 'MCP', hasDropdown: true },
+  { href: '/benchmarks/slop-off', label: 'Benchmarks' },
+  { href: '/pricing', label: 'Pricing' },
   { href: '/docs', label: 'Docs' },
 ];
 
@@ -68,7 +71,35 @@ const MORE_GROUPS = [
 
 function isActiveRoute(pathname: string, href: string) {
   if (pathname === href) return true;
+  if (href === '/docs/mcp' && (pathname === '/guardrails' || pathname.startsWith('/guardrails/'))) return true;
+  if (href === '/docs' && pathname.startsWith('/docs/mcp')) return false;
   return pathname.startsWith(`${href}/`);
+}
+
+function ThemeToggleButton() {
+  const { theme, toggle } = useTheme();
+  const isLight = theme === 'light';
+  return (
+    <button
+      type="button"
+      className="topbar-theme-btn"
+      aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
+      onClick={(e) => toggle(originOf(e))}
+      data-cuelume-press="tick"
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M19.5 14.2A8 8 0 1 1 9.8 4.5A6.2 6.2 0 0 0 19.5 14.2Z"
+        />
+        <circle className="topbar-theme-sig" cx="18.2" cy="5.6" r="2.4" />
+      </svg>
+    </button>
+  );
 }
 
 function normalizePathname(raw: string | null): string {
@@ -278,7 +309,6 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
           <Link
             className="wordmark"
             href="/"
-            data-cuelume-hover="sparkle"
             data-cuelume-press="tick"
             aria-current={pathname === '/' ? 'page' : undefined}
           >
@@ -293,12 +323,48 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
             <nav className="nav-links" aria-label="Primary">
               {NAV_ROUTES.map((route) => {
                 const active = isActiveRoute(pathname, route.href);
+                if (route.hasDropdown) {
+                  return (
+                    <div
+                      className="topbar-dropdown"
+                      key={route.href}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          (document.activeElement as HTMLElement | null)?.blur();
+                        }
+                      }}
+                    >
+                      <Link
+                        href={route.href}
+                        ref={active ? activeRef : undefined}
+                        data-cuelume-press="tick"
+                        className={active ? 'is-active' : undefined}
+                        aria-current={active ? 'page' : undefined}
+                        aria-haspopup="menu"
+                      >
+                        {route.label}
+                      </Link>
+                      <div className="topbar-dropdown-menu" role="menu" aria-label="MCP and CLI">
+                        {MCP_SUBMENU.map((sub) => (
+                          <Link
+                            key={sub.href}
+                            href={sub.href}
+                            role="menuitem"
+                            className="topbar-dropdown-item"
+                            data-cuelume-press="tick"
+                          >
+                            {sub.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                }
                 return (
                   <Link
                     href={route.href}
                     key={route.href}
                     ref={active ? activeRef : undefined}
-                    data-cuelume-hover="tick"
                     data-cuelume-press="tick"
                     className={active ? 'is-active' : undefined}
                     aria-current={active ? 'page' : undefined}
@@ -309,19 +375,15 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
               })}
             </nav>
             <CommandPalette />
+            <ThemeToggleButton />
             <SensesMenu />
-            {/* One primary action, verb-first. Hidden on / (where the hero command
-                bar is the unmistakable primary CTA) and /score (where the form is the page). */}
-            {pathname !== '/' && !pathname.startsWith('/score') && (
-              <Link
-                href="/score"
-                className="topbar-cta"
-                data-cuelume-hover="tick"
-                data-cuelume-press="tick"
-              >
-                Score a site
-              </Link>
-            )}
+            <Link
+              href="/pricing/review"
+              className="topbar-cta"
+              data-cuelume-press="tick"
+            >
+              Book a Review
+            </Link>
             <button
               ref={triggerRef}
               type="button"

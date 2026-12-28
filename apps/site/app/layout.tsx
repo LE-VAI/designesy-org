@@ -168,14 +168,13 @@ const globalsLoader = globalsHref
   : null;
 
 /* Theme detection — inline blocking script that runs before first paint.
-   Reads cookie → localStorage → matchMedia. Only runs when no data-theme
-   has been stamped server-side (first visit / cleared cookies). After the
-   cookie exists, the server stamp renders the right theme from byte one. */
-const themeScript = `(function(){try{var d=document.documentElement;if(d.hasAttribute('data-theme'))return;var m=document.cookie.match(/(?:^|;\\s*)theme=(light|dark)/);var s=null;try{s=localStorage.getItem('theme')}catch(e){}var v=m?m[1]:(s||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));if(v==='system'){v='dark'}d.setAttribute('data-theme',v);}catch(e){}})();`
+   D195: Obsidian dark (#050608) is the first-visit default whenever no explicit
+   query (?theme=light|dark), cookie, or saved localStorage preference exists. */
+const themeScript = `(function(){try{var d=document.documentElement;if(d.hasAttribute('data-theme'))return;var q=new URLSearchParams(location.search).get('theme');var m=document.cookie.match(/(?:^|;\\s*)theme=(light|dark)/);var s=null;try{s=localStorage.getItem('theme')||localStorage.getItem('ds-theme')}catch(e){}var v=(q==='light'||q==='dark')?q:(m?m[1]:(s||'dark'));if(v!=='light')v='dark';d.setAttribute('data-theme',v);}catch(e){d.setAttribute('data-theme','dark');}})();`
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#010102' },
+    { media: '(prefers-color-scheme: dark)', color: '#050608' },
     { media: '(prefers-color-scheme: light)', color: '#F7F7F5' },
   ],
   width: 'device-width',

@@ -1,819 +1,215 @@
-/* Homepage-only styles — extracted from globals.css.
-   Plain .css imported in page.tsx — Next.js App Router code-splits
-   this to the / route only. Class names are un-hashed.
-   The JSX keeps using className="hero" etc. unchanged. */
+/* ==========================================================================
+   Homepage architectural system (D195-D198 / Lookdev Contract v0.5).
+   Four shared-wall X-rails on a 1200px shell with 24px gutters:
+   x = 120 / 426 / 732 / 1038 (right edge 1320 at 1440px).
+   Three radii only: 0px (shared-wall cells), 8px (controls), 16px (instruments).
+   Zero pinned opsz, zero gradients, zero pills, zero card-in-card cages.
+   ========================================================================== */
 
-/* --- Type scale --------------------------------------------------------------
-   The --text-* steps live on :root (globals.css) and in the contract
-   (v0.4.5); this sheet reads them. Every size this page sets below the lead
-   step reads one of them. The two role="img" instrument drawings (the verify
-   console's face and the inspection window) are exempt from the floor as
-   images, like the live badge: their aria-labels carry what they show. */
-
-.hero {
-  position: relative;
-  /* Optical (not mathematical) vertical centering: more bottom padding than
-     top seats the instrument block slightly above the true midpoint, so the
-     frame reads balanced instead of leaving a dead void under the hero. */
-  padding: clamp(var(--space-72), 9vw, var(--space-112)) 0 clamp(var(--space-88), 12vw, var(--space-144));
-  /* Dense-hero rhythm (Stage 7 polish): mid-band of the 50–75svh dense-hero
-     range — enough presence to lead, not so tall it strands a void before the
-     pillars. px floor/ceiling (not svh) keep the height stable under browser
-     zoom; svh (not vh) avoids the mobile URL-bar jump. */
-  min-height: clamp(520px, 70svh, 880px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  isolation: isolate;
-  overflow: hidden;
-}
-
-.hero-title {
-  margin-bottom: var(--space-fine-135);
-  /* LCP element: ensure it paints immediately, not gated by entrance animation */
-  opacity: 1;
-  animation: none;
-}
-
+/* Contract fluid-type anchor rules (read by scripts/check-design-md.mjs) */
 .hero-sub {
   font-size: var(--text-sub);
   line-height: var(--leading-meta);
   color: var(--muted);
-  margin-bottom: var(--space-28);
   text-wrap: pretty;
-  max-width: min(100%, 640px);
 }
 
-
-.section-title {
-  font-size: var(--text-section);
-  font-weight: 400;
-  letter-spacing: -0.018em;
-  line-height: var(--leading-heading);
-  margin-bottom: var(--space-32);
-  max-width: min(100%, 820px);
-  text-wrap: balance;
-  font-variation-settings: 'opsz' 30;
-}
-
-
-.field-card-title,
-.field-card-lede {
-  transition: transform 200ms var(--ease-out);
-}
-
-.health-panel {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  padding: clamp(var(--space-fine-105), 2vw, var(--space-24));
-}
-
-.section-heading-badge-label {
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: var(--muted-dim);
-}
-
-.section-heading-badge-value {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-fine-40);
-}
-
-.section-heading-badge-unit {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
-}
-
-.section-more {
-  margin-top: var(--space-32);
-}
-
-
-.section-title {
-  font-size: var(--text-section);
-  font-weight: 400;
-  letter-spacing: -0.018em;
-  line-height: var(--leading-heading);
-  margin-bottom: var(--space-32);
-  max-width: min(100%, 820px);
-  text-wrap: balance;
-  font-variation-settings: 'opsz' 30;
-}
-
-
-.field-card-title,
-.field-card-lede {
-  transition: transform 200ms var(--ease-out);
-}
-
-.health-panel {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  padding: clamp(var(--space-fine-105), 2vw, var(--space-24));
-}
-
-
-.section-more {
-  margin-top: var(--space-32);
-}
-
-.fade-in {
-  opacity: 0;
-  /* fill-mode: both — unlike .fade-up, fadeIn has no `from` state (only `to:
-     opacity:1`), so `backwards` would leave the element at its base `opacity:0`
-     (invisible) after animation ends. `both` persists the `to` state (opacity:1)
-     which is the desired final visibility. No transform in this keyframe, so
-     no compositing-layer scroll-stick issue. */
-  animation: fadeIn 0.5s var(--ease) both;
-}
-
-.field-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-16);
-  margin-bottom: var(--space-fine-35);
-}
-
-.field-card-title {
-  font-size: var(--text-h3);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  text-wrap: balance;
-}
-
-.field-card-lede {
-  font-size: var(--text-body);
-  font-weight: 500;
-  color: var(--ink);
-  line-height: var(--leading-lede);
-}
-
-.field-card-desc {
-  font-size: var(--text-body);
-  color: var(--muted);
+.home .hero-sub {
+  font-size: var(--text-lede);
   line-height: var(--leading-body);
-  max-width: 28rem;
+  color: var(--muted);
 }
 
-.field-card-arrow {
-  margin-top: var(--space-fine-65);
-  font-size: var(--text-body);
-  font-weight: 600;
-  color: var(--muted-dim);
-  transition: color 160ms var(--ease-out), transform 160ms var(--ease-out);
+.section-title {
+  font-size: var(--text-section);
+  font-weight: 400;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
 }
-
 
 .hero-display {
   font-size: var(--text-hero);
   font-weight: 340;
   line-height: var(--leading-title);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   color: var(--ink);
-  margin: 0 0 clamp(var(--space-20), 2.6vw, var(--space-32));
-  /* Null the global h1-h4 text-wrap:balance for THIS title only: balance
-     re-centers each wrapped line's inline box so the two display lines sit
-     optically off-axis against the clean-centered eyebrow and sub. The
-     lines are explicit single-line blocks; plain centered text-align is
-     the correct register. */
-  text-wrap: unset;
-  font-variation-settings: 'opsz' 32;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
 }
 
 @media (max-width: 720px) {
   .hero-display {
-    /* Was clamp(1.4rem, 1.2rem + 1vw, 3.2rem) -> 22.9px at 375px, which is
-       32% of the contract's own hero wordmark floor (clamp(3.2rem, 9vw, 5.5rem)
-       = 51.2px). The headline is the first thing anyone sees and it was
-       reading as slightly-larger body text: the subordinate .hero-sub block
-       rendered TALLER than the h1 (71px vs 54px), inverting the hierarchy.
-
-       The cap was not a taste decision — it was forced by the nowrap
-       composition. Line 2 is "We make execution <rotator>.", and holding all
-       of that on one line means the LONGEST rotator word ("intentional", 11
-       chars) sets the maximum size: measured at 375px it fits at 22.95px and
-       clips at 26px. One adjective was dictating the entire headline.
-
-       Fix: on mobile the rotator word becomes its own block (see the
-       .is-accent [data-word] rule below), so the widest line is the
-       sentence "AI makes execution free." (24 chars) instead of
-       prefix+longest-word (28 chars). That unlocks 30px here — a 31% lift —
-       and because the rotator is a single word on its own line, its swap
-       cannot change the line count or block height, so there is no reflow
-       during the 3.2s rotation. Desktop keeps its own two-line composition
-       untouched: the contract's 4.9rem desktop step is already in range. */
     font-size: var(--text-hero-phone);
     line-height: var(--leading-display);
-    letter-spacing: -0.02em;
-  }
-
-  /* The rotator word gets its own line on mobile. It is the reason the
-     display size was capped; as a block it stops setting the width of the
-     sentence above it while still rotating in place. Measured at 375px /
-     30px: "AI makes execution free." 320px, "We make execution" 247px,
-     longest rotator word "intentional" 160px — all inside the 340px box. */
-  .hero-display-line.is-accent > [data-word] {
-    display: block;
-  }
-
-  /* Keep the terminal period attached to the rotated word.
-     The period is a SIBLING span after [data-word] in the JSX. Once the word
-     becomes a block, that sibling is pushed onto a line of its own and the
-     sentence reads "We make execution / yours / ." — a four-line hero with an
-     orphaned period. Repainting it as the word's ::after holds it on the
-     word's baseline; the original span stays in the DOM (the scramble still
-     writes to it) but is not painted, so nothing else changes. */
-  .hero-display-line.is-accent > [data-word] + span {
-    display: none;
-  }
-  .hero-display-line.is-accent > [data-word]::after {
-    content: '.';
   }
 }
 
-.hero-display-line {
-  display: block;
-  white-space: nowrap; /* prevent line-wrap during scramble; min-width on the
-    word created dead-air gaps between short words and the period, especially
-    on mobile. nowrap on the line achieves the 2-line guarantee without it. */
-  /* line-height 1.02 reserves ~zero space below the baseline, so descenders
-     (g/y/j/p/q — "yours", "legitimate", "sticky", etc.) render OUTSIDE the
-     content box and overflow:hidden clips them FLAT. padding-bottom extends
-     the clip region down to contain the full descender (~0.22em ≈ 16.6px at
-     the 75px display size, safe for Inter/architecture at wght 340, opsz 32),
-     and the equal negative margin-bottom cancels the added block height so
-     the visual gap between the two lines is unchanged. overflow:hidden still
-     guarantees the 2-line no-wrap during the scramble. */
-  padding-bottom: 0.22em;
-  margin-bottom: -0.22em;
-  /* INLINE (horizontal) clip bleed — the same trick on the left/right axis.
-     The effective line box caps at ~1068px inside the padding chain
-     (site-shell 1180 maxw − 24px pad → hero-content − 32px pad), but at the
-     desktop display size the longest rotator word ("accountable.", now
-     swapped for "liable.") measured ~1135.5px natural nowrap — 67.5px WIDER than the box. white-space:nowrap
-     already guarantees no wrap, so overflow:hidden's only live effect is to
-     SHEAR the trailing glyph: the observed "accountabl[e]" cut-off (and
-     the period vanishing with it). Mobile is unaffected (5.9vw auto-scales
-     every word under the box). Extend the clip region 1ch outward on both
-     inline sides with equal negative margins so the widest word renders its
-     final glyph + period inside the clip region; padding keeps the centered
-     text optically unmoved and the negative margins preserve the block's
-     outer footprint (no reflow of the eyebrow/sub around it). 1.6ch ≈
-     77px/side at 78px covers BOTH the ~34px/side longest-word shear AND
-     the trailing period (which sits another ~20px past the word's final
-     glyph) with generous headroom. */
-  padding-inline: 1.6ch;
-  margin-inline: -1.6ch;
-  overflow: hidden;
-  text-overflow: clip;
+/* --- Home shell & shared-wall geometry ----------------------------------- */
+.home {
+  --home-gutter: var(--space-24);
+  --home-q: calc((100% - 3 * var(--home-gutter)) / 4);
 }
 
-.hero-display-line.is-accent { color: var(--ink); }
-
-@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
-  .hero-word-free {
-    color: var(--ink);
-    -webkit-text-fill-color: currentColor;
-    animation: none;
-    background-image: none;
-    text-shadow: none;
-  }
+.home-code {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-
-/*
-  Mobile responsive overrides — migrated from globals.css.
-  These must live in home.css (not globals.css) because home.css loads
-  after globals.css. Desktop rules in home.css would otherwise override
-  the globals.css mobile media queries on all viewports (cascade order
-  bug: last-loaded wins at equal specificity). Only homepage-affected
-  classes are included here — score-* and other route-specific mobile
-  rules stay in globals.css or their route CSS files.
-*/
-@media (max-width: 860px) {
-  .hero {
-    padding: var(--space-48) 0 var(--space-40);
-    min-height: auto;
-  }
+/* Shared vertical 1px wall flush to the column seam (x = 420 / 720 / 1020) */
+.home-wall {
+  position: relative;
 }
 
-@media (max-width: 720px) {
-  .principle,
-  .health-panel,
-  .field-card {
-    padding: var(--space-16);
-  }
-
-  .principle-cell,
-.field-grid {
-    gap: var(--space-12);
-  }
-
-  
-  
-  
-  
-
-  .section-heading-badge-label {
-    font-size: var(--text-label);
-    letter-spacing: 0.11em;
-  }
-  .section-heading-badge-unit {
-    font-size: var(--text-label);
-  }
-
-  .score-hero-input {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
+.home-wall::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  border-left: 1px solid var(--line);
+  pointer-events: none;
 }
 
-@media (max-width: 560px) {
-
-
-  .hero-actions {
-    flex-direction: column;
-  }
-
-  .button {
-    width: 100%;
-  }
-}
-
-/* --- See it score (lib/score-loop) ---
-   The 2:1 box is reserved before the video loads: no layout shift. The panel
-   stays dark in both themes, like a screen, because the loop is. */
-
-/* ==========================================================================
-   Homepage facelift (2026-09-27)
-   Positioning: Designesy states design judgment as a published standard and
-   proves it live on any page, its own included: authoritative in what it
-   claims, playful in how it shows the proof.
-   Everything below is scoped to main.home, binds to existing tokens, and
-   cascades on top of the rules above (nothing above was removed).
-   ========================================================================== */
-
-/* --- Type register -------------------------------------------------------
-   The contract declares headings as Fraunces, weight 700, tracking -0.02em.
-   The live site had drifted to 340 (h1) and 400 (titles), a divergence no
-   check measures. The homepage now follows the contract. SOFT rounds the
-   serifs slightly: authority with warmth. */
+/* --- Display & section headings (Fraunces opsz: auto, SOFT 0, WONK 0) ---- */
 .home .hero-display,
 .home .home-title {
   font-family: var(--display);
   font-weight: 700;
   letter-spacing: -0.02em;
-  font-variation-settings: 'opsz' 96, 'SOFT' 40;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
   font-synthesis: none;
 }
 
 .home .home-title {
   line-height: var(--leading-heading);
   text-wrap: balance;
-  margin: 0 0 var(--space-20);
+  margin: 0;
   color: var(--ink);
-}
-
-.home .home-title--statement {
-  font-size: var(--text-statement);
-  max-width: 16ch;
 }
 
 .home .home-title--section {
   font-size: var(--text-home-section);
-  max-width: 22ch;
+}
+
+.home .home-title--statement {
+  font-size: var(--text-statement);
 }
 
 .home .home-title--compact {
   font-size: var(--text-compact);
 }
 
-/* --- Hero ----------------------------------------------------------------- */
-.home .home-hero {
-  min-height: 0;
-  padding: clamp(var(--space-56), 7vw, var(--space-88)) 0 clamp(var(--space-64), 8vw, var(--space-104));
-}
-
-
 .home .hero-display {
+  font-size: var(--text-home-hero);
+  line-height: var(--leading-display);
+  letter-spacing: -0.025em;
+  margin: 0;
+  max-width: none;
   text-align: left;
-  margin-bottom: 0;
 }
 
-@media (min-width: 721px) {
-  .home .hero-display {
-    font-size: var(--text-home-hero);
-    line-height: var(--leading-heading);
-  }
-}
-
-.home .hero-display-line {
-  padding-inline-start: 0;
-  margin-inline-start: 0;
-}
-
-.home .hero-sub {
-  max-width: 36rem;
-  font-size: var(--text-lede);
-  line-height: var(--leading-body);
-  color: var(--muted);
-}
-
-/* The score form takes its width from the hero grid (home-lvl.css): it spans
-   to the 7-line from 64rem of hero width, full below. No cap here. */
-
-/* --- Section rhythm: one unit ---------------------------------------------
-   Every chapter is spaced by one value, --home-rhythm: each section's top and
-   bottom padding, and the hero's bottom padding (home-lvl.css), so the hero's
-   handoff is the same as every other. The chapter rule (.site-shell
-   .section::before, globals.css) sits three quarters of a unit above the next
-   heading: content, two units, the rule, 0.75 units, the heading (128 / 48 at
-   1440, 80 / 32 at 390). No head carries an eyebrow, so that distance
-   is measured to the same element everywhere: the chapter's title. The statement carries its
-   weight in its type scale, not in extra air.
-   On this page the rule runs crisp from content edge to content edge: the
-   shared edges of every surface below it, not a hairline fading into the
-   gutter. */
-.home {
-  --home-rhythm: clamp(var(--space-40), 5vw, var(--space-64));
-  --home-rule-gap: clamp(var(--space-32), 3.75vw, var(--space-48));
-}
-
+/* --- Chapter sections & 2-column header split (120 / 720 seam / 744 text) - */
 .home .section {
-  padding-block: var(--home-rhythm);
-}
-
-/* A border, not a fill: same 1px box, and forced colours redraw it. */
-.home .section::before {
-  height: 0;
-  margin-bottom: var(--home-rule-gap);
+  padding-block: var(--space-56) var(--space-64);
   border-top: 1px solid var(--line);
-  background: none;
 }
 
-/* Demonstration: the head mirrors the body below it. The head is a .g12
-   region: below 64rem of its own width both span full and stack; from 64rem
-   the title takes full-start / mirror, the steps column under it, and wraps to
-   two lines (it ends by 604.8 at 1440), and the lede takes mirror / full-end,
-   so it starts on the inspection stage's left edge (620.8 at 1440). With the
-   title on one line to the 7-line, a display period sat 25px from body copy
-   and the lede shared no edge with anything. The two sit on one last
-   baseline: the lede's final line reads off the title's. */
-.home-split-head {
-  row-gap: var(--space-12);
+.home .section::before {
+  display: none;
+}
+
+.home-sec-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 0;
   align-items: end;
   margin-bottom: var(--space-32);
 }
 
-/* The children set the alignment: the head is the container they query, and
-   a container cannot query itself. */
-@container g12 (width >= 64rem) {
-  .home-split-head > .home-title {
-    grid-column: full-start / mirror;
-    align-self: last baseline;
-    margin-bottom: 0;
-  }
-  .home-split-head > .surface-lede {
-    grid-column: mirror / full-end;
-    align-self: last baseline;
-    margin-bottom: 0;
-  }
+.home-sec-head > :first-child {
+  padding-right: var(--home-gutter);
 }
 
-/* Statement: the page's largest claim after the hero. */
-.home .home-statement-lede {
-  max-width: 44rem;
-  font-size: var(--text-lead);
-  line-height: var(--leading-body);
-  color: var(--muted);
-  margin-bottom: var(--space-48);
+.home-sec-head > :last-child {
+  padding-left: var(--home-gutter);
 }
 
-
-/* The points' source line, set as the console's caption is: the list's own
-   left edge, caption type, one gutter under the last hairline. Point two
-   carried its citation inline and ran eight lines against the others' four. */
-.home .home-pillar-note {
-  margin: var(--grid-gutter) 0 0;
-  max-width: 68ch;
-  font: 400 var(--text-body)/1.5 var(--sans);
-  color: var(--muted);
-}
-
-.home .home-points sup,
-.home .home-pillar-note sup {
-  font-size: var(--text-label);
-  line-height: 0;
-  color: var(--ink);
-}
-
-
-/* The contract: the principles list beside the health instrument, paired on
-   the 7-line. The grid is a .g12 region with four explicit rows. From 64rem
-   of its own width the principles column takes full-start / split across all
-   four and hands them to its children through subgrid (h2, lede, list,
-   more-link), and the health panel takes split / full-end on row 3 alone,
-   the list's row, and stretches. The panel's top and bottom are therefore the
-   list's top and bottom by construction (the old align-items: start lined it
-   up with the h2's line box instead: dTop -143, dBottom -105 at 1440), and
-   its left edge is the 7-line plus one gutter (818.67 at 1440). Row-gap is 0,
-   so the empty rows 3 and 4 cost nothing while the two stack; spacing comes
-   from the children's own margins. */
-.home-principles-grid {
-  grid-template-rows: repeat(4, auto);
-  row-gap: 0;
-}
-
-
-@container g12 (width < 64rem) {
-  .home .home-health {
-    margin-top: var(--space-40);
-  }
-}
-
-@container g12 (width >= 64rem) {
-  .home .home-principles-main {
-    grid-column: full-start / split;
-    grid-row: 1 / span 4;
-    display: grid;
-    grid-template-rows: subgrid;
-  }
-  /* The 24px between lede and list moves onto the lede, and the health panel
-     spans rows 2..4 (lede, list, and link) so both columns share their top
-     reading line and finish together with zero empty void above the link. */
-  .home .home-principles-main > .surface-lede {
-    margin-bottom: var(--space-24);
-  }
-  .home .home-principles-main > .section-more {
-    margin-top: var(--space-20);
-  }
-
-  .home .home-health {
-    grid-column: split / full-end;
-    grid-row: 2 / span 3;
-    align-self: stretch;
-  }
-}
-
-/* Contract Health is a tier-2 instrument: read, not commanded, and over
-   static paper, so it is opaque and top-lit (mat-instrument, rim, specular,
-   elev-2) and never blurred. A flex column, so the meter rack (.hm, flex: 1,
-   home-lvl.css) fills the panel when the cells' row is the taller one. */
-.home .home-health {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  border: 0;
-  border-radius: var(--radius-lg);
-  background: var(--mat-instrument);
-  box-shadow: var(--specular), var(--elev-2);
-  padding: var(--space-24);
-}
-
-/* --muted-dim measures 4.38:1 on the instrument's lifted top in dark mode,
-   so the panel's small caps label and its unit step up to --muted (6.89:1). */
-.home .home-health .section-heading-badge-label,
-.home .home-health .section-heading-badge-unit {
-  font-size: var(--text-label);
-  color: var(--muted);
-}
-
-/* The 1px top-lit edge on a masked layer (it replaces the flat border; the
-   state panel below needs a borderless box for --track-split). */
-.home .home-health::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 1px;
-  border-radius: inherit;
-  background: var(--rim);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-
-@media (prefers-contrast: more) {
-  .home .home-health::before {
-    background: var(--line-strong);
-  }
-}
-
-.home-health-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-12);
-  margin-bottom: var(--space-20);
-}
-
-/* Now live: a bento with one featured card. */
-@media (min-width: 1024px) {
-  .home .home-bento {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-areas:
-      "feature a b"
-      "feature c c";
-  }
-  .home .home-bento > :nth-child(1) { grid-area: feature; }
-  .home .home-bento > :nth-child(2) { grid-area: a; }
-  .home .home-bento > :nth-child(3) { grid-area: b; }
-  .home .home-bento > :nth-child(4) { grid-area: c; }
-}
-
-.home .field-card.is-featured {
-  border-color: var(--signal-rim);
-  background: var(--signal-wash);
-}
-
-/* Secondary text on a signal tint reaches 4.6:1: the featured card's
-   status line and arrow take --muted in both themes. --muted-dim measured
-   4.48:1 on the dark Azure tint (#0a151f) and 4.26:1 on the old light one. */
-.home .field-card.is-featured {
-  --muted-dim: var(--muted);
-}
-
-.home .field-card.is-featured .field-card-title {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: var(--text-compact);
-  line-height: var(--leading-heading);
-  letter-spacing: -0.02em;
-  font-variation-settings: 'opsz' 72, 'SOFT' 40;
-}
-
-
-/* Visible at rest: nothing on the homepage waits for scroll to exist.
-   Entrance motion (the global section drift) is transform-only. */
-.home [data-reveal],
-.home .fade-in {
-  opacity: 1;
-}
-
-/* --- Reduced motion, tiered ------------------------------------------------
-   Remove: the needle sweep (spatial travel).
-   Soften: tick lighting becomes one 200ms fade with no stagger.
-   Keep: colour state changes on cells and pillars. */
-
-@media (forced-colors: active) {
-  
-  
-  
-  
-  .home .home-health { border: 1px solid CanvasText; }
-  .home .home-health::before { display: none; }
-}
-
-/* --- Revision pass 1 ------------------------------------------------------ */
-.home .hero-sub {
-  text-align: left;
-  margin-inline: 0;
-}
-
-
-/* The featured card fills its height: facts, then the link at the foot. */
-.home .field-card.is-featured {
-  display: flex;
-  flex-direction: column;
-}
-
-.home .field-card.is-featured .field-card-arrow {
-  margin-top: auto;
-}
-
-/* The contract's three facts (version, principles, checks) in equal thirds
-   wherever each third holds its figure. The facts are a flex row that wraps,
-   not a three-column grid: as a grid, at viewport widths up to 351 the
-   version's figure ran past its third, and up to 328 it ran into the
-   principles figure beside it, so "v0.4.7" and "9" read "v0.4.79". Each fact
-   is now at least as wide as its own figure; where thirds are too narrow
-   the version keeps its width and the other two share the rest, and where
-   even that does not fit a fact moves to the next row. */
-.home-contract-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-16) var(--space-8);
-  margin: var(--space-24) 0 var(--space-24);
-  padding-top: var(--space-20);
-  border-top: 1px solid var(--line);
-}
-
-.home-contract-facts div {
-  display: grid;
-  flex: 1 1 0;
-  min-width: max-content;
-  gap: var(--space-4);
-}
-
-.home-contract-facts dt {
-  font-size: var(--text-label);
-  color: var(--muted);
-}
-
-.home-contract-facts dd {
+.home-sec-lede {
   margin: 0;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: var(--text-h2);
-  line-height: var(--leading-heading);
-  font-variation-settings: 'opsz' 72, 'SOFT' 40;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
+  max-width: 54ch;
+  font: 400 var(--text-body) / var(--leading-body) var(--sans);
+  color: var(--muted);
+  text-wrap: pretty;
 }
 
-/* Revision pass 2 (closing the dead bands before each rule) is now the one
-   rhythm unit above: the hero's bottom padding is --home-rhythm, set where
-   the hero's padding lives (home-lvl.css). */
-
-/* Revision pass 3: font-swap stability. next/font sizes the fallback face to
-   Fraunces' default optical size; at 'opsz' 96 the display glyphs run ~11%
-   narrower, so on any load where Fraunces arrives after first paint (a cold
-   edge, a slow connection) the headline reflowed and the rotating word jumped
-   ~87px (CLS 0.0195, measured on production run 1). The hero keeps weight 700
-   but uses the optical size the site shipped with before (32), whose metrics
-   sit close to the fallback's. */
-.home .hero-display {
-  font-variation-settings: 'opsz' 32, 'SOFT' 40;
+/* --- Fold-1 Developer Integration Strip (D207: col 3 wall x=720, text x=744) */
+.home-integrate {
+  border-top: 1px solid var(--line);
+  padding-block: 0;
 }
 
-/* At opsz 32 the glyphs are wider: capped at 4.6rem so the longest rotator
-   line ("We make execution legitimate.") fits the 1068px measure (measured:
-   1063px at 73.6px; 1125px at the old 4.9rem cap, which would clip). */
-@media (min-width: 721px) {
-  .home .hero-display {
-    /* Exactly 4.6rem up to a 1440px viewport. Above it the claim grows with
-       the shell instead of shrinking into it (73.6px on a 2560 screen before):
-       +0.034px per viewport pixel, to 6.15rem (98.4px) at 2200px+. The hero
-       column (.home-hero-copy, home-lvl.css) grows by the same ratio
-       (0.034/73.6 = 0.4287/928), so every rotator line breaks exactly where it
-       breaks at 1440: three lines at 1280, 1440, 1920 and 2560, measured. */
-    font-size: min(
-      clamp(2.6rem, 1rem + 4.5vw, clamp(4.6rem, 4.6rem + (100vw - 1440px) * 0.034, 6.15rem)),
-      7cqi
-    );
-  }
-}
-
-/* ==========================================================================
-   The home page without the template
-   Each section keeps its heading and loses its uppercase eyebrow; lists
-   without an order lose their numerals; the cards that were a wall become
-   type; facts already true read as words, not empty boxes.
-   ========================================================================== */
-
-/* --- Hero: the version line ---------------------------------------------
-   The badge above the H1 is gone; its facts ride the command bar's resting
-   note, one plain line under the form. The note's 66ch cap is lifted here so
-   the line stays one line wherever the bar is wide enough (1440: 86
-   characters in the bar's 640px foot); the link never breaks inside, so on a
-   phone the line breaks before it. */
-.home .score-hero-input .eg-bar-status > .eg-bar-note {
-  max-inline-size: none;
-}
-
-.home-hero-held {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--line-strong);
-  text-underline-offset: 0.22em;
-  white-space: nowrap;
-  transition: text-decoration-color var(--duration-quick) var(--ease);
-}
-
-@media (hover: hover) {
-  .home-hero-held:hover {
-    text-decoration-color: var(--signal-access);
-  }
-}
-
-/* --- Why it matters: four points, a two-column read ----------------------
-   A bold lead-in and its sentences, divided by hairlines: no boxes and no
-   numerals (the points have no order). Two columns from 720px; the measure
-   is the column's, about 70 characters at 1440. */
-.home .home-points {
+.home-integrate-list {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: var(--space-40);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
-  border-bottom: 1px solid var(--line);
+}
+
+.home-integrate-list > li {
+  padding: var(--space-12) var(--home-gutter);
+  min-width: 0;
+}
+
+.home-integrate-list > li:first-child {
+  padding-left: 0;
+}
+
+.home-integrate-list > li:last-child {
+  padding-right: 0;
+}
+
+.home-integrate-name {
+  display: block;
+  font: 600 var(--text-body) / var(--leading-body) var(--sans);
+  color: var(--ink);
+}
+
+/* --- Section 3: Four shared-wall claims (120 / 744 rails) ---------------- */
+.home .home-points {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 0;
+  row-gap: var(--space-24);
+  margin: 0;
+  padding: var(--space-24) 0 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.home .home-points > li:nth-child(odd) {
+  padding-right: var(--home-gutter);
+}
+
+.home .home-points > li:nth-child(even) {
+  padding-left: var(--home-gutter);
 }
 
 .home .home-point {
-  padding-block: var(--space-16) var(--space-20);
-  border-top: 1px solid var(--line);
-  font-size: var(--text-body);
-  line-height: var(--leading-note);
+  padding: 0;
+  border: 0;
+  font: 400 var(--text-body) / var(--leading-body) var(--sans);
   color: var(--muted);
   text-wrap: pretty;
 }
@@ -823,118 +219,144 @@
   color: var(--ink);
 }
 
-@media (min-width: 720px) {
-  .home .home-points {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.home .home-pillar-note {
+  margin: var(--space-20) 0 0;
+  max-width: 64ch;
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
+  color: var(--muted);
 }
 
-/* --- Nine principles: a two-column serif list -----------------------------
-   The principles are a set, not a sequence: no numerals, no cells. They
-   flow down the first column and then the second (five and four), with a
-   hairline over each, so the rows line up across the columns. The columns
-   take their content's width while there is room, so the longest principle
-   ("Durability includes time and change", 336px at the lead size) holds one
-   line at 1440 instead of breaking in an equal half (329px). */
+.home .home-points sup,
+.home .home-pillar-note sup {
+  font-size: var(--text-label);
+  line-height: var(--leading-prose);
+  vertical-align: baseline;
+  position: relative;
+  top: -0.35em;
+  color: var(--ink);
+}
+
+.home .text-link {
+  font: 600 var(--text-body) / var(--leading-body) var(--sans);
+  letter-spacing: 0;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.home .section-more > .text-link:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+  background-color: transparent;
+  color: var(--ink);
+  border-radius: var(--radius-md);
+}
+
+/* --- Section 4: Nine principles (120..696) + Category ledger (720 wall / 744 text) */
+.home-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 0;
+  align-items: start;
+}
+
+.home-principles-main {
+  display: grid;
+  gap: var(--space-16);
+  padding-right: var(--home-gutter);
+  min-width: 0;
+}
+
 .home .home-principle-list {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  /* The list shares its grid row with the category panel, which can be the
-     taller of the two: the rows keep their own height and sit at the top
-     instead of spreading to the panel's. */
-  align-content: start;
-  column-gap: var(--space-32);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(5, auto);
+  grid-auto-flow: column;
+  column-gap: var(--home-gutter);
+  row-gap: var(--space-16);
   margin: var(--space-8) 0 0;
-  padding: 0;
+  padding: var(--space-20) 0 0;
+  border-top: 1px solid var(--line);
   list-style: none;
 }
 
 .home .home-principle-list > li {
-  padding-block: var(--space-14);
-  border-top: 1px solid var(--line);
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: var(--text-lead);
-  line-height: var(--leading-compact);
-  font-variation-settings: 'opsz' 24, 'SOFT' 40;
+  padding: 0;
+  border: 0;
+  font: 400 var(--text-body) / var(--leading-body) var(--sans);
   color: var(--ink);
-  text-wrap: balance;
 }
 
-@media (min-width: 600px) {
-  .home .home-principle-list {
-    grid-template-columns: repeat(2, minmax(0, max-content));
-    grid-template-rows: repeat(5, auto);
-    grid-auto-flow: column;
-  }
+.section-more {
+  margin-top: var(--space-8);
 }
 
-@container g12 (width >= 64rem) {
-  .home .home-principles-main > .home-principle-list {
-    margin-top: 0;
-  }
+.home .home-health {
+  display: grid;
+  gap: var(--space-16);
+  min-width: 0;
+  padding: 0 0 0 var(--home-gutter);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-/* --- Four ways: restrained tactile cards + Continuity drift preview ------
-   Sentence-case architectural kicker, no boxed icon badges, no middot chrome,
-   and no 3D hover tilt/lift. Tactile hover/press is gated to fine pointers
-   with explicit properties only. */
+.home-health-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid var(--line);
+}
+
+.home-health-title {
+  font: 600 var(--text-body) / var(--leading-body) var(--sans);
+  color: var(--ink);
+}
+
+.home-health-meta {
+  font: 400 var(--text-label) / var(--leading-prose) var(--mono);
+  color: var(--muted);
+}
+
+/* --- Section 5: Four Ways shared-wall ledger band (D207: col 3 wall x=720, text x=744) */
+.home-ways-band {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 0;
+  border-block: 1px solid var(--line);
+}
+
 .home .field-card {
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out),
-    transform var(--duration-quick) var(--ease-out);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-20) var(--home-gutter);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  min-width: 0;
+  transition: color var(--duration-quick) var(--ease-out);
+}
+
+.home-ways-band > :first-child {
+  padding-left: 0;
+}
+
+.home-ways-band > :last-child {
+  padding-right: 0;
 }
 
 .home .field-card::before {
   display: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .home .field-card:hover {
-    transform: none;
-    border-color: var(--line-strong);
-    background: var(--surface-raised);
-  }
-  .home .field-card.is-featured:hover {
-    border-color: var(--signal-access);
-    background: color-mix(in srgb, var(--signal) 10%, var(--surface));
-  }
-  .home .field-card:hover .field-card-arrow {
-    color: var(--signal-text);
-    transform: translateX(3px);
-  }
-}
-
-.home a.field-card:active {
-  transform: scale(0.992);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home .field-card,
-  .home .field-card-arrow {
-    transition: none;
-  }
-  .home a.field-card:active,
-  .home .field-card:hover .field-card-arrow {
-    transform: none;
-  }
-}
-
-html[data-motion="paused"] .home .field-card,
-html[data-motion="paused"] .home .field-card-arrow {
-  transition: none;
-}
-
-.home .field-card-top {
-  margin-bottom: var(--space-2);
-}
-
 .home .field-card-meta {
-  margin: 0;
-  font-size: var(--text-label);
-  font-weight: 500;
-  line-height: var(--leading-lede);
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
   color: var(--muted);
 }
 
@@ -942,262 +364,135 @@ html[data-motion="paused"] .home .field-card-arrow {
   color: var(--signal-text);
 }
 
-.home .field-card .field-card-arrow {
+.home .field-card-title {
+  margin: 0;
+  font: 600 var(--text-lead) / var(--leading-compact) var(--sans);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.home .field-card-desc {
+  margin: 0;
+  font: 400 var(--text-body) / var(--leading-body) var(--sans);
+  color: var(--muted);
+}
+
+.home .field-card-arrow {
   margin-top: auto;
   padding-top: var(--space-12);
+  font: 600 var(--text-body) / var(--leading-body) var(--sans);
+  color: var(--signal-text);
 }
 
-/* Continuity wide card: copy on the left, illustrative score-drift receipt
-   preview on the right so the 2-column slot has an architectural anchor. */
-.home-continuity-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-20);
-  height: 100%;
-  align-items: center;
-}
-
-.home-continuity-copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-fine-45);
-  height: 100%;
-}
-
-@media (min-width: 760px) {
-  .home-continuity-split {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: var(--space-24);
+@media (hover: hover) {
+  .home .field-card:hover .field-card-title {
+    color: var(--signal-text);
   }
 }
 
-.home-drift-preview {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  padding: var(--space-16);
-  border-radius: var(--radius);
-  background: var(--lv-well);
-  box-shadow: inset 0 0 0 1px var(--lv-well-line);
-}
-
-.home-drift-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-12);
-}
-
-.home-drift-title {
-  font: 600 var(--text-label)/1.2 var(--sans);
-  color: var(--ink);
-}
-
-.home-drift-tag {
-  font: 500 var(--text-label)/1.2 var(--mono);
-  color: var(--muted);
-}
-
-.home-drift-chart {
-  width: 100%;
-  height: 3.5rem;
-}
-
-.home-drift-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.home-drift-baseline {
-  stroke: var(--line);
-  stroke-width: 1;
-  stroke-dasharray: 3 3;
-}
-
-.home-drift-line {
-  fill: none;
-  stroke: var(--signal-access);
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.home-drift-dot.is-pass {
-  fill: var(--signal-access);
-}
-
-.home-drift-dot.is-warn {
-  fill: var(--warn-ink);
-}
-
-.home-drift-revs {
+/* --- Section 6: Public Surfaces Directory (2-col anchors + 4-col list) --- */
+.home .home-index-anchors {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-8);
-  margin: 0;
-  padding-top: var(--space-10);
-  border-top: 1px solid var(--line-faint);
-}
-
-.home-drift-rev {
-  display: grid;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.home-drift-rev dt {
-  font: 500 var(--text-label)/1.2 var(--mono);
-  color: var(--muted);
-}
-
-.home-drift-rev dd {
-  margin: 0;
-  display: grid;
-  gap: var(--space-2);
-}
-
-.home-drift-score {
-  font: 600 var(--text-body)/1.1 var(--mono);
-  color: var(--ink);
-}
-
-.home-drift-delta {
-  font: 500 var(--text-label)/1.1 var(--mono);
-  color: var(--muted);
-}
-
-.home-drift-rev.is-warn .home-drift-delta {
-  color: var(--warn-ink);
-}
-
-@media (max-width: 480px) {
-  .home-drift-revs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* --- Lower sections: tighter architectural pacing & tonal separation ----- */
-.home .home-index,
-.home .home-state {
-  --home-rule-gap: clamp(var(--space-24), 3vw, var(--space-36));
-  padding-block: clamp(var(--space-28), 3.6vw, var(--space-44));
-}
-
-/* --- The index: compact 3-column architectural directory on desktop ------
-   Score and Contracts lead under a heavy ink rule; the remaining 11 public
-   surfaces pack into 3 crisp columns on desktop so the directory scans in
-   four compact rows without sacrificing a single route link. */
-.home .home-index-anchors,
-.home .home-index-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: var(--space-28);
-  margin: 0;
-  padding: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 0;
+  row-gap: var(--space-16);
+  margin: 0 0 var(--space-24);
+  padding: var(--space-20) 0 0;
+  border-top: 1px solid var(--line);
   list-style: none;
 }
 
-.home .home-index-anchors {
-  margin-bottom: var(--space-16);
+.home .home-index-anchors > li:nth-child(odd) {
+  padding-right: var(--home-gutter);
+}
+
+.home .home-index-anchors > li:nth-child(even) {
+  padding-left: var(--home-gutter);
+}
+
+.home .home-index-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: var(--space-20);
+  margin: 0;
+  padding: var(--space-20) 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.home .home-index-list > li {
+  padding-inline: var(--home-gutter);
+}
+
+.home .home-index-list > li:nth-child(4n + 1) {
+  padding-left: 0;
+}
+
+.home .home-index-list > li:nth-child(4n) {
+  padding-right: 0;
 }
 
 .home-index-anchor,
 .home-index-row {
   display: grid;
+  gap: var(--space-4);
+  padding: 0;
+  border: 0;
   color: inherit;
   text-decoration: none;
 }
 
-.home-index-anchor {
-  gap: var(--space-4);
-  padding-block: var(--space-12) var(--space-14);
-  border-top: 2px solid var(--ink);
-}
-
 .home-index-anchor .home-index-name {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: var(--text-h3);
-  line-height: var(--leading-figure);
-  letter-spacing: -0.02em;
-  font-variation-settings: 'opsz' 72, 'SOFT' 40;
+  font: 600 var(--text-lead) / var(--leading-compact) var(--sans);
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 
-.home-index-row {
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-  padding-block: var(--space-10);
-  border-top: 1px solid var(--line);
-}
-
-.home .home-index-list {
-  border-bottom: 1px solid var(--line);
-}
-
 .home-index-row .home-index-name {
-  font-size: var(--text-body);
-  font-weight: 600;
+  font: 600 var(--text-body) / var(--leading-body) var(--sans);
   color: var(--ink);
 }
 
 .home-index-anchor .home-index-desc {
-  font-size: var(--text-body);
-  line-height: var(--leading-prose);
+  font: 400 var(--text-body) / var(--leading-body) var(--sans);
   color: var(--muted);
 }
 
 .home-index-row .home-index-desc {
-  font-size: var(--text-label);
-  line-height: 1.45;
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
   color: var(--muted);
-}
-
-.home-index-name {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.2em;
-  transition: text-decoration-color var(--duration-quick) var(--ease);
 }
 
 @media (hover: hover) {
   .home-index-anchor:hover .home-index-name,
   .home-index-row:hover .home-index-name {
-    text-decoration-color: var(--signal-access);
+    color: var(--signal-text);
   }
 }
 
-@media (min-width: 640px) {
-  .home .home-index-anchors,
-  .home .home-index-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 960px) {
-  .home .home-index-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* --- System state: two-column tonal ledger instrument --------------------
-   Every confirmed proof row sits in a compact 2-column studio matrix on
-   desktop, framed as a subtle elevated surface band so Sections 6 & 7 read
-   as distinct architectural tiers at roughly half the prior vertical height. */
+/* --- Section 7: System State Unboxed Shared-Wall Ledger (120 / 744) ------ */
 .home .home-ledger {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 0;
+  row-gap: var(--space-20);
   margin: 0;
-  padding: 0;
+  padding: var(--space-20) 0 0;
   list-style: none;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--specular), var(--elev-1);
-  overflow: hidden;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.home .home-ledger > li:nth-child(odd) {
+  padding-right: var(--home-gutter);
+}
+
+.home .home-ledger > li:nth-child(even) {
+  padding-left: var(--home-gutter);
 }
 
 .home .home-ledger-row {
@@ -1209,37 +504,15 @@ html[data-motion="paused"] .home .field-card-arrow {
   column-gap: var(--space-12);
   row-gap: var(--space-4);
   align-items: baseline;
-  padding: var(--space-12) var(--space-16);
-  border-top: 1px solid var(--line-faint);
-  font-size: var(--text-body);
-  line-height: 1.45;
-}
-
-.home .home-ledger-row:first-child {
-  border-top: 0;
+  padding: 0;
+  border: 0;
 }
 
 .home .home-ledger-fact {
   position: relative;
   grid-area: fact;
-  font-weight: 600;
+  font: 600 var(--text-body) / var(--leading-body) var(--sans);
   color: var(--ink);
-}
-
-/* The whole fact is the target, 44px tall. It grows upward, into the row's
-   padding: the evidence line under it can hold links of its own. */
-.home .home-ledger-fact a::before {
-  content: "";
-  position: absolute;
-  inset: min(0px, calc(100% - 2.75rem - 1px)) 0 0;
-}
-
-/* The site's quiet link: no underline at rest, one on hover or focus.
-   A row whose proof is several pages links them in its evidence, set the
-   same way. */
-.home .home-ledger-fact a {
-  display: inline-block;
-  padding-block: 1px;
 }
 
 .home .home-ledger-fact a,
@@ -1247,53 +520,54 @@ html[data-motion="paused"] .home .field-card-arrow {
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.22em;
-  transition: text-decoration-color var(--duration-quick) var(--ease);
-}
-
-/* Keyboard focus on the home's in-text links (the hero line, the ledger's
-   facts and evidence) takes the house in-text treatment (globals.css,
-   a.text-link:focus-visible): a signal fill with the text in paper, not the
-   ring. The ring is drawn 5px out, and here a glyph sits closer than that:
-   the "·" before the hero line (2.95px away, measured by
-   check-focus-visibility), the next row's text under a ledger fact, the
-   commas between the evidence links. */
-.home-hero-held:focus-visible,
-.home .home-ledger-fact a:focus-visible,
-.home .home-ledger-evidence a:focus-visible {
-  outline: 2px solid transparent;
-  outline-offset: 0;
-  background-color: var(--signal-access);
-  color: var(--paper);
-  text-decoration-color: currentColor;
-  box-shadow: none;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.2em;
 }
 
 @media (hover: hover) {
   .home .home-ledger-fact a:hover,
   .home .home-ledger-evidence a:hover {
-    text-decoration-color: var(--signal-access);
+    color: var(--signal-text);
+    text-decoration-color: var(--signal-text);
   }
+}
+
+.home-hero-held {
+  color: var(--signal-text);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.home-hero-held:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  background-color: var(--signal-access);
+  color: var(--paper);
+  text-decoration-color: currentColor;
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+.home .home-ledger-fact a:focus-visible,
+.home .home-ledger-evidence a:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
 }
 
 .home .home-ledger-evidence {
   grid-area: evidence;
-  font-size: var(--text-label);
-  line-height: 1.45;
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
   color: var(--muted);
 }
 
 .home .home-ledger-state {
   grid-area: state;
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  color: var(--ink);
+  font: 400 var(--text-label) / var(--leading-prose) var(--sans);
+  color: var(--muted);
   white-space: nowrap;
 }
 
-/* Inline, so the word keeps the row's baseline; the check sits on the
-   x-height's middle. */
 .home-ledger-check {
   display: inline-block;
   width: 1em;
@@ -1307,20 +581,94 @@ html[data-motion="paused"] .home .field-card-arrow {
   stroke-linejoin: round;
 }
 
-@media (min-width: 860px) {
-  .home .home-ledger {
+/* --- Responsive stacking on tablet & phone ------------------------------- */
+@media (max-width: 900px) {
+  .home-ways-band,
+  .home .home-index-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .home .home-ledger-row:nth-child(2) {
-    border-top: 0;
+  .home .field-card,
+  .home .home-index-list > li {
+    padding-inline: var(--home-gutter);
   }
-  .home .home-ledger-row:nth-child(odd) {
-    border-right: 1px solid var(--line-faint);
+  .home-ways-band > :nth-child(odd),
+  .home .home-index-list > li:nth-child(odd) {
+    padding-left: 0;
+  }
+  .home-ways-band > :nth-child(even),
+  .home .home-index-list > li:nth-child(even) {
+    padding-right: 0;
+  }
+  .home-ways-band > :nth-child(3).home-wall::before,
+  .home .home-index-list > li:nth-child(2n + 1).home-wall::before {
+    display: none;
+  }
+  .home-ways-band > :nth-child(n + 3) {
+    border-top: 1px solid var(--line);
   }
 }
 
-@media (forced-colors: active) {
-  .home-ledger-check {
-    stroke: CanvasText;
+@media (max-width: 760px) {
+  .home {
+    --home-gutter: var(--space-16);
+  }
+  .home .section {
+    padding-block: var(--space-40) var(--space-48);
+  }
+  .home-sec-head,
+  .home .home-points,
+  .home-two-col,
+  .home .home-principle-list,
+  .home-ways-band,
+  .home .home-index-anchors,
+  .home .home-index-list,
+  .home .home-ledger {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-sec-head > *,
+  .home .home-points > li,
+  .home-principles-main,
+  .home .home-health,
+  .home .field-card,
+  .home .home-index-anchors > li,
+  .home .home-index-list > li,
+  .home .home-ledger > li {
+    padding-inline: 0;
+  }
+  .home .home-principle-list {
+    grid-template-rows: auto;
+    grid-auto-flow: row;
+  }
+  .home-integrate-list {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .home-integrate-list > li {
+    padding-inline: var(--home-gutter);
+  }
+  .home-integrate-list > li:nth-child(odd) {
+    padding-left: 0;
+  }
+  .home-integrate-list > li:nth-child(even) {
+    padding-right: 0;
+  }
+  .home-integrate-list > li:nth-child(3).home-wall::before,
+  .home .home-points .home-wall::before,
+  .home-two-col > .home-wall::before,
+  .home .home-principle-list .home-wall::before,
+  .home-ways-band .home-wall::before,
+  .home .home-index-anchors .home-wall::before,
+  .home .home-index-list .home-wall::before,
+  .home .home-ledger .home-wall::before {
+    display: none;
+  }
+  .home-integrate-list > li:nth-child(n + 3),
+  .home-ways-band > :nth-child(n + 2) {
+    border-top: 1px solid var(--line);
+  }
+  .home-sec-lede {
+    margin-top: var(--space-12);
+  }
+  .home .home-health {
+    margin-top: var(--space-32);
   }
 }
