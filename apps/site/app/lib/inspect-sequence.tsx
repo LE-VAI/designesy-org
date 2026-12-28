@@ -151,6 +151,20 @@ export function InspectSequence() {
   // The play button's handle on the controller that lives inside the effect.
   const ctlRef = useRef<{ toggle: () => void } | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [mobileStep, setMobileStep] = useState(1);
+
+  const selectMobileStep = (n: number) => {
+    setMobileStep(n);
+    const root = rootRef.current;
+    if (!root) return;
+    root.dataset.step = String(n);
+    root.removeAttribute('data-ix-done');
+    const stepEls = root.querySelectorAll<HTMLElement>('[data-inspect-step]');
+    stepEls.forEach((li) => {
+      if (li.dataset.inspectStep === String(n)) li.setAttribute('aria-current', 'step');
+      else li.removeAttribute('aria-current');
+    });
+  };
 
   useEffect(() => {
     const root = rootRef.current;
@@ -337,6 +351,7 @@ export function InspectSequence() {
       io?.disconnect();
       ends?.disconnect();
       const narrow = !!stage && getComputedStyle(stage).getPropertyValue('--ix-mode').trim() === 'narrow';
+      const isStaticStage = !!stage && getComputedStyle(stage).position === 'static';
       const vh = window.innerHeight;
       let band = '-50% 0px -50% 0px';
       let targets: Element[] = steps;
@@ -357,6 +372,18 @@ export function InspectSequence() {
       const wasOff = root.dataset.pin === 'off';
       delete root.dataset.pin;
       pinned = false;
+      // When CSS lays the stage out statically (<= 900px mobile/tablet), do not
+      // run the sticky narrow fitTo() layout loop or scroll observers — users
+      // switch steps via the mobile segmented control with 0 scroll jitter.
+      if (isStaticStage) {
+        root.dataset.pin = 'off';
+        watched = [];
+        sync();
+        lastMeasuredStageH = stage ? stage.getBoundingClientRect().height : -1;
+        lastMeasuredListW = list ? list.getBoundingClientRect().width : -1;
+        settingUp = false;
+        return;
+      }
       if (narrow && stage) {
         const top = parseFloat(getComputedStyle(stage).top) || 0;
         const bottom = () => top + stage.getBoundingClientRect().height;
@@ -722,6 +749,24 @@ export function InspectSequence() {
       </ol>
 
       <div className="inspect-stage">
+        <div className="inspect-mobile-tabs" role="group" aria-label="Inspection steps">
+          {(['Read', 'Measure', 'Pin', 'Grade'] as const).map((label, idx) => {
+            const n = idx + 1;
+            const active = mobileStep === n;
+            return (
+              <button
+                key={label}
+                type="button"
+                className={`inspect-mobile-tab${active ? ' is-active' : ''}`}
+                aria-pressed={active}
+                onClick={() => selectMobileStep(n)}
+              >
+                <span className="home-code">{String(n).padStart(2, '0')}</span>
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
         <figure className="inspect-window" aria-label={LABEL}>
           <div className="inspect-chrome" aria-hidden="true">
             <span className="inspect-dots">
@@ -847,73 +892,72 @@ export function InspectSequence() {
               </div>
             </div>
 
-            <div className="ix-verdict">
-              <span className="ix-verdict-grade">B</span>
-              <span className="ix-verdict-body">
-                <span className="ix-verdict-tally">
-                  <b>{PASS}</b> pass · <b>{WARN}</b> warn · <b>{FAIL}</b> fail
+            <div className="ix-foot-slot">
+              <div className="ix-verdict">
+                <span className="ix-verdict-grade">B</span>
+                <span className="ix-verdict-body">
+                  <span className="ix-verdict-tally">
+                    <b>{PASS}</b> pass · <b>{WARN}</b> warn · <b>{FAIL}</b> fail
+                  </span>
+                  <TallyBar className="ix-verdict-bar" />
+                  <span className="ix-verdict-note">A failing check caps the grade at B.</span>
                 </span>
-                <TallyBar className="ix-verdict-bar" />
-                <span className="ix-verdict-note">A failing check caps the grade at B.</span>
-              </span>
-            </div>
+              </div>
 
-            {/* The inspector's log: one line per step, docked over the page's
-                foot on the outlines' edges. Wide, every row is reserved and
-                reads as queued until its step (four rows, height fixed), and
-                at step four the HUD takes its footprint; phone-width, one step
-                shows at a time on two reserved rows and carries the findings
-                and the grade that the hidden flags and HUD would. */}
-            <div className="ix-log">
-              <span className="ix-log-line" data-n="1">
-                <b className="ix-log-k">read</b>
-                <span className="ix-log-v">
-                  <G>nav ·</G> <G>h1 ·</G> <G>p ·</G> <G>button ·</G> <G>3 × article</G>
-                </span>
-              </span>
-              <span className="ix-log-line" data-n="2">
-                <Queued k="measure" />
-                <b className="ix-log-k">measured</b>
-                <span className="ix-log-v">
-                  <G>62 ch ·</G> <G>44 px ·</G> <G>15.8 : 1</G>
-                </span>
-              </span>
-              <span className="ix-log-line" data-n="3">
-                <Queued k="find" />
-                <b className="ix-log-k">found</b>
-                <span className="ix-log-v ix-log-wide">
-                  <Pin n={1} tone="warn" inLog /> v06 warn · <Pin n={2} tone="fail" inLog /> v03 fail
-                </span>
-                <span className="ix-log-v ix-log-rows">
-                  <span>
-                    <G>
-                      <Pin n={1} tone="warn" inLog /> v06
-                    </G>{' '}
-                    <G>muted text</G>{' '}
-                    <G>
-                      3.8 : 1 <em>warn</em>
-                    </G>
-                  </span>
-                  <span>
-                    <G>
-                      <Pin n={2} tone="fail" inLog /> v03
-                    </G>{' '}
-                    no <G>:focus-visible</G> <em>fail</em>
+              {/* The inspector's log: one line per step, docked over the page's
+                  foot on the outlines' edges. Fixed-height slot shared with
+                  .ix-verdict so step 4 never changes card height or shifts scroll. */}
+              <div className="ix-log">
+                <span className="ix-log-line" data-n="1">
+                  <b className="ix-log-k">read</b>
+                  <span className="ix-log-v">
+                    <G>nav ·</G> <G>h1 ·</G> <G>p ·</G> <G>button ·</G> <G>3 × article</G>
                   </span>
                 </span>
-              </span>
-              <span className="ix-log-line" data-n="4">
-                <Queued k="grade" />
-                <b className="ix-log-k">graded</b>
-                <b className="ix-log-grade">B</b>
-                <span className="ix-log-v ix-log-wide">B · {TALLY}</span>
-                <span className="ix-log-v ix-log-rows">
-                  <span>
-                    <G>{PASS} pass ·</G> <G>{WARN} warn ·</G> <G>{FAIL} fail</G>
+                <span className="ix-log-line" data-n="2">
+                  <Queued k="measure" />
+                  <b className="ix-log-k">measured</b>
+                  <span className="ix-log-v">
+                    <G>62 ch ·</G> <G>44 px ·</G> <G>15.8 : 1</G>
                   </span>
-                  <TallyBar className="ix-log-bar" />
                 </span>
-              </span>
+                <span className="ix-log-line" data-n="3">
+                  <Queued k="find" />
+                  <b className="ix-log-k">found</b>
+                  <span className="ix-log-v ix-log-wide">
+                    <Pin n={1} tone="warn" inLog /> v06 warn · <Pin n={2} tone="fail" inLog /> v03 fail
+                  </span>
+                  <span className="ix-log-v ix-log-rows">
+                    <span>
+                      <G>
+                        <Pin n={1} tone="warn" inLog /> v06
+                      </G>{' '}
+                      <G>muted text</G>{' '}
+                      <G>
+                        3.8 : 1 <em>warn</em>
+                      </G>
+                    </span>
+                    <span>
+                      <G>
+                        <Pin n={2} tone="fail" inLog /> v03
+                      </G>{' '}
+                      no <G>:focus-visible</G> <em>fail</em>
+                    </span>
+                  </span>
+                </span>
+                <span className="ix-log-line" data-n="4">
+                  <Queued k="grade" />
+                  <b className="ix-log-k">graded</b>
+                  <b className="ix-log-grade">B</b>
+                  <span className="ix-log-v ix-log-wide">B · {TALLY}</span>
+                  <span className="ix-log-v ix-log-rows">
+                    <span>
+                      <G>{PASS} pass ·</G> <G>{WARN} warn ·</G> <G>{FAIL} fail</G>
+                    </span>
+                    <TallyBar className="ix-log-bar" />
+                  </span>
+                </span>
+              </div>
             </div>
           </div>
         </figure>

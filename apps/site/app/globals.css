@@ -15772,7 +15772,13 @@ html[data-motion="paused"] :is(.back-button, .director-dock) {
 }
 
 .topbar .topbar-inner {
-  width: calc(100% - 2 * max(var(--shell-gutter), env(safe-area-inset-left)));
+  width: min(
+    var(--maxw-shell),
+    calc(
+      100% - max(var(--shell-gutter), env(safe-area-inset-left)) -
+        max(var(--shell-gutter), env(safe-area-inset-right))
+    )
+  );
   max-width: var(--maxw-shell);
   height: 4rem;
   margin: 0 auto;
@@ -15783,6 +15789,7 @@ html[data-motion="paused"] :is(.back-button, .director-dock) {
   box-shadow: none;
 }
 
+.topbar::before,
 .topbar .topbar-inner::before,
 .topbar .topbar-inner::after,
 .topbar .topbar-right::before,
@@ -16036,9 +16043,42 @@ html[data-motion="paused"] :is(.back-button, .director-dock) {
   }
 }
 
-@media (max-width: 1020px) {
+.nav-drawer-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-bottom: var(--space-12);
+  padding: 0 var(--space-16);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font: 600 var(--text-body) / 1 var(--sans);
+  text-decoration: none;
+}
+
+@media (max-width: 1024px) {
   .topbar .nav-links {
     gap: var(--space-12);
+  }
+  .topbar .cmdk-trigger {
+    width: 2.5rem;
+    min-width: 2.5rem;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+  .topbar .cmdk-trigger-label,
+  .topbar .cmdk-trigger-kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 920px) {
+  .topbar .topbar-cta {
+    display: none;
   }
 }
 
@@ -16047,12 +16087,24 @@ html[data-motion="paused"] :is(.back-button, .director-dock) {
     height: 3.5rem;
     gap: var(--space-8);
   }
+  .topbar .topbar-right {
+    gap: var(--space-2);
+  }
   .topbar .nav-links {
     display: none;
   }
   .topbar .topbar-cta {
-    display: inline-flex;
-    padding: 0 var(--space-12);
+    display: none;
+  }
+  .topbar .cmdk-trigger,
+  .topbar .topbar-theme-btn,
+  .topbar .senses-trigger,
+  .topbar .nav-trigger {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
   }
   .topbar .nav-trigger {
     display: inline-flex;

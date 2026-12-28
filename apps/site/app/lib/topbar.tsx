@@ -8,7 +8,7 @@ import { CommandPalette } from './command-palette';
 import { SensesMenu } from './senses-menu';
 import { useTheme, originOf } from './use-theme';
 import { StudioGlyph, STUDIO_HREF, STUDIO_LABEL } from './director-dock';
-import { lockScroll, scrollLocked } from './scroll-lock';
+import { lockScroll } from './scroll-lock';
 import { pushLayer } from './overlay-stack';
 import { Lockup } from './brand-logotype';
 
@@ -116,11 +116,7 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
   // server while the browser reads '/', which mismatches the homepage CTA and
   // wordmark aria-current during hydration. Normalize both to '/'.
   const pathname = normalizePathname(usePathname());
-  const [isScrolled, setIsScrolled] = useState(scrolled);
-  const [deepScrolled, setDeepScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const scrolledRef = useRef(scrolled);
-  const deepRef = useRef(false);
   const progressRef = useRef<HTMLSpanElement | null>(null);
   const activeRef = useRef<HTMLAnchorElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -136,59 +132,9 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
     setDrawerOpen(false);
   }, []);
 
-  useEffect(() => {
-    // Compositor-driven progress bar via CSS scroll() timeline when supported;
-    // JS fallback updates the element's transform directly via ref (zero React
-    // re-renders on scroll). React state only fires when crossing the 40px /
-    // 320px chrome thresholds (at most 2–3 renders across a full page scroll).
-    const hasScrollTimeline =
-      typeof CSS !== 'undefined' &&
-      typeof CSS.supports === 'function' &&
-      CSS.supports('animation-timeline: scroll()');
-    let rafId = 0;
-
-    const flush = () => {
-      rafId = 0;
-      // Skip state updates while a modal layer (the palette, the phone menu)
-      // holds the scroll lock, so the bar does not re-render under it.
-      if (scrollLocked()) return;
-
-      const y = window.scrollY;
-      const nextScrolled = y > 40 || scrolled;
-      const nextDeep = y > 320;
-      if (nextScrolled !== scrolledRef.current) {
-        scrolledRef.current = nextScrolled;
-        setIsScrolled(nextScrolled);
-      }
-      if (nextDeep !== deepRef.current) {
-        deepRef.current = nextDeep;
-        setDeepScrolled(nextDeep);
-      }
-      // (The search trigger no longer grows on scroll: it animated width and
-      // padding, a layout animation that said nothing about search. It is
-      // icon-only below 1024px and labelled from 1024px, always.)
-
-      if (!hasScrollTimeline && progressRef.current) {
-        const doc = document.documentElement;
-        const max = Math.max(doc.scrollHeight - window.innerHeight, 1);
-        const ratio = Math.min(Math.max(y / max, 0), 1);
-        progressRef.current.style.transform = `scaleX(${ratio})`;
-      }
-    };
-
-    const onScroll = () => {
-      if (!rafId) rafId = requestAnimationFrame(flush);
-    };
-
-    flush();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, [scrolled]);
+  // Keep scrolled prop consumed for API compatibility; solid topbar has no
+  // scroll-triggered React re-renders (eliminates mid-scroll header jitter).
+  void scrolled;
 
   // Publish the bar's live height as --topbar-h, which html's scroll-padding-top
   // derives from (globals.css). The clearance for a focused element must match
@@ -251,7 +197,7 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
   // while the query matches, and leaving it closes the menu.
   useEffect(() => {
     if (!drawerOpen || !drawerRef.current) return;
-    const phone = window.matchMedia('(max-width: 720px)'); // the drawer's own breakpoint
+    const phone = window.matchMedia('(max-width: 760px)'); // matches globals.css drawer breakpoint
     if (!phone.matches) {
       closeDrawer(false);
       return;
@@ -301,7 +247,7 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
 
   return (
     <>
-      <header ref={barRef} className={`topbar${isScrolled ? ' scrolled' : ''}${deepScrolled ? ' deep-scrolled' : ''}`} id="topbar" data-pagefind-ignore>
+      <header ref={barRef} className="topbar" id="topbar" data-pagefind-ignore>
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>
@@ -443,6 +389,14 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
           <span className="nav-drawer-close-icon" aria-hidden="true">✕</span>
           <span className="nav-drawer-close-label">Close</span>
         </button>
+        <Link
+          href="/pricing/review"
+          className="nav-drawer-cta"
+          data-cuelume-press="tick"
+          onClick={onDrawerLink}
+        >
+          Book a Review
+        </Link>
         <nav className="nav-drawer-links" aria-label="Pages">
           {NAV_ROUTES.map((route) => {
             const active = isActiveRoute(pathname, route.href);
