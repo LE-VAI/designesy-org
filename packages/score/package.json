@@ -27,12 +27,20 @@
   "type": "module",
   "exports": {
     ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./engine": {
       "import": "./dist/engine.js",
       "types": "./dist/engine.d.ts"
+    },
+    "./craft": {
+      "import": "./dist/craft/index.js",
+      "types": "./dist/craft/index.d.ts"
     }
   },
-  "main": "./dist/engine.js",
-  "types": "./dist/engine.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "bin": {
     "designesy-score": "dist/cli.js"
   },

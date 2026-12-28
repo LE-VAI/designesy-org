@@ -4239,20 +4239,60 @@ def _check_skip_ink(css: str) -> dict[str, str]:  # checkSkipInk
     return _chk("x03", item, "cadence", "WARN", "no text-decoration-skip-ink rule: underlines may cross letterforms")
 
 
-def _has_zoomable_field(html: str) -> bool:  # hasZoomableField
-    """A <textarea>, a <select>, or an <input> that takes typed text.
-
-    An <input> with no type is a text field; hidden, checkbox, radio, submit,
-    button, reset, image, file, range and color take no typed text.
+def _scan_zoomable_fields(html: str) -> tuple[bool, bool]:  # scanZoomableFields
+    """v27 helper: classify form fields into interactive zoomable vs
+    non-interactive/specimen mock-UI fields (disabled, readonly, tabindex="-1",
+    aria-hidden="true", or inside [aria-hidden="true"] / [data-contract-specimen]).
     """
     visible = _visible_html(html)
-    if _js_re(r"<(?:textarea|select)\b", "i").search(visible):
-        return True
-    for tag in _input_tags(visible):
-        typ = _js_re(r"\stype\s*=\s*[\"']?([a-z-]+)", "i").search(tag)
-        if not typ or not _js_re(r"^(?:hidden|checkbox|radio|submit|button|reset|image|file|range|color)$", "i").search(typ.group(1)):
-            return True
-    return False
+    void_tags = {
+        "area", "base", "br", "col", "embed", "hr", "img", "input",
+        "link", "meta", "param", "source", "track", "wbr",
+    }
+    non_zoom_type = _js_re(r"^(?:hidden|checkbox|radio|submit|button|reset|image|file|range|color)$", "i")
+    non_interactive_attr = _js_re(
+        r"\b(?:disabled|readonly)\b|\btabindex\s*=\s*[\"']?-1[\"']?|\baria-hidden\s*=\s*[\"']?true[\"']?|\bdata-contract-specimen(?:\s*=\s*[\"']?[^\"'\s>]*[\"']?)?",
+        "i",
+    )
+    excluded_container_attr = _js_re(
+        r"\baria-hidden\s*=\s*[\"']?true[\"']?|\bdata-contract-specimen(?:\s*=\s*[\"']?[^\"'\s>]*[\"']?)?",
+        "i",
+    )
+    has_zoomable = False
+    has_excluded = False
+    excluded_stack: list[str] = []
+    for m in _js_re(r"<(\/?)([a-z][a-z0-9-]*)\b([^>]*)>", "gi").finditer(visible):
+        is_close = m.group(1) == "/"
+        name = m.group(2).lower()
+        attrs = m.group(3) or ""
+        self_closing = bool(_js_re(r"\/\s*$").search(attrs)) or name in void_tags
+        if is_close:
+            if excluded_stack and excluded_stack[-1] == name:
+                excluded_stack.pop()
+            continue
+        in_excluded = len(excluded_stack) > 0
+        is_excluded_self = bool(excluded_container_attr.search(attrs))
+        if name in ("input", "textarea", "select"):
+            zoomable_type = True
+            if name == "input":
+                typ = _js_re(r"\stype\s*=\s*[\"']?([a-z-]+)", "i").search(attrs)
+                if typ and non_zoom_type.search(typ.group(1)):
+                    zoomable_type = False
+            if zoomable_type:
+                if in_excluded or non_interactive_attr.search(attrs):
+                    has_excluded = True
+                else:
+                    has_zoomable = True
+        if not self_closing and (in_excluded or is_excluded_self):
+            excluded_stack.append(name)
+    return has_zoomable, (has_excluded and not has_zoomable)
+
+
+def _has_zoomable_field(html: str) -> bool:  # hasZoomableField
+    """A <textarea>, a <select>, or an <input> that takes typed text, excluding
+    non-interactive and specimen mock-UI fields.
+    """
+    return _scan_zoomable_fields(html)[0]
 
 
 def _is_field_selector(selector: str) -> bool:  # isFieldSelector
@@ -4369,20 +4409,25 @@ def _resolve_font_size_vars(css: str, tokens: dict[str, str]) -> str:  # resolve
 
 
 def _check_input_font_floor(css: str, html: str, tokens: dict[str, str] | None = None) -> dict[str, str]:  # checkInputFontFloor
-    """v27 (engine 1.1.0). A sub-16px input rule FAILs and a declared 16px
-    floor PASSes, from the CSS alone. With neither, the page's own markup
-    decides: no field iOS Safari can zoom into reads SKIP (it used to WARN),
-    and a text field with no floor still WARNs. From engine 1.3.1 a
-    `font-size: var(...)` in a rule that styles a field is read through the
-    :root token table first (_resolve_font_size_vars).
+    """v27 (Contract v0.5). Excludes non-interactive and specimen mock-UI fields
+    in both HTML and CSS selectors.
     """
     item = "Input font-size ≥16px (prevents iOS Safari auto-zoom)"
     css = _resolve_font_size_vars(css, tokens or {})
     in_field_rule = _field_rule_finder(css)
+    rule_at = _rule_selector_finder(css)
+    specimen_sel = _js_re(
+        r":disabled\b|\[disabled(?:\s*=|\])|\[readonly(?:\s*=|\])|\[tabindex\s*=\s*[\"']?-1[\"']?\]|\[aria-hidden\s*=\s*[\"']?true[\"']?\]|\[data-contract-specimen",
+        "i",
+    )
     below: list[str] = []
     for m in _field_font_sizes(css):
         # Engine 1.4.1: only a declaration whose own rule styles a field counts.
-        if not in_field_rule(m.index + m.text.rfind("font-size")):
+        decl_offset = m.index + m.text.rfind("font-size")
+        if not in_field_rule(decl_offset):
+            continue
+        rule = rule_at(decl_offset)
+        if rule is not None and specimen_sel.search(_without_css_comments(css[rule[0]:rule[1]], " ")):
             continue
         val = _js_float(m.groups[0])
         unit = m.groups[1].lower()
@@ -4400,6 +4445,8 @@ def _check_input_font_floor(css: str, html: str, tokens: dict[str, str] | None =
         if not _has_zoomable_field(html):
             return _chk("v27", item, "accessibility", "SKIP", "no text input, textarea or select found in HTML: nothing for the 16px floor to protect")
         return _chk("v27", item, "accessibility", "WARN", "no explicit input font-size ≥16px detected: iOS Safari may auto-zoom on focus")
+    if not _has_zoomable_field(html) and _scan_zoomable_fields(html)[1]:
+        return _chk("v27", item, "accessibility", "SKIP", "only non-interactive or specimen fields found in HTML: nothing for the 16px floor to protect")
     return _chk("v27", item, "accessibility", "FAIL", f"{len(below)} input(s) below 16px floor: {', '.join(below)}")
 
 
@@ -4458,6 +4505,25 @@ def _check_font_smoothing(css: str) -> dict[str, str]:  # checkFontSmoothing
 
 def _check_rem_scale(css: str) -> dict[str, str]:  # checkRemScale
     item = "Rem-based scale: all text sizes in rem, root at 16px confirmed"
+    base_css = _without_media_blocks(_without_css_comments(css, ""))
+    root_part_re = _js_re(r"^(?:html|:root)(?:\s*,\s*(?:html|:root))?$", "i")
+    fs_re = _js_re(r"(?:^|;)\s*font-size\s*:\s*([\d.]+)(px|%|rem|em)(?![a-z%])", "i")
+    for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", base_css):
+        selector = _js_trim(m.group(1))
+        if selector.startswith("@"):
+            continue
+        if not any(root_part_re.search(_js_trim(part)) for part in selector.split(",")):
+            continue
+        body = m.group(2)
+        fs_m = fs_re.search(body)
+        if not fs_m:
+            continue
+        val = _js_float(fs_m.group(1))
+        unit = fs_m.group(2).lower()
+        px = val if unit == "px" else ((val / 100.0) * 16.0 if unit == "%" else val * 16.0)
+        if px > 0 and px < 16:
+            rounded = math.floor(px * 100.0 + 0.5) / 100.0
+            return _chk("v16", item, "cadence", "FAIL", f"root font-size is {fs_m.group(1)}{fs_m.group(2)} ({_js_num(rounded)}px < 16px floor)")
     rem = len(_js_re(r"font-size\s*:\s*[\d.]+rem", "gi").findall(css))
     px = len(_js_re(r"font-size\s*:\s*[\d.]+px", "gi").findall(css))
     if rem > px:

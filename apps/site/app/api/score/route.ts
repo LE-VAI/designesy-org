@@ -3012,10 +3012,13 @@ function checkSkipInk(css: string): CheckResult {
 // ── Tier 3 coverage checks (v24-v28) — high-impact gaps from the audit ──────
 
 // v24 — Touch target sizes ≥44px (WCAG 2.5.5 Target Size Enhanced, AAA; 2.5.8 Minimum AA is 24px — this check enforces the stricter bar).
-// Static half: scans CSS for min-height/min-width ≥44px on interactive selectors.
-// Full verification needs a browser (getBoundingClientRect on rendered elements).
+// v24 — Touch target sizes ≥44px (WCAG 2.5.5 Target Size Enhanced, AAA; 2.5.8 Minimum AA is 24px).
+// Static half: scans CSS for min-height/min-width on interactive selectors.
+// Contract v0.5: unmeasurable static CSS without explicit min-height/min-width
+// reads SKIP (not WARN), explicit targets <24px FAIL (firing the 75 ceiling),
+// and targets in 24-43px WARN.
 function checkTouchTargets(css: string): CheckResult {
-  // Look for min-height/min-width ≥ 44px on button, a, input, [role=button] selectors.
+  // Look for min-height/min-width on button, a, input, [role=button] selectors.
   const targets: number[] = [];
   for (const m of touchTargetSizes(css)) {
     const val = parseFloat(m.groups[0] as string);
@@ -3023,7 +3026,9 @@ function checkTouchTargets(css: string): CheckResult {
     const px = unit === 'rem' ? val * 16 : val;
     targets.push(px);
   }
-  if (targets.length === 0) return { id: 'v24', item: 'Touch targets ≥44px on interactive elements (WCAG 2.5.5 Enhanced)', category: 'accessibility', status: 'WARN', detail: 'no explicit min-height/min-width on interactive selectors: full verification needs browser' };
+  if (targets.length === 0) return { id: 'v24', item: 'Touch targets ≥44px on interactive elements (WCAG 2.5.5 Enhanced)', category: 'accessibility', status: 'SKIP', detail: 'no explicit min-height/min-width on interactive selectors: unmeasurable in static CSS, full verification needs browser' };
+  const belowMin = targets.filter(t => t < 24);
+  if (belowMin.length > 0) return { id: 'v24', item: 'Touch targets ≥44px on interactive elements (WCAG 2.5.5 Enhanced)', category: 'accessibility', status: 'FAIL', detail: `${targets.length} target(s) found, ${belowMin.length} below 24px WCAG 2.5.8 AA minimum (${belowMin.join(', ')}px)` };
   const below = targets.filter(t => t < 44);
   if (below.length > 0) return { id: 'v24', item: 'Touch targets ≥44px on interactive elements (WCAG 2.5.5 Enhanced)', category: 'accessibility', status: 'WARN', detail: `${targets.length} target(s) found, ${below.length} below 44px floor (${below.join(', ')}px)` };
   return { id: 'v24', item: 'Touch targets ≥44px on interactive elements (WCAG 2.5.5 Enhanced)', category: 'accessibility', status: 'PASS', detail: `${targets.length} interactive element(s) with min-height/width ≥44px` };
@@ -3286,41 +3291,83 @@ function resolveFontSizeVars(css: string, tokens: Record<string, string>): strin
  * ones that take no typed text: hidden, checkbox, radio, submit, button, reset,
  * image, file, range and color. An <input> with no type is a text field.
  */
-function hasZoomableField(html: string): boolean {
+/**
+ * v27 helper: classify form fields in delivered markup into interactive
+ * zoomable fields vs non-interactive/specimen mock-UI fields (disabled,
+ * readonly, tabindex="-1", aria-hidden="true", or inside [aria-hidden="true"]
+ * or [data-contract-specimen]). Single linear-time pass over HTML tags.
+ */
+function scanZoomableFields(html: string): { hasZoomable: boolean; hasSpecimenOnly: boolean } {
   const visible = withoutScriptsAndStyles(html);
-  if (/<(?:textarea|select)\b/i.test(visible)) return true;
-  const inputs = inputTags(visible);
-  return inputs.some((tag) => {
-    const type = /\stype\s*=\s*["']?([a-z-]+)/i.exec(tag);
-    return !type || !/^(?:hidden|checkbox|radio|submit|button|reset|image|file|range|color)$/i.test(type[1]);
-  });
+  const voidTags = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+  const nonZoomType = /^(?:hidden|checkbox|radio|submit|button|reset|image|file|range|color)$/i;
+  const nonInteractiveAttr = /\b(?:disabled|readonly)\b|\btabindex\s*=\s*["']?-1["']?|\baria-hidden\s*=\s*["']?true["']?|\bdata-contract-specimen(?:\s*=\s*["']?[^"'\s>]*["']?)?/i;
+  const excludedContainerAttr = /\baria-hidden\s*=\s*["']?true["']?|\bdata-contract-specimen(?:\s*=\s*["']?[^"'\s>]*["']?)?/i;
+  let hasZoomable = false;
+  let hasExcluded = false;
+  const excludedStack: string[] = [];
+  const tagRe = /<(\/?)([a-z][a-z0-9-]*)\b([^>]*)>/gi;
+  for (let m = tagRe.exec(visible); m; m = tagRe.exec(visible)) {
+    const isClose = m[1] === '/';
+    const name = m[2].toLowerCase();
+    const attrs = m[3] || '';
+    const selfClosing = /\/\s*$/.test(attrs) || voidTags.has(name);
+    if (isClose) {
+      if (excludedStack.length > 0 && excludedStack[excludedStack.length - 1] === name) {
+        excludedStack.pop();
+      }
+      continue;
+    }
+    const inExcluded = excludedStack.length > 0;
+    const isExcludedSelf = excludedContainerAttr.test(attrs);
+    if (name === 'input' || name === 'textarea' || name === 'select') {
+      let zoomableType = true;
+      if (name === 'input') {
+        const type = /\stype\s*=\s*["']?([a-z-]+)/i.exec(attrs);
+        if (type && nonZoomType.test(type[1])) zoomableType = false;
+      }
+      if (zoomableType) {
+        if (inExcluded || nonInteractiveAttr.test(attrs)) hasExcluded = true;
+        else hasZoomable = true;
+      }
+    }
+    if (!selfClosing && (inExcluded || isExcludedSelf)) {
+      excludedStack.push(name);
+    }
+  }
+  return { hasZoomable, hasSpecimenOnly: hasExcluded && !hasZoomable };
+}
+
+/**
+ * v27 helper: does the delivered markup carry an interactive field iOS Safari
+ * zooms into on focus? Excludes non-interactive and specimen mock-UI fields
+ * (disabled, readonly, tabindex="-1", aria-hidden="true", or inside
+ * [aria-hidden="true"] / [data-contract-specimen]).
+ */
+function hasZoomableField(html: string): boolean {
+  return scanZoomableFields(html).hasZoomable;
 }
 
 // v27 — Input font-size 16px floor (iOS Safari auto-zoom prevention).
 // Scans CSS for input/textarea/select font-size below 16px (1rem).
 //
-// Since engine 1.1.0 the page's own markup decides applicability. When the CSS
-// shows neither a sub-16px input rule nor a 16px floor, a page with no field iOS
-// can zoom into (hasZoomableField) has nothing to check and reads SKIP, as v38
-// does for a page with no buttons. It used to read WARN. The CSS verdicts are
-// unchanged: a sub-16px input rule still FAILs and a declared floor still PASSes,
-// because both describe the stylesheet that fields rendered later by script
-// would also inherit.
-//
-// Since engine 1.3.1 a font-size written as var() is read through the :root
-// token table first (resolveFontSizeVars), so `input { font-size:
-// var(--text-body) }` with `--text-body: 1rem` is the 16px floor it renders as.
-// Both regexes below read literals only; before 1.3.1 that rule read WARN ("no
-// explicit input font-size ≥16px detected") on designesy.org. A var() the table
-// cannot resolve is left as written, so it reads as it did before.
+// Contract v0.5: excludes non-interactive and specimen mock-UI fields
+// (disabled, readonly, tabindex="-1", aria-hidden="true", or inside
+// [aria-hidden="true"] / [data-contract-specimen]) in both HTML and CSS
+// selectors so decorative product illustrations never trigger a false FAIL.
 export function checkInputFontFloor(css: string, html: string, tokens: Record<string, string> = {}): CheckResult {
   const sheet = resolveFontSizeVars(css, tokens);
   const inFieldRule = fieldRuleFinder(sheet);
+  const ruleAt = ruleSelectorFinder(sheet);
+  const specimenSelectorRe = /:disabled\b|\[disabled(?:\s*=|\])|\[readonly(?:\s*=|\])|\[tabindex\s*=\s*["']?-1["']?\]|\[aria-hidden\s*=\s*["']?true["']?\]|\[data-contract-specimen/i;
   // Find input/textarea/select rules with font-size < 16px or < 1rem.
   const below: string[] = [];
   for (const m of fieldFontSizes(sheet)) {
     // Engine 1.4.1: only a declaration whose own rule styles a field counts.
-    if (!inFieldRule(m.index + m.text.lastIndexOf('font-size'))) continue;
+    const declOffset = m.index + m.text.lastIndexOf('font-size');
+    if (!inFieldRule(declOffset)) continue;
+    const rule = ruleAt(declOffset);
+    if (rule !== null && specimenSelectorRe.test(withoutCssComments(sheet.slice(rule[0], rule[1]), ' '))) continue;
     const val = parseFloat(m.groups[0] as string);
     const unit = (m.groups[1] as string).toLowerCase();
     const px = unit === 'rem' ? val * 16 : val;
@@ -3339,6 +3386,9 @@ export function checkInputFontFloor(css: string, html: string, tokens: Record<st
     if (hasGlobalFloor) return { id: 'v27', item: 'Input font-size ≥16px (prevents iOS Safari auto-zoom)', category: 'accessibility', status: 'PASS', detail: 'input font-size floor detected' };
     if (!hasZoomableField(html)) return { id: 'v27', item: 'Input font-size ≥16px (prevents iOS Safari auto-zoom)', category: 'accessibility', status: 'SKIP', detail: 'no text input, textarea or select found in HTML: nothing for the 16px floor to protect' };
     return { id: 'v27', item: 'Input font-size ≥16px (prevents iOS Safari auto-zoom)', category: 'accessibility', status: 'WARN', detail: 'no explicit input font-size ≥16px detected: iOS Safari may auto-zoom on focus' };
+  }
+  if (!hasZoomableField(html) && scanZoomableFields(html).hasSpecimenOnly) {
+    return { id: 'v27', item: 'Input font-size ≥16px (prevents iOS Safari auto-zoom)', category: 'accessibility', status: 'SKIP', detail: 'only non-interactive or specimen fields found in HTML: nothing for the 16px floor to protect' };
   }
   return { id: 'v27', item: 'Input font-size ≥16px (prevents iOS Safari auto-zoom)', category: 'accessibility', status: 'FAIL', detail: `${below.length} input(s) below 16px floor: ${below.join(', ')}` };
 }
@@ -4645,6 +4695,9 @@ export function checkStatusTextContrast(css: string): CheckResult {
           if (status === 'FAIL' && !sf.attested) {
             status = 'WARN';
             note = 'is only a warning: the surface is unresolved, because an ancestor in an interactive state (hover, active, focus, expanded, open) usually changes a fill this check cannot find';
+          } else if (status === 'FAIL' && toHexColor(solid) === toHexColor(bg)) {
+            status = 'WARN';
+            note = 'is only a warning: foreground and resolved background match identically (1.00:1 self-paired token alias), so the real painted surface is unverified statically';
           } else if (status === 'FAIL' && !byName) {
             status = 'WARN';
             note = 'is only a warning: the color is not named as a status, it counts because the stylesheet also paints it as a mark, and its real surface may be a fill this check cannot see';
@@ -5368,10 +5421,25 @@ function checkFontSmoothing(css: string): CheckResult {
 }
 
 function checkRemScale(css: string): CheckResult {
-  // v16 — text sizes in rem. The intent is font-size discipline (the Cadence
-  // contract), not layout px (borders, widths, shadows are legitimately px).
-  // Count font-size declarations only, so SVG micro-labels and non-font px
-  // don't drown the signal.
+  // v16 — text sizes in rem, plus root font-size ≥ 16px floor.
+  // Contract v0.5: parse top-level html / :root font-size; if < 16px, genuinely
+  // FAIL so the v16 ceiling (70) is no longer unreachable dead code.
+  const baseCss = withoutMediaBlocks(withoutCssComments(css, ''));
+  for (const m of cssRuleBlocks(baseCss)) {
+    const selector = (m.groups[0] as string).trim();
+    if (selector.startsWith('@')) continue;
+    const isRootRule = selector.split(',').some((part) => /^(?:html|:root)(?:\s*,\s*(?:html|:root))?$/i.test(part.trim()));
+    if (!isRootRule) continue;
+    const body = m.groups[1] as string;
+    const fsMatch = /(?:^|;)\s*font-size\s*:\s*([\d.]+)(px|%|rem|em)(?![a-z%])/i.exec(body);
+    if (!fsMatch) continue;
+    const val = parseFloat(fsMatch[1]);
+    const unit = fsMatch[2].toLowerCase();
+    const px = unit === 'px' ? val : unit === '%' ? (val / 100) * 16 : val * 16;
+    if (px > 0 && px < 16) {
+      return { id: 'v16', item: 'Rem-based scale: all text sizes in rem, root at 16px confirmed', category: 'cadence', status: 'FAIL', detail: `root font-size is ${fsMatch[1]}${fsMatch[2]} (${Math.round(px * 100) / 100}px < 16px floor)` };
+    }
+  }
   const remMatches = (css.match(/font-size\s*:\s*[\d.]+rem/gi) || []).length;
   const pxMatches = (css.match(/font-size\s*:\s*[\d.]+px/gi) || []).length;
   if (remMatches > pxMatches) return { id: 'v16', item: 'Rem-based scale: all text sizes in rem, root at 16px confirmed', category: 'cadence', status: 'PASS', detail: `${remMatches} rem vs ${pxMatches} px` };
@@ -5983,9 +6051,34 @@ export function checkButtonTextVerb(html: string): CheckResult {
   // U+00D7 (×, multiplication sign) is also used as a close glyph (e.g. "×").
   const ICON_PREFIX_RE = /^[\u00D7\u2100-\u27BF\u2190-\u21FF\u2300-\u23FF\u2600-\u27BF\u2A00-\u2BFF\u2190-\u21FF\u00A0\s]+/;
 
-  // Carry the opening tag alongside the label so the violation loop can tell a
-  // command button from a selection control (see isSelectionControl).
-  const buttonTexts: { text: string; tag: string }[] = [];
+  // Carry the opening tag and whether the button sits inside <nav> so the
+  // violation loop can exempt selection controls and disclosure triggers.
+  const navRanges: Array<[number, number]> = [];
+  {
+    const navTagRe = /<(\/?)nav\b[^>]*>/gi;
+    let navDepth = 0;
+    let navStart = -1;
+    for (let nm = navTagRe.exec(html); nm; nm = navTagRe.exec(html)) {
+      if (nm[1] === '/') {
+        if (navDepth > 0) {
+          navDepth--;
+          if (navDepth === 0 && navStart >= 0) {
+            navRanges.push([navStart, nm.index + nm[0].length]);
+            navStart = -1;
+          }
+        }
+      } else {
+        if (navDepth === 0) navStart = nm.index;
+        navDepth++;
+      }
+    }
+  }
+  const isInsideNav = (idx: number): boolean => navRanges.some(([s, e]) => idx >= s && idx < e);
+  const isDisclosureTrigger = (openTag: string): boolean =>
+    /\baria-expanded\s*=/i.test(openTag)
+    || /\baria-haspopup\s*=/i.test(openTag)
+    || /\brole\s*=\s*["']?tab["']?/i.test(openTag);
+  const buttonTexts: { text: string; tag: string; inNav: boolean }[] = [];
   // Strip keyboard shortcut hints that are fused to or appended after the
   // button label — e.g. "Find⌘K", "Search ⌘+K", "Save Ctrl+S". These are
   // visual hints, not part of the verb. Ranges: ⌘ (U+2318), ⌃ (U+2303),
@@ -6048,7 +6141,7 @@ export function checkButtonTextVerb(html: string): CheckResult {
       const aria = /aria-label=["']([^"']+)["']/i.exec(m.text);
       if (aria) text = aria[1].trim();
     }
-    if (text) buttonTexts.push({ text, tag: m.text });
+    if (text) buttonTexts.push({ text, tag: m.text, inNav: isInsideNav(m.index) });
   }
   for (const m of roleButtonElements(html)) {
     let text = labelText(m.groups[0] as string);
@@ -6067,7 +6160,7 @@ export function checkButtonTextVerb(html: string): CheckResult {
       const aria = /aria-label=["']([^"']+)["']/i.exec(m.text);
       if (aria) text = aria[1].trim();
     }
-    if (text) buttonTexts.push({ text, tag: m.text });
+    if (text) buttonTexts.push({ text, tag: m.text, inNav: isInsideNav(m.index) });
   }
 
   if (buttonTexts.length === 0) {
@@ -6075,11 +6168,14 @@ export function checkButtonTextVerb(html: string): CheckResult {
   }
 
   const violations: string[] = [];
-  for (const { text, tag } of buttonTexts) {
+  for (const { text, tag, inNav } of buttonTexts) {
     // Skip text that's clearly not a button label — if it's longer than ~40 chars
     // it's likely a regex false positive from nested content (e.g. a div
     // containing a whole section being matched as role="button")
     if (text.length > 40) continue;
+    // Exempt navigation disclosure triggers (aria-expanded, aria-haspopup,
+    // role="tab", or buttons inside <nav>) per WAI-ARIA Authoring Practices.
+    if (inNav || isDisclosureTrigger(tag)) continue;
     // A selection control is not a command.
     //
     // v38 asks whether button TEXT leads with the action it performs. That is
@@ -6217,18 +6313,24 @@ function checkNoAllCaps(html: string): CheckResult {
   const ITEM = 'No ALL CAPS UI text except eyebrow labels';
   const CATEGORY = 'copywriting';
 
-  // Match elements with their class attributes so we can exclude eyebrow labels
+  const sectionCount = (html.match(/<section\b/gi) || []).length;
+  const maxExemptEyebrows = Math.min(8, Math.max(1, sectionCount));
+  let exemptEyebrowsSeen = 0;
+
+  // Match elements with their class attributes so we can cap eyebrow labels
   const violations: string[] = [];
   for (const m of capsElementMatches(html)) {
     const attrs = m.groups[1] || '';
     const text = withoutTags(m.groups[2] as string, '', false).trim();
     if (!text || text.length < 4) continue;
 
-    // Skip eyebrow labels (class contains "eyebrow" or "label" — per typography
-    // contract, eyebrows are intentionally uppercase)
-    if (hasEyebrowClass(attrs)) continue;
-    // Skip elements with text-transform: uppercase in inline style
-    if (hasUppercaseStyle(attrs)) continue;
+    // Cap exempted eyebrow / uppercase labels instead of unlimited exemption.
+    if (hasEyebrowClass(attrs) || hasUppercaseStyle(attrs)) {
+      exemptEyebrowsSeen++;
+      if (exemptEyebrowsSeen <= maxExemptEyebrows) continue;
+      violations.push(`"${text}"`);
+      continue;
+    }
 
     // Check if text is ALL CAPS (only letters, all uppercase, >3 chars)
     const letters = text.replace(/[^a-zA-Z]/g, '');
@@ -6245,7 +6347,7 @@ function checkNoAllCaps(html: string): CheckResult {
     item: ITEM,
     category: CATEGORY,
     status: 'WARN',
-    detail: `${violations.length} element(s) have ALL CAPS text: ${violations.slice(0, 3).join(', ')}${violations.length > 3 ? ` (+${violations.length - 3} more)` : ''}. IBM Carbon: "All caps has been shown to be slower to read." Use sentence case for UI text. Eyebrow labels are exempt per typography contract.`,
+    detail: `${violations.length} element(s) have ALL CAPS text: ${violations.slice(0, 3).join(', ')}${violations.length > 3 ? ` (+${violations.length - 3} more)` : ''}. IBM Carbon: "All caps has been shown to be slower to read." Use sentence case for UI text. Eyebrow labels are capped at ${maxExemptEyebrows}.`,
   };
 }
 
@@ -6541,14 +6643,11 @@ export function scoreArithmetic(checks: CheckResult[], slopTotal: number, origin
     score = Math.max(0, score - slopTotal);
   }
 
-  // ── Originality lift ─────────────────────────────────────────────────────────
-  // Reward positive craft signals. Applied after the slop deduction so a generic
-  // site with no distinctive signals stays at its (already-slop-deducted) score,
-  // while a distinctive site is lifted above the compliant-but-generic baseline.
-  // Capped at +8. Score clamped to ≤100 since this is a bonus on a 100-scale base.
-  if (originalityPoints > 0) {
-    score = Math.min(100, score + originalityPoints);
-  }
+  // ── Originality lift retired (Contract v0.5) ────────────────────────────────
+  // Craft signals (O1-O7) are still reported as diagnostic metadata in
+  // result.originality, but no longer add bonus percentage points onto the
+  // conformance score (preventing 98.1 + 8 -> 100.0 over active WARNs).
+  void originalityPoints;
 
   // One decimal, the precision scores are shown at: subtracting a fractional
   // slop total leaves float noise (72.6 - 20 + 4 is 56.599999999999994).
