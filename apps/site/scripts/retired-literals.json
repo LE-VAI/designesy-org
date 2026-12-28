@@ -51,7 +51,13 @@
   "rgb": [
     { "label": "rgb(1,51,203)", "rgb": [1, 51, 203], "why": "old signal blue, rgb form" },
     { "label": "rgb(51,88,232)", "rgb": [51, 88, 232], "why": "old --signal-light blue, rgb form" },
-    { "label": "rgb(201,162,39)", "rgb": [201, 162, 39], "why": "old --amber-notice, rgb form (the score drawer's remediation edge)" }
+    { "label": "rgb(201,162,39)", "rgb": [201, 162, 39], "why": "old --amber-notice, rgb form (the score drawer's remediation edge)" },
+    { "label": "rgb(214,165,40)", "rgb": [214, 165, 40], "why": "old light-mode yellow tint (CSS Color 4 space-syntax bypass); no yellow ships" },
+    { "label": "rgb(254,204,52)", "rgb": [254, 204, 52], "why": "old activation yellow (#fecc34), rgb form" },
+    { "label": "rgb(250,204,21)", "rgb": [250, 204, 21], "why": "old dark warn yellow (#facc15), rgb form" },
+    { "label": "rgb(176,125,4)", "rgb": [176, 125, 4], "why": "old light warn / grade C ochre (#b07d04), rgb form" },
+    { "label": "rgb(202,138,4)", "rgb": [202, 138, 4], "why": "old light warn yellow (#ca8a04), rgb form" },
+    { "label": "rgb(234,179,8)", "rgb": [234, 179, 8], "why": "old dark grade C yellow (#eab308), rgb form" }
   ],
   "selfTest": {
     "mustMatch": [
@@ -62,12 +68,15 @@
       "RGBA( 51 , 88 , 232 , .5)",
       "#facc15", "#B07D04", "#ca8a04", "#EAB308", "#896203", "#84cc16ff", "#a3e635", "#5D960C", "#497509",
       "#22C55E", "#15803d", "#147839", "#4ade80", "#16a34a", "#34d399", "#059669", "#c9a227", "#f7c948",
-      "#D79A06", "#e0a917", "rgba(201, 162, 39, 0.35)"
+      "#D79A06", "#e0a917", "rgba(201, 162, 39, 0.35)",
+      "rgb(214 165 40 / 0.14)", "rgba(214, 165, 40, 0.2)", "rgb(254 204 52 / .2)",
+      "rgb(250 204 21 / 0.3)", "rgb(176 125 4 / .5)", "rgb(202 138 4 / 0.25)", "rgb(234 179 8 / .4)"
     ],
     "mustNotMatch": [
       "#0133cb2", "#0133cbab12", "#0A94FF", "#FFC400", "rgb(1,51,2030)", "rgb(11,51,203)", "#fecc3", "#36A7FF",
       "#3358e81", "#3358e8ab12", "rgb(51,88,2320)", "rgb(151,88,232)", "rgba(54, 167, 255, 0.06)",
-      "#F56B00", "#B04D00", "#016ABB", "#058ce2", "#a0a0a0", "#facc151", "rgba(201, 162, 390, 0.35)"
+      "#F56B00", "#B04D00", "#016ABB", "#058ce2", "#a0a0a0", "#facc151", "rgba(201, 162, 390, 0.35)",
+      "rgb(214 165 400 / 0.14)", "rgb(1214 165 40)"
     ]
   }
 }
