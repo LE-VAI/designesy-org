@@ -9,6 +9,8 @@ import { checkItemsFromStrings } from '../../lib/check-items';
 import { ToggleRow } from '../../lib/toggle-row';
 import { CopyPrompt } from '../../lib/copy-prompt';
 import { DemoCell, DemoGrid } from '../../lib/demo-cell';
+import { PressBench } from './press-bench';
+import { BENCH } from './bench-values';
 import { pageMeta } from '../../lib/site-meta';
 import { AgentActions } from '../../lib/agent-actions';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
@@ -128,9 +130,9 @@ Rules:
 export default function PoiseLabPage() {
   return (
     <>
-      <Topbar scrolled />
+      <Topbar />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
+      <main id="main-content" data-pagefind-body className="surface-page poise-page">
         <section className="surface-header fade-up">
           <p className="surface-eyebrow">
             <Link href="/labs" className="lab-crumb">
@@ -139,7 +141,7 @@ export default function PoiseLabPage() {
             <span aria-hidden="true"> · </span>
             Lab One
           </p>
-          <h1 className="surface-title" data-scramble>Poise</h1>
+          <h1 className="surface-title">Poise</h1>
           <p className="surface-lede">
             How Designesy responds when someone touches it.
           </p>
@@ -149,7 +151,7 @@ export default function PoiseLabPage() {
             If the response is louder than the action, it fails.
           </p>
           <div className="lab-meta fade-up fade-up-delay-1">
-            <span className="status-badge">Live</span>
+            <span className="poise-status-label">Live</span>
             <span className="lab-meta-item">Status · public experiment</span>
             <span className="lab-meta-item">Contract · adopted in v0.1.1</span>
           </div>
@@ -171,33 +173,10 @@ export default function PoiseLabPage() {
               <p
                 className="wordmark-hero poise-wordmark"
                 aria-label="designesy"
-                data-cuelume-hover="droplet"
                 data-cuelume-press="sparkle"
               >
                 designesy<span className="dot">.</span>
               </p>
-            </DemoCell>
-
-            <DemoCell
-              label="Press settle"
-              note={<>{`Token: `}<code>scale(0.97)</code>{` · `}<code>160ms --ease-out</code></>}
-            >
-              <div className="hero-actions poise-actions">
-                <button
-                  type="button"
-                  className="button primary"
-                  data-cuelume-press
-                >
-                  Primary
-                </button>
-                <button
-                  type="button"
-                  className="button ghost"
-                  data-cuelume-press
-                >
-                  Ghost
-                </button>
-              </div>
             </DemoCell>
 
             <DemoCell
@@ -212,6 +191,13 @@ export default function PoiseLabPage() {
               note="Default on when the Vibration API and a touch screen are present. Elsewhere the switch stays, disabled, and says why. Press and tap only; never hover."
             >
               <HapticsSwitch />
+            </DemoCell>
+
+            <DemoCell
+              label="Press bench"
+              note={<>{`Contract: `}<code>{`scale(${BENCH.settleScale})`}</code>{` at about `}<code>{`${BENCH.settleMs}ms`}</code>{`, never under `}<code>{BENCH.floor.toFixed(2)}</code>{`, and no UI motion past `}<code>{`${BENCH.ceilingMs}ms`}</code>{`. The bench runs one time both ways and shows the scale press in both themes; the light theme ships a 1px drop.`}</>}
+            >
+              <PressBench values={BENCH} />
             </DemoCell>
 
             <DemoCell
@@ -360,7 +346,7 @@ export default function PoiseLabPage() {
                   'Wordmark mark animates only via opacity; reduced-motion kills it',
               },
               {
-                title: 'Buttons scale on :active without layout shift',
+                title: 'A pointer press scales the bench button without layout shift; a key press holds still',
               },
               {
                 title:
@@ -389,7 +375,6 @@ export default function PoiseLabPage() {
               <Link
                 href="/labs/poise/orb"
                 className="row"
-                data-cuelume-hover="bloom"
                 data-cuelume-press
               >
                 <span className="row-index">01</span>
@@ -416,7 +401,6 @@ export default function PoiseLabPage() {
           <Link
             href="/review/poise"
             className="lab-card is-split"
-            data-cuelume-hover="tick"
             data-cuelume-press="tick"
           >
             <div className="lab-card-panes">
@@ -467,7 +451,6 @@ export default function PoiseLabPage() {
               <Link
                 href="/review/poise/keyboard"
                 className="row"
-                data-cuelume-hover="bloom"
                 data-cuelume-press
               >
                 <span className="row-index">01</span>
