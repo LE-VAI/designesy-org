@@ -1,16 +1,6 @@
-// /spring-validator — Spring-physics accessibility validation.
-//
-// No one validates spring-based motion against an accessibility/reduced-motion
-// contract. M3 Expressive ships spring physics with no published reduced-motion
-// token. This tool simulates a spring's response from its physical parameters
-// (stiffness, damping, mass), determines whether it produces visible overshoot,
-// and flags whether the reduced-motion implementation should suppress it.
-//
-// Pattern from MATERIAL_DESIGN_3_AUDIT.md §10.G:
-// "No one validates spring-based motion against an accessibility/reduced-motion
-// contract. Designesy should develop spring-physics validation: 'This spring's
-// damping ratio produces visible overshoot — does your reduced-motion
-// implementation suppress it?'"
+// /spring-validator: spring-physics accessibility validation. The tool reads
+// a spring's response from stiffness, damping and mass, and says whether its
+// overshoot needs a reduced-motion rule under the contract.
 
 import type { Metadata } from 'next';
 import { Topbar } from '../lib/topbar';
@@ -45,46 +35,45 @@ const contractSprings = {
 export default function SpringValidatorPage() {
   return (
     <>
-      <Topbar scrolled />
-      <main id="main-content" data-pagefind-body className="surface-page" data-pagefind-meta="priority:high">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Motion frontier</p>
-          <h1 className="surface-title" data-scramble>Spring Physics Validator</h1>
+      <Topbar />
+      <main id="main-content" data-pagefind-body className="surface-page sv-page" data-pagefind-meta="priority:high">
+        <section className="surface-header">
+          <p className="surface-eyebrow">Motion frontier</p>
+          <h1 className="surface-title">Spring Physics Validator</h1>
           <p className="surface-lede">
             Spring-based motion ships in M3 Expressive, iOS, Motion and React
             Spring. This tool computes a spring&apos;s overshoot and
             compares it with the contract&apos;s reduced-motion thresholds.
           </p>
-          <p className="surface-note">
+        </section>
+
+        <section className="doctrine-section">
+          <SpringValidator contractSprings={contractSprings} />
+        </section>
+
+        <section className="doctrine-section sv-why">
+          <h2 className="doctrine-heading">Why this exists</h2>
+          <p className="surface-note sv-prose">
             Input stiffness, damping, and mass. Get the damping ratio,
             overshoot percentage, settle time, and an accessibility verdict:
             does this spring require explicit reduced-motion suppression?
           </p>
-          <AgentActions mdPath="/spring-validator.md" label="the spring validator" />
-        </section>
-
-        <section className="doctrine-section fade-up fade-up-delay-1">
-          <SpringValidator contractSprings={contractSprings} />
-        </section>
-
-        <section className="doctrine-section fade-up fade-up-delay-2">
-          <h2 className="doctrine-heading">Why this exists</h2>
-          <p className="surface-note" style={{ marginBottom: '1rem', maxWidth: '70ch' }}>
+          <p className="surface-note sv-prose">
             Material Design 3 Expressive introduced spring-based motion backed
             by 46 research studies. But M3 has <em>no published reduced-motion
             token</em> for springs. The spec describes spring physics (damping,
             response) but does not address what happens when a user has{' '}
-            <code style={{ fontSize: '0.85rem' }}>prefers-reduced-motion: reduce</code>{' '}
+            <code className="sv-inline-code">prefers-reduced-motion: reduce</code>{' '}
             set and a spring with a low damping ratio produces visible overshoot.
           </p>
-          <p className="surface-note" style={{ marginBottom: '1rem', maxWidth: '70ch' }}>
-            The Designesy contract ships spring tokens (<code style={{ fontSize: '0.85rem' }}>damping: 1.0,
-            response: 0.4</code> for default, <code style={{ fontSize: '0.85rem' }}>damping: 0.8,
+          <p className="surface-note sv-prose">
+            The Designesy contract ships spring tokens (<code className="sv-inline-code">damping: 1.0,
+            response: 0.4</code> for default, <code className="sv-inline-code">damping: 0.8,
             response: 0.3</code> for momentum). This tool checks whether a
             spring&apos;s overshoot crosses the contract&apos;s 2% or 10% threshold,
             and so whether it needs an explicit reduced-motion fallback.
           </p>
-          <p className="surface-note" style={{ maxWidth: '70ch' }}>
+          <p className="surface-note sv-prose">
             The physics: a spring&apos;s damping ratio (ζ) determines its
             behavior. ζ &gt; 1 is overdamped (no overshoot, slow). ζ = 1 is
             critically damped (the fastest settle without overshoot). 0 &lt; ζ &lt; 1 is
@@ -93,6 +82,9 @@ export default function SpringValidatorPage() {
             stiffness of 200 and a mass of 1, ζ = 0.795 settles to 2% in 263ms,
             and ζ = 1 in 413ms.
           </p>
+          <div className="sv-agent-actions">
+            <AgentActions mdPath="/spring-validator.md" label="the spring validator" />
+          </div>
         </section>
       </main>
       <Footer />

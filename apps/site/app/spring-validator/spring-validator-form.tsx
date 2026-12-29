@@ -7,7 +7,18 @@
 //
 // All computation is client-side.
 
-import { useState, useMemo, useCallback, useRef, useEffect, useId, type CSSProperties, type ReactNode } from 'react';
+import {
+  useState,
+  useMemo,
+  useCallback,
+  useRef,
+  useEffect,
+  useId,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import Link from 'next/link';
 import './spring-validator.css';
 import {
@@ -16,6 +27,7 @@ import {
   sampleResponse,
   linearEasing,
   cubicBezierProgress,
+  progressAt,
   formatMs,
   springFromResponse,
   dampingForRatio,
@@ -23,10 +35,10 @@ import {
   type SpringReading,
   type LinearResult,
 } from '../lib/spring-sampler';
+import { useMotionPreference } from '../lib/use-motion-pref';
 
 // ── Types ───────────────────────────────────────────────────────────────────
 
-// k (N/m), c (N·s/m) and m (kg), as the sampler reads them.
 type SpringParams = Spring;
 
 interface SpringResult {
@@ -46,13 +58,9 @@ interface SpringResult {
 
 // ── Verdict ─────────────────────────────────────────────────────────────────
 
-// The reading comes from the sampler; the verdict thresholds are this page's
-// policy and stay here.
 function resultOf(r: SpringReading): SpringResult {
   const overshoot = r.overshootPct;
 
-  // Verdict: is the overshoot visible enough to require reduced-motion?
-  // Threshold: overshoot > 2% is perceptible; > 10% is clearly visible
   let verdict: SpringResult['verdict'];
   let reducedMotionRequired: boolean;
 
@@ -104,11 +112,6 @@ export interface ContractSprings {
   momentum: ContractSpring;
 }
 
-// Eight presets, each with the source of its values (the button's title).
-// The Designesy pair is built from the contract springs the page passes in,
-// so this file never imports the contract. Material gives stiffness and a
-// damping ratio; SwiftUI and the contract give a response and a damping
-// ratio; react-spring and Motion give stiffness and damping directly.
 function presetsFor(c: ContractSprings): Preset[] {
   return [
     {
@@ -158,13 +161,32 @@ function presetsFor(c: ContractSprings): Preset[] {
 // --duration-quick) on the contract's ease-out, with no overshoot.
 const REDUCED_MS = 150;
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+const EASE_OUT_CSS = `cubic-bezier(${EASE_OUT.join(', ')})`;
+
+// The chart's plot insets, shared with the time scrub under it so the scrub's
+// thumb sits under the cursor it moves. The right inset holds the "eq" label
+// and the two puck lanes.
+const PLOT = { top: 16, right: 68, bottom: 28, left: 36 } as const;
+// Lane centres, in px from the chart's right edge.
+const LANE_A = 30;
+const LANE_B = 10;
+
+const NO_PLAY: Record<'never' | 'too-long' | 'too-many-stops', string> = {
+  never: 'This spring never comes to rest, so there is no run to play. The time scrub still reads it.',
+  'too-long': 'This spring takes longer than 3 seconds to come to rest, so there is no run to play. The time scrub still reads it.',
+  'too-many-stops': 'This curve is too fine to export, so there is no run to play. The time scrub still reads it.',
+};
+
+/** Reduced motion, or the site's Pause, read at the moment motion would start. */
+function isCalm(): boolean {
+  return (
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    document.documentElement.dataset.motion === 'paused'
+  );
+}
 
 // ── Component ───────────────────────────────────────────────────────────────
 
-// The verdict: a word, the title bar's short echo, and the one-line reason
-// the side pane leads with. Its hue is the state token (spring-validator.css
-// reads data-verdict). The reason names the threshold, never the live
-// number, so the live region speaks only when the verdict changes.
 const VERDICT: Record<SpringResult['verdict'], { word: string; detail: string; reason: string }> = {
   safe: {
     word: 'Pass',
@@ -183,9 +205,6 @@ const VERDICT: Record<SpringResult['verdict'], { word: string; detail: string; r
   },
 };
 
-// What the overshoot readout says about its own value, on the verdict's
-// thresholds, and the state it is tinted with: none and subtle sit inside
-// the contract's limit, visible is Caution, large is Violation.
 function overshootBand(pct: number): { label: string; tone: 'pass' | 'warn' | 'fail' } {
   if (pct < 0.5) return { label: 'none', tone: 'pass' };
   if (pct <= 2) return { label: 'subtle', tone: 'pass' };
@@ -193,17 +212,6 @@ function overshootBand(pct: number): { label: string; tone: 'pass' | 'warn' | 'f
   return { label: 'large', tone: 'fail' };
 }
 
-/**
- * One instrument (design spec 2.2 rule 4, 3.1): the curve and the controls
- * that drive it read as one device split on the 7-line. From 64rem the face
- * (7 columns) holds the chart and the side pane holds the verdict (first, as
- * the answer), the parameters and the readouts; the title bar echoes the
- * verdict. Below 64rem the panes
- * stack, and the parameters and readouts sit on the shared 12-column module
- * (sliders span 4, tiles span 2), so every slider edge lands on a tile edge.
- * Layout lives in spring-validator.css; nothing here sets geometry inline,
- * so the edge probes read real classes.
- */
 export function SpringValidator({ contractSprings }: { contractSprings: ContractSprings }) {
   const presets = useMemo(() => presetsFor(contractSprings), [contractSprings]);
   const [params, setParams] = useState<SpringParams>(() => presets[0].params);
@@ -214,15 +222,19 @@ export function SpringValidator({ contractSprings }: { contractSprings: Contract
   const reading = useMemo(() => readSpring(params), [params]);
   const result = useMemo(() => resultOf(reading), [reading]);
 
-  // The chart spans the whole exported curve (its rest point) and a quarter
-  // past the settle point, from 500ms to 3s.
   const simDuration = useMemo(() => chartDomainMs(reading), [reading]);
   const simData = useMemo(() => sampleResponse(params, simDuration, 200), [params, simDuration]);
   const curve = useMemo(() => linearEasing(params, reading), [params, reading]);
 
-  const handlePreset = useCallback((preset: Preset) => {
+  // Bumped when a pointer picks a preset or releases a slider: the player
+  // replays once. A keyboard change never bumps it.
+  const [replayToken, setReplayToken] = useState(0);
+  const requestReplay = useCallback(() => setReplayToken((n) => n + 1), []);
+
+  const handlePreset = useCallback((preset: Preset, byPointer: boolean) => {
     setParams(preset.params);
     setSelectedPreset(preset.name);
+    if (byPointer) setReplayToken((n) => n + 1);
   }, []);
 
   const handleParamChange = useCallback((key: keyof SpringParams, value: number) => {
@@ -235,83 +247,53 @@ export function SpringValidator({ contractSprings }: { contractSprings: Contract
   const band = overshootBand(result.overshoot);
   const checks = checklistOf(result);
 
-  // The verdict glow fires once when the verdict changes (never on first
-  // paint: a page at rest shows no coloured light). Each change remounts the
-  // glow layer under a new key, which restarts its one-shot animation. The
-  // key is adjusted during render when the verdict differs from the last one
-  // seen (React's pattern for state derived from a changed value).
-  const [glow, setGlow] = useState({ verdict: result.verdict, key: 0 });
-  if (glow.verdict !== result.verdict) {
-    setGlow({ verdict: result.verdict, key: glow.key + 1 });
-  }
-  const glowKey = glow.key;
-
   return (
     <div className="spring-validator sv">
-      {/* Presets: the command row over the instrument's face */}
-      <div className="sv-presets" role="group" aria-labelledby={`${uid}-presets`}>
-        <p className="sv-eyebrow" id={`${uid}-presets`}>
-          Preset springs
-        </p>
-        <div className="sv-preset-row">
-          {presets.map((preset) => (
-            <button
-              key={preset.name}
-              type="button"
-              className="sv-preset"
-              aria-pressed={selectedPreset === preset.name}
-              onClick={() => handlePreset(preset)}
-              title={preset.source}
-            >
-              {preset.name}
-            </button>
-          ))}
-        </div>
-      </div>
-
       <section className="sv-inst" aria-labelledby={`${uid}-title`} data-verdict={result.verdict}>
         <div className="sv-bar">
           <div className="sv-bar-face">
-            <span className="sv-mark" aria-hidden="true">
-              <i />
-            </span>
             <h2 className="sv-title" id={`${uid}-title`}>
               Spring response
             </h2>
-            <span className="sv-bar-pill">{selectedPreset}</span>
+            <label className="sv-preset-field" htmlFor={`${uid}-preset`}>
+              <span className="sr-only">Preset spring</span>
+              <select
+                id={`${uid}-preset`}
+                className="sv-select"
+                value={selectedPreset}
+                onChange={(e) => {
+                  const found = presets.find((p) => p.name === e.target.value);
+                  if (found) handlePreset(found, true);
+                }}
+              >
+                {presets.map((preset) => (
+                  <option key={preset.name} value={preset.name}>
+                    {preset.name}
+                  </option>
+                ))}
+                {selectedPreset === 'Custom' && <option value="Custom">Custom</option>}
+              </select>
+            </label>
           </div>
-          {/* The bar's echo of the verdict. The answer itself, and the one
-              live region, lead the side pane below. */}
           <p className="sv-bar-state">
-            <i className="sv-led" aria-hidden="true" />
-            <span>
-              <span className="sv-verdict">{verdict.word}</span>
-              <span className="sv-verdict-detail"> · {verdict.detail}</span>
-            </span>
+            <span className="sv-verdict">{verdict.word}</span>
+            <span className="sv-verdict-detail"> · {verdict.detail}</span>
           </p>
         </div>
 
         <div className="sv-body">
           <div className="sv-face">
-            <div className="sv-face-head">
-              <p className="sv-eyebrow">Displacement over time</p>
-              <label className="sv-check">
-                <input
-                  type="checkbox"
-                  checked={showReducedMotion}
-                  onChange={(e) => setShowReducedMotion(e.target.checked)}
-                />
-                Show reduced-motion fallback
-              </label>
-            </div>
-            <SpringChart
+            <SpringPlayer
+              spring={params}
+              curve={curve}
               data={simData}
               durationMs={simDuration}
               overshoot={result.overshoot}
               settleMs={result.settleTime}
-              showReducedMotion={showReducedMotion}
-              reducedDuration={reducedMs}
               verdict={result.verdict}
+              showReducedMotion={showReducedMotion}
+              onShowReducedMotion={setShowReducedMotion}
+              replayToken={replayToken}
             />
             <p className="sv-note">
               {result.reducedMotionRequired ? (
@@ -333,13 +315,9 @@ export function SpringValidator({ contractSprings }: { contractSprings: Contract
           </div>
 
           <div className="sv-side">
-            {/* The answer: the tool's one result, first in the side pane, in
-                the state hue. */}
             <div className="sv-answer">
-              {glowKey > 0 && <i className="sv-answer-glow" key={glowKey} aria-hidden="true" />}
               <div className="sv-answer-copy" aria-live="polite" aria-atomic="true">
                 <p className="sv-answer-head">
-                  <i className="sv-answer-led" aria-hidden="true" />
                   <span className="sr-only">Accessibility verdict: </span>
                   <span className="sv-answer-word">{verdict.word}</span>
                 </p>
@@ -347,45 +325,10 @@ export function SpringValidator({ contractSprings }: { contractSprings: Contract
               </div>
             </div>
 
-            <p className="sv-eyebrow">Parameters</p>
-            <div className="sv-params">
-              <ParamSlider
-                label="Stiffness (k)"
-                unit="N/m"
-                value={params.stiffness}
-                min={10}
-                max={1000}
-                step={10}
-                onChange={(v) => handleParamChange('stiffness', v)}
-              />
-              <ParamSlider
-                label="Damping (c)"
-                unit="N·s/m"
-                value={params.damping}
-                min={0}
-                max={100}
-                step={0.5}
-                onChange={(v) => handleParamChange('damping', v)}
-              />
-              <ParamSlider
-                label="Mass (m)"
-                unit="kg"
-                value={params.mass}
-                min={0.1}
-                max={10}
-                step={0.1}
-                onChange={(v) => handleParamChange('mass', v)}
-              />
-            </div>
-
             <p className="sv-eyebrow">Readouts</p>
-            {/* Six tiles always, so the module closes: an overdamped spring
-                has no damped frequency, and its tile says so. */}
             <dl className="sv-metrics">
-              {/* The tile labels are set in caps; ζ keeps its case (a capital
-                  zeta reads as a Latin Z). */}
               <Metric
-                label={<>Damping ratio (<span className="sv-greek">ζ</span>)</>}
+                label="Damping ratio (ζ)"
                 value={result.dampingRatio.toFixed(3)}
                 hint={result.classification}
               />
@@ -404,15 +347,44 @@ export function SpringValidator({ contractSprings }: { contractSprings: Contract
                 <Metric label="Damped freq" value="none" hint="no oscillation" />
               )}
             </dl>
+
+            <p className="sv-eyebrow">Parameters</p>
+            <div className="sv-params">
+              <ParamSlider
+                label="Stiffness (k)"
+                unit="N/m"
+                value={params.stiffness}
+                min={10}
+                max={1000}
+                step={10}
+                onChange={(v) => handleParamChange('stiffness', v)}
+                onCommit={requestReplay}
+              />
+              <ParamSlider
+                label="Damping (c)"
+                unit="N·s/m"
+                value={params.damping}
+                min={0}
+                max={100}
+                step={0.5}
+                onChange={(v) => handleParamChange('damping', v)}
+                onCommit={requestReplay}
+              />
+              <ParamSlider
+                label="Mass (m)"
+                unit="kg"
+                value={params.mass}
+                min={0.1}
+                max={10}
+                step={0.1}
+                onChange={(v) => handleParamChange('mass', v)}
+                onCommit={requestReplay}
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Accessibility checklist, in two groups. The reduced-motion rows
-          are read from the verdict's own classification (checklistOf), so no
-          row can argue with the answer; the motion budget is a separate
-          bound and says so. The section carries the verdict too, so a row
-          that fails under a Violation takes the fail hue the verdict shows. */}
       <section className="sv-checklist" aria-labelledby={`${uid}-checks`} data-verdict={result.verdict}>
         <h2 className="sv-checklist-title" id={`${uid}-checks`}>
           Compliance checklist
@@ -435,9 +407,6 @@ export function SpringValidator({ contractSprings }: { contractSprings: Contract
         </ul>
       </section>
 
-      {/* CSS output: a window whose title bar names it (figcaption). The code
-          soft-wraps inside the window instead of scrolling past its edge, so
-          the rim stays whole and nothing is cut mid-token on a phone. */}
       <figure className="sv-snippet">
         <figcaption className="sv-snippet-bar">
           CSS snippet with reduced-motion fallback
@@ -447,7 +416,6 @@ export function SpringValidator({ contractSprings }: { contractSprings: Contract
         </pre>
       </figure>
 
-      {/* CTA */}
       <div className="sv-cta">
         <Link href="/contracts/motion" className="button primary">
           View Designesy motion contract →
@@ -471,24 +439,15 @@ const NO_CURVE: Record<'never' | 'too-long' | 'too-many-stops', string> = {
   'too-many-stops': 'This curve needs more than 120 linear() stops to stay accurate, so there is no curve to export',
 };
 
-// The exported CSS: the spring as a linear() curve timed to its rest point.
-// The fallback line comes first and carries a var(); the linear() line
-// carries none, so a browser without linear() drops it while parsing and
-// keeps the fallback. A var() inside it would only fail at computed-value
-// time, which would discard both lines.
 function snippetOf(r: SpringResult, curve: LinearResult): string {
   const cls = `.spring-${r.classification}`;
-  const settle = Number.isFinite(r.settleTime) ? `within 2% at ${formatMs(r.settleTime)}` : 'never settles within 2%';
-  const head = `  /* Damping ratio ζ = ${r.dampingRatio.toFixed(3)} · overshoot ${r.overshoot.toFixed(1)}% · ${settle} */`;
   const ease = `cubic-bezier(${EASE_OUT.join(', ')})`;
   const body = curve.ok
     ? [
-        head,
-        `  /* The curve runs to 0.1% of rest at ${curve.durationMs}ms, so it lands without a jump */`,
         `  transition: transform ${curve.durationMs}ms var(--ease-out, ${ease});`,
         `  transition: transform ${curve.durationMs}ms ${curve.easing};`,
       ]
-    : [head, `  /* ${NO_CURVE[curve.reason]} */`];
+    : [`  /* ${NO_CURVE[curve.reason]} */`];
   return [
     `${cls} {`,
     ...body,
@@ -496,7 +455,6 @@ function snippetOf(r: SpringResult, curve: LinearResult): string {
     '',
     '@media (prefers-reduced-motion: reduce) {',
     `  ${cls} {`,
-    `    /* Reduced motion: a ${REDUCED_MS}ms ease-out with no overshoot, in place of the spring */`,
     `    transition: transform var(--duration-quick, ${REDUCED_MS}ms) var(--ease-out, ${ease});`,
     '  }',
     '}',
@@ -513,6 +471,7 @@ function ParamSlider({
   max,
   step,
   onChange,
+  onCommit,
 }: {
   label: string;
   unit: string;
@@ -521,8 +480,10 @@ function ParamSlider({
   max: number;
   step: number;
   onChange: (v: number) => void;
+  onCommit?: () => void;
 }) {
   const id = useId();
+  const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
   return (
     <div className="sv-param">
       <label className="sv-param-head" htmlFor={id}>
@@ -531,23 +492,24 @@ function ParamSlider({
           {`${value.toFixed(1)} `}<span className="sv-param-unit">{unit}</span>
         </span>
       </label>
-      <input
-        id={id}
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(parseFloat(e.target.value))}
-        aria-label={label}
-        aria-valuetext={`${value.toFixed(1)} ${unit}`}
-        className="sv-range"
-        // --v fills the track up to the value. The 44 px box, thin track and
-        // drawn handle live in globals.css (.sv-range): with appearance:none
-        // and no thumb rule Chrome draws no handle at all, and a 4 px box
-        // left the whole drag target 4 px tall.
-        style={{ '--v': ((value - min) / (max - min)) * 100 } as CSSProperties}
-      />
+      <div className="sv-range-wrap">
+        <span className="sv-range-track" aria-hidden="true">
+          <span className="sv-range-fill" style={{ width: `${pct}%` }} />
+        </span>
+        <input
+          id={id}
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(e) => onChange(parseFloat(e.target.value))}
+          onPointerUp={onCommit}
+          aria-label={label}
+          aria-valuetext={`${value.toFixed(1)} ${unit}`}
+          className="sv-range"
+        />
+      </div>
     </div>
   );
 }
@@ -563,7 +525,6 @@ function Metric({
   label: ReactNode;
   value: string;
   hint?: string;
-  /** Tints the hint with a state hue; the word itself names the state. */
   tone?: 'pass' | 'warn' | 'fail';
 }) {
   return (
@@ -588,18 +549,6 @@ interface CheckRow {
   detail: string;
 }
 
-/**
- * The checklist's rows, derived from the same result the verdict reads.
- * The reduced-motion rows are the verdict's own thresholds: overshoot over
- * 2% (reducedMotionRequired, Caution and up) and over 10% (Violation). The
- * @media row asked for a rule on every underdamped spring, so it warned
- * under a Safe verdict (k 200, c 28, m 1: zeta 0.990, 0.0% overshoot) and passed
- * under a Violation; now it is not applicable wherever the verdict needs no
- * rule, and met where it does, because the snippet this tool emits carries
- * the rule. The budget rows check the emitted CSS against bounds the verdict
- * does not cover, and are grouped apart so a miss there never reads as a
- * second verdict.
- */
 function checklistOf(r: SpringResult): { reducedMotion: CheckRow[]; budget: CheckRow[] } {
   const required = r.reducedMotionRequired;
   return {
@@ -626,7 +575,6 @@ function checklistOf(r: SpringResult): { reducedMotion: CheckRow[]; budget: Chec
     ],
     budget: [
       {
-        // The rounded value the Settle tile shows, so the row and the tile agree.
         state: Math.round(r.settleTime) <= 300 ? 'pass' : 'fail',
         label: 'Settle time ≤ 300ms (UI animation bound)',
         detail: 'UI animation should stay at or below 300ms unless justified',
@@ -664,23 +612,243 @@ function ChecklistItem({ state, label, detail }: CheckRow) {
   );
 }
 
+// ── The spring you can play ─────────────────────────────────────────────────
+
+/**
+ * The face's transport: Play/Pause, quarter speed, the chart with its two pucks,
+ * and a time scrub on the chart's own time axis.
+ *
+ * Puck A plays the exported linear() curve with the Web Animations API, at
+ * the exported duration, so what moves is the CSS the snippet prints. Puck B
+ * plays the reduced-motion form beside it. Both ride the chart's displacement
+ * axis: at the cursor's time, puck A is level with the drawn curve.
+ *
+ * Nothing plays on mount. A run starts from the Play button (by pointer or
+ * keyboard: it is a request for motion), or by itself after a pointer picks a
+ * preset or releases a slider, and then only when motion is neither reduced
+ * nor paused. A keyboard change to a preset or a slider never starts one.
+ * Pause or reduced motion switched on during a run ends it with the pucks at
+ * rest. Scrubbing sets the pucks from the closed form; it is direct
+ * manipulation and works in every mode.
+ */
+function SpringPlayer({
+  spring,
+  curve,
+  data,
+  durationMs,
+  overshoot,
+  settleMs,
+  verdict,
+  showReducedMotion,
+  onShowReducedMotion,
+  replayToken,
+}: {
+  spring: Spring;
+  curve: LinearResult;
+  data: { t: number; x: number }[];
+  durationMs: number;
+  overshoot: number;
+  settleMs: number;
+  verdict: 'safe' | 'caution' | 'violation';
+  showReducedMotion: boolean;
+  onShowReducedMotion: (on: boolean) => void;
+  replayToken: number;
+}) {
+  const uid = useId();
+  const { paused } = useMotionPreference();
+  const puckA = useRef<SVGCircleElement>(null);
+  const puckB = useRef<SVGCircleElement>(null);
+  const run = useRef<(() => void) | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [rate, setRate] = useState(1);
+  // Where the cursor sits, in ms; null is at rest (no cursor, pucks home).
+  const [scrub, setScrub] = useState<{ spring: Spring; ms: number | null }>({ spring, ms: null });
+  if (scrub.spring !== spring) setScrub({ spring, ms: null });
+  const at = scrub.spring === spring ? scrub.ms : null;
+
+  const stopRun = useCallback(() => {
+    run.current?.();
+  }, []);
+
+  const play = useCallback(() => {
+    run.current?.();
+    const a = puckA.current;
+    if (!a || !curve.ok || typeof a.animate !== 'function') return;
+    const frames = [{ transform: 'translateY(var(--sv-travel))' }, { transform: 'translateY(0px)' }];
+    const total = curve.durationMs;
+    let main: Animation;
+    try {
+      main = a.animate(frames, { duration: total, easing: curve.easing, fill: 'both' });
+    } catch {
+      main = a.animate(frames, { duration: total, easing: EASE_OUT_CSS, fill: 'both' });
+    }
+    const anims = [main];
+    const b = puckB.current;
+    if (b) anims.push(b.animate(frames, { duration: REDUCED_MS, easing: EASE_OUT_CSS, fill: 'both' }));
+    for (const x of anims) x.playbackRate = rate;
+    let raf = 0;
+    const end = () => {
+      cancelAnimationFrame(raf);
+      for (const x of anims) x.cancel();
+      run.current = null;
+      setPlaying(false);
+      setScrub({ spring, ms: null });
+    };
+    const tick = () => {
+      if (main.playState === 'finished') {
+        end();
+        return;
+      }
+      setScrub({ spring, ms: Math.min(total, Number(main.currentTime) || 0) });
+      raf = requestAnimationFrame(tick);
+    };
+    run.current = end;
+    setPlaying(true);
+    raf = requestAnimationFrame(tick);
+  }, [curve, rate, spring]);
+
+  // A new spring or a new rate ends a run in flight; so does leaving the page.
+  useEffect(() => stopRun, [spring, curve, rate, stopRun]);
+
+  // Pause pressed, or reduced motion switched on, during a run: end it at rest.
+  useEffect(() => {
+    if (paused) stopRun();
+  }, [paused, stopRun]);
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => {
+      if (mq.matches) stopRun();
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [stopRun]);
+
+  // A pointer picked a preset or released a slider: play the new spring once,
+  // unless motion is reduced or paused.
+  const seen = useRef(replayToken);
+  useEffect(() => {
+    if (seen.current === replayToken) return;
+    seen.current = replayToken;
+    if (!isCalm()) play();
+  }, [replayToken, play]);
+
+  const domain = Math.round(durationMs);
+  const shown = Math.round(at ?? domain);
+  const progress = progressAt(spring, shown);
+  const pct = domain > 0 ? (shown / domain) * 100 : 0;
+
+  const onScrub = useCallback(
+    (ms: number) => {
+      stopRun();
+      setScrub({ spring, ms: Math.max(0, Math.min(domain, ms)) });
+    },
+    [stopRun, spring, domain],
+  );
+
+  return (
+    <>
+      <div className="sv-face-head">
+        <p className="sv-eyebrow">Displacement over time</p>
+        <div className="sv-transport">
+          <button
+            type="button"
+            className="sv-btn"
+            onClick={() => {
+              if (playing) {
+                stopRun();
+              } else if (curve.ok) {
+                play();
+              }
+            }}
+            aria-disabled={!playing && !curve.ok}
+            aria-pressed={playing}
+          >
+            {playing ? 'Pause' : 'Play the spring'}
+          </button>
+          <button
+            type="button"
+            className="sv-btn"
+            aria-pressed={rate !== 1}
+            onClick={() => setRate((r) => (r === 1 ? 0.25 : 1))}
+          >
+            Quarter speed
+          </button>
+        </div>
+        <label className="sv-check">
+          <input
+            type="checkbox"
+            checked={showReducedMotion}
+            onChange={(e) => onShowReducedMotion(e.target.checked)}
+          />
+          Show reduced-motion fallback
+        </label>
+      </div>
+      {!curve.ok && <p className="sv-transport-note">{NO_PLAY[curve.reason]}</p>}
+      <SpringChart
+        data={data}
+        durationMs={durationMs}
+        overshoot={overshoot}
+        settleMs={settleMs}
+        showReducedMotion={showReducedMotion}
+        reducedDuration={REDUCED_MS}
+        verdict={verdict}
+        spring={spring}
+        scrubMs={at}
+        onScrub={onScrub}
+        puckARef={puckA}
+        puckBRef={puckB}
+      />
+      <div
+        className="sv-scrub"
+        style={{ '--sv-plot-l': `${PLOT.left}px`, '--sv-plot-r': `${PLOT.right}px` } as CSSProperties}
+      >
+        <div className="sv-range-wrap sv-scrub-wrap">
+          <span className="sv-range-track" aria-hidden="true">
+            <span className="sv-range-fill" style={{ width: `${pct}%` }} />
+          </span>
+          <input
+            id={`${uid}-time`}
+            type="range"
+            className="sv-range"
+            min={0}
+            max={domain}
+            step={1}
+            value={shown}
+            onChange={(e) => onScrub(parseFloat(e.target.value))}
+            onKeyDown={(e) => {
+              const step =
+                e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 10 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -10 : 0;
+              if (!step) return;
+              e.preventDefault();
+              onScrub(shown + step);
+            }}
+            aria-valuetext={
+              Number.isFinite(progress)
+                ? `${shown} milliseconds, ${Math.round(progress * 100)}% of the way`
+                : `${shown} milliseconds`
+            }
+          />
+        </div>
+        <label className="sv-scrub-label" htmlFor={`${uid}-time`}>
+          Time
+        </label>
+        <span className="sv-scrub-value">{formatMs(shown)}</span>
+      </div>
+    </>
+  );
+}
+
 // ── SpringChart subcomponent ────────────────────────────────────────────────
 
-// Chart type is set on the 11px mono UI step: the viewBox is the measured
-// width of the chart's box, so one user unit is one CSS pixel at every
-// width. With a fixed 800-unit viewBox the labels rendered at 4.3px on a
-// phone and 14.75px at 1440, sized by the container instead of the scale.
-const CHART_FONT = 11;
-// The mono face (Atkinson Hyperlegible Mono) advances 0.632em per glyph;
-// the label fit test uses it with a little slack, as it did for Geist Mono's
-// 0.6em (0.62).
+// Chart type is set at the 12.8px mono floor (--text-label): the viewBox is
+// the measured width of the chart's box, so one user unit is one CSS pixel at
+// every width.
+const CHART_FONT = 12.8;
 const CHAR_W = CHART_FONT * 0.65;
 
 type Pt = [number, number];
 type Box = { x0: number; y0: number; x1: number; y1: number };
 
-// The first candidate whose box clears every obstacle point (each point is
-// inflated by the clearance), the plot frame, and the boxes already placed.
 function placeLabel(
   candidates: { x: number; y: number; anchor: 'start' | 'end' }[],
   text: string,
@@ -707,8 +875,6 @@ function placeLabel(
   return { ...last, box: boxOf(last) };
 }
 
-// Dense points along a polyline (vertices plus midpoints), so a label box
-// tested against points cannot slip between two of them.
 function densify(pts: Pt[]): Pt[] {
   const out: Pt[] = [];
   for (let i = 0; i < pts.length; i++) {
@@ -731,6 +897,11 @@ function SpringChart({
   showReducedMotion,
   reducedDuration,
   verdict,
+  spring,
+  scrubMs,
+  onScrub,
+  puckARef,
+  puckBRef,
 }: {
   data: { t: number; x: number }[];
   durationMs: number;
@@ -739,12 +910,14 @@ function SpringChart({
   showReducedMotion: boolean;
   reducedDuration: number;
   verdict: 'safe' | 'caution' | 'violation';
+  spring: Spring;
+  scrubMs: number | null;
+  onScrub: (ms: number) => void;
+  puckARef: RefObject<SVGCircleElement | null>;
+  puckBRef: RefObject<SVGCircleElement | null>;
 }) {
-  // The box's measured size; 640 x 244 is the first paint before
-  // measurement. The CSS sizes the box (a 0.38 aspect floor, and in the
-  // split instrument it grows to the side pane's height), and the svg fills
-  // it absolutely, so the svg never feeds back into the box it measures.
   const boxRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef(false);
   const [size, setSize] = useState({ w: 640, h: 244 });
   useEffect(() => {
     const el = boxRef.current;
@@ -764,29 +937,49 @@ function SpringChart({
 
   const width = size.w;
   const height = size.h;
-  const padding = { top: 16, right: 28, bottom: 28, left: 36 };
-  const chartW = width - padding.left - padding.right;
-  const chartH = height - padding.top - padding.bottom;
+  const padding = PLOT;
+  const chartW = Math.max(1, width - padding.left - padding.right);
+  const chartH = Math.max(1, height - padding.top - padding.bottom);
 
-  // The drawing clamps progress to -0.5..2, so a large overshoot stays on
-  // the plot; the readouts never read clamped values.
+  const scrubFromPointer = useCallback(
+    (e: PointerEvent<SVGSVGElement>) => {
+      const box = boxRef.current;
+      if (!box) return;
+      const rect = box.getBoundingClientRect();
+      const localX = e.clientX - rect.left;
+      const ratio = (localX - padding.left) / chartW;
+      const clamped = Math.max(0, Math.min(1, ratio));
+      onScrub(Math.round(clamped * durationMs));
+    },
+    [chartW, durationMs, onScrub, padding.left],
+  );
+
   const drawn = data.map((d) => ({ t: d.t, x: Math.max(-0.5, Math.min(2, d.x)) }));
-
-  // Y range: from 0 to max(1.5, peak amplitude + 0.1)
   const yMax = Math.max(1.5, Math.max(...drawn.map((d) => d.x)) + 0.1);
   const yMin = -0.1;
 
   const xScale = (t: number) => padding.left + (t / durationMs) * chartW;
   const yScale = (x: number) => padding.top + chartH - ((x - yMin) / (yMax - yMin)) * chartH;
 
-  // Build path
+  const travel = yScale(0) - yScale(1);
+  const laneA = width - LANE_A;
+  const laneB = width - LANE_B;
+  const clampP = (p: number) => (Number.isFinite(p) ? Math.max(-0.5, Math.min(2, p)) : 1);
+  const pA = scrubMs === null ? 1 : clampP(progressAt(spring, scrubMs));
+  const pB =
+    scrubMs === null
+      ? 1
+      : cubicBezierProgress(Math.min(1, scrubMs / reducedDuration), EASE_OUT[0], EASE_OUT[1], EASE_OUT[2], EASE_OUT[3]);
+  const puckAt = (p: number): CSSProperties => ({
+    transform: `translateY(calc(var(--sv-travel) * ${(1 - p).toFixed(5)}))`,
+  });
+  const cursorX = scrubMs === null ? null : xScale(Math.min(scrubMs, durationMs));
+
   const linePts: Pt[] = drawn.map((d) => [xScale(d.t), yScale(d.x)]);
   const linePath = linePts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
 
-  // Equilibrium line (y = 1)
   const eqY = yScale(1);
 
-  // Reduced-motion line: the contract's ease-out from 0 to 1 over reducedDuration
   const reducedPts: Pt[] = [];
   if (showReducedMotion && reducedDuration < durationMs) {
     const reducedSamples = 50;
@@ -799,10 +992,6 @@ function SpringChart({
   }
   const reducedPath = reducedPts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
 
-  // Labels are placed against the curves, then drawn after them on a halo
-  // of the face's own material, so no curve can run through a word (the
-  // response used to overdraw "reduced-motion" into "educed-motion").
-  // Labels may use the top padding (a peak sits near the top by design).
   const frame: Box = { x0: padding.left + 2, y0: 2, x1: width - padding.right - 2, y1: height - padding.bottom - 2 };
   const responseObstacles = densify(linePts);
   const taken: Box[] = [];
@@ -831,12 +1020,6 @@ function SpringChart({
     overshootLabel = { x: placed.x, y: placed.y, anchor: placed.anchor, text };
   }
 
-  // The fallback's name stays on the fallback: every candidate is anchored
-  // to the dashed curve's settle point (where it reaches 1.0), stepping out
-  // around it. On a bouncy spring the response crosses that point too, and
-  // the far corners of the plot used to win, 400px from the curve the word
-  // names. If nothing near it is clear, the label still sits 6px above the
-  // settle point on its halo, which keeps it legible over a crossing curve.
   let reducedLabel: { x: number; y: number; anchor: 'start' | 'end' } | null = null;
   let settlePoint: Pt | null = null;
   if (reducedPts.length) {
@@ -869,10 +1052,27 @@ function SpringChart({
       <svg
         className="sv-chart-svg"
         viewBox={`0 0 ${width} ${height}`}
+        style={{ '--sv-travel': `${travel.toFixed(2)}px` } as CSSProperties}
         role="img"
         aria-label={`Spring response chart showing ${overshoot.toFixed(1)}% overshoot, ${Number.isFinite(settleMs) ? `within 2% at ${formatMs(settleMs)}` : 'never settling within 2%'}, over ${durationMs.toFixed(0)}ms`}
+        onPointerDown={(e) => {
+          draggingRef.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          scrubFromPointer(e);
+        }}
+        onPointerMove={(e) => {
+          if (draggingRef.current) scrubFromPointer(e);
+        }}
+        onPointerUp={(e) => {
+          draggingRef.current = false;
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
+        }}
+        onPointerCancel={() => {
+          draggingRef.current = false;
+        }}
       >
-        {/* Grid lines */}
         {[0, 0.5, 1, 1.5].map((y) => (
           <line
             key={y}
@@ -884,18 +1084,31 @@ function SpringChart({
           />
         ))}
 
-        {/* Reduced-motion fallback line */}
         {reducedPath && <path className="sv-chart-reduced" d={reducedPath} />}
-
-        {/* Spring response line */}
         <path className="sv-chart-response" d={linePath} data-verdict={verdict} />
 
-        {/* Where the fallback lands: its label hangs from this point. */}
+        {/* The puck lanes: a rail each, and the equilibrium line carried across them. */}
+        <line className="sv-chart-rail" x1={laneA} x2={laneA} y1={padding.top} y2={yScale(0)} />
+        {showReducedMotion && <line className="sv-chart-rail" x1={laneB} x2={laneB} y1={padding.top} y2={yScale(0)} />}
+        <line className="sv-chart-eq" x1={laneA - 8} x2={width - 2} y1={eqY} y2={eqY} />
+
+        {/* The cursor: the scrubbed or playing time, and the response there. */}
+        {cursorX !== null && (
+          <g className="sv-chart-cursor">
+            <line x1={cursorX} x2={cursorX} y1={padding.top} y2={height - padding.bottom} />
+            <circle cx={cursorX} cy={yScale(pA)} r={3.5} />
+          </g>
+        )}
+
+        <circle ref={puckARef} className="sv-chart-puck" cx={laneA} cy={eqY} r={5} style={puckAt(pA)} />
+        {showReducedMotion && (
+          <circle ref={puckBRef} className="sv-chart-puck sv-chart-puck--reduced" cx={laneB} cy={eqY} r={5} style={puckAt(pB)} />
+        )}
+
         {settlePoint && (
           <circle className="sv-chart-settle" cx={settlePoint[0]} cy={settlePoint[1]} r={2.5} />
         )}
 
-        {/* Labels, after the curves */}
         {[0, 0.5, 1, 1.5].map((y) => (
           <text key={y} className="sv-chart-label" x={padding.left - 8} y={yScale(y) + 4} textAnchor="end">
             {y.toFixed(1)}
