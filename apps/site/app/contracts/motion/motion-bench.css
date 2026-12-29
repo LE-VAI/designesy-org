@@ -1,0 +1,249 @@
+/* /contracts/motion: the three-standard motion bench (motion-bench.tsx).
+   Route-local, on the Wave B surface system (waveb.css). Lookdev Contract
+   v0.5: radii 0 / 8px / 16px only, 4px spacing ramp, one border colour
+   (--line, the shared walls), zero gradients, zero backdrop blur, zero pills,
+   sentence-case labels, no text under --text-label (12.8px). Tracks are flat
+   recessed wells with no border, so the bench adds no bordered boxes. */
+
+.mb-bench {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-48);
+}
+
+.mb-mode {
+  margin-top: calc(-1 * var(--space-16));
+}
+
+/* Each pair is a column on the page's two shared rails: the head (rule and
+   note | Play) above the two lanes (Do | Don't), so the bench adds no rail
+   of its own. */
+.mb-pair {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+
+.mb-pair-head {
+  align-items: start;
+}
+
+/* Play sits on the right rail, flush left. Scoped two classes deep so it
+   outranks .wb-cell (column) whatever order the sheets load in. */
+.mb-pair-head > .mb-pair-actions {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-self: end;
+}
+
+/* Single column: the shared .wb-grid-2 > * reset (one class) loses to the
+   two-class :nth-child(even) gutter, which would indent the Don't lane and
+   Play. Match its weight here so the bench stacks on one rail. */
+@media (max-width: 720px) {
+  .mb-pair .wb-grid-2 > :nth-child(even) {
+    padding-left: 0;
+  }
+}
+
+.mb-lanes {
+  min-width: 0;
+}
+
+.mb-lane {
+  gap: var(--space-12);
+}
+
+.mb-lane-head {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-8);
+}
+
+/* Lane tags and source terms share the body size at 600, one tuple with the
+   skip link, rather than adding a small-label tuple. */
+.mb-tag,
+.mb-term {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  color: var(--ink);
+}
+
+.mb-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The lane the contract rules out: the same marks one step quieter. No status
+   colour: the tag says which lane is which. */
+.mb-lane[data-lane="dont"] .mb-tag {
+  color: var(--muted);
+}
+
+/* The track leads on the lane's rail; the curve plot trails it, so the plot
+   adds no left edge of its own. */
+.mb-lane-body {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+.mb-plot {
+  flex: none;
+  overflow: visible;
+}
+
+.mb-axis,
+.mb-curve,
+.mb-ruler-bound {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.mb-axis {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.mb-curve {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.mb-lane[data-lane="dont"] .mb-curve {
+  stroke: var(--muted);
+}
+
+.mb-stack {
+  flex: 1;
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.mb-track {
+  --mb-puck: var(--space-12);
+  position: relative;
+  height: var(--space-48);
+  border-radius: var(--radius-md);
+  background: var(--well);
+  overflow: hidden;
+}
+
+.mb-puck {
+  display: block;
+  background: var(--ink);
+}
+
+.mb-lane[data-lane="dont"] .mb-puck {
+  background: var(--muted);
+}
+
+/* A box entering in place: the run scales the mover, the box rests at 1. */
+.mb-track.is-enter {
+  display: grid;
+  place-items: center;
+}
+
+.mb-track.is-enter .mb-puck {
+  width: var(--space-24);
+  height: var(--space-24);
+  border-radius: var(--radius-md);
+}
+
+/* A puck crossing its track. The mover ends one puck short of the track and
+   the puck hangs off its far edge, so at rest the puck sits flush right with
+   no transform on anything; the run starts the mover one whole width back. */
+.mb-track.is-travel .mb-mover {
+  position: absolute;
+  inset: 0 calc(var(--mb-puck) + var(--space-12)) 0 var(--space-12);
+}
+
+.mb-track.is-travel .mb-puck {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: var(--mb-puck);
+  height: var(--mb-puck);
+  margin-top: calc(var(--mb-puck) / -2);
+  border-radius: 0;
+}
+
+/* The pair's durations as bars on one axis, with the bound marked on both. */
+.mb-ruler {
+  display: block;
+  width: 100%;
+  height: var(--space-8);
+  overflow: visible;
+}
+
+.mb-ruler-axis {
+  fill: var(--well);
+}
+
+.mb-ruler-bar {
+  fill: var(--ink);
+}
+
+.mb-lane[data-lane="dont"] .mb-ruler-bar {
+  fill: var(--muted);
+}
+
+.mb-ruler-bound {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.mb-play {
+  min-width: calc(var(--space-96, 6rem) + var(--space-16));
+}
+
+.mb-play[aria-pressed="true"] {
+  background: var(--surface-lifted);
+}
+
+/* Routes table: the standards and checks read as rows, not boxes. */
+.mb-num {
+  width: var(--space-48);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* The number column joins the table's two existing tuples (header 600, cell
+   400) instead of the shared first-column 500, which would add a third. */
+.wb-table th.mb-num {
+  font-weight: 600;
+}
+
+.wb-table td.mb-num {
+  font-weight: 400;
+}
+
+
+@media (forced-colors: active) {
+  .mb-axis,
+  .mb-curve,
+  .mb-ruler-bound {
+    stroke: CanvasText;
+  }
+  .mb-ruler-axis,
+  .mb-track {
+    background: Canvas;
+    fill: Canvas;
+    border: 1px solid CanvasText;
+  }
+  .mb-ruler-bar {
+    fill: CanvasText;
+  }
+  .mb-puck {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

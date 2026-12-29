@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
  * how a value is laid out, never what it says. Styles: ./contracts.css.
  */
 
-type Criteria = {
+export type Criteria = {
   readonly pass: string;
   readonly warn?: string;
   readonly fail?: string;

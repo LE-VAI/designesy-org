@@ -163,7 +163,7 @@ export function useDockPacing(ref: RefObject<HTMLElement | null>, active = true)
  * content column. The phone menu carries the Studio link too, so on a phone
  * it is never more than a tap away.
  */
-const DOCK_HIDDEN_ROUTES = new Set(['/', '/index', '/docs/mcp', '/pricing', '/benchmarks/slop-off', '/brand', '/score', '/contracts', '/labs', '/spring-validator', '/labs/cadence']);
+const DOCK_HIDDEN_ROUTES = new Set(['/', '/index', '/docs/mcp', '/pricing', '/benchmarks/slop-off', '/brand', '/score', '/contracts', '/labs', '/spring-validator', '/labs/cadence', '/contracts/motion']);
 
 export function DirectorDock() {
   const pathname = usePathname();

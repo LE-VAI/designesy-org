@@ -18,9 +18,11 @@ export type EasingCurve = {
 const FIELD = 20;
 const INSET = 2;
 const round = (n: number) => Math.round(n * 100) / 100;
-function plotPath([x1, y1, x2, y2]: EasingCurve['bezier']) {
+/* `from` is where progress starts: 0 for a timing function drawn whole, or a
+   start value such as 0.95 for a scale that travels only the last 5%. */
+export function plotPath([x1, y1, x2, y2]: EasingCurve['bezier'], from = 0) {
   const x = (t: number) => round(INSET + FIELD * t);
-  const y = (v: number) => round(INSET + FIELD * (1 - v));
+  const y = (v: number) => round(INSET + FIELD * (1 - (from + (1 - from) * v)));
   return `M${x(0)} ${y(0)} C${x(x1)} ${y(y1)} ${x(x2)} ${y(y2)} ${x(1)} ${y(1)}`;
 }
 
