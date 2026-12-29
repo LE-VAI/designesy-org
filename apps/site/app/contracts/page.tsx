@@ -517,9 +517,9 @@ export default function ContractsPage() {
       <ReadingProgress />
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
+      <main id="main-content" data-pagefind-body className="surface-page contracts-page">
         <section className="surface-header fade-up">
-          <h1 className="surface-title" data-scramble>Contracts</h1>
+          <h1 className="surface-title">Contracts</h1>
           <p className="surface-lede">
             Design contracts turn principles into reusable operating rules for
             artifacts, interfaces, and review.
@@ -548,7 +548,6 @@ export default function ContractsPage() {
               Machine export
             </a>
           </div>
-          <AgentActions mdPath="/contracts.md" label="the contracts index" />
         </section>
 
         <section className="doctrine-section fade-up">
@@ -1056,6 +1055,9 @@ export default function ContractsPage() {
           authoritative until the contract is revised. Human and machine surfaces
           stay synchronized.
         </div>
+        <section className="doctrine-section" aria-label="Machine export">
+          <AgentActions mdPath="/contracts.md" label="the contracts index" />
+        </section>
       </main>
 
       <Footer />

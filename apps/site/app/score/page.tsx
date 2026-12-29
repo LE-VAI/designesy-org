@@ -70,7 +70,7 @@ export default function ScorePage() {
   return (
     <>
       <Topbar scrolled />
-      <main id="main-content" data-pagefind-body className="eg" data-pagefind-meta="priority:high">
+      <main id="main-content" data-pagefind-body className="eg eg--score" data-pagefind-meta="priority:high">
         <EngineHead
           route="/score"
           name="Score against a contract"
