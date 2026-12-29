@@ -441,9 +441,11 @@
   }
   .vc-head {
     flex-wrap: wrap;
+    row-gap: var(--space-4);
   }
   .vc-head-ver {
     margin-left: 0;
+    flex-basis: 100%;
   }
   .vc-two,
   .hm {
@@ -465,9 +467,20 @@
     font-size: var(--text-home-hero-phone);
     line-height: var(--leading-display);
   }
-  .vc-two {
+  .vc-axes {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-16);
+  }
+  .vc-groups {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-16);
+  }
+}
+
+@media (max-width: 340px) {
+  .vc-axes {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-12);
   }
 }
 
