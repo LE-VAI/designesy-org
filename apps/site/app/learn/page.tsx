@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import '../waveb.css';
+import './learn.css';
 import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
 import { pageMeta } from '../lib/site-meta';
@@ -54,77 +56,77 @@ const ARTICLES = [
 export default function LearnPage() {
   return (
     <>
-      <Topbar scrolled />
+      <Topbar />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Learn</p>
-          <h1 className="surface-title" data-scramble>Design verification</h1>
-          <p className="surface-lede">
+      <main id="main-content" data-pagefind-body className="wb-page">
+        <section className="wb-hero">
+          <h1 className="wb-h1">Design verification</h1>
+          <p className="wb-lede">
             Reference articles on the category Designesy operates in.
           </p>
-          <p className="surface-note">
+          <p className="wb-note">
             Design verification is the practice of evaluating a live site
             against a published design system contract. These articles define
             the practice, distinguish it from adjacent disciplines, and
             explain why Designesy publishes its own score on the same terms as
             everyone else&rsquo;s.
           </p>
-          <AgentActions mdPath="/learn.md" label="the learn index" />
         </section>
 
-        <section className="doctrine-section fade-up">
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            Each article is single-purpose, citation-friendly, and written to
-            be read once and referenced often.
-          </p>
-          <div className="row-stack" role="list">
-            {ARTICLES.map((article, i) => (
-              <div role="listitem" key={article.slug}>
-                <Link
-                  href={`/learn/${article.slug}`}
-                  className="row"
-                  data-cuelume-hover="whisper"
-                  data-cuelume-press
-                >
-                  <span className="row-index">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <span className="row-body">
-                    <span className="row-title">{article.title}</span>
-                    <span className="row-meta row-meta--prose">{article.lede}</span>
-                  </span>
-                  {/* The article's kind over its read time: data, so it sits
-                      in the side pane on the 7-line, with the arrow. */}
-                  <span className="row-side">
-                    <span className="row-side-line">{article.kind}</span>
-                    <span className="row-side-line">{article.minutes} min read</span>
-                    <span className="row-side-arrow" aria-hidden="true" />
-                  </span>
-                </Link>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">What this is</h2>
-          <div className="definition">
-            <p className="definition-label">Editorial scope</p>
-            <p>
-              A small, slow, reference library. Articles are added when the
-              category needs a new anchor. Each one cites the contract, the
-              verification kit, or
-              the public score as its primary source.
+        <section className="wb-section" aria-labelledby="learn-articles-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="learn-articles-h">Reference articles</h2>
+            <p className="wb-note">
+              Each article is single-purpose, citation-friendly, and written to
+              be read once and referenced often.
             </p>
           </div>
+          <ul className="learn-index-list">
+            {ARTICLES.map((article) => (
+              <li className="learn-index-item" key={article.slug}>
+                <Link
+                  href={`/learn/${article.slug}`}
+                  className="learn-index-row"
+                  data-cuelume-press
+                >
+                  <span className="learn-index-main">
+                    <span className="learn-index-title">{article.title}</span>
+                    <span className="learn-index-lede">{article.lede}</span>
+                  </span>
+                  <span className="learn-index-meta">
+                    <span className="learn-index-kind">{article.kind}</span>
+                    <span className="learn-index-detail">{article.minutes} min read</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
-        <div className="status-note">
-          The /learn collection is intentionally narrow. The live engines
-          live at /score, /contracts, /labs, /kits, and /review; these articles
-          are the language layer around them.
-        </div>
+        <section className="wb-section" aria-labelledby="learn-scope-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="learn-scope-h">What this is</h2>
+            <p className="wb-note">
+              Editorial scope for a small, slow reference library.
+            </p>
+          </div>
+          <p className="wb-prose">
+            Articles are added when the category needs a new anchor. Each one
+            cites the contract, the verification kit, or the public score as
+            its primary source.
+          </p>
+        </section>
+
+        <section className="wb-section" aria-label="Collection note and machine actions">
+          <div className="wb-closing">
+            <p className="wb-note">
+              The /learn collection is intentionally narrow. The live engines
+              live at /score, /contracts, /labs, /kits, and /review; these
+              articles are the language layer around them.
+            </p>
+            <AgentActions mdPath="/learn.md" label="the learn index" />
+          </div>
+        </section>
       </main>
 
       <Footer />
