@@ -6980,30 +6980,6 @@ html:not(.js-ready) .demo-stagger-bar {
   }
 }
 
-/* ==========================================================================
-   Contract demo cells — visual token demonstrations for /contracts
-   ========================================================================== */
-
-/* --- Contract demo 01: color swatches --- */
-
-
-/* --- Contract demo 02: radius comparison --- */
-
-
-/* --- Contract demo 03: easing curves --- */
-
-
-@keyframes demo-easing-slide {
-  0% { left: 0; }
-  45% { left: calc(100% - 0.65rem); }
-  55% { left: calc(100% - 0.65rem); }
-  100% { left: 0; }
-}
-
-
-/* --- Contract demo 04: component states --- */
-
-
 /* Token table — design contract value grid.
    A reading panel (--mat-reading, --elev-1, the rim on ::before; read, not
    pressed, so the rim never heats). From 721px its rows sit on the shell's
