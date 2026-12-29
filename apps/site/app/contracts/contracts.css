@@ -78,7 +78,7 @@
 .demo-easing {
   display: flex;
   flex-direction: column;
-  gap: var(--space-fine-65);
+  gap: var(--space-12);
   width: 100%;
 }
 
@@ -137,11 +137,14 @@
 .demo-easing-track {
   flex: 1;
   height: 1.5rem;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-md);
   background: var(--surface);
-  border: 1px solid var(--line-faint);
+  border: 1px solid var(--line);
   position: relative;
   overflow: hidden;
+  /* The dot's travel is measured against this track (100cqi in the keyframes
+     below), so it moves by compositor translate and nothing is laid out again. */
+  container-type: inline-size;
 }
 
 .demo-easing-dot {
@@ -150,15 +153,20 @@
   left: 0;
   width: 0.65rem;
   height: 0.65rem;
-  border-radius: 50%;
+  border-radius: var(--radius-md);
   background: var(--signal-light);
   transform: translateY(-50%);
-  animation: none;
+  animation-name: none;
+  animation-duration: 2.5s;
+  animation-timing-function: var(--ease);
+  animation-iteration-count: infinite;
 }
 
 .demo-easing[data-playing="true"] .demo-easing-dot {
-  animation: demo-easing-slide 2.5s var(--ease) 1;
+  animation-name: demo-easing-slide;
 }
+
+.demo-easing-row[data-ease="default"] .demo-easing-dot { animation-timing-function: var(--ease); }
 
 .demo-easing-row[data-ease="out"] .demo-easing-dot { animation-timing-function: var(--ease-out); }
 
@@ -166,41 +174,80 @@
 
 .demo-easing-row[data-ease="drawer"] .demo-easing-dot { animation-timing-function: var(--ease-drawer); }
 
-/* Play-on-request (easing-demo.tsx): hidden while the dots loop. */
+/* Out and back, with a hold at the far end. The track has no padding, so
+   100cqi is the length the dot used to travel as left: 100%. */
+@keyframes demo-easing-slide {
+  0%, 100% { translate: 0 0; }
+  45%, 55% { translate: calc(100cqi - 0.65rem) 0; }
+}
+
+/* Pause/Play toggle (easing-demo.tsx): dots rest at frame 0 until played. */
 .demo-easing-play {
-  display: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
   align-self: flex-start;
   min-height: 2.75rem;
   padding: 0 var(--space-16);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
-  font: inherit;
-  font-size: var(--text-label);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
   cursor: pointer;
+  transition: background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
 }
 
-.demo-easing-play[aria-disabled="true"] {
-  color: var(--muted);
-  cursor: default;
+@media (hover: hover) {
+  .demo-easing-play:hover {
+    background: var(--surface-raised);
+  }
 }
 
-/* Reduce: the dots rest at the start of their tracks; travel only runs once,
-   when asked. Longhands, so the per-curve timing functions above still apply. */
+.demo-easing-play:active {
+  transform: scale(0.97);
+}
+
+.demo-easing-play[aria-pressed="true"] {
+  background: var(--surface-raised);
+}
+
+.demo-easing-play:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Reduce, or the site's Pause: the dots rest at the start of their tracks and
+   travel once, when asked. Only the animation's name is toggled, so every row
+   keeps its duration and its own curve. */
 @media (prefers-reduced-motion: reduce) {
   .demo-easing-dot {
-    animation: none;
+    animation-name: none;
   }
   .demo-easing[data-playing="true"] .demo-easing-dot {
     animation-name: demo-easing-slide;
-    animation-duration: 2.5s;
     animation-iteration-count: 1;
   }
   .demo-easing-play {
-    display: inline-flex;
-    align-items: center;
+    transition-duration: 120ms;
   }
+  .demo-easing-play:active {
+    transform: none;
+  }
+}
+
+html[data-motion="paused"] .demo-easing-dot {
+  animation-name: none;
+}
+
+/* Asked for, so it runs once: outranks the site-wide hold in globals.css. */
+html[data-motion="paused"] .demo-easing[data-playing="true"] .demo-easing-dot {
+  animation-name: demo-easing-slide;
+  animation-iteration-count: 1;
+  animation-play-state: running !important;
 }
 
 .demo-state-grid {
@@ -455,6 +502,7 @@
 .contracts-page .demo-radius-box,
 .contracts-page .demo-easing-track,
 .contracts-page .demo-easing-dot,
+.contracts-page .demo-easing-play,
 .contracts-page .demo-btn,
 .contracts-page .demo-state-btn,
 .contracts-page .agent-action,

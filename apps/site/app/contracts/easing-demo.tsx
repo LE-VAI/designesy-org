@@ -33,18 +33,15 @@ export function plotPath([x1, y1, x2, y2]: EasingCurve['bezier'], from = 0) {
  * plot is still, so the shape of each curve is on the page before any dot
  * moves, and stays there when motion is paused or reduced.
  *
- * With motion allowed the dots loop and the Play button stays hidden. Under
- * prefers-reduced-motion: reduce they hold still, because a dot travelling
- * across its track is exactly the movement reduce stops (tiered policy,
- * 2026-10-01: movement stops, fades and short transitions stay). This demo's
- * content IS the motion, so instead of deleting it the button runs each curve
- * once, on request, and the dots come back to rest.
+ * Dots rest at frame 0 on load (zero running animations at rest) and travel
+ * via compositor-only translate when played. Under normal motion, Play loops
+ * until paused; under prefers-reduced-motion: reduce or html[data-motion="paused"],
+ * Play runs each curve once on request and returns the dots to rest.
  *
  * The completion count lives in a ref, not state. All four dots end in the
  * same tick, so four `animationend` events arrive in one React batch — four
  * handlers reading `ended` from the same render all see the same value, the
- * count never reaches curves.length, and the button stays stuck on "Playing".
- * Measured 2026-10-02: the demo could be played exactly once per page load.
+ * count never reaches curves.length, and the button stays stuck on Pause.
  * A ref mutates synchronously, so the fourth event genuinely sees 4.
  */
 export function EasingDemo({ curves }: { curves: readonly EasingCurve[] }) {
@@ -86,16 +83,15 @@ export function EasingDemo({ curves }: { curves: readonly EasingCurve[] }) {
       <button
         type="button"
         className="demo-easing-play"
+        aria-pressed={playing}
+        aria-label={playing ? 'Pause easing curves' : 'Play easing curves'}
+        data-cuelume-press
         onClick={() => {
-          if (playing) return;
           ended.current = 0;
-          setPlaying(true);
+          setPlaying((prev) => !prev);
         }}
-        // aria-disabled, not disabled: disabling the focused button would drop
-        // keyboard focus to <body> mid-demo.
-        aria-disabled={playing}
       >
-        {playing ? 'Playing' : 'Play the curves once'}
+        {playing ? 'Pause easing curves' : 'Play easing curves'}
       </button>
     </div>
   );
