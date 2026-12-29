@@ -119,6 +119,36 @@ export const CASE_STUDIES: CaseStudy[] = [
       { id: 'v10', item: 'Takt rules match CSS', before: 'SKIP', after: 'PASS' },
     ],
   },
+  {
+    slug: 'score-vs-taste',
+    title: '100% Score vs. 22% Taste',
+    lede: 'Our static engine graded designesy.org 100% (A) while grading Stripe and Linear at 66.9 to 70. Here is the math that broke and the twelve DOM geometry checks we built to fix it.',
+    status: 'Verified · public',
+    badge: 'A · 91.9',
+    artifact: 'designesy.org (c0884e4a -> 46b53745)',
+    date: '2026-12-29',
+    metrics: 'Craft F 20.8 → A 91.9 · +71.1 points',
+    summary:
+      'On 2026-12-27 (commit c0884e4a), our static 45-check scorer awarded designesy.org 100.0 (A) by adding an 8-point originality bonus onto a 98.1 raw score, while rendered Chromium telemetry recorded 186 bordered elements, 11 competing X-rails, 67.9% monospace text elements, and 77 type tuples (20.8 F under Contract v0.5). After retiring the +8 bonus, adding t01-t12 DOM craft checks, and rebuilding on a 4-rail Obsidian grid (commit 46b53745), live production scores 91.9 A continuous (90.8 A discrete, 95.3 A composite) with 10 PASS, 2 WARN, 0 FAIL.',
+    beforeScore: 20.8,
+    gradeBefore: 'F',
+    afterScore: 91.9,
+    gradeAfter: 'A',
+    beforeCounts: { pass: 1, fail: 9, warn: 2, skip: 0 },
+    afterCounts: { pass: 10, fail: 0, warn: 2, skip: 0 },
+    deltaChecks: [
+      { id: 't01', item: 'Bordered and surface container density (186 bordered -> 3 four-sided boxes)', before: 'FAIL', after: 'PASS' },
+      { id: 't02', item: 'Nested card-in-card container depth (depth 3 -> max depth 2)', before: 'FAIL', after: 'PASS' },
+      { id: 't03', item: 'Pill proliferation and border-radius entropy (71 pills -> 0 pills)', before: 'FAIL', after: 'PASS' },
+      { id: 't04', item: 'Structural X-axis rail clustering (11 rails -> 7 rails, 0.87 top-4 share)', before: 'FAIL', after: 'WARN' },
+      { id: 't08', item: 'Backdrop-blur and gradient budget (3 blurs, 13 gradients -> 0 / 0)', before: 'FAIL', after: 'PASS' },
+      { id: 't09', item: 'Surface-to-border contrast soup (9 border colors -> 1 border color)', before: 'FAIL', after: 'PASS' },
+      { id: 't10', item: 'Monospace label-to-prose ratio (67.9% mono, 52 caps -> 16.2%, 0 caps)', before: 'FAIL', after: 'PASS' },
+      { id: 't11', item: 'Type-tuple sprawl and rendered measure (77 tuples -> 14 tuples)', before: 'FAIL', after: 'WARN' },
+      { id: 't12', item: 'Optical sizing and Fold-1 framing (opsz 32 -> E_opsz 0.000, SOFT 0)', before: 'FAIL', after: 'PASS' },
+    ],
+    fix: 'Retired the +8 craft bonus from Conformance Hygiene, patched legacy false positives (v16, v24, v27, v38, v41, v44), added 12 computed-DOM geometry checks (t01-t12), and rebuilt designesy.org on a 4-rail Obsidian grid across Slice 1 and Wave B.',
+  },
 ];
 
 /** Find a case study by slug. Returns undefined if not found. */

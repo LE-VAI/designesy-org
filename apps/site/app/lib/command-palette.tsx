@@ -147,6 +147,7 @@ const INDEX: SearchItem[] = [
   { title: 'Compile case study', href: '/work/compile', group: 'Company', keywords: 'compile principle compiler plain language contracts case study work', meta: 'case study' },
   { title: 'Tile case study', href: '/work/tile', group: 'Company', keywords: 'tile interactive series composer case study work', meta: 'case study' },
   { title: 'designesy.org case study', href: '/work/designesy-org', group: 'Company', keywords: 'self score D to A before after publisher case study work', meta: 'case study' },
+  { title: '100% Score vs. 22% Taste', href: '/work/score-vs-taste', group: 'Company', keywords: 'contract v0.5 craft geometry box soup F to A before after case study work', meta: 'case study' },
   { title: 'Pricing', href: '/pricing', group: 'Company', keywords: 'cost price how much plans continuity free subscribe upgrade tiers', meta: '' },
   { title: 'Designesy Review', href: '/pricing/review', group: 'Company', keywords: 'full review human audit accessibility wcag store ecommerce shop fix list one-time cost price how much buy order', meta: 'one-time' },
   { title: 'Continuity', href: '/continuity', group: 'Company', keywords: 'history drift waitlist judgment current monitoring alerts scheduled scans recurring paid subscription cost price how much', meta: 'waitlist' },

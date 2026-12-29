@@ -90,6 +90,7 @@ const MARKDOWN_ROUTES = new Set([
   'score/v0',
   'spring-validator',
   'work/designesy-org',
+  'work/score-vs-taste',
   'work/tile',
 ]);
 
