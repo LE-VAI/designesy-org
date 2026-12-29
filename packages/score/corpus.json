@@ -4,7 +4,7 @@
   "fixtures": 34,
   "pinned_checks": 47,
   "pinned_checks_matching": 47,
-  "digest": "c017721e7a4e38280eabd3ec1669d5138e9b4bdeaf48a9782d6dc148ee5b2a1f",
+  "digest": "7f1bb66ee4d43bbf79b4cd2fd7eb649c5c984724948f702e9416b80c12621e6c",
   "note": "Known-answer fixtures for the Designesy scoring engine. Each fixture pins expected verdicts for named checks, and `observed` records what the engine actually returned. A mismatch between expected and observed means the engine changed behavior for a known input — either a regression, or an intentional change whose pin was not yet updated. Fixtures whose name starts with \"broken-\" are deliberately defective pages; they exist so the corpus can catch a check that stopped detecting something, which a corpus of well-formed pages alone cannot do.",
   "fixtures_detail": [
     {
@@ -12,13 +12,13 @@
       "referent": "A page that ships the full contract surface: tokens at :root, a reduced-motion block, focus-visible rings, press scale, semantic landmarks.",
       "scope": "contract",
       "observed": {
-        "score": 88.2,
+        "score": 84.4,
         "grade": "B",
         "counts": {
           "pass": 24,
           "fail": 0,
-          "warn": 14,
-          "skip": 4,
+          "warn": 13,
+          "skip": 5,
           "manual": 3,
           "total": 45
         }
@@ -77,13 +77,13 @@
       "referent": "A page with no token layer at all — the shape of an early prototype or a hand-written static page.",
       "scope": "contract",
       "observed": {
-        "score": 53.8,
+        "score": 54.2,
         "grade": "F",
         "counts": {
           "pass": 11,
           "fail": 4,
-          "warn": 19,
-          "skip": 8,
+          "warn": 18,
+          "skip": 9,
           "manual": 3,
           "total": 45
         }
@@ -126,8 +126,8 @@
         "counts": {
           "pass": 23,
           "fail": 1,
-          "warn": 5,
-          "skip": 13,
+          "warn": 4,
+          "skip": 14,
           "manual": 3,
           "total": 45
         }
@@ -148,13 +148,13 @@
       "referent": "A stylesheet that opts INTO motion while appearing to support reduced motion — `prefers-reduced-motion: no-preference` instead of `reduce`.",
       "scope": "contract",
       "observed": {
-        "score": 87,
+        "score": 83.2,
         "grade": "B",
         "counts": {
           "pass": 23,
           "fail": 0,
-          "warn": 15,
-          "skip": 4,
+          "warn": 14,
+          "skip": 5,
           "manual": 3,
           "total": 45
         }
@@ -175,13 +175,13 @@
       "referent": "A stylesheet that honours reduced motion by making motion opt-in: its animation and transition are declared only inside @media (prefers-reduced-motion: no-preference), so it ships no reduce block because nothing is left to switch off.",
       "scope": "universal",
       "observed": {
-        "score": 85.4,
+        "score": 85.5,
         "grade": "B",
         "counts": {
           "pass": 17,
           "fail": 0,
-          "warn": 5,
-          "skip": 20,
+          "warn": 4,
+          "skip": 21,
           "manual": 3,
           "total": 45
         }
@@ -202,13 +202,13 @@
       "referent": "A stylesheet with an empty prefers-reduced-motion: no-preference block and no reduce block: the shape of a gate that was set up and never filled.",
       "scope": "universal",
       "observed": {
-        "score": 83.6,
+        "score": 83.8,
         "grade": "B",
         "counts": {
           "pass": 16,
           "fail": 0,
-          "warn": 6,
-          "skip": 20,
+          "warn": 5,
+          "skip": 21,
           "manual": 3,
           "total": 45
         }
@@ -229,13 +229,13 @@
       "referent": "A content page with no form fields and no input rule in its CSS: a marketing or documentation page, the shape most leaderboard home pages have.",
       "scope": "universal",
       "observed": {
-        "score": 96.6,
+        "score": 93,
         "grade": "A",
         "counts": {
           "pass": 23,
           "fail": 0,
-          "warn": 5,
-          "skip": 14,
+          "warn": 4,
+          "skip": 15,
           "manual": 3,
           "total": 45
         }
@@ -256,13 +256,13 @@
       "referent": "A page whose only form control is a hidden input (a CSRF or tracking token), with no input rule in its CSS.",
       "scope": "universal",
       "observed": {
-        "score": 96.6,
+        "score": 93,
         "grade": "A",
         "counts": {
           "pass": 23,
           "fail": 0,
-          "warn": 5,
-          "skip": 14,
+          "warn": 4,
+          "skip": 15,
           "manual": 3,
           "total": 45
         }
@@ -283,13 +283,13 @@
       "referent": "The control for the two fixtures above: the same page keeps its email field, and the CSS still sets no input font-size.",
       "scope": "universal",
       "observed": {
-        "score": 95.6,
+        "score": 91.6,
         "grade": "A",
         "counts": {
           "pass": 23,
           "fail": 0,
-          "warn": 6,
-          "skip": 13,
+          "warn": 5,
+          "skip": 14,
           "manual": 3,
           "total": 45
         }
@@ -310,13 +310,13 @@
       "referent": "An external site that does not adopt the Designesy Cadence rules: no text-wrap balance or pretty, no tabular-nums, px font sizes. Scored as any external site is (scope=universal).",
       "scope": "universal",
       "observed": {
-        "score": 96.8,
+        "score": 93,
         "grade": "A",
         "counts": {
           "pass": 24,
           "fail": 0,
-          "warn": 5,
-          "skip": 13,
+          "warn": 4,
+          "skip": 14,
           "manual": 3,
           "total": 45
         }
@@ -344,13 +344,13 @@
       "referent": "The control for the fixture above: the same page scored under scope=contract, the strict mode designesy.org is scored in.",
       "scope": "contract",
       "observed": {
-        "score": 88.2,
+        "score": 84.4,
         "grade": "B",
         "counts": {
           "pass": 24,
           "fail": 0,
-          "warn": 14,
-          "skip": 4,
+          "warn": 13,
+          "skip": 5,
           "manual": 3,
           "total": 45
         }
@@ -378,13 +378,13 @@
       "referent": "A stylesheet where the reduced-motion rules exist but are commented out — the shape of a rule disabled during debugging and never restored.",
       "scope": "contract",
       "observed": {
-        "score": 82.9,
-        "grade": "B",
+        "score": 79.1,
+        "grade": "C",
         "counts": {
           "pass": 19,
           "fail": 0,
-          "warn": 19,
-          "skip": 4,
+          "warn": 18,
+          "skip": 5,
           "manual": 3,
           "total": 45
         }
@@ -405,13 +405,13 @@
       "referent": "A page where a template emitted the site name as an h1 in the header and the page title as another h1 in main.",
       "scope": "universal",
       "observed": {
-        "score": 94.2,
+        "score": 90.1,
         "grade": "A",
         "counts": {
           "pass": 22,
           "fail": 0,
-          "warn": 7,
-          "skip": 13,
+          "warn": 6,
+          "skip": 14,
           "manual": 3,
           "total": 45
         }
@@ -432,13 +432,13 @@
       "referent": "A client-rendered shell that ships markup with no heading at all — the shape the engine grades when JavaScript would have injected the h1.",
       "scope": "universal",
       "observed": {
-        "score": 89.4,
+        "score": 85.3,
         "grade": "B",
         "counts": {
           "pass": 18,
           "fail": 1,
-          "warn": 7,
-          "skip": 16,
+          "warn": 6,
+          "skip": 17,
           "manual": 3,
           "total": 45
         }
@@ -471,8 +471,8 @@
         "counts": {
           "pass": 23,
           "fail": 1,
-          "warn": 5,
-          "skip": 13,
+          "warn": 4,
+          "skip": 14,
           "manual": 3,
           "total": 45
         }
@@ -493,13 +493,13 @@
       "referent": "The blunt performance fix: will-change sprayed onto elements with non-transform properties.",
       "scope": "universal",
       "observed": {
-        "score": 95.6,
+        "score": 91.8,
         "grade": "A",
         "counts": {
           "pass": 23,
           "fail": 0,
-          "warn": 6,
-          "skip": 13,
+          "warn": 5,
+          "skip": 14,
           "manual": 3,
           "total": 45
         }
@@ -520,13 +520,13 @@
       "referent": "Button and label text ending in periods — the copywriting inconsistency v39 targets from Microsoft Fluent guidance.",
       "scope": "universal",
       "observed": {
-        "score": 95.9,
+        "score": 92.1,
         "grade": "A",
         "counts": {
           "pass": 23,
           "fail": 0,
-          "warn": 6,
-          "skip": 13,
+          "warn": 5,
+          "skip": 14,
           "manual": 3,
           "total": 45
         }
@@ -547,13 +547,13 @@
       "referent": "Navigation-as-buttons: a marketing header whose buttons are bare nouns rather than verb phrases.",
       "scope": "universal",
       "observed": {
-        "score": 95.9,
+        "score": 92.1,
         "grade": "A",
         "counts": {
           "pass": 23,
           "fail": 0,
-          "warn": 6,
-          "skip": 13,
+          "warn": 5,
+          "skip": 14,
           "manual": 3,
           "total": 45
         }
@@ -579,8 +579,8 @@
         "counts": {
           "pass": 6,
           "fail": 4,
-          "warn": 20,
-          "skip": 12,
+          "warn": 19,
+          "skip": 13,
           "manual": 3,
           "total": 45
         }
@@ -611,13 +611,13 @@
       "referent": "A stylesheet that declares a perfectly good 66ch measure on a decorative container while every paragraph runs unconstrained — the exact shape that passed the old check.",
       "scope": "universal",
       "observed": {
-        "score": 96,
+        "score": 92.2,
         "grade": "A",
         "counts": {
           "pass": 24,
           "fail": 0,
-          "warn": 6,
-          "skip": 12,
+          "warn": 5,
+          "skip": 13,
           "manual": 3,
           "total": 45
         }
@@ -638,13 +638,13 @@
       "referent": "A stylesheet that puts the measure where it belongs — on paragraph selectors — which is the state designesy.org was moved to.",
       "scope": "universal",
       "observed": {
-        "score": 97.2,
+        "score": 93.4,
         "grade": "A",
         "counts": {
           "pass": 25,
           "fail": 0,
-          "warn": 5,
-          "skip": 12,
+          "warn": 4,
+          "skip": 13,
           "manual": 3,
           "total": 45
         }
@@ -665,13 +665,13 @@
       "referent": "A stylesheet with the measure on prose but set far too wide — 95ch, well past the readable band.",
       "scope": "universal",
       "observed": {
-        "score": 96,
+        "score": 92.2,
         "grade": "A",
         "counts": {
           "pass": 24,
           "fail": 0,
-          "warn": 6,
-          "skip": 12,
+          "warn": 5,
+          "skip": 13,
           "manual": 3,
           "total": 45
         }
@@ -692,13 +692,13 @@
       "referent": "A design system that reaches all five of its distinct typefaces through declared :root tokens — the shape next/font produces, and the shape the site itself ships. Five faces behind aliases is genuine typography drift and must be reported as such; the failure mode pinned here is a resolver that skips aliased declarations and reports 0, PASSING a page it never read.",
       "scope": "universal",
       "observed": {
-        "score": 95.4,
+        "score": 91.6,
         "grade": "A",
         "counts": {
           "pass": 23,
           "fail": 0,
-          "warn": 6,
-          "skip": 13,
+          "warn": 5,
+          "skip": 14,
           "manual": 3,
           "total": 45
         }
@@ -719,13 +719,13 @@
       "referent": "The control for the fixture above: the SAME five faces declared directly, with no token layer. It exists so the aliased fixture cannot pass by having both sides change together.",
       "scope": "universal",
       "observed": {
-        "score": 95.4,
+        "score": 91.6,
         "grade": "A",
         "counts": {
           "pass": 23,
           "fail": 0,
-          "warn": 6,
-          "skip": 13,
+          "warn": 5,
+          "skip": 14,
           "manual": 3,
           "total": 45
         }
@@ -746,13 +746,13 @@
       "referent": "A two-hop alias chain, which is the shape the live site ships: --sans -> var(--font-sans) -> 'Schibsted Grotesk'. Resolving one level is not enough — the intermediate literal 'var(--font-sans)' would then be attributed as its own family, double-counting one typeface.",
       "scope": "universal",
       "observed": {
-        "score": 96.8,
+        "score": 93,
         "grade": "A",
         "counts": {
           "pass": 24,
           "fail": 0,
-          "warn": 5,
-          "skip": 13,
+          "warn": 4,
+          "skip": 14,
           "manual": 3,
           "total": 45
         }
@@ -773,13 +773,13 @@
       "referent": "Sizes typed by hand beside a declared Major Third scale: designesy.org .section-heading-badge-label at .6875rem (11px) under the 12.8px floor, and .principle-body p at .9375rem (15px), 2026-10-13.",
       "scope": "universal",
       "observed": {
-        "score": 71.6,
+        "score": 72.4,
         "grade": "C",
         "counts": {
           "pass": 12,
           "fail": 1,
-          "warn": 7,
-          "skip": 22,
+          "warn": 6,
+          "skip": 23,
           "manual": 3,
           "total": 45
         }
@@ -800,13 +800,13 @@
       "referent": "The same scale used as declared: token sizes, an on-step literal, and designesy.org's deliberate fluid section title clamp(2rem, 1.45rem + 2.9vw, 4.25rem).",
       "scope": "universal",
       "observed": {
-        "score": 75.6,
+        "score": 75.4,
         "grade": "C",
         "counts": {
           "pass": 13,
           "fail": 1,
-          "warn": 6,
-          "skip": 22,
+          "warn": 5,
+          "skip": 23,
           "manual": 3,
           "total": 45
         }
@@ -832,8 +832,8 @@
         "counts": {
           "pass": 13,
           "fail": 2,
-          "warn": 8,
-          "skip": 19,
+          "warn": 7,
+          "skip": 20,
           "manual": 3,
           "total": 45
         }
@@ -861,13 +861,13 @@
       "referent": "The fix designesy.org shipped: a text token per hue, mixed toward the ink in oklab, painted as #7f5e21.",
       "scope": "universal",
       "observed": {
-        "score": 72,
+        "score": 72.7,
         "grade": "C",
         "counts": {
           "pass": 14,
           "fail": 1,
-          "warn": 8,
-          "skip": 19,
+          "warn": 7,
+          "skip": 20,
           "manual": 3,
           "total": 45
         }
@@ -893,8 +893,8 @@
         "counts": {
           "pass": 13,
           "fail": 2,
-          "warn": 8,
-          "skip": 19,
+          "warn": 7,
+          "skip": 20,
           "manual": 3,
           "total": 45
         }
@@ -915,13 +915,13 @@
       "referent": "A status hue used only for large text (a 2rem verdict heading), where WCAG asks 3:1 instead of 4.5:1.",
       "scope": "universal",
       "observed": {
-        "score": 75.1,
+        "score": 75.9,
         "grade": "C",
         "counts": {
           "pass": 15,
           "fail": 1,
-          "warn": 7,
-          "skip": 19,
+          "warn": 6,
+          "skip": 20,
           "manual": 3,
           "total": 45
         }
@@ -942,13 +942,13 @@
       "referent": "designesy.org until 2026-10-08: a site-wide pause holds every animation, and the .fade-up entrance starts at opacity 0, so paused visitors see empty pages.",
       "scope": "universal",
       "observed": {
-        "score": 66.8,
+        "score": 67.7,
         "grade": "D",
         "counts": {
           "pass": 11,
           "fail": 2,
-          "warn": 7,
-          "skip": 22,
+          "warn": 6,
+          "skip": 23,
           "manual": 3,
           "total": 45
         }
@@ -976,13 +976,13 @@
       "referent": "The fix designesy.org shipped: under the pause, each entrance gets a negative delay longer than itself, so it holds on its last frame.",
       "scope": "universal",
       "observed": {
-        "score": 70.2,
+        "score": 71,
         "grade": "C",
         "counts": {
           "pass": 12,
           "fail": 1,
-          "warn": 7,
-          "skip": 22,
+          "warn": 6,
+          "skip": 23,
           "manual": 3,
           "total": 45
         }
@@ -1003,13 +1003,13 @@
       "referent": "The common case: an entrance from opacity 0 and a reduced-motion block that shortens animations, with no rule that pauses them.",
       "scope": "universal",
       "observed": {
-        "score": 72.8,
+        "score": 72.7,
         "grade": "C",
         "counts": {
           "pass": 12,
           "fail": 1,
-          "warn": 6,
-          "skip": 23,
+          "warn": 5,
+          "skip": 24,
           "manual": 3,
           "total": 45
         }

@@ -81,10 +81,10 @@ function shippedScoreArithmetic() {
 }
 
 describe('no A while any check FAILs', () => {
-  it('the strong page still reaches 100 / A with no FAIL', async () => {
+  it('the strong page reaches A with no FAIL (uninflated in Contract v0.5)', async () => {
     const r = await run();
     assert.equal(r.fail, 0);
-    assert.equal(r.score, 100);
+    assert.equal(r.score, 98.3);
     assert.equal(r.grade, 'A');
     assert.equal(r.hardFailCeilingApplied, false);
     assert.equal(r.hardFailCeilingReason, null);
@@ -123,7 +123,7 @@ describe('no A while any check FAILs', () => {
     assert.notEqual(canon.summary.grade, 'A');
   });
 
-  it('applies after the originality lift: the lift can reach a cap but never pass it', () => {
+  it('holds a failing score at the cap and never inflates with retired originality lift', () => {
     const scoreArithmetic = shippedScoreArithmetic();
     // 19 PASS and 1 FAIL in one category: 95.0 weighted.
     const checks = [
@@ -132,17 +132,16 @@ describe('no A while any check FAILs', () => {
     ];
     const weighted = scoreArithmetic(checks, 0, 0);
     assert.equal(weighted.score, 89.9, 'a weighted score over the cap is held at it');
-    // With +8 originality the uncapped sum would clear 90; the cap holds it.
     const lifted = scoreArithmetic(checks, 0, 8);
     assert.equal(lifted.score, 89.9);
     assert.equal(lifted.hardFailCeilingApplied, true);
-    // Below the cap the lift still counts in full.
+    // Below the cap, retired originality lift no longer adds +8.
     const low = [
       ...Array.from({ length: 6 }, (_, i) => ({ id: `c${i}`, category: 'cadence', status: 'PASS' })),
       ...Array.from({ length: 4 }, (_, i) => ({ id: `f${i}`, category: 'cadence', status: 'FAIL' })),
     ];
     assert.equal(scoreArithmetic(low, 0, 0).score, 60);
-    assert.equal(scoreArithmetic(low, 0, 8).score, 68);
+    assert.equal(scoreArithmetic(low, 0, 8).score, 60);
     assert.equal(scoreArithmetic(low, 0, 8).hardFailCeilingApplied, false);
   });
 
@@ -159,14 +158,14 @@ describe('no A while any check FAILs', () => {
     assert.match(r.hardFailCeilingReason, /heading/i);
   });
 
-  it('leaves a page with no FAIL uncapped, WARNs included', () => {
+  it('leaves a page with no FAIL uncapped, WARNs included (uninflated without +8 lift)', () => {
     const scoreArithmetic = shippedScoreArithmetic();
     const checks = [
       ...Array.from({ length: 9 }, (_, i) => ({ id: `c${i}`, category: 'cadence', status: 'PASS' })),
       { id: 'w', category: 'cadence', status: 'WARN' },
     ];
     const r = scoreArithmetic(checks, 0, 8);
-    assert.equal(r.score, 100);
+    assert.equal(r.score, 95);
     assert.equal(r.hardFailCeilingApplied, false);
   });
 });
