@@ -88,6 +88,8 @@ export function useDockPacing(ref: RefObject<HTMLElement | null>, active = true)
     const noGutter = window.matchMedia(NO_GUTTER);
     let shown = false;
     let frame = 0;
+    let cachedRoom = 0;
+    let roomDirty = true;
     const show = (v: boolean) => {
       if (v === shown) return;
       shown = v;
@@ -97,20 +99,29 @@ export function useDockPacing(ref: RefObject<HTMLElement | null>, active = true)
       frame = 0;
       // A modal layer holds the page still; its scroll events are not reading.
       if (document.documentElement.hasAttribute('data-scroll-lock')) return;
+      if (roomDirty) {
+        cachedRoom = footRoom(el);
+        roomDirty = false;
+      }
       const doc = document.documentElement;
       const toEnd = doc.scrollHeight - (window.scrollY + window.innerHeight);
-      show(toEnd <= footRoom(el));
+      show(toEnd <= cachedRoom);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
+    const onLayoutChange = () => {
+      roomDirty = true;
+      onScroll();
+    };
     // The page can grow or shrink under a still scroll position (late
     // content, an opened disclosure), which moves the end without a scroll.
-    const grow = new ResizeObserver(onScroll);
+    const grow = new ResizeObserver(onLayoutChange);
     const bind = () => {
       window.removeEventListener('scroll', onScroll);
       grow.disconnect();
       if (noGutter.matches) {
+        roomDirty = true;
         window.addEventListener('scroll', onScroll, { passive: true });
         grow.observe(document.body);
         update();
@@ -152,13 +163,15 @@ export function useDockPacing(ref: RefObject<HTMLElement | null>, active = true)
  * content column. The phone menu carries the Studio link too, so on a phone
  * it is never more than a tap away.
  */
+const DOCK_HIDDEN_ROUTES = new Set(['/', '/index', '/docs/mcp', '/pricing', '/benchmarks/slop-off', '/brand', '/score', '/contracts', '/labs']);
+
 export function DirectorDock() {
   const pathname = usePathname();
-  const isHome = !pathname || pathname === '/' || pathname === '/index';
+  const isHidden = !pathname || DOCK_HIDDEN_ROUTES.has(pathname);
   const ref = useRef<HTMLAnchorElement | null>(null);
-  useDockPacing(ref, !isHome);
+  useDockPacing(ref, !isHidden);
 
-  if (isHome) return null;
+  if (isHidden) return null;
 
   // The link sits after the footer, outside every landmark, which axe reports
   // (region): its own labelled nav puts it in one. The nav takes no room, as

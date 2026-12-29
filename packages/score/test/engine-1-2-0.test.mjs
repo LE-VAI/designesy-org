@@ -440,16 +440,17 @@ function shippedScoreArithmetic() {
 }
 
 describe('score arithmetic', () => {
-  it('rounds to one decimal after the slop deduction and the originality lift', () => {
-    // pentagram.com on 2026-10-09: weighted 72.6, slop 20 (the cap), originality +4.
+  it('rounds to one decimal after the slop deduction (originality lift retired in Contract v0.5)', () => {
+    // pentagram.com on 2026-10-09: weighted 72.6, slop 20 (the cap).
+    // Contract v0.5 retires +8 originality inflation from adding bonus points onto score.
     const scoreArithmetic = shippedScoreArithmetic();
     const checks = [
       ...['PASS', 'PASS', 'FAIL'].map((status, i) => ({ id: `c${i}`, category: 'cadence', status })),
       ...['PASS', 'PASS', 'WARN'].map((status, i) => ({ id: `m${i}`, category: 'motion', status })),
     ];
-    assert.equal(72.6 - 20 + 4, 56.599999999999994, 'the float noise this test guards against');
+    assert.equal(72.6 - 20, 52.599999999999994, 'the float noise this test guards against');
     assert.equal(scoreArithmetic(checks, 0, 0).score, 72.6);
-    assert.equal(scoreArithmetic(checks, 20, 4).score, 56.6);
+    assert.equal(scoreArithmetic(checks, 20, 4).score, 52.6);
     assert.equal(scoreArithmetic(checks, 5.5, 0).score, 67.1);
   });
 });
