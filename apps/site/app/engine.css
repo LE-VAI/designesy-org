@@ -141,7 +141,8 @@
   margin: 0;
   font-family: var(--display);
   font-weight: 700;
-  font-variation-settings: 'opsz' 32, 'SOFT' 40;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
   font-size: var(--text-title);
   line-height: var(--leading-title);
   letter-spacing: -0.025em;

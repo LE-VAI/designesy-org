@@ -218,11 +218,11 @@ export default function LabsPage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
+      <main id="main-content" data-pagefind-body className="surface-page labs-page">
         <div className="labs-hero">
           <section className="surface-header fade-up">
-            <p className="surface-eyebrow" data-scramble>Experiment lane</p>
-            <h1 className="surface-title" data-scramble>Labs</h1>
+            <p className="surface-eyebrow">Experiment lane</p>
+            <h1 className="surface-title">Labs</h1>
             <p className="surface-lede">
               Experiments that compile into contracts.
             </p>
@@ -233,7 +233,6 @@ export default function LabsPage() {
               live artifact, review checklist, portable contract, and
               implementation-ready prompt.
             </p>
-            <AgentActions mdPath="/labs.md" label="the labs index" />
           </section>
 
           {/* The lab index: the page's standing object, on the far side of the
@@ -508,6 +507,9 @@ export default function LabsPage() {
           and the site drift rule: every public UI change cites a contract token
           or an open tension.
         </div>
+        <section className="doctrine-section" aria-label="Machine export">
+          <AgentActions mdPath="/labs.md" label="the labs index" />
+        </section>
       </main>
 
       <Footer />

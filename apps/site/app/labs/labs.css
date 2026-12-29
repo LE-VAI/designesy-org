@@ -12,80 +12,59 @@
    the documented literal; custom properties are invalid in a query). The
    header's own width rule (globals.css .surface-header) resolves against its
    seven-column area, which is under 64rem, so it takes that area whole. */
+/* D206-D207 /labs hero: exact x=720 midpoint seam (left 120..696, right rack 720..1320) */
 .labs-hero {
   container: labs-hero / inline-size;
   display: grid;
-  grid-template-columns: var(--grid-12);
-  column-gap: var(--grid-gutter);
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 0;
+  padding-block: var(--space-56) var(--space-64);
 }
 
 .labs-hero > * {
-  grid-column: full-start / full-end;
   min-width: 0;
 }
 
-.labs-hero > .labs-rack {
-  margin-bottom: var(--space-32);
+.labs-hero > .surface-header {
+  padding-block: 0;
 }
 
-/* Beside the header, the rack's margins are the header's own block
-   padding, so it starts on the eyebrow's top and ends on the content's foot
-   (edge contract (c): a panel aligns to the content, never to a heading's
-   line box). */
+.labs-hero > .labs-rack {
+  margin-top: var(--space-24);
+}
+
 @container labs-hero (width >= 64rem) {
+  .labs-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
   .labs-hero > .surface-header {
-    grid-column: full-start / split;
+    padding-right: var(--space-24);
   }
 
   .labs-hero > .labs-rack {
-    grid-column: split / full-end;
-    grid-row: 1;
+    margin-top: 0;
     align-self: stretch;
-    margin-block: clamp(var(--space-64), 9vw, var(--space-112)) clamp(var(--space-40), 5vw, var(--space-56));
   }
 }
 
-/* The rack: material tier 2, the page's one floor. --muted-dim measures
-   4.38:1 on the gradient's lifted top, so the dim tier rides --muted.
-   Colour carries state only: brand blue marks "live", and a field-check
-   outcome takes the pass, warn or fail token. When every lab shares one
-   outcome the bar states it once ("4 live · all pass with notes") and the
-   rows show their rule counts, the value that differs. */
+/* Flat Obsidian/Mineral instrument panel on x=720..1320 (0 gradients, 0 rims, 0 shadows) */
 .labs-rack {
   --muted-dim: var(--muted);
   position: relative;
   display: flex;
   flex-direction: column;
-  border-radius: var(--radius);
-  background: var(--mat-instrument) var(--surface-raised);
-  box-shadow: var(--elev-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
+  box-shadow: none;
+  overflow: hidden;
 }
 
-.labs-rack::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 1px;
-  border-radius: inherit;
-  background: var(--rim);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-
-/* The floor, capped as under the console (.vc-window::after). */
+.labs-rack::before,
 .labs-rack::after {
-  content: "";
-  position: absolute;
-  inset-inline: 4%;
-  bottom: -2.75rem;
-  z-index: -1;
-  height: clamp(5rem, 26%, 7.5rem);
-  background: var(--floor-pool);
-  opacity: 0.8;
-  pointer-events: none;
+  display: none;
 }
 
 .labs-rack-bar {
@@ -95,8 +74,8 @@
   justify-content: space-between;
   gap: var(--space-12);
   min-height: 2.9rem;
-  padding: 0 var(--space-16);
-  border-bottom: 1px solid var(--line-faint);
+  padding: 0 var(--space-24);
+  border-bottom: 1px solid var(--line);
 }
 
 .labs-rack-title {
@@ -184,7 +163,7 @@
   align-items: baseline;
   gap: var(--space-2) var(--space-8);
   min-width: 0;
-  padding: var(--space-12) var(--space-16);
+  padding: var(--space-12) var(--space-24);
   color: inherit;
   transition: transform var(--duration-quick) var(--ease-out);
 }
@@ -315,6 +294,180 @@ html[data-motion="paused"] .labs-rack-row::before {
    the labs themselves carry the motion. */
 .lab-card.has-plate {
   padding-top: 0;
+}
+
+/* D203-D207 /labs architectural lift: flat shared-wall cards on x=720 seam, 0 pills, 0 rims */
+.labs-page * {
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.labs-page .surface-title,
+.labs-page .doctrine-heading {
+  font-family: var(--display);
+  font-weight: 700;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+}
+
+.labs-page .surface-eyebrow {
+  font-family: var(--sans);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.labs-page .surface-lede,
+.labs-page .surface-note,
+.labs-page .lab-card-desc {
+  max-width: 62ch;
+}
+
+.labs-page .lab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: var(--space-32);
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-24);
+}
+
+.labs-page .lab-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0 var(--space-24) 0 0;
+  overflow: visible;
+}
+
+.labs-page .lab-grid > .lab-card:nth-child(even) {
+  padding: 0 0 0 var(--space-24);
+  border-left: 1px solid var(--line);
+}
+
+.labs-page .lab-plate {
+  margin: 0 0 var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.labs-page .lab-card::before,
+.labs-page .lab-card::after,
+.labs-page .check-grid::before,
+.labs-page .route-list::before {
+  display: none !important;
+}
+
+.labs-page .check-grid,
+.labs-page .route-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: var(--space-16);
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding-top: var(--space-20);
+}
+
+.labs-page .check-grid > :nth-child(odd),
+.labs-page .route-list > :nth-child(odd) {
+  padding: 0 var(--space-24) 0 0;
+}
+
+.labs-page .check-grid > :nth-child(even),
+.labs-page .route-list > :nth-child(even) {
+  padding: 0 0 0 var(--space-24);
+  border-left: 0;
+}
+
+.labs-page h2 {
+  font: 700 var(--text-h1)/var(--leading-heading) var(--display);
+}
+
+@media (max-width: 720px) {
+  .labs-page h1,
+  .labs-page .surface-header h1 {
+    font-size: var(--text-h1);
+  }
+  .labs-page h2 {
+    font-size: var(--text-h3);
+  }
+}
+
+.labs-page h3,
+.labs-page .lab-card-title,
+.labs-page .labs-rack-name {
+  font: 600 var(--text-lead)/var(--leading-prose) var(--sans);
+}
+
+.labs-page p,
+.labs-page li,
+.labs-page a,
+.labs-page .lab-card-lede,
+.labs-page .lab-card-desc,
+.labs-page .surface-lede,
+.labs-page .surface-note {
+  font: 400 var(--text-body)/var(--leading-body) var(--sans);
+}
+
+.labs-page .labs-rack-num,
+.labs-page .labs-rack-check,
+.labs-page .labs-rack-meta,
+.labs-page .labs-rack-state,
+.labs-page .labs-rack-title,
+.labs-page .lab-plate-caption,
+.labs-page .lab-card-status,
+.labs-page .status-badge--lab,
+.labs-page .surface-eyebrow,
+.labs-page span,
+.labs-page dd,
+.labs-page dt {
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+}
+
+.labs-page .check-cell,
+.labs-page .route-row {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.labs-page .status-badge--lab {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--signal-text);
+  font-family: var(--sans);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.labs-page .agent-action {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+@media (max-width: 760px) {
+  .labs-page .lab-grid,
+  .labs-page .check-grid,
+  .labs-page .route-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .labs-page .lab-card,
+  .labs-page .lab-grid > .lab-card:nth-child(even),
+  .labs-page .check-grid > *,
+  .labs-page .route-list > * {
+    padding-inline: 0;
+    border-left: 0;
+  }
 }
 
 .lab-plate {
