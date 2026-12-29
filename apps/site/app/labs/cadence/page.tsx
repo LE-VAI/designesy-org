@@ -10,10 +10,12 @@ import { CopyPrompt } from '../../lib/copy-prompt';
 import { DemoCell, DemoGrid } from '../../lib/demo-cell';
 import { pageMeta } from '../../lib/site-meta';
 import { AgentActions } from '../../lib/agent-actions';
-import { CONTRACT_VERSION } from '../../lib/design-system-contract';
+import { CONTRACT_VERSION, designSystemContract } from '../../lib/design-system-contract';
 import { designReviewKit } from '../../lib/kits/design-review';
 import { labs } from '../../lib/labs';
 import { AdoptedTally } from '../adopted-tally';
+import { parseClamp, type LadderRow } from './ladder-data';
+import { MeasureRig, TypeLadder } from './type-ladder';
 
 export const metadata: Metadata = pageMeta({
   title: 'Cadence',
@@ -132,6 +134,80 @@ const ANTI = [
  */
 const FIELD_CHECK = { holds: 7, openTensions: 2, reviewed: '2026-07-13' };
 
+/* Build-time ladder rows sourced from designSystemContract.typography against
+   the Lookdev Major Third scale (6 fixed steps + 2 primary fluid display roles).
+   Fails the build if any fluid clamp drifts from its contract narrow/wide bounds. */
+const TYPE = designSystemContract.typography;
+const SCALE_SPEC = [
+  { key: 'label', role: 'Label and machine strings', face: 'Atkinson Hyperlegible Mono', faceVar: '--mono', weight: 400, leading: '--leading-prose', leadingValue: 1.5, tracking: '0' },
+  { key: 'body', role: 'Body reading and UI', face: 'Schibsted Grotesk', faceVar: '--sans', weight: 400, leading: '--leading-body', leadingValue: 1.55, tracking: '0' },
+  { key: 'lead', role: 'Lead and card claims', face: 'Schibsted Grotesk', faceVar: '--sans', weight: 600, leading: '--leading-prose', leadingValue: 1.5, tracking: '-0.01em' },
+  { key: 'h3', role: 'Sub-section heading', face: 'Schibsted Grotesk', faceVar: '--sans', weight: 600, leading: '--leading-compact', leadingValue: 1.3, tracking: '-0.01em' },
+  { key: 'h2', role: 'Section heading', face: 'Fraunces', faceVar: '--display', weight: 700, leading: '--leading-heading', leadingValue: 1.08, tracking: '-0.02em' },
+  { key: 'h1', role: 'In-content display floor', face: 'Fraunces', faceVar: '--display', weight: 700, leading: '--leading-heading', leadingValue: 1.08, tracking: '-0.02em' },
+] as const;
+
+const FIXED_ROWS: LadderRow[] = SCALE_SPEC.map((spec, i) => {
+  const step = TYPE.scale[spec.key];
+  const rem = parseFloat(step.value);
+  const below = i > 0 ? parseFloat(TYPE.scale[SCALE_SPEC[i - 1].key].value) : null;
+  return {
+    id: `scale-${spec.key}`,
+    token: step.token,
+    role: spec.role,
+    face: spec.face,
+    faceVar: spec.faceVar,
+    weight: spec.weight,
+    leading: spec.leading,
+    leadingValue: spec.leadingValue,
+    tracking: spec.tracking,
+    rem,
+    ratio: below ? (rem / below).toFixed(2) : null,
+    clampValue: null,
+    min: rem,
+    remTerm: rem,
+    vwTerm: 0,
+    max: rem,
+  };
+});
+
+const FLUID_SPEC = [
+  { key: 'home_section', role: 'Fluid section heading', face: 'Fraunces', faceVar: '--display', weight: 700, leading: '--leading-heading', leadingValue: 1.08, tracking: '-0.02em' },
+  { key: 'title', role: 'Fluid page display title', face: 'Fraunces', faceVar: '--display', weight: 700, leading: '--leading-title', leadingValue: 1.02, tracking: '-0.025em' },
+] as const;
+
+const FLUID_ROWS: LadderRow[] = FLUID_SPEC.map((spec) => {
+  const role = TYPE.fluid[spec.key];
+  const terms = role && parseClamp(role.value);
+  if (
+    !terms ||
+    Math.abs(terms.min * 16 - parseFloat(role.narrow)) > 0.05 ||
+    Math.abs(terms.max * 16 - parseFloat(role.wide)) > 0.05
+  ) {
+    throw new Error(`/labs/cadence: the type ladder cannot read fluid role "${spec.key}" from the contract.`);
+  }
+  return {
+    id: `fluid-${spec.key}`,
+    token: role.token,
+    role: spec.role,
+    face: spec.face,
+    faceVar: spec.faceVar,
+    weight: spec.weight,
+    leading: spec.leading,
+    leadingValue: spec.leadingValue,
+    tracking: spec.tracking,
+    rem: null,
+    ratio: null,
+    clampValue: role.value,
+    ...terms,
+  };
+});
+
+const LADDER_ROWS: LadderRow[] = [...FIXED_ROWS, ...FLUID_ROWS];
+
+const RIG_TEXT =
+  'Cadence is the rhythm of text on a page: the accumulated result of font choice, scale, leading, tracking, measure, and wrapping working together. Legibility is the floor. Cadence is the sense that text was composed, that someone chose every size, spacing, and line break with intent. Cadence is what separates a page that reads from one that merely contains words.';
+
 /** A field-check outcome as a state: a clean pass, a pass with notes (warn),
  *  or anything else (fail). */
 function verdictState(outcome: string): 'pass' | 'warn' | 'fail' {
@@ -223,17 +299,17 @@ Design Review kit: https://www.designesy.org/kits/design-review`;
 export default function CadenceLabPage() {
   return (
     <>
-      <Topbar scrolled />
+      <Topbar />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
+      <main id="main-content" data-pagefind-body className="surface-page cadence-page">
         <section className="surface-header fade-up">
           <p className="surface-eyebrow">
-            <Link href="/labs" data-cuelume-hover="tick" data-cuelume-press="tick">
+            <Link href="/labs" data-cuelume-press="tick">
               Labs
             </Link>
             {' · Lab Three'}
           </p>
-          <h1 className="surface-title" data-scramble>Cadence</h1>
+          <h1 className="surface-title">Cadence</h1>
           <p className="surface-lede">
             Text rhythm: the flow of words across a surface. Font
             declaration, scale, leading, tracking, measure, wrapping,
@@ -253,16 +329,10 @@ export default function CadenceLabPage() {
               Status · v0.1
             </span>
             <span className="lab-meta-item">
-              Contract ·{' '}
-              <Link href="/contracts/design-system" data-cuelume-hover="tick" data-cuelume-press="tick">
-                {CONTRACT_VERSION}
-              </Link>
+              Contract · {CONTRACT_VERSION}
             </span>
             <span className="lab-meta-item">
-              Field check ·{' '}
-              <Link href="/review/cadence" data-cuelume-hover="tick" data-cuelume-press="tick">
-                {labs.cadence.field_check.outcome}
-              </Link>
+              Field check · {labs.cadence.field_check.outcome}
             </span>
           </div>
           <AgentActions mdPath="/labs/cadence.md" label="the Cadence lab" />
@@ -289,31 +359,15 @@ export default function CadenceLabPage() {
           </div>
 
           <DemoGrid>
-            <DemoCell label="Rem scale" note="Every size is a rem multiple of 16px">
-              <div className="demo-scale">
-                <div className="demo-scale-row">
-                  <span>0.75rem</span>
-                  <span className="demo-scale-spec s1">Aa</span>
-                </div>
-                <div className="demo-scale-row">
-                  <span>1rem</span>
-                  <span className="demo-scale-spec s2">Aa</span>
-                </div>
-                <div className="demo-scale-row">
-                  <span>1.5rem</span>
-                  <span className="demo-scale-spec s3">Aa</span>
-                </div>
-                <div className="demo-scale-row">
-                  <span>2rem</span>
-                  <span className="demo-scale-spec s4">Aa</span>
-                </div>
-              </div>
-            </DemoCell>
+            <div className="cad-bench">
+              <TypeLadder rows={LADDER_ROWS} />
+              <MeasureRig text={RIG_TEXT} />
+            </div>
 
             <DemoCell label="Tracking by size" note="Negative headings · zero body · positive labels">
               <div className="demo-tracking">
                 <div className="demo-tracking-row">
-                  <span>-0.03em</span>
+                  <span>-0.02em</span>
                   <span className="demo-tracking-heading">Heading</span>
                 </div>
                 <div className="demo-tracking-row">
@@ -370,15 +424,7 @@ export default function CadenceLabPage() {
           <h2 className="doctrine-heading">Thesis</h2>
           <div className="definition">
             <p className="definition-label">What cadence means here</p>
-            <p>
-              Cadence is the rhythm of text on a page: the accumulated result
-              of font choice, scale, leading, tracking, measure, and wrapping
-              working together. Legibility is the floor. Cadence is the sense that
-              text was composed, that someone chose every size, spacing, and line
-              break with intent. Cadence
-              is what separates a page that reads from one that merely
-              contains words.
-            </p>
+            <p>{RIG_TEXT}</p>
           </div>
         </section>
 
@@ -496,7 +542,6 @@ export default function CadenceLabPage() {
           <Link
             className="lab-card is-split"
             href="/review/cadence"
-            data-cuelume-hover="bloom"
             data-cuelume-press
           >
             <div className="lab-card-panes">
@@ -548,7 +593,6 @@ export default function CadenceLabPage() {
                 <Link
                   className="row"
                   href={row.href}
-                  data-cuelume-hover="bloom"
                   data-cuelume-press
                 >
                   <span className="row-index">{String(i + 1).padStart(2, '0')}</span>

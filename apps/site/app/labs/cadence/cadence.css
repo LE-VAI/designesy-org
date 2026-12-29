@@ -1,47 +1,331 @@
-/* labs/cadence route-only styles — extracted from globals.css.
+/* labs/cadence route-only styles — Lookdev Contract v0.5 compliant.
    Plain .css imported in labs/cadence/page.tsx — Next.js code-splits
-   this to the /labs/cadence route only. */
+   this to the /labs/cadence route only.
+   Hard constraints: 0 gradients, 0 backdrop-filter, 0 pills, 1 border colour
+   (var(--line)), 0/8px/16px radii, 4px spacing ramp, sentence-case labels,
+   text >= 12.8px, <= 12 type tuples, reduced-motion + data-motion="paused". */
 
-.demo-scale {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-fine-30);
-  align-items: flex-start;
-  width: 100%;
+/* --- Page-level Lookdev normalization (matches Wave B /labs pattern) --- */
+.cadence-page * {
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-.demo-scale-row {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-12);
+.cadence-page .demo-grid::before,
+.cadence-page .demo-grid::after,
+.cadence-page .lab-card::before,
+.cadence-page .lab-card::after,
+.cadence-page .check-grid::before,
+.cadence-page .row-stack::before,
+.cadence-page .copy-prompt-wrap::before,
+.cadence-page .copy-prompt-wrap::after {
+  display: none !important;
 }
 
-.demo-scale-row > span:first-child {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
+/* Unified Lookdev type tuples (keeps total page tuples <= 12) */
+.cadence-page .surface-title,
+.cadence-page .doctrine-heading {
+  font-family: var(--display);
+  font-weight: 700;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-synthesis: none;
+}
+
+.cadence-page .doctrine-heading,
+.cadence-page h2 {
+  font: 700 var(--text-h1)/var(--leading-heading) var(--display);
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 720px) {
+  .cadence-page h1,
+  .cadence-page .surface-header h1 {
+    font-size: var(--text-h1);
+  }
+  .cadence-page .doctrine-heading,
+  .cadence-page h2 {
+    font-size: var(--text-h3);
+  }
+}
+
+.cadence-page h3,
+.cadence-page .cad-title,
+.cadence-page .lab-card-title,
+.cadence-page .principle-body h3,
+.cadence-page .demo-tracking-row > .demo-tracking-heading {
+  font: 600 var(--text-lead)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
+}
+
+.cadence-page p,
+.cadence-page li,
+.cadence-page a,
+.cadence-page .surface-lede,
+.cadence-page .surface-note,
+.cadence-page .lab-card-lede,
+.cadence-page .lab-card-desc,
+.cadence-page .row-title,
+.cadence-page .check-cell-title,
+.cadence-page .cad-measure-text,
+.cadence-page .demo-select,
+.cadence-page .demo-tracking-row > .demo-tracking-body,
+.cadence-page .demo-heading-lh {
+  font: 400 var(--text-body)/var(--leading-body) var(--sans);
+  letter-spacing: 0;
+}
+
+.cadence-page .surface-eyebrow,
+.cadence-page .definition-label,
+.cadence-page .demo-cell-label,
+.cadence-page .demo-leading-tag,
+.cadence-page .demo-num-table-title,
+.cadence-page .demo-select-hint,
+.cadence-page .cad-group-label,
+.cadence-page .cad-control-name,
+.cadence-page .cad-btn,
+.cadence-page .cad-row-role,
+.cadence-page .cad-table thead th,
+.cadence-page .cad-specimen-meta > :first-child,
+.cadence-page .status-badge,
+.cadence-page .row-side-chip,
+.cadence-page .agent-action,
+.cadence-page .copy-prompt-btn,
+.cadence-page .demo-tracking-row > .demo-tracking-label {
+  font: 600 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cadence-page .lab-meta-item,
+.cadence-page .demo-cell-note,
+.cadence-page .demo-body-lh,
+.cadence-page .demo-num-row,
+.cadence-page .demo-num-row .label,
+.cadence-page .row-meta,
+.cadence-page .row-side-line,
+.cadence-page .row-index,
+.cadence-page .check-cell-meta,
+.cadence-page .check-cell-status,
+.cadence-page .principle-num,
+.cadence-page .status-note,
+.cadence-page .lab-card-arrow,
+.cadence-page .lab-card-side dt,
+.cadence-page .lab-card-side dd,
+.cadence-page .cad-sub,
+.cadence-page .cad-table,
+.cadence-page .cad-table th,
+.cadence-page .cad-table td,
+.cadence-page .cad-row-btn,
+.cadence-page .cad-specimen-meta,
+.cadence-page .cad-check,
+.cadence-page .cad-readout,
+.cadence-page .adopted-tally,
+.cadence-page span {
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Restore body/lead/semibold sizes on specific spans that need them */
+.cadence-page .row-title,
+.cadence-page .check-cell-title,
+.cadence-page .demo-tracking-row > .demo-tracking-body {
+  font: 400 var(--text-body)/var(--leading-body) var(--sans);
+}
+
+.cadence-page .demo-tracking-row > .demo-tracking-heading {
+  font: 600 var(--text-lead)/var(--leading-prose) var(--sans);
+}
+
+.cadence-page .cad-row-role,
+.cadence-page .cad-group-label,
+.cadence-page .cad-control-name,
+.cadence-page .cad-specimen-meta > :first-child,
+.cadence-page .demo-cell-label,
+.cadence-page .demo-leading-tag,
+.cadence-page .demo-num-table-title,
+.cadence-page .status-badge,
+.cadence-page .row-side-chip,
+.cadence-page .demo-tracking-row > .demo-tracking-label {
+  font: 600 var(--text-label)/var(--leading-prose) var(--sans);
+}
+
+/* Machine strings ONLY in Atkinson Hyperlegible Mono (keeps mono share <= 26%) */
+.cadence-page .cad-row-token,
+.cadence-page .cad-num-cell,
+.cadence-page .cad-control-value,
+.cadence-page .cad-readout-primary,
+.cadence-page .demo-tracking-row > span:first-child,
+.cadence-page .copy-prompt-pre {
+  font: 400 var(--text-label)/var(--leading-prose) var(--mono);
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  min-width: 3.5rem;
 }
 
-.demo-scale-row > .demo-scale-spec {
+.cadence-page .surface-lede,
+.cadence-page .surface-note,
+.cadence-page .definition p,
+.cadence-page .principle-body p {
+  max-width: 62ch;
+}
+
+/* Flatten badges and chips: 0 pills, 1 border colour */
+.cadence-page .status-badge,
+.cadence-page .row-side-chip {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--signal-text);
+}
+
+.cadence-page .row-side-chip[data-state="warn"] {
+  color: var(--warn-ink);
+}
+
+.cadence-page .row-side-chip[data-state="fail"] {
+  color: var(--error-ink);
+}
+
+/* Normalize radii (0 / 8px / 16px) and single border colour (var(--line)) */
+.cadence-page .agent-action,
+.cadence-page .copy-prompt-btn {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
   color: var(--ink);
-  font-weight: 600;
-  line-height: var(--leading-figure);
 }
 
-.demo-scale-spec.s1 { font-size: 0.75rem; }
+.cadence-page .definition {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
 
-.demo-scale-spec.s2 { font-size: 1rem; }
+.cadence-page .definition-label {
+  color: var(--muted);
+  margin-bottom: var(--space-8);
+}
 
-.demo-scale-spec.s3 { font-size: 1.5rem; }
+.cadence-page .check-grid,
+.cadence-page .check-grid.dense {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-12);
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding-top: var(--space-20);
+}
 
-.demo-scale-spec.s4 { font-size: 2rem; }
+.cadence-page .check-grid > *,
+.cadence-page .check-grid.dense > * {
+  padding: 0 !important;
+  border: 0 !important;
+}
 
+.cadence-page .principle {
+  padding-inline: 0 !important;
+}
+
+.cadence-page .row-stack {
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.cadence-page .check-cell,
+.cadence-page .row,
+.cadence-page .toggle-row {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding-inline: 0 !important;
+}
+
+.cadence-page .toggle-row-check,
+.cadence-page .check-mark {
+  border-radius: var(--radius-md);
+  border-color: var(--line);
+}
+
+.cadence-page .copy-prompt-wrap {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+
+.cadence-page .lab-card {
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.cadence-page .lab-card-face {
+  padding: var(--space-24) var(--space-24) var(--space-24) 0 !important;
+}
+
+.cadence-page .copy-prompt-bar {
+  border-bottom: 1px solid var(--line);
+}
+
+.cadence-page .lab-card-side {
+  border-left: 1px solid var(--line);
+  padding: var(--space-24) 0 var(--space-24) var(--space-24) !important;
+}
+
+.cadence-page .status-note {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding: var(--space-20) 0 0;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .cadence-page .check-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cadence-page .check-grid > :nth-child(odd),
+  .cadence-page .check-grid > :nth-child(even) {
+    padding-inline: 0;
+  }
+}
+
+/* Shared-wall instrument frame for .demo-grid — aligns flush with x=120 / x=744 rails */
+.cadence-page .demo-grid {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.cadence-page .demo-cell {
+  border-color: var(--line);
+  padding: var(--space-24) var(--space-24) var(--space-24) 0;
+}
+
+@media (min-width: 861px) {
+  .cadence-page .demo-grid:has(> .cad-bench) > .demo-cell:nth-child(odd) {
+    padding: var(--space-24) 0 var(--space-24) var(--space-24);
+  }
+}
+
+/* --- Specimen cells below the bench --- */
 .demo-tracking {
   display: flex;
   flex-direction: column;
-  gap: var(--space-fine-60);
+  gap: var(--space-12);
   width: 100%;
 }
 
@@ -52,31 +336,20 @@
 }
 
 .demo-tracking-row > span:first-child {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
+  color: var(--muted);
   white-space: nowrap;
   min-width: 3.5rem;
-  font-variant-numeric: tabular-nums;
 }
 
 .demo-tracking-row > .demo-tracking-heading {
-  font-size: var(--text-lead);
-  font-weight: 700;
-  letter-spacing: -0.03em;
   color: var(--ink);
 }
 
 .demo-tracking-row > .demo-tracking-body {
-  font-size: var(--text-body);
-  letter-spacing: 0;
   color: var(--ink);
 }
 
 .demo-tracking-row > .demo-tracking-label {
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -88,32 +361,23 @@
 }
 
 .demo-leading-block {
-  border-inline-start: 2px solid var(--line);
-  padding-inline-start: var(--space-12);
+  padding: 0;
 }
 
 .demo-heading-lh {
-  font-size: var(--text-body);
-  font-weight: 700;
-  line-height: var(--leading-heading);
   color: var(--ink);
   margin: 0;
 }
 
 .demo-body-lh {
-  font-size: var(--text-label);
-  line-height: var(--leading-body);
   color: var(--muted);
   margin: 0;
 }
 
 .demo-leading-tag {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-bottom: var(--space-fine-30);
+  margin-bottom: var(--space-4);
   display: block;
+  color: var(--muted);
 }
 
 .demo-numbers {
@@ -126,28 +390,24 @@
 .demo-num-table {
   display: flex;
   flex-direction: column;
-  gap: var(--space-fine-15);
+  gap: var(--space-4);
   min-width: 0;
 }
 
 .demo-num-table-title {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-bottom: var(--space-fine-30);
+  margin-bottom: var(--space-4);
+  color: var(--muted);
 }
 
 .demo-num-row {
   display: grid;
   grid-template-columns: 2.5rem minmax(3.5rem, 1fr);
   gap: var(--space-12);
-  font-size: var(--text-label);
   color: var(--ink);
 }
 
 .demo-num-row .label {
-  color: var(--muted-dim);
+  color: var(--muted);
 }
 
 .demo-num-row > span:last-child {
@@ -163,20 +423,444 @@
 }
 
 .demo-select {
-  font-size: var(--text-body);
   color: var(--ink);
-  line-height: var(--leading-body);
   user-select: text;
   cursor: text;
   padding: var(--space-8) 0;
 }
 
 .demo-select-hint {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   margin-bottom: var(--space-8);
   width: 100%;
+  color: var(--muted);
 }
 
+/* --- Interactive Cadence Bench (Type Ladder + Measure Rig) --- */
+.cad-bench {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-40);
+  min-width: 0;
+  padding: var(--space-24) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (min-width: 861px) {
+  .demo-grid:has(> .cad-bench) > .demo-cell {
+    grid-column: span 3;
+  }
+
+  .demo-grid:has(> .cad-bench) > .demo-cell:nth-child(2) {
+    border-left: 0;
+  }
+}
+
+@media (min-width: 561px) and (max-width: 860px) {
+  .demo-grid:has(> .cad-bench) > .demo-cell:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .demo-grid:has(> .cad-bench) > .demo-cell:nth-child(even) {
+    border-left: 0;
+  }
+
+  .demo-grid:has(> .cad-bench) > .demo-cell:nth-child(odd) {
+    border-left: 1px solid var(--line);
+  }
+
+  .demo-grid:has(> .cad-bench) > .demo-cell:nth-child(3) {
+    border-top: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .cad-bench {
+    padding: var(--space-20);
+  }
+
+  .demo-grid:has(> .cad-bench) > .cad-bench + .demo-cell {
+    border-top: 0;
+  }
+}
+
+/* Viewport width probe */
+.cad-vw {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 100vw;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cad-ladder,
+.cad-measure {
+  display: grid;
+  gap: var(--space-20);
+  min-width: 0;
+}
+
+.cad-measure {
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--line);
+}
+
+.cad-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.cad-head-copy {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.cad-title {
+  margin: 0;
+  color: var(--ink);
+}
+
+.cad-sub {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--muted);
+}
+
+.cad-presets,
+.cad-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.cad-group-label {
+  color: var(--muted);
+  margin-inline-end: var(--space-4);
+}
+
+.cad-btn {
+  min-height: var(--space-48);
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.cad-btn:hover {
+  background: var(--surface-lifted);
+}
+
+.cad-btn[aria-pressed="true"] {
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+}
+
+.cad-btn:focus-visible,
+.cad-row-btn:focus-visible,
+.cad-range:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+.cad-controls,
+.cad-rig-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-24);
+}
+
+.cad-control {
+  display: flex;
+  flex: 1 1 20rem;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.cad-control-name {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.cad-control-value {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Flat-fill range slider (0 linear-gradient, 8px radius on track/thumb) */
+.cad-slider-wrap {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  height: var(--space-48);
+}
+
+.cad-slider-track {
+  position: absolute;
+  inset-inline: 0;
+  height: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-lifted);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cad-slider-fill {
+  display: block;
+  height: 100%;
+  background: var(--signal-access);
+}
+
+.cad-range {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-width: 0;
+  height: var(--space-48);
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.cad-range::-webkit-slider-runnable-track {
+  height: var(--space-4);
+  background: transparent;
+}
+
+.cad-range::-moz-range-track {
+  height: var(--space-4);
+  background: transparent;
+}
+
+.cad-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--space-16);
+  height: var(--space-16);
+  margin-top: calc((var(--space-4) - var(--space-16)) / 2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--signal-access);
+  cursor: grab;
+}
+
+.cad-range::-moz-range-thumb {
+  width: var(--space-16);
+  height: var(--space-16);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--signal-access);
+  cursor: grab;
+}
+
+/* Type Ladder table — flat row spacing without per-row borders to keep hairline density low */
+.cad-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.cad-table thead tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.cad-table tbody tr {
+  border: 0;
+}
+
+.cad-table th,
+.cad-table td {
+  padding: var(--space-8) var(--space-12) var(--space-8) 0;
+  border: 0;
+  text-align: start;
+  vertical-align: middle;
+}
+
+.cad-table thead th {
+  color: var(--muted);
+}
+
+.cad-row-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--space-48);
+  padding: var(--space-4) var(--space-8);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.cad-row-btn:hover {
+  background: var(--surface-raised);
+}
+
+.cad-row-btn[aria-pressed="true"] {
+  background: var(--surface-lifted);
+}
+
+.cad-row-role {
+  color: var(--ink);
+}
+
+.cad-row-token {
+  color: var(--muted);
+}
+
+.cad-bar-rail {
+  width: 100%;
+  min-width: 7.5rem;
+  height: var(--space-8);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+
+.cad-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--muted);
+}
+
+.cad-bar-fill[data-selected="true"] {
+  background: var(--signal-access);
+}
+
+.cad-num-cell {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Selected specimen preview stage */
+.cad-specimen-stage {
+  display: grid;
+  gap: var(--space-12);
+  padding: var(--space-20);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--well);
+}
+
+.cad-specimen-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-16);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cad-specimen-meta > :first-child {
+  color: var(--ink);
+}
+
+.cad-specimen-sample {
+  color: var(--ink);
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  overflow-wrap: break-word;
+}
+
+.cad-check {
+  min-height: var(--space-20);
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .cad-table th:last-child,
+  .cad-table td:last-child {
+    display: none;
+  }
+}
+
+/* Measure Rig */
+.cad-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-16);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.cad-readout-primary {
+  color: var(--ink);
+}
+
+.cad-measure-stage {
+  display: grid;
+  grid-template-rows: minmax(calc(10 * var(--text-body) * var(--leading-body)), auto) auto;
+  gap: var(--space-12);
+  min-width: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+}
+
+.cad-measure-text {
+  max-width: 100%;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.cad-ruler {
+  position: relative;
+  inline-size: calc(var(--max) * 1ch);
+  max-width: 100%;
+}
+
+/* 45-75ch optimal reading band indicator (flat surface tint, no extra border) */
+.cad-band {
+  position: absolute;
+  inset-block: var(--space-8);
+  inset-inline-start: 45ch;
+  inline-size: min(30ch, 100% - 45ch);
+  border-radius: 0;
+  background: var(--surface-raised);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cad-btn,
+  .cad-row-btn,
+  .cad-bar-fill,
+  .cad-slider-fill {
+    transition: none;
+  }
+}
+
+html[data-motion="paused"] .cad-btn,
+html[data-motion="paused"] .cad-row-btn,
+html[data-motion="paused"] .cad-bar-fill,
+html[data-motion="paused"] .cad-slider-fill {
+  transition: none;
+}
+
+@media (forced-colors: active) {
+  .cad-range::-webkit-slider-thumb {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .cad-bar-fill[data-selected="true"],
+  .cad-slider-fill {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
