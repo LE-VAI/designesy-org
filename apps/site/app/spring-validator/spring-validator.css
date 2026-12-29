@@ -1,28 +1,75 @@
 /* /spring-validator route-only styles, imported by spring-validator-form.tsx.
-   The slider internals (.sv-range) and the coarse-pointer preset height stay
-   in globals.css.
+   Lookdev Gate v0.5 tokens: Obsidian/Mineral flat surfaces, 0 gradients,
+   0 backdrop blur, 0 pills, 1 border color (var(--line)), 3-step radii
+   (0 / 8px --radius-md / 16px --radius-xl), 4px spacing ramp, sentence-case
+   labels, text >= 12.8px (--text-label), Fraunces opsz:auto/SOFT 0. */
 
-   The validator is one instrument (design spec 2.2, 3.1-3.3). It used to be a
-   full-width stack in inline styles: sliders on auto-fit 200px tracks with a
-   24px gap over tiles on auto-fit 140px tracks with a 12px gap (4 and 8px
-   seam misses, phantom tracks), the verdict card and six tiles between the
-   controls and the curve they drive, and an 800-unit chart viewBox whose
-   labels scaled with the box. Now:
-   - the region is the 12-column module (--grid-12, --grid-gutter);
-   - from 64rem (the documented span switch) the presets end on the 7-line,
-     and the instrument splits on it: the chart in the face, the verdict,
-     parameters and readouts in the side pane (the verdict first, as the
-     answer, with an echo in the title bar);
-   - below that the panes stack, and the parameters and readouts share one
-     module, so slider edges land on tile edges at every width;
-   - the checklist and the snippet pair on the 7-line under the instrument. */
+/* --- Page shell & typography overrides --- */
+
+.sv-page .surface-header {
+  padding-block: var(--space-56) var(--space-48);
+}
+
+.sv-page .surface-eyebrow {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.sv-page .surface-title,
+.sv-page .doctrine-heading {
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+}
+
+.sv-page .doctrine-section {
+  padding-block: var(--space-48) var(--space-56);
+  border-top: 1px solid var(--line);
+}
+
+.sv-page .sv-prose {
+  max-width: 62ch;
+  margin-bottom: var(--space-16);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.sv-page .sv-prose:last-of-type {
+  margin-bottom: 0;
+}
+
+.sv-page .sv-agent-actions {
+  margin-top: var(--space-24);
+}
+
+.sv-page .sv-inline-code {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+}
+
+@media (max-width: 720px) {
+  .sv-page .surface-title {
+    font-size: var(--text-h1);
+  }
+
+  .sv-page .doctrine-heading {
+    font-size: var(--text-h3);
+  }
+}
+
+/* --- Validator 12-column module (50/50 midpoint at x=720 on 1440px) --- */
 
 .sv {
   container: sv / inline-size;
   display: grid;
   grid-template-columns: var(--grid-12);
-  column-gap: var(--grid-gutter);
-  row-gap: var(--space-24);
+  column-gap: var(--space-24);
+  row-gap: var(--space-32);
 }
 
 .sv > * {
@@ -31,156 +78,38 @@
 }
 
 @container sv (width >= 64rem) {
-  .sv > .sv-presets,
   .sv > .sv-checklist {
-    grid-column: full-start / split;
+    grid-column: 1 / 7;
   }
 
   .sv > .sv-snippet {
-    grid-column: split / full-end;
+    grid-column: 7 / 13;
   }
 }
 
 .sv-eyebrow {
   margin: 0;
+  font-family: var(--sans);
   font-size: var(--text-label);
-  font-weight: 600;
-  line-height: var(--leading-card);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted-dim);
-}
-
-/* --- Presets: the command row over the face ---
-   One segmented control of eight equal cells, four to a row, so both rows
-   close on the slot's edges: from 64rem that is the 7-line (x 804.2 at
-   1440), the divider of the instrument under it. The chips used to wrap
-   six and two, a ragged row over a clean instrument. Below a 36rem
-   validator the cells go two to a row (a phone fits "Critically damped" on
-   one line in half the slot, not in a quarter). The 1px gaps are the seams:
-   the control's line colour shows through between opaque cells. */
-
-.sv-presets {
-  display: grid;
-  gap: var(--space-8);
-}
-
-.sv-preset-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  padding: 1px;
-  border-radius: var(--radius);
-  background: var(--line);
-}
-
-@container sv (width < 36rem) {
-  .sv-preset-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* The 44px coarse-pointer floor is set in globals.css, which loads before
-   this sheet, so the fine pointer's 36px cell is scoped away from it. The
-   outer corners follow the control's radius. */
-.sv-preset {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  margin: 0;
-  padding: var(--space-6) var(--space-8);
-  border: 0;
-  border-radius: 0;
-  background: var(--surface);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
-  font: 500 var(--text-label)/1.2 var(--sans);
-  text-align: center;
-  cursor: pointer;
-  transition: transform 160ms var(--ease-out);
 }
 
-@media not all and (pointer: coarse) {
-  .sv-preset {
-    min-height: 2.25rem;
-  }
-}
+/* --- The instrument (flat Obsidian/Mineral surface, 0 gradients, 0 shadows) --- */
 
-.sv-preset:first-child {
-  border-start-start-radius: calc(var(--radius) - 1px);
-}
-
-.sv-preset:last-child {
-  border-end-end-radius: calc(var(--radius) - 1px);
-}
-
-.sv-preset:nth-child(4) {
-  border-start-end-radius: calc(var(--radius) - 1px);
-}
-
-.sv-preset:nth-child(5) {
-  border-end-start-radius: calc(var(--radius) - 1px);
-}
-
-@container sv (width < 36rem) {
-  .sv-preset:nth-child(4),
-  .sv-preset:nth-child(5) {
-    border-radius: 0;
-  }
-
-  .sv-preset:nth-child(2) {
-    border-start-end-radius: calc(var(--radius) - 1px);
-  }
-
-  .sv-preset:nth-child(7) {
-    border-end-start-radius: calc(var(--radius) - 1px);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sv-preset:hover {
-    background: var(--surface-raised);
-    color: var(--ink);
-  }
-}
-
-.sv-preset:active {
-  transform: scale(0.97);
-}
-
-/* Inside the control the ring is drawn inward, so the neighbouring cells
-   cannot cover it. */
-.sv-preset:focus-visible {
-  position: relative;
-  z-index: 1;
-  outline: 2px solid var(--signal-access);
-  outline-offset: -2px;
-  box-shadow: none;
-}
-
-.sv-preset[aria-pressed="true"] {
-  background: var(--signal);
-  color: var(--paper-on-signal);
-}
-
-.sv-preset[aria-pressed="true"]:focus-visible {
-  outline-color: var(--paper-on-signal);
-}
-
-/* --- The instrument --- */
-
-/* Material tier 2: opaque, top-lit, one straight-down elevation and the
-   page's one floor. --muted-dim measures 4.38:1 on the gradient's lifted top,
-   so the dim tier rides --muted inside it. The verdict hue (--sv-hue) paints
-   the LED and the response curve; text in that hue mixes 30% ink so it holds
-   4.5:1 in both themes (light --warn alone is 3.5:1). */
 .sv-inst {
   --muted-dim: var(--muted);
   --sv-hue: var(--ok);
   --sv-hue-ink: color-mix(in srgb, var(--sv-hue) 70%, var(--ink));
   position: relative;
-  border-radius: var(--radius);
-  background: var(--mat-instrument) var(--surface-raised);
-  box-shadow: var(--elev-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
+  box-shadow: none;
+  overflow: hidden;
 }
 
 .sv-inst[data-verdict="caution"] {
@@ -191,140 +120,78 @@
   --sv-hue: var(--error);
 }
 
-.sv-inst::before,
-.sv-snippet::before,
-.sv-checklist::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 1px;
-  border-radius: inherit;
-  background: var(--rim);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-
-/* The floor, capped as under the console (.vc-window::after). */
-.sv-inst::after {
-  content: "";
-  position: absolute;
-  inset-inline: 4%;
-  bottom: -2.75rem;
-  z-index: -1;
-  height: clamp(5rem, 26%, 7.5rem);
-  background: var(--floor-pool);
-  opacity: 0.8;
-  pointer-events: none;
-}
-
-/* Title bar: it follows the panes (spec 2.2 rule 6). The name and the
-   preset pill sit over the face, the verdict over the side; the state cell
-   draws the side's divider, so the 7-line runs from the bar to the foot. */
+/* Title bar */
 .sv-bar {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  border-bottom: 1px solid var(--line-faint);
+  border-bottom: 1px solid var(--line);
 }
 
 .sv-bar-face,
 .sv-bar-state {
   display: flex;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-12);
   min-width: 0;
-  min-height: 2.9rem;
+  min-height: 3.5rem;
   margin: 0;
-  padding: var(--space-8) var(--space-20);
+  padding: var(--space-8) var(--space-24);
 }
 
-/* The face wraps: a preset name that does not fit beside the title takes
-   the next row whole, under the mark, instead of an ellipsis. */
 .sv-bar-face {
   flex-wrap: wrap;
 }
 
 .sv-bar-state {
   flex-wrap: wrap;
-  border-top: 1px solid var(--line-faint);
-  font: 500 var(--text-label)/1.35 var(--mono);
+  border-top: 1px solid var(--line);
+  font: 400 var(--text-label)/1.5 var(--sans);
   color: var(--muted);
-}
-
-.sv-mark {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 1rem;
-  height: 1rem;
-  border-radius: var(--radius-sm);
-  box-shadow: inset 0 0 0 1.5px var(--signal-access);
-}
-
-.sv-mark i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--signal-access);
 }
 
 .sv-title {
   margin: 0;
   margin-inline-end: auto;
-  font: 600 var(--text-label)/1.2 var(--sans);
+  font: 600 var(--text-label)/1.5 var(--sans);
   letter-spacing: 0;
   color: var(--ink);
   white-space: nowrap;
 }
 
-.sv-bar-pill {
-  min-width: 0;
-  padding: 0.38rem 0.85rem;
-  border-radius: var(--radius-sm);
-  background: var(--surface-soft);
-  box-shadow: inset 0 0 0 1px var(--line-faint);
-  font: 500 var(--text-label)/1 var(--mono);
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.sv-preset-field {
+  display: inline-flex;
+  align-items: center;
 }
 
-/* The verdict LED: the hue of the answer, still (a result that has landed
-   does not pulse). */
-.sv-led {
-  flex: 0 0 auto;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--sv-hue);
+.sv-select {
+  min-height: 44px;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 var(--text-label)/1.5 var(--sans);
+  cursor: pointer;
 }
 
-/* The bar's echo takes the state too: the hue mixed 30% with ink, so the
-   11.5px word holds 4.5:1 in both themes (light --warn alone is 3.5:1). */
+.sv-select:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
 .sv-verdict {
   font-weight: 600;
   color: var(--sv-hue-ink);
 }
 
-/* --- The answer: the side pane's first block ---
-   The verdict is the one thing the tool exists to say, so it is the largest
-   type in the instrument: 24px/600 in the state token itself (24px is large
-   text, where light --warn's 3.5:1 clears the 3:1 bar), an 8px LED in the
-   same hue, and the reason under it. It ran 11.5px in ink in the title bar,
-   smaller than every readout, with only the LED and the curve in the hue.
-   The block spans the pane (its rule meets the divider and the rim) and
-   sits on the readouts' rhythm. */
+/* --- The answer: side pane lead block --- */
+
 .sv-answer {
-  position: relative;
-  isolation: isolate;
   display: grid;
-  margin-inline: calc(-1 * var(--space-20));
+  margin-inline: calc(-1 * var(--space-24));
   margin-bottom: var(--space-4);
-  padding: 0 var(--space-20) var(--space-16);
-  border-bottom: 1px solid var(--line-faint);
+  padding: 0 var(--space-24) var(--space-16);
+  border-bottom: 1px solid var(--line);
 }
 
 .sv-answer-copy {
@@ -335,71 +202,26 @@
 .sv-answer-head {
   display: flex;
   align-items: center;
-  gap: var(--space-10);
+  gap: var(--space-8);
   margin: 0;
 }
 
-.sv-answer-led {
-  flex: 0 0 auto;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--sv-hue);
-}
-
 .sv-answer-word {
-  font: 600 var(--text-h3)/1.15 var(--sans);
-  letter-spacing: -0.02em;
-  color: var(--sv-hue);
+  font: 600 var(--text-lead)/1.3 var(--sans);
+  letter-spacing: -0.01em;
+  color: var(--sv-hue-ink);
 }
 
 .sv-answer-reason {
   margin: 0;
   font-size: var(--text-body);
-  line-height: var(--leading-meta);
+  font-weight: 400;
+  line-height: 1.6;
   color: var(--muted);
   text-wrap: pretty;
 }
 
-/* --glow-verdict (component-scoped, spec 3.3): a result landed. A
-   pre-rendered shadow layer under the block whose opacity alone moves:
-   150ms in, 1.2s hold, 600ms decay to nothing. It runs once per verdict
-   change (the component remounts the layer) and never at rest. */
-.sv-answer-glow {
-  --vc-hue: var(--sv-hue);
-  --glow-verdict: 0 18px 44px -24px var(--vc-hue);
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  box-shadow: var(--glow-verdict);
-  opacity: 0;
-  pointer-events: none;
-  animation: sv-verdict-glow 1950ms var(--ease-out) both;
-}
-
-/* 1950ms = 150 in + 1200 hold + 600 decay. */
-@keyframes sv-verdict-glow {
-  0% { opacity: 0; }
-  7.69% { opacity: 1; }
-  69.23% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-/* Reduced motion, tier 1: the glow is decoration; the hue, the LED and the
-   word already carry the change, so it does not run. */
-@media (prefers-reduced-motion: reduce) {
-  .sv-answer-glow {
-    display: none;
-    animation: none;
-  }
-}
-
-html[data-motion="paused"] .sv-answer-glow {
-  display: none;
-  animation: none;
-}
-
-/* --- Body: face and side --- */
+/* --- Body: face and side on exact 50/50 midpoint --- */
 
 .sv-body {
   display: grid;
@@ -410,41 +232,30 @@ html[data-motion="paused"] .sv-answer-glow {
 .sv-side {
   display: grid;
   align-content: start;
-  gap: var(--space-12);
+  gap: var(--space-16);
   min-width: 0;
-  padding: var(--space-16) var(--space-20) var(--space-20);
+  padding: var(--space-20) var(--space-24) var(--space-24);
 }
 
-/* The face is a column whose chart takes the space left over, so in the
-   split instrument the curve fills the face to the side pane's foot
-   instead of leaving a dead band under the note. */
 .sv-face {
   display: flex;
   flex-direction: column;
 }
 
 .sv-side {
-  border-top: 1px solid var(--line-faint);
+  border-top: 1px solid var(--line);
 }
 
-/* --track-split resolves against the instrument's own content box, which
-   carries no padding or border (the rim is a layer), so the side pane and
-   the bar's state cell both start exactly where a full-start / split item
-   above them ends. */
 @container sv (width >= 64rem) {
   .sv-bar,
   .sv-body {
-    grid-template-columns: var(--track-split) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .sv-bar-state {
-    border-top: 0;
-    border-left: 1px solid var(--line-faint);
-  }
-
+  .sv-bar-state,
   .sv-side {
     border-top: 0;
-    border-left: 1px solid var(--line-faint);
+    border-left: 1px solid var(--line);
   }
 }
 
@@ -453,15 +264,67 @@ html[data-motion="paused"] .sv-answer-glow {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0 var(--space-12);
+  gap: var(--space-8) var(--space-12);
+}
+
+/* --- Transport: Play/Pause and Quarter speed --- */
+
+.sv-transport {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-inline-end: auto;
+}
+
+.sv-btn {
+  min-height: 44px;
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 var(--text-label)/1.5 var(--sans);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sv-btn:hover {
+    background: var(--surface-lifted);
+  }
+}
+
+.sv-btn:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+.sv-btn[aria-pressed="true"] {
+  border-color: var(--line);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+}
+
+.sv-btn[aria-disabled="true"] {
+  color: var(--muted);
+  cursor: default;
+}
+
+.sv-transport-note {
+  margin: 0;
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--muted);
 }
 
 .sv-check {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-6);
-  min-height: var(--space-44);
+  gap: var(--space-8);
+  min-height: 44px;
   font-size: var(--text-label);
+  font-weight: 400;
   color: var(--muted);
   cursor: pointer;
 }
@@ -472,18 +335,13 @@ html[data-motion="paused"] .sv-answer-glow {
   cursor: pointer;
 }
 
-/* --- Chart: one user unit is one CSS pixel (the viewBox is the measured
-   width), so the 11px labels are 11px at 390 and at 2560. --- */
+/* --- Chart --- */
 
-/* The box: at least a 0.38 aspect of its own width (100cqw is the
-   validator's width, less the face's 40px of padding; the 64rem face is
-   narrower, and the max clamps it there), 180 to 280px. The svg fills it
-   absolutely and the component sizes the viewBox from it. */
 .sv-chart {
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
-  min-height: clamp(180px, (100cqw - 40px) * 0.38, 280px);
+  min-height: clamp(220px, 34vw, 340px);
 }
 
 .sv-chart-svg {
@@ -493,6 +351,8 @@ html[data-motion="paused"] .sv-answer-glow {
   width: 100%;
   height: 100%;
   overflow: visible;
+  cursor: ew-resize;
+  touch-action: none;
 }
 
 .sv-chart-grid,
@@ -518,7 +378,6 @@ html[data-motion="paused"] .sv-answer-glow {
   vector-effect: non-scaling-stroke;
 }
 
-/* The fallback: --muted at 70%, 3.9:1 against the face (non-text floor 3). */
 .sv-chart-reduced {
   stroke: var(--muted);
   stroke-width: 2;
@@ -531,10 +390,8 @@ html[data-motion="paused"] .sv-answer-glow {
   stroke-width: 2.5;
 }
 
-/* Labels sit on a halo of the face's own material (paint-order: stroke), so
-   a grid line or the fallback curve never cuts through a glyph. */
 .sv-chart-label {
-  font: 500 var(--text-label)/1 var(--mono);
+  font: 400 var(--text-label)/1 var(--mono);
   fill: var(--muted);
   paint-order: stroke;
   stroke: var(--surface-raised);
@@ -543,34 +400,171 @@ html[data-motion="paused"] .sv-answer-glow {
 }
 
 .sv-chart-label--overshoot {
-  font-weight: 600;
+  font-weight: 400;
   fill: var(--sv-hue-ink);
 }
 
-/* The fallback's settle point, the reduced-motion label's anchor: the
-   dashed curve's own colour, solid (non-text, 3:1 against the face). */
 .sv-chart-settle {
   fill: var(--muted);
+}
+
+.sv-chart-rail {
+  stroke: var(--line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.sv-chart-puck {
+  fill: var(--ink);
+}
+
+.sv-chart-puck--reduced {
+  fill: var(--muted);
+}
+
+.sv-chart-cursor line {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.sv-chart-cursor circle {
+  fill: var(--ink);
+  stroke: var(--surface-raised);
+  stroke-width: 2;
+}
+
+/* --- Flat zero-gradient range controls (overrides globals.css linear-gradient) --- */
+
+.sv-range-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 44px;
+}
+
+.sv-range-track {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: var(--space-4);
+  transform: translateY(-50%);
+  background: var(--line-strong);
+  border-radius: 0;
+  pointer-events: none;
+}
+
+.sv-range-fill {
+  display: block;
+  height: 100%;
+  background: var(--signal-access);
+  border-radius: 0;
+}
+
+.spring-validator .sv-range {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.spring-validator .sv-range::-webkit-slider-runnable-track {
+  height: var(--space-4);
+  border-radius: 0;
+  background: transparent;
+}
+
+.spring-validator .sv-range::-moz-range-track {
+  height: var(--space-4);
+  border-radius: 0;
+  background: transparent;
+}
+
+.spring-validator .sv-range::-moz-range-progress {
+  height: var(--space-4);
+  border-radius: 0;
+  background: transparent;
+}
+
+.spring-validator .sv-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--space-16);
+  height: var(--space-16);
+  margin-top: -6px;
+  border-radius: var(--radius-md);
+  background: var(--signal-access);
+  box-shadow: 0 0 0 2px var(--surface-raised);
+  cursor: grab;
+  transition: transform var(--duration-quick) var(--ease-out);
+}
+
+.spring-validator .sv-range::-moz-range-thumb {
+  width: var(--space-16);
+  height: var(--space-16);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--signal-access);
+  box-shadow: 0 0 0 2px var(--surface-raised);
+  cursor: grab;
+}
+
+/* --- Time scrub under the chart --- */
+
+.sv-scrub {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: var(--space-8);
+}
+
+.sv-scrub-wrap {
+  grid-column: 1 / -1;
+  width: calc(100% - var(--sv-plot-l) - var(--sv-plot-r) + var(--space-16));
+  margin-inline-start: calc(var(--sv-plot-l) - var(--space-8));
+}
+
+.sv-scrub-label {
+  font-size: var(--text-label);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.sv-scrub-value {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
 .sv-note {
   max-width: 62ch;
   font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-weight: 400;
+  line-height: 1.6;
   color: var(--muted);
 }
 
 .sv-note code {
+  font-family: var(--mono);
   font-size: var(--text-label);
+  font-weight: 400;
 }
 
-/* --- Side: parameters over readouts, on one module --- */
+/* --- Side: readouts over parameters --- */
 
 .sv-params,
 .sv-metrics {
   display: grid;
   grid-template-columns: var(--grid-12);
-  column-gap: var(--grid-gutter);
+  column-gap: var(--space-16);
   margin: 0;
 }
 
@@ -579,11 +573,9 @@ html[data-motion="paused"] .sv-answer-glow {
 }
 
 .sv-metrics {
-  row-gap: var(--grid-gutter);
+  row-gap: var(--space-12);
 }
 
-/* In the side pane (64rem and up) and on a phone: sliders full, tiles two
-   a row. Between, three across both, so the edges coincide on every line. */
 .sv-params > * {
   grid-column: span 12;
   min-width: 0;
@@ -614,7 +606,7 @@ html[data-motion="paused"] .sv-answer-glow {
 
 .sv-param-label {
   font-size: var(--text-label);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--muted);
 }
 
@@ -628,40 +620,35 @@ html[data-motion="paused"] .sv-answer-glow {
 
 .sv-param-unit {
   font-size: var(--text-label);
-  font-weight: 500;
-  color: var(--muted-dim);
+  font-weight: 400;
+  color: var(--muted);
 }
 
-/* Readout wells inside the instrument. */
+/* Unboxed ledger readouts inside the instrument */
 .sv-metric {
   display: grid;
   align-content: start;
-  gap: var(--space-2);
-  padding: var(--space-10) var(--space-12);
-  border-radius: var(--radius-sm);
-  background: var(--surface-soft);
-  box-shadow: inset 0 0 0 1px var(--line-faint);
+  gap: var(--space-4);
+  padding: var(--space-8) 0 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 
 .sv-metric-label {
+  font-family: var(--sans);
   font-size: var(--text-label);
-  line-height: var(--leading-card);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted-dim);
-}
-
-/* Greek in a caps label keeps its case: uppercased, ζ becomes Ζ, which
-   reads as a Latin Z. */
-.sv-greek {
+  font-weight: 400;
+  line-height: 1.5;
   letter-spacing: 0;
   text-transform: none;
+  color: var(--muted);
 }
 
 .sv-metric-value {
   margin: 0;
   font-size: var(--text-body);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
@@ -669,11 +656,10 @@ html[data-motion="paused"] .sv-answer-glow {
 .sv-metric-hint {
   margin: 0;
   font-size: var(--text-label);
-  color: var(--muted-dim);
+  font-weight: 400;
+  color: var(--muted);
 }
 
-/* A hint that names a state (the overshoot band) takes that state's hue,
-   mixed 30% with ink for 4.5:1 at 11px; the word names it either way. */
 .sv-metric-hint[data-tone="pass"] {
   font-weight: 600;
   color: color-mix(in srgb, var(--ok) 70%, var(--ink));
@@ -689,14 +675,16 @@ html[data-motion="paused"] .sv-answer-glow {
   color: color-mix(in srgb, var(--error) 70%, var(--ink));
 }
 
-/* --- Checklist: reading material (tier 1) --- */
+/* --- Checklist (unboxed editorial ledger on x=120 rail) --- */
 
 .sv-checklist {
   position: relative;
-  padding: var(--space-20) var(--space-24);
-  border-radius: var(--radius);
-  background: var(--mat-reading);
-  box-shadow: var(--elev-1);
+  padding: var(--space-20) 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .sv-checklist-title {
@@ -706,34 +694,29 @@ html[data-motion="paused"] .sv-answer-glow {
   color: var(--ink);
 }
 
-/* The two groups: reduced motion (the verdict's own thresholds) and the
-   motion budget (bounds the verdict does not cover). A group head is the
-   eyebrow voice; its scope note says which of the two a row answers to, so
-   a budget miss under a Safe verdict reads as a budget miss. The second
-   group opens on a hairline, 16px under the last row of the first. */
 .sv-checks-head {
-  margin: 0 0 var(--space-10);
-  font: 600 var(--text-label)/1.35 var(--sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  margin: 0 0 var(--space-8);
+  font: 600 var(--text-label)/1.5 var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 
 .sv-checks-scope {
-  font-weight: 500;
-  letter-spacing: 0.03em;
+  font-weight: 400;
+  letter-spacing: 0;
   text-transform: none;
 }
 
 .sv-checks + .sv-checks-head {
   margin-top: var(--space-16);
   padding-top: var(--space-16);
-  border-top: 1px solid var(--line-faint);
+  border-top: 1px solid var(--line);
 }
 
 .sv-checks {
   display: grid;
-  gap: var(--space-10);
+  gap: var(--space-12);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -742,22 +725,17 @@ html[data-motion="paused"] .sv-answer-glow {
 .sv-check-item {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-10);
+  gap: var(--space-8);
 }
 
-/* The mark: its hue mixed 30% with ink, so the glyph reads at 4.5:1 in both
-   themes, and its ring is the same colour. */
 .sv-check-mark {
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 1.2rem;
-  height: 1.2rem;
-  margin-top: 0.1rem;
-  border-radius: var(--radius-sm);
-  box-shadow: inset 0 0 0 1px currentColor;
+  width: var(--space-20);
+  height: var(--space-20);
   font-size: var(--text-label);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--warn-chip);
 }
 
@@ -765,38 +743,30 @@ html[data-motion="paused"] .sv-answer-glow {
   color: color-mix(in srgb, var(--ok) 70%, var(--ink));
 }
 
-/* Under a Violation a row that fails is a failure, in the fail token the
-   verdict shows (it was amber beside a red verdict: one result, three
-   hues). The token holds 4.5:1 on reading material in both themes. */
 .sv-checklist[data-verdict="violation"] .sv-check-item[data-state="fail"] .sv-check-mark {
   color: var(--error-ink);
 }
 
-/* Not applicable: a neutral hold mark and a quieter label. It carries no
-   state hue, so a rule the verdict does not need never reads as a warning
-   beside a Safe answer. */
-.sv-check-item[data-state="na"] .sv-check-mark {
-  color: var(--muted);
-}
-
+.sv-check-item[data-state="na"] .sv-check-mark,
 .sv-check-item[data-state="na"] .sv-check-label {
   color: var(--muted);
 }
 
 .sv-check-label {
+  margin: 0;
   font-size: var(--text-label);
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ink);
 }
 
 .sv-check-detail {
-  margin-top: 0.15rem;
+  margin: var(--space-4) 0 0;
   font-size: var(--text-label);
-  color: var(--muted-dim);
+  font-weight: 400;
+  color: var(--muted);
 }
 
-/* --- Snippet: a code window, tier 2 at rest (elev-1: the floor belongs to
-   the instrument above). --- */
+/* --- Snippet --- */
 
 .sv-snippet {
   --muted-dim: var(--muted);
@@ -804,29 +774,31 @@ html[data-motion="paused"] .sv-answer-glow {
   display: flex;
   flex-direction: column;
   margin: 0;
-  border-radius: var(--radius);
-  background: var(--mat-instrument) var(--surface-raised);
-  box-shadow: var(--elev-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
+  box-shadow: none;
+  overflow: hidden;
 }
 
 .sv-snippet-bar {
   display: flex;
   align-items: center;
   min-height: 2.5rem;
-  padding: var(--space-6) var(--space-16);
-  border-bottom: 1px solid var(--line-faint);
-  font: 500 var(--text-label)/1.35 var(--mono);
+  padding: var(--space-8) var(--space-24);
+  border-bottom: 1px solid var(--line);
+  font: 600 var(--text-label)/1.5 var(--sans);
   color: var(--muted);
 }
 
 .sv-snippet-code {
   flex: 1;
   margin: 0;
-  padding: var(--space-16);
+  padding: var(--space-16) var(--space-24);
   border: 0;
   background: none;
   color: var(--ink);
-  font: var(--text-label)/1.6 var(--mono);
+  font: 400 var(--text-label)/1.6 var(--mono);
   tab-size: 2;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -842,56 +814,35 @@ html[data-motion="paused"] .sv-answer-glow {
 }
 
 .sv-cta .button {
+  border-radius: var(--radius-md);
   font-size: var(--text-body);
 }
 
 .sv-cta-note {
   margin-inline-start: auto;
   font-size: var(--text-body);
-  color: var(--muted-dim);
+  font-weight: 400;
+  color: var(--muted);
 }
 
 /* --- Preferences --- */
 
 @media (prefers-reduced-motion: reduce) {
-  .sv-preset:active {
-    transform: none;
+  .spring-validator .sv-range::-webkit-slider-thumb {
+    transition: none;
   }
 }
 
-@media (prefers-contrast: more) {
-  .sv-preset-row {
-    background: var(--line-strong);
-  }
-}
-
-html[data-motion="paused"] .sv-preset:active {
-  transform: none;
-}
-
-@media (prefers-contrast: more) {
-  .sv-inst::before,
-  .sv-snippet::before,
-  .sv-checklist::before {
-    background: var(--line-strong);
-  }
+html[data-motion="paused"] .spring-validator .sv-range::-webkit-slider-thumb {
+  transition: none;
 }
 
 @media (forced-colors: active) {
-  /* An outline, not a border: a border would move the 7-line by 1px. */
   .sv-inst,
-  .sv-snippet,
-  .sv-checklist {
+  .sv-snippet {
     outline: 1px solid CanvasText;
     background: Canvas;
     box-shadow: none;
-  }
-
-  .sv-inst::before,
-  .sv-inst::after,
-  .sv-snippet::before,
-  .sv-checklist::before {
-    display: none;
   }
 
   .sv-chart-response {
@@ -903,29 +854,22 @@ html[data-motion="paused"] .sv-preset:active {
     stroke: Canvas;
   }
 
-  .sv-led,
-  .sv-answer-led,
-  .sv-mark i,
-  .sv-chart-settle {
-    background: CanvasText;
+  .sv-chart-settle,
+  .sv-chart-puck,
+  .sv-chart-cursor circle {
     fill: CanvasText;
   }
 
-  /* The seams are background colour, which forced colours drop: each cell
-     draws its own edge, and the pressed one takes the selection colours. */
-  .sv-preset-row {
-    gap: var(--space-4);
-    padding: 0;
+  .sv-chart-rail,
+  .sv-chart-cursor line {
+    stroke: CanvasText;
   }
 
-  .sv-preset {
-    border: 1px solid ButtonText;
+  .sv-range-track {
+    background: CanvasText;
   }
 
-  .sv-preset[aria-pressed="true"] {
-    forced-color-adjust: none;
-    border-color: Highlight;
+  .sv-range-fill {
     background: Highlight;
-    color: HighlightText;
   }
 }
