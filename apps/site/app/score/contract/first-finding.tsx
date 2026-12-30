@@ -66,9 +66,7 @@ export function FirstFinding({
           <div className="cf-spec">
             <p className="cf-spec-label">Declared</p>
             <p className="cf-spec-where">{pair.declared.where}</p>
-            <span className="cf-swatch" style={{ '--spec-bg': pair.declared.background, '--spec-fg': pair.declared.text } as CSSProperties} aria-hidden="true">
-              Aa
-            </span>
+            <span className="cf-swatch" style={{ '--spec-bg': pair.declared.background, '--spec-fg': pair.declared.text } as CSSProperties} aria-hidden="true" />
             <p className="cf-spec-values">
               {pair.declared.text} on {pair.declared.background}
             </p>
@@ -80,9 +78,7 @@ export function FirstFinding({
           <div className="cf-spec">
             <p className="cf-spec-label">Shipped</p>
             <p className="cf-spec-where">{pair.shipped.where}</p>
-            <span className="cf-swatch" style={{ '--spec-bg': pair.shipped.background, '--spec-fg': pair.shipped.text } as CSSProperties} aria-hidden="true">
-              Aa
-            </span>
+            <span className="cf-swatch" style={{ '--spec-bg': pair.shipped.background, '--spec-fg': pair.shipped.text } as CSSProperties} aria-hidden="true" />
             <p className="cf-spec-values">
               {pair.shipped.text} on {pair.shipped.background}
             </p>
