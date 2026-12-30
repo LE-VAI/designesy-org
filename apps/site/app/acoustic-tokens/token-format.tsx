@@ -3,11 +3,23 @@ import { acousticTokens } from '../lib/acoustic-tokens';
 import './token-format.css';
 
 /** The reference token, pretty-printed once at build: one pair per line. */
-const FORMAT = JSON.stringify(
+export const FORMAT = JSON.stringify(
   JSON.parse(acousticTokens.standards_context.reference_format),
   null,
   2,
 );
+
+/** The standards facts beside the format, one source for every surface that
+ * states them (this card on /acoustic-tokens, the lab's standards context).
+ * `accent` marks the proposal, the one accented value. */
+export const STANDARDS_FACTS: ReadonlyArray<{ term: string; value: string; accent?: boolean }> = [
+  { term: 'Standard', value: 'W3C DTCG 2025.10' },
+  { term: 'Audio types', value: 'none defined' },
+  { term: 'These tokens', value: 'net-new' },
+  { term: 'Proposed type', value: '$type: sound', accent: true },
+  { term: 'Namespace', value: '$extensions.designesy' },
+  { term: 'Contribution', value: 'may be proposed to the DTCG' },
+];
 
 /** A pretty-printed object member: its indent, key, colon and space, then
  * its value, with the comma after it when there is one. */
@@ -72,30 +84,12 @@ export function TokenFormatCard() {
         <p>{acousticTokens.standards_context.proposed_type}</p>
       </div>
       <dl className="definition-side">
-        <div>
-          <dt>Standard</dt>
-          <dd>W3C DTCG 2025.10</dd>
-        </div>
-        <div>
-          <dt>Audio types</dt>
-          <dd>none defined</dd>
-        </div>
-        <div>
-          <dt>These tokens</dt>
-          <dd>net-new</dd>
-        </div>
-        <div>
-          <dt>Proposed type</dt>
-          <dd className="token-format-proposal">$type: sound</dd>
-        </div>
-        <div>
-          <dt>Namespace</dt>
-          <dd>$extensions.designesy</dd>
-        </div>
-        <div>
-          <dt>Contribution</dt>
-          <dd>may be proposed to the DTCG</dd>
-        </div>
+        {STANDARDS_FACTS.map((f) => (
+          <div key={f.term}>
+            <dt>{f.term}</dt>
+            <dd className={f.accent ? 'token-format-proposal' : undefined}>{f.value}</dd>
+          </div>
+        ))}
       </dl>
     </div>
   );
