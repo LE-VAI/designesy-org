@@ -11,21 +11,7 @@ import { StudioGlyph, STUDIO_HREF, STUDIO_LABEL } from './director-dock';
 import { lockScroll } from './scroll-lock';
 import { pushLayer } from './overlay-stack';
 import { Lockup } from './brand-logotype';
-
-// Primary nav — 6 items on the solid 64px topbar (D204: MCP reveals quiet 2-row hover/focus menu).
-const MCP_SUBMENU = [
-  { href: '/docs/mcp', label: 'MCP server' },
-  { href: '/guardrails', label: 'CLI and GitHub Action' },
-] as const;
-
-const NAV_ROUTES = [
-  { href: '/score', label: 'Score' },
-  { href: '/contracts', label: 'Contract' },
-  { href: '/docs/mcp', label: 'MCP', hasDropdown: true },
-  { href: '/benchmarks/slop-off', label: 'Benchmarks' },
-  { href: '/pricing', label: 'Pricing' },
-  { href: '/docs', label: 'Docs' },
-];
+import { MCP_SUBMENU, NAV_ROUTES, TOPBAR_CTA } from './site-chrome';
 
 // The phone menu's second tier. On a phone these pages were reachable only
 // through the footer's moving rails. Three groups of at most six, each under a
@@ -290,8 +276,8 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
                       >
                         {route.label}
                       </Link>
-                      <div className="topbar-dropdown-menu" role="menu" aria-label="MCP and CLI">
-                        {MCP_SUBMENU.map((sub) => (
+                      <div className="topbar-dropdown-menu" role="menu" aria-label={route.submenuLabel ?? 'MCP and CLI'}>
+                        {(route.submenu ?? MCP_SUBMENU).map((sub) => (
                           <Link
                             key={sub.href}
                             href={sub.href}
@@ -324,11 +310,11 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
             <ThemeToggleButton />
             <SensesMenu />
             <Link
-              href="/pricing/review"
+              href={TOPBAR_CTA.href}
               className="topbar-cta"
               data-cuelume-press="tick"
             >
-              Book a Review
+              {TOPBAR_CTA.label}
             </Link>
             <button
               ref={triggerRef}
@@ -390,12 +376,12 @@ export function Topbar({ scrolled = false }: { scrolled?: boolean }) {
           <span className="nav-drawer-close-label">Close</span>
         </button>
         <Link
-          href="/pricing/review"
+          href={TOPBAR_CTA.href}
           className="nav-drawer-cta"
           data-cuelume-press="tick"
           onClick={onDrawerLink}
         >
-          Book a Review
+          {TOPBAR_CTA.label}
         </Link>
         <nav className="nav-drawer-links" aria-label="Pages">
           {NAV_ROUTES.map((route) => {
