@@ -176,7 +176,7 @@ export default function AcousticsLabPage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page ac-page">
         <section className="wb-hero">
           <h1 className="wb-h1">Acoustics</h1>
           <p className="wb-lede">Interaction sound as a token system.</p>
