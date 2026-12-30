@@ -1,209 +1,213 @@
-/* labs/takt route-only styles — extracted from globals.css.
-   Plain .css imported in labs/takt/page.tsx — Next.js code-splits
-   this to the /labs/takt route only. */
+/* /labs/takt: the Takt bench (takt-bench.tsx) on the Wave B surface system
+   (waveb.css). Plain .css imported by labs/takt/page.tsx, so Next.js splits it
+   to this route. Lookdev Contract v0.5: radii 0 / 8px / 16px only (the bench
+   paints only those three, set from the contract's own tokens), the 4px
+   spacing ramp, one border colour (--line), flat fills with zero gradients,
+   zero backdrop blur, zero pills, sentence-case labels, no text under
+   --text-label. Every selector carries a .tk-* class this page alone sets. */
 
-.demo-radius-outer {
-  border-radius: var(--radius);
-  padding: var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  max-width: 11rem;
-  width: 100%;
-  margin-inline: auto;
-}
-
-.demo-radius-inner {
-  border-radius: var(--radius-xs);
-  background: var(--surface-raised);
-  height: 3.5rem;
+.tk-benches {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  gap: var(--space-20);
 }
 
-[data-theme="light"] .demo-radius-outer {
-  background: var(--surface-raised);
-  border-color: var(--line-strong);
+/* A bench follows its heading and note, then the next bench opens after a
+   section-sized pause. */
+.tk-benches > .tk-bench + .wb-h3 {
+  margin-top: var(--space-48);
 }
 
-[data-theme="light"] .demo-radius-inner {
-  background: var(--surface);
-  border: 1px solid var(--line);
+.tk-bench {
+  align-items: start;
 }
 
-.demo-radius-inner span {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
-  letter-spacing: 0.04em;
+.tk-controls {
+  gap: var(--space-20);
 }
 
-.demo-press-btn {
-  appearance: none;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--text-label);
-  font-weight: 600;
-  padding: var(--space-fine-70) var(--space-24);
-  cursor: pointer;
-  align-self: center;
-  transition: transform 160ms var(--ease-out), background 0.18s var(--ease),
-    border-color 0.18s var(--ease);
-}
-
-@media (hover: hover) {
-  .demo-press-btn:hover {
-    background: var(--surface-hover);
-    border-color: var(--signal-light);
-  }
-}
-
-.demo-press-btn:active {
-  transform: scale(0.96);
-}
-
-.demo-img-outline {
-  width: 100%;
-  max-width: 11rem;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-xs);
-  outline: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-  outline-offset: -1px;
-  background: var(--surface);
+.tk-choice {
   display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-[data-theme="light"] .demo-img-outline {
-  outline-color: color-mix(in srgb, var(--ink) 18%, transparent);
-  background: var(--surface-raised);
-}
-
-.demo-img-outline span {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
-  letter-spacing: 0.04em;
-}
-
-.demo-img-bad {
-  width: 100%;
-  max-width: 11rem;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-xs);
-  border: 1px solid slategray;
-  background: var(--surface);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* No opacity fade: the "wrong" example is wrong because of its tinted
-     border, which still shows; fading the whole box also faded its label to
-     #3f3f40 on #060607 (1.9:1), and a counter-example still has to be legible. */
-}
-
-.demo-img-bad span {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
-}
-
-.demo-img-pair {
-  display: flex;
-  gap: var(--space-12);
-  flex-wrap: wrap;
-  justify-content: center;
-  width: 100%;
-}
-
-.demo-img-pair > div {
-  flex: 1 1 5.5rem;
+  flex-direction: column;
+  gap: var(--space-8);
   min-width: 0;
 }
 
-.demo-img-pair .demo-img-outline,
-.demo-img-pair .demo-img-bad {
-  max-width: none;
+/* Control names share the table header tuple (sans, body, 600). */
+.tk-legend {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  color: var(--ink);
 }
 
-.demo-img-label {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
-  text-align: center;
-  margin-top: var(--space-fine-40);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.tk-verdict {
+  color: var(--ink);
 }
 
-.demo-hit-area {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-xs);
+/* The radius specimen. The outer surface is lifted and the child is a well,
+   so both curves read against each other; both radii come from the bench's
+   choice of step, never a value off the 0 / 8 / 16 scale. */
+.tk-outer {
+  width: 100%;
+  max-width: calc(var(--space-96, 6rem) * 4);
+  padding: var(--tk-pad);
+  border-radius: var(--tk-outer);
+  background: var(--surface-lifted);
+}
+
+.tk-inner {
   display: flex;
   align-items: center;
   justify-content: center;
-  align-self: center;
-  margin-block-end: var(--space-20);
+  min-height: calc(var(--space-96, 6rem) + var(--space-24));
+  border-radius: var(--tk-inner);
+  background: var(--well);
 }
 
-.demo-hit-target {
-  width: 24px;
-  height: 24px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-hover);
-  border: 1px solid var(--line);
+/* A child radius the scale has no step for: drawn square and dashed, with
+   its value named inside, instead of painting an off-scale corner. */
+.tk-inner[data-off] {
+  border-radius: 0;
+  background: transparent;
+  outline: 1px dashed var(--line);
+  outline-offset: -1px;
+}
+
+.tk-inner-label {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* The stagger stage: flat chunks on a shared floor. */
+.tk-stage {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--text-label);
-  color: var(--muted-dim);
-}
-
-.demo-hit-area::after {
-  content: '44px';
-  position: absolute;
-  bottom: -1.25rem;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: var(--text-label);
-  color: var(--muted-dim);
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-.demo-stagger {
-  display: flex;
-  gap: var(--space-8);
   align-items: flex-end;
-  height: 4rem;
-  align-self: center;
+  gap: var(--space-8);
+  height: calc(var(--space-96, 6rem) + var(--space-24));
 }
 
-.demo-stagger-bar {
-  width: 0.75rem;
-  border-radius: 1px;
-  background: var(--signal-light);
-  opacity: 0.18;
-  transform: translateY(6px);
+.tk-chunk {
+  display: block;
+  flex: 0 0 var(--space-24);
+  background: var(--ink);
 }
 
-.demo-stagger-bar:nth-child(1) { height: 2rem; animation-delay: 0ms; }
+.tk-range-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
 
-.demo-stagger-bar:nth-child(2) { height: 3rem; animation-delay: 100ms; }
+/* The step range: a flat lifted track and a square thumb, with no fill
+   behind the thumb. The value reads from the thumb and the output. */
+.tk-range {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
 
-.demo-stagger-bar:nth-child(3) { height: 2.5rem; animation-delay: 200ms; }
+.tk-range::-webkit-slider-runnable-track {
+  height: var(--space-8);
+  background: var(--surface-lifted);
+  border-radius: 0;
+}
 
-.demo-stagger-bar:nth-child(4) { height: 3.5rem; animation-delay: 300ms; }
+.tk-range::-moz-range-track {
+  height: var(--space-8);
+  background: var(--surface-lifted);
+  border-radius: 0;
+}
 
-/* The reveal rule (globals.css, .demo-stagger.is-revealed .demo-stagger-bar)
-   sets the whole animation shorthand, which puts every bar's delay back to
-   0s, so the four bars rose together. The delays are restated here on that
-   rule's selector plus :nth-child, one step heavier, so they hold in any
-   sheet order. Under reduced motion the bars still fade together. */
-.demo-stagger.is-revealed .demo-stagger-bar:nth-child(2) { animation-delay: 100ms; }
+.tk-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--space-8);
+  height: var(--space-24);
+  margin-top: calc(var(--space-8) * -1);
+  background: var(--ink);
+  border: 0;
+  border-radius: 0;
+}
 
-.demo-stagger.is-revealed .demo-stagger-bar:nth-child(3) { animation-delay: 200ms; }
+.tk-range::-moz-range-thumb {
+  width: var(--space-8);
+  height: var(--space-24);
+  background: var(--ink);
+  border: 0;
+  border-radius: 0;
+}
 
-.demo-stagger.is-revealed .demo-stagger-bar:nth-child(4) { animation-delay: 300ms; }
+.tk-range:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+.tk-out {
+  min-width: calc(var(--space-48) + var(--space-8));
+  text-align: right;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* The builder prompt is prose an agent reads, so it sets in the body face
+   and keeps its line breaks, on a flat surface. */
+.tk-prompt {
+  margin: 0;
+  padding: var(--space-20) var(--space-24);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Flat lists: one rule per line, flush to the column rail. */
+.tk-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tk-list li + li {
+  margin-top: var(--space-12);
+}
+
+.tk-num {
+  width: var(--space-48);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Single column: the shared .wb-grid-2 > * reset (one class) loses to the
+   two-class :nth-child(even) gutter; match its weight so the bench and the
+   lists stack on one rail. */
+@media (max-width: 720px) {
+  .wb-page .wb-grid-2 > :nth-child(even) {
+    padding-left: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .tk-outer,
+  .tk-inner {
+    border: 1px solid CanvasText;
+  }
+  .tk-chunk {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
