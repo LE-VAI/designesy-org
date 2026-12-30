@@ -1,6 +1,6 @@
 'use client';
 
-// M3 → DTCG converter — client-side token format bridge.
+// M3 -> DTCG converter — client-side token format bridge.
 //
 // Parses M3 token CSS (--md-sys-color-primary, --md-ref-palette-primary40, etc.)
 // or M3 JSON token files, converts to W3C DTCG 2025.10 format with
@@ -9,9 +9,8 @@
 // All conversion is client-side — no data sent to any server.
 
 import { useState, useMemo, useCallback } from 'react';
-import { Segmented } from '../lib/engine/command-bar';
-import { Instrument } from '../lib/engine/instrument';
-import { display, type Outcomes, type Phase, type RegistryCheck, type RegistryView } from '../lib/engine/types';
+import { display, type Outcomes, type Phase, type RegistryCheck } from '../lib/engine/types';
+import { STATUS_LABEL } from '../score/verdict';
 
 // ── Types ───────────────────────────────────────────────────────────────────
 
@@ -43,60 +42,41 @@ interface ConversionResult {
 const M3_CSS_PATTERN = /--(md-[\w-]+)\s*:\s*([^;]+);/g;
 const M3_JSON_KEY_PATTERN = /^(md\.[\w.]+)$/;
 
-// M3 token name → DTCG path mapping
-// --md-ref-palette-primary40 → palette.primary.40
-// --md-sys-color-primary → color.primary
-// --md-sys-shape-corner-small → shape.corner.small
-// --md-sys-motion-duration-short-1 → motion.duration.short-1
-// --md-sys-typescale.body-large → typescale.body-large
-
+// M3 token name -> DTCG path mapping
 function m3TokenToDtcgPath(tokenName: string): string[] {
-  // Remove 'md-' prefix, split by '-'
   const clean = tokenName.replace(/^md-/, '');
-  // Special handling for ref palette tokens like 'ref-palette-primary40'
-  // → ['palette', 'primary', '40']
   if (clean.startsWith('ref-palette-')) {
     const rest = clean.replace('ref-palette-', '');
-    // Match patterns like 'primary40', 'neutral-variant-80'
     const m = rest.match(/^([\w-]+?)(\d+)$/);
     if (m) {
       return ['palette', m[1], m[2]];
     }
     return ['palette', rest];
   }
-  // sys-color-primary → ['color', 'primary']
   if (clean.startsWith('sys-color-')) {
     return ['color', clean.replace('sys-color-', '')];
   }
-  // sys-shape-corner-small → ['shape', 'corner', 'small']
   if (clean.startsWith('sys-shape-')) {
     return ['shape', ...clean.replace('sys-shape-', '').split('-')];
   }
-  // sys-motion-duration-short-1 → ['motion', 'duration', 'short-1']
   if (clean.startsWith('sys-motion-duration-')) {
     return ['motion', 'duration', clean.replace('sys-motion-duration-', '')];
   }
-  // sys-motion-easing-emphasized → ['motion', 'easing', 'emphasized']
   if (clean.startsWith('sys-motion-easing-')) {
     return ['motion', 'easing', clean.replace('sys-motion-easing-', '')];
   }
-  // sys-typescale-body-large → ['typescale', 'body-large']
   if (clean.startsWith('sys-typescale-')) {
     return ['typescale', clean.replace('sys-typescale-', '')];
   }
-  // sys-state-layer-opacity → ['state', 'layer', 'opacity']
   if (clean.startsWith('sys-state-')) {
     return ['state', ...clean.replace('sys-state-', '').split('-')];
   }
-  // sys-elevation-1 → ['elevation', '1']
   if (clean.startsWith('sys-elevation-')) {
     return ['elevation', clean.replace('sys-elevation-', '')];
   }
-  // comp-* → ['component', ...rest]
   if (clean.startsWith('comp-')) {
     return ['component', ...clean.replace('comp-', '').split('-')];
   }
-  // Fallback: split by '-'
   return clean.split('-');
 }
 
@@ -104,27 +84,21 @@ function m3TokenToDtcgPath(tokenName: string): string[] {
 
 function detectType(value: string): DTCGToken['$type'] {
   const v = value.trim();
-  // Color: hex, rgb, rgba, hsl, hsla, oklch
   if (/^(#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\(|oklch\(|color\()/.test(v)) {
     return 'color';
   }
-  // Duration: ends with 'ms' or 's'
   if (/^\d*\.?\d+(ms|s)$/.test(v)) {
     return 'duration';
   }
-  // Dimension: ends with 'px', 'rem', 'em', '%', 'vw', 'vh'
   if (/^[\d.]+(px|rem|em|%|vw|vh|ch|ex|pt|pc)$/.test(v)) {
     return 'dimension';
   }
-  // Cubic bezier: cubic-bezier(...)
   if (/^cubic-bezier\(/.test(v)) {
     return 'cubicBezier';
   }
-  // Font family: contains quotes or known font names
   if (/^["']|^([A-Z][a-z]+\s)?[a-z]+(,\s|$)/.test(v) && !/^\d/.test(v)) {
     return 'fontFamily';
   }
-  // Number: pure number
   if (/^-?\d*\.?\d+$/.test(v)) {
     return 'number';
   }
@@ -137,7 +111,6 @@ function convertValue(value: string, type: DTCGToken['$type']): unknown {
   const v = value.trim();
   switch (type) {
     case 'color': {
-      // Convert to DTCG structured color: { colorSpace, components }
       const hexMatch = v.match(/^#([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})?$/);
       if (hexMatch) {
         return {
@@ -150,7 +123,6 @@ function convertValue(value: string, type: DTCGToken['$type']): unknown {
           },
         };
       }
-      // Keep as string for rgb/hsl/oklch (DTCG allows string color values too)
       return v;
     }
     case 'cubicBezier': {
@@ -161,7 +133,6 @@ function convertValue(value: string, type: DTCGToken['$type']): unknown {
       return v;
     }
     case 'duration': {
-      // Convert to milliseconds
       if (v.endsWith('ms')) return parseFloat(v);
       if (v.endsWith('s')) return parseFloat(v) * 1000;
       return v;
@@ -176,15 +147,15 @@ function convertValue(value: string, type: DTCGToken['$type']): unknown {
 // ── Description generation ──────────────────────────────────────────────────
 
 function describeToken(tokenName: string, type: DTCGToken['$type']): string {
-  if (tokenName.includes('ref-palette')) return `M3 reference palette token: raw color value`;
-  if (tokenName.includes('sys-color')) return `M3 system color token: semantic color role`;
-  if (tokenName.includes('sys-shape')) return `M3 system shape token: corner radius`;
-  if (tokenName.includes('sys-motion-duration')) return `M3 motion duration token`;
-  if (tokenName.includes('sys-motion-easing')) return `M3 motion easing token`;
-  if (tokenName.includes('sys-typescale')) return `M3 typography token`;
-  if (tokenName.includes('sys-elevation')) return `M3 elevation token`;
-  if (tokenName.includes('sys-state')) return `M3 state layer token`;
-  if (tokenName.includes('comp-')) return `M3 component token: component-specific override`;
+  if (tokenName.includes('ref-palette')) return 'M3 reference palette token: raw color value';
+  if (tokenName.includes('sys-color')) return 'M3 system color token: semantic color role';
+  if (tokenName.includes('sys-shape')) return 'M3 system shape token: corner radius';
+  if (tokenName.includes('sys-motion-duration')) return 'M3 motion duration token';
+  if (tokenName.includes('sys-motion-easing')) return 'M3 motion easing token';
+  if (tokenName.includes('sys-typescale')) return 'M3 typography token';
+  if (tokenName.includes('sys-elevation')) return 'M3 elevation token';
+  if (tokenName.includes('sys-state')) return 'M3 state layer token';
+  if (tokenName.includes('comp-')) return 'M3 component token: component-specific override';
   return `Material 3 ${type} token`;
 }
 
@@ -214,7 +185,6 @@ function parseM3Css(css: string): ConversionResult {
     const path = m3TokenToDtcgPath(tokenName);
     const description = describeToken(tokenName, type);
 
-    // Navigate/create nested structure
     let current: Record<string, unknown> = tokens;
     for (let i = 0; i < path.length - 1; i++) {
       const key = path[i];
@@ -252,8 +222,6 @@ function parseM3Json(jsonStr: string): ConversionResult {
 
   try {
     const data = JSON.parse(jsonStr);
-    // M3 JSON format: flat key-value like "md.sys.color.primary": "#6750A4"
-    // or nested { "md": { "sys": { "color": { "primary": "#6750A4" } } } }
 
     function walk(obj: Record<string, unknown>, prefix: string) {
       for (const [key, value] of Object.entries(obj)) {
@@ -265,7 +233,6 @@ function parseM3Json(jsonStr: string): ConversionResult {
           if (M3_JSON_KEY_PATTERN.test(fullKey) || fullKey.startsWith('md.')) {
             const type = detectType(strValue);
             const val = convertValue(strValue, type);
-            // Convert dot notation to path
             const path = fullKey.replace(/^md\./, '').split('.');
             const description = describeToken(fullKey.replace(/\./g, '-'), type);
 
@@ -307,14 +274,12 @@ function parseM3Json(jsonStr: string): ConversionResult {
 function validateDtcg(tokens: DTCGFile): { valid: boolean; checks: { name: string; pass: boolean; detail: string }[] } {
   const checks: { name: string; pass: boolean; detail: string }[] = [];
 
-  // Check 1: $schema present
   checks.push({
     name: '$schema present',
     pass: !!tokens.$schema,
     detail: tokens.$schema ? `Points to ${tokens.$schema}` : 'Missing $schema pointer',
   });
 
-  // Check 2: At least one token
   const tokenCount = countTokens(tokens);
   checks.push({
     name: 'Tokens present',
@@ -322,10 +287,9 @@ function validateDtcg(tokens: DTCGFile): { valid: boolean; checks: { name: strin
     detail: `${tokenCount} tokens found`,
   });
 
-  // Check 3: All tokens have $type and $value
   let allTyped = true;
   let allValued = true;
-  traverseTokens(tokens, (key, token) => {
+  traverseTokens(tokens, (_key, token) => {
     if (!token.$type) allTyped = false;
     if (token.$value === undefined) allValued = false;
   });
@@ -340,10 +304,9 @@ function validateDtcg(tokens: DTCGFile): { valid: boolean; checks: { name: strin
     detail: allValued ? 'Every token has a $value' : 'Some tokens missing $value',
   });
 
-  // Check 4: Colors use structured format (colorSpace + components)
   let structuredColors = true;
   let colorCount = 0;
-  traverseTokens(tokens, (key, token) => {
+  traverseTokens(tokens, (_key, token) => {
     if (token.$type === 'color') {
       colorCount++;
       const v = token.$value;
@@ -447,9 +410,9 @@ const SAMPLE_M3_CSS = `:root {
 
 // ── Main component ──────────────────────────────────────────────────────────
 
-// The five checks validateDtcg() runs, in its order, as the instrument draws
-// them. Outcomes are matched by position and the names asserted below, so a
-// check added to validateDtcg without a row here shows up as a mismatch.
+// The five checks validateDtcg() runs, in its order. Outcomes are matched by
+// position and the names asserted below, so a check added to validateDtcg
+// without a row here shows up as a mismatch.
 const VALIDATION: RegistryCheck[] = [
   { id: 'b01', label: '$schema declared', item: 'The file points at the DTCG schema', pass: 'A $schema pointer is present', group: 'dtcg' },
   { id: 'b02', label: 'Tokens present', item: 'At least one token converted', pass: 'One or more tokens in the file', group: 'dtcg' },
@@ -458,11 +421,6 @@ const VALIDATION: RegistryCheck[] = [
   { id: 'b05', label: 'Colors structured', item: 'Colors are written as colorSpace and components', pass: 'No color is a bare string', group: 'dtcg' },
 ];
 const VALIDATION_NAMES = ['$schema present', 'Tokens present', 'All tokens have $type', 'All tokens have $value', 'Colors structured (not bare hex)'];
-const VIEW: RegistryView = {
-  checks: VALIDATION,
-  groups: [{ id: 'dtcg', label: 'DTCG validation', hint: 'The converted file, checked against the W3C format.' }],
-  machine: '/contracts/tokens.json',
-};
 
 export function M3BridgeTool() {
   const [input, setInput] = useState('');
@@ -503,12 +461,13 @@ export function M3BridgeTool() {
 
   const outputJson = useMemo(() => (result && result.count > 0 ? JSON.stringify(result.tokens, null, 2) : ''), [result]);
 
-  // What the pipeline found, counted from the converted file itself.
   const types = useMemo(() => {
     const t: Record<string, number> = {};
-    if (result && result.count > 0) traverseTokens(result.tokens as unknown as Record<string, unknown>, (_k, tok) => {
-      t[tok.$type] = (t[tok.$type] || 0) + 1;
-    });
+    if (result && result.count > 0) {
+      traverseTokens(result.tokens as unknown as Record<string, unknown>, (_k, tok) => {
+        t[tok.$type] = (t[tok.$type] || 0) + 1;
+      });
+    }
     return Object.entries(t).sort((a, b) => b[1] - a[1]);
   }, [result]);
 
@@ -516,12 +475,23 @@ export function M3BridgeTool() {
   if (validation) {
     validation.checks.forEach((c, i) => {
       const row = VALIDATION[i];
-      if (row && c.name === VALIDATION_NAMES[i]) outcomes[row.id] = { status: c.pass ? 'PASS' : 'FAIL', detail: c.detail };
+      if (row && c.name === VALIDATION_NAMES[i]) {
+        outcomes[row.id] = { status: c.pass ? 'PASS' : 'FAIL', detail: c.detail };
+      }
     });
   }
+
   const phase: Phase = !result ? 'idle' : result.count > 0 ? 'done' : 'error';
   const passed = validation ? validation.checks.filter((c) => c.pass).length : 0;
   const lines = input ? input.split('\n').length : 0;
+  const errorText = (result?.errors ?? []).slice(0, 3).join(' ');
+
+  const announce =
+    phase === 'done' && result && validation
+      ? `M3 to DTCG: ${result.count} tokens converted. ${passed} of ${validation.checks.length} DTCG validation checks passed.`
+      : phase === 'error'
+        ? `M3 to DTCG stopped without a result.${errorText ? ` ${errorText}` : ''}`
+        : '';
 
   const copy = async () => {
     try {
@@ -533,171 +503,253 @@ export function M3BridgeTool() {
     }
   };
 
-  const pipeline = (
-    <div className="eg-weights" aria-label="Conversion pipeline">
-      <span className="eg-label">The conversion</span>
-      <ol className="m3-pipe">
-        {/* A figure appears once it exists: lines count as you type, the rest
-            on conversion. */}
-        <li><b>{lines || ''}</b><span>lines read</span></li>
-        <li><b>{result ? result.count : ''}</b><span>tokens parsed</span></li>
-        <li>
-          <b>{result ? types.length : ''}</b>
-          <span>{types.length ? types.map(([k, n]) => `${n} ${k}`).join(' · ') : 'types found'}</span>
-        </li>
-        <li><b>{validation ? `${passed}/${validation.checks.length}` : ''}</b><span>checks pass</span></li>
-      </ol>
-    </div>
-  );
-
-  // What each Material 3 family becomes, in the face beside the counts it
-  // produces (it was a list in the side pane, apart from the conversion).
-  const mapping = (
-    <div className="eg-weights">
-      <span className="eg-label">What it maps</span>
-      <dl className="m3-map">
-        <div><dt>--md-sys-color-*</dt><dd>Color tokens, written as colorSpace and components.</dd></div>
-        <div><dt>--md-sys-shape-*</dt><dd>Corner radii, as dimension tokens.</dd></div>
-        <div><dt>--md-sys-motion-*</dt><dd>Durations and easing curves.</dd></div>
-        <div><dt>--md-sys-typescale-*</dt><dd>Type sizes, weights and line heights, each typed from its own value.</dd></div>
-      </dl>
-    </div>
-  );
-
   return (
-    <div className="eg-bench">
-      <div className="eg-bar m3-input">
-        <div className="m3-head">
-          <Segmented<'css' | 'json'>
-            label="Input"
-            value={inputFormat}
-            onChange={setInputFormat}
-            options={[
-              // Short labels, so the two equal segments never wrap one and not
-              // the other on a phone; the hint beside them says the rest.
-              { value: 'css', label: 'CSS', hint: <>A <code>:root</code> block of <code>--md-sys-*</code> custom properties.</> },
-              { value: 'json', label: 'JSON', hint: <>A flat map of <code>md.sys.*</code> names to values.</> },
-            ]}
-          />
-          <button type="button" className="eg-share-btn" onClick={handleLoadSample} data-cuelume-press="tick">
+    <div className="m3b-tool">
+      <div className="m3b-form">
+        <div className="wb-toolbar">
+          <div className="wb-filter-group" role="group" aria-label="Input format">
+            <button
+              type="button"
+              className="wb-tab"
+              aria-pressed={inputFormat === 'css'}
+              onClick={() => setInputFormat('css')}
+              data-cuelume-press="tick"
+            >
+              CSS (--md-*)
+            </button>
+            <button
+              type="button"
+              className="wb-tab"
+              aria-pressed={inputFormat === 'json'}
+              onClick={() => setInputFormat('json')}
+              data-cuelume-press="tick"
+            >
+              JSON (md.*)
+            </button>
+          </div>
+          <button
+            type="button"
+            className="wb-btn wb-btn--secondary"
+            onClick={handleLoadSample}
+            data-cuelume-press="tick"
+          >
             Load the M3 baseline sample
           </button>
         </div>
-        <label className="sr-only" htmlFor="m3-input">Material 3 tokens to convert</label>
-        <div className="eg-bar-field is-area">
+
+        <div className="m3b-field">
+          <label htmlFor="m3-input" className="wb-label">
+            Material 3 tokens to convert
+          </label>
+          <p id="m3-format-hint" className="wb-note">
+            {inputFormat === 'css'
+              ? 'A :root block of --md-sys-* or --md-ref-* custom properties.'
+              : 'A flat or nested JSON map of md.sys.* or md.ref.* names to values.'}
+          </p>
           <textarea
             id="m3-input"
-            className="eg-bar-input m3-textarea"
+            className="wb-input m3b-textarea"
+            rows={10}
             wrap="off"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             spellCheck={false}
+            aria-describedby="m3-format-hint"
             placeholder={
               inputFormat === 'css'
                 ? ':root {\n  --md-sys-color-primary: #6750A4;\n  --md-sys-color-on-primary: #FFFFFF;\n  --md-sys-shape-corner-medium: 12px;\n  --md-sys-motion-duration-short-2: 100ms;\n}'
-              : '{\n  "md.sys.color.primary": "#6750A4",\n  "md.sys.color.onPrimary": "#FFFFFF"\n}'
+                : '{\n  "md.sys.color.primary": "#6750A4",\n  "md.sys.color.onPrimary": "#FFFFFF"\n}'
             }
           />
         </div>
-        <div className="m3-go">
-          <p className="eg-bar-status">
-            <span>Converted in your browser. Nothing is sent anywhere.</span>
-          </p>
-          <button type="button" className="eg-bar-go" onClick={() => (input.trim() ? handleConvert() : document.getElementById('m3-input')?.focus())} data-cuelume-press="sparkle">
-            <span className="eg-go-l">
-              Convert to DTCG
-              <svg className="eg-go-glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 10h11M11 5.5 15.5 10 11 14.5" />
-              </svg>
-            </span>
+
+        <div className="wb-toolbar">
+          <p className="wb-note">Converted in your browser. Nothing is sent anywhere.</p>
+          <button
+            type="button"
+            className="wb-btn wb-btn--primary"
+            onClick={() => (input.trim() ? handleConvert() : document.getElementById('m3-input')?.focus())}
+            data-cuelume-press="sparkle"
+          >
+            Convert to DTCG
           </button>
         </div>
       </div>
 
-      <Instrument
-        name="M3 to DTCG"
-        registry={VIEW}
-        face="tiles"
-        faceTop={<>{pipeline}{mapping}</>}
-        phase={phase}
-        target={result ? `${result.count} tokens` : ''}
-        outcomes={outcomes}
-        verdictNode={
-          validation && result ? (
-            <>
-              <span className="eg-label">Output</span>
-              <dl className="eg-figs">
-                <div><dt>Tokens</dt><dd>{result.count}</dd></div>
-                <div><dt>Checks</dt><dd>{passed}<small> of {validation.checks.length}</small></dd></div>
-              </dl>
-              <p className="eg-side-note">
-                {validation.valid
-                  ? 'Valid W3C DTCG 2025.10. Ready to commit as tokens.json.'
-                  : 'Converted, with checks to fix before the file is valid DTCG.'}
-              </p>
-              <div className="eg-share">
-                <button type="button" className="eg-share-btn" onClick={handleDownload}>Download tokens.json</button>
-                <button type="button" className="eg-share-btn" onClick={copy} aria-live="polite">{copied ? 'Copied' : 'Copy'}</button>
-              </div>
-              {/* The file itself fills the rest of the pane (engine.css,
-                  m3-preview): the result, not a void, under its actions. */}
-              <pre className="m3-preview" tabIndex={0} role="region" aria-label="tokens.json preview">
-                <code>{outputJson}</code>
-              </pre>
-            </>
-          ) : null
-        }
-        // At rest the pane is already the output's: the same frame, holding
-        // a muted { } until there is a file to show. No grade scale: the
-        // converter is valid or not, it does not grade.
-        restSide={
-          <>
-            <span className="eg-label">Output</span>
-            <p className="eg-side-note">Paste Material 3 tokens and convert, or load the sample. The converted file lands here.</p>
-            <div className="m3-preview is-empty" aria-hidden="true">{'{ }'}</div>
-            <div className="eg-ref">
-              <p className="eg-ref-note">Paths follow the names: --md-sys-color-primary becomes color.primary.</p>
-            </div>
-          </>
-        }
-        idleTarget="waiting for tokens"
-        error={
-          <>
-            <p><b>No Material 3 tokens found.</b></p>
-            {(result?.errors ?? []).slice(0, 3).map((e, i) => <p key={i}>{e}</p>)}
-            <p>Tokens need the --md- prefix in CSS, or md. keys in JSON.</p>
-          </>
-        }
-        errorText={(result?.errors ?? []).slice(0, 3).join(' ')}
-        scoring="valid when all five checks pass"
-        restNote="Paste Material 3 tokens and convert, or load the sample. Each stage of the conversion counts what it found."
-      />
+      <div className="m3b-bench eg-inst">
+        <p className="sr-only" aria-live="polite">
+          {announce}
+        </p>
 
-      {result && result.warnings.length > 0 && (
-        <div className="eg-alerts" role="status">
-          <span className="eg-label">{result.warnings.length === 1 ? '1 warning' : `${result.warnings.length} warnings`}</span>
-          <ul>
-            {result.warnings.slice(0, 5).map((w, i) => <li key={i}>{display(w)}</li>)}
-          </ul>
-          {result.warnings.length > 5 && <p className="eg-quiet">{result.warnings.length - 5} more in the file</p>}
-        </div>
-      )}
-
-      {result && result.count > 0 && (
-        <section className="eg-section" aria-labelledby="m3-out-h">
-          <div className="eg-section-head">
-            <div>
-              <h2 className="eg-h2" id="m3-out-h">tokens.json</h2>
-              <p className="eg-section-sub">{result.count} tokens in W3C DTCG 2025.10 format</p>
-            </div>
+        <div className="wb-grid-4 m3b-stats" aria-label="Conversion pipeline">
+          <div className="wb-cell">
+            <p className="wb-label">Lines read</p>
+            <p className="wb-figure">{lines}</p>
+            <p className="wb-note">Updates as you paste or edit input.</p>
           </div>
-          <div className="eg-viewer">
-            <pre className="eg-code" tabIndex={0}>
-              <code>{outputJson}</code>
+          <div className="wb-cell wb-wall">
+            <p className="wb-label">Tokens parsed</p>
+            <p className="wb-figure">{result ? result.count : 0}</p>
+            <p className="wb-note">Tokens matching the Material 3 prefix.</p>
+          </div>
+          <div className="wb-cell wb-wall">
+            <p className="wb-label">Types found</p>
+            <p className="wb-figure">{result ? types.length : 0}</p>
+            <p className="wb-note">
+              {types.length
+                ? types.map(([k, n]) => `${n} ${k}`).join(' · ')
+                : 'Color, dimension, duration, cubicBezier, number, fontFamily.'}
+            </p>
+          </div>
+          <div className="wb-cell wb-wall">
+            <p className="wb-label">Checks passing</p>
+            <p className="wb-figure">{validation ? `${passed}/${validation.checks.length}` : `0/${VALIDATION.length}`}</p>
+            <p className="wb-note">Valid when all five DTCG checks pass.</p>
+          </div>
+        </div>
+
+        <div className="wb-grid-2 m3b-readout">
+          <div className="wb-cell">
+            {phase === 'error' ? (
+              <>
+                <p className="wb-label">No result</p>
+                <h3 className="wb-h3">No Material 3 tokens found</h3>
+                <div className="wb-prose m3b-error-text eg-error">
+                  {(result?.errors ?? []).slice(0, 3).map((e, i) => (
+                    <p key={i}>{e}</p>
+                  ))}
+                  <p>Tokens need the --md- prefix in CSS, or md. keys in JSON.</p>
+                </div>
+              </>
+            ) : phase === 'done' && validation && result ? (
+              <>
+                <p className="wb-label">Output</p>
+                <h3 className="wb-h3">
+                  {validation.valid ? 'Valid W3C DTCG 2025.10' : 'Converted with checks to fix'}
+                </h3>
+                <p className="wb-prose">
+                  {validation.valid
+                    ? 'Ready to commit as tokens.json.'
+                    : 'Converted, with checks to fix before the file is valid DTCG.'}
+                </p>
+                <div className="wb-actions">
+                  <button type="button" className="wb-btn wb-btn--secondary" onClick={handleDownload}>
+                    Download tokens.json
+                  </button>
+                  <button type="button" className="wb-btn wb-btn--secondary" onClick={copy}>
+                    <span aria-hidden="true">{copied ? 'Copied' : 'Copy JSON'}</span>
+                    <span className="sr-only">Copy converted tokens.json to clipboard</span>
+                  </button>
+                  <span className="sr-only" role="status" aria-live="polite">
+                    {copied ? 'tokens.json copied to clipboard.' : ''}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="wb-label">Output</p>
+                <h3 className="wb-h3">Waiting for tokens</h3>
+                <p className="wb-prose">
+                  Paste Material 3 tokens and convert, or load the sample. Each stage counts what it found and prints the converted tokens.json below.
+                </p>
+              </>
+            )}
+          </div>
+
+          <div className="wb-cell wb-wall">
+            {result && result.warnings.length > 0 ? (
+              <>
+                <p className="wb-label">{result.warnings.length === 1 ? '1 warning' : `${result.warnings.length} warnings`}</p>
+                <ul className="m3b-warning-list">
+                  {result.warnings.slice(0, 5).map((w, i) => (
+                    <li key={i} className="wb-prose">{display(w)}</li>
+                  ))}
+                </ul>
+                {result.warnings.length > 5 && (
+                  <p className="wb-note">{`${result.warnings.length - 5} more skipped entries.`}</p>
+                )}
+              </>
+            ) : (
+              <>
+                <p className="wb-label">Path convention</p>
+                <p className="wb-prose">
+                  Token names map to nested DTCG groups: <code>--md-sys-color-primary</code> becomes <code>color.primary</code>, and hex colors convert to structured sRGB <code>colorSpace</code> and <code>components</code>.
+                </p>
+                <p className="wb-note">
+                  Reference palette tokens split tone stops into nested keys such as <code>palette.primary.40</code>.
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="wb-table-wrap" data-scroll-region="DTCG validation checks">
+          <table className="wb-table">
+            <caption className="sr-only">
+              Five W3C DTCG 2025.10 validation checks run on the converted token file.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Check</th>
+                <th scope="col">Criterion and finding</th>
+                <th scope="col">Outcome</th>
+              </tr>
+            </thead>
+            <tbody>
+              {VALIDATION.map((c) => {
+                const outcome = phase === 'done' ? outcomes[c.id] : undefined;
+                const state = phase === 'done' && outcome ? outcome.status : undefined;
+                return (
+                  <tr key={c.id}>
+                    <th scope="row">
+                      <div className="m3b-check-cell">
+                        <span className="wb-mono">{c.id}</span>
+                        <span>{c.label}</span>
+                      </div>
+                    </th>
+                    <td>
+                      <div className="m3b-detail-stack">
+                        <span>{outcome?.detail ? display(outcome.detail) : c.item}</span>
+                        <span className="wb-note">{`Passes when: ${c.pass}`}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span className="m3b-outcome" data-outcome={state}>
+                        <span className="m3b-dot" data-outcome={state} aria-hidden="true" />
+                        <span>{state ? STATUS_LABEL[state] ?? state : 'Ready'}</span>
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {result && result.count > 0 && (
+          <div className="m3b-output">
+            <div className="wb-toolbar">
+              <div>
+                <h3 className="wb-h3" id="m3-out-h">tokens.json</h3>
+                <p className="wb-note">{`${result.count} tokens in W3C DTCG 2025.10 format`}</p>
+              </div>
+              <button type="button" className="wb-btn wb-btn--secondary" onClick={handleDownload}>
+                Download tokens.json
+              </button>
+            </div>
+            <pre className="wb-pre">
+              <code
+                tabIndex={0}
+                role="region"
+                aria-labelledby="m3-out-h"
+                data-scroll-region="Converted tokens.json"
+              >
+                {outputJson}
+              </code>
             </pre>
           </div>
-        </section>
-      )}
+        )}
+      </div>
     </div>
   );
 }

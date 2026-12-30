@@ -2,12 +2,12 @@ import { NO_CONTRACT_EYEBROW, NO_CONTRACT_TITLE, noContractAction, noContractFou
 import { monitorNoContractReason } from '../lib/monitor-copy';
 
 /**
- * The side column for a drift monitor run with no contract: no grade, no
+ * The readout column for a drift monitor run with no contract: no grade, no
  * score, no scale marker. It states the reason and the counts, names the
  * site's own DESIGN.md when the engine found one, and offers the contract run.
- * The monitor and drift findings themselves are listed by the Findings
- * sections below the instrument. Kept free of hooks and client-only imports
- * so the gates can render it on the server and assert on the markup.
+ * The monitor and drift findings themselves are listed in the check tables
+ * below. Kept free of hooks and client-only imports so the gates can render
+ * it on the server and assert on the markup.
  */
 
 export type MonitorNoContractResult = {
@@ -36,18 +36,22 @@ export function MonitorNoContractSide({ url, result }: { url: string; result: Mo
 
   return (
     <>
-      <span className="eg-label">{NO_CONTRACT_EYEBROW}</span>
-      <p className="eg-side-note"><b>{NO_CONTRACT_TITLE}</b></p>
-      <p className="eg-side-note">
+      <p className="wb-label">{NO_CONTRACT_EYEBROW}</p>
+      <h3 className="wb-h3">{NO_CONTRACT_TITLE}</h3>
+      <p className="wb-prose">
         {result.unreachable
           ? result.unreachableDetail || monitorNoContractReason(result.total ?? 0, driftTotal)
           : monitorNoContractReason(result.total ?? 0, driftTotal)}
       </p>
       {found && (
-        <p className="eg-side-note">{`${found} Add it above and watch again to run contract mode.`}</p>
+        <p className="wb-prose">{`${found} Add it above and watch again to run contract mode.`}</p>
       )}
-      <p className="eg-side-note">{counts}</p>
-      <a className="score-action-btn" href={action.href} data-cuelume-press="tick">{action.label}</a>
+      <p className="wb-note">{counts}</p>
+      <div className="wb-actions">
+        <a className="wb-btn wb-btn--secondary" href={action.href} data-cuelume-press="tick">
+          {action.label}
+        </a>
+      </div>
     </>
   );
 }
