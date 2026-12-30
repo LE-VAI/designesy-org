@@ -102,6 +102,8 @@ const COVERED = [
   'app/lib/engine/command-bar.css',
   'app/lib/preference-switch.css',
   'app/lib/review-prompt.css',
+  'app/m3-bridge/m3-bridge.css',
+  'app/monitor/monitor.css',
   'app/pricing/pricing.css',
   'app/pricing/review/review.css',
   'app/score/contract/contract.css',
