@@ -23,12 +23,12 @@ export const metadata: Metadata = pageMeta({
 
 const SCOPE = [
   {
-    title: 'Primary press (demo)',
-    meta: 'button.button.primary · data-cuelume-press/release',
+    title: 'Press bench specimen',
+    meta: 'button.button.primary · holds still on a key press',
   },
   {
-    title: 'Ghost press (demo)',
-    meta: 'button.button.ghost · data-cuelume-press/release',
+    title: 'Press bench controls',
+    meta: 'Play press button and two range inputs · arrow keys step each slider',
   },
   {
     title: 'Sound preference',
@@ -75,18 +75,18 @@ const TAB_ORDER = [
   },
   {
     step: '05',
-    title: 'Primary press control',
-    meta: 'Demo button · Enter/Space activate · active scale(0.97)',
+    title: 'In-demo sound toggle',
+    meta: 'Same control family as topbar · preference is site-owned',
   },
   {
     step: '06',
-    title: 'Ghost press control',
-    meta: 'Demo button · same keyboard activation model',
+    title: 'Press bench specimen',
+    meta: 'Enter/Space press it · the colour changes and the button holds still',
   },
   {
     step: '07',
-    title: 'In-demo sound toggle',
-    meta: 'Same control family as topbar · preference is site-owned',
+    title: 'Play press, then depth, then settle time',
+    meta: 'Play press shows the press on request · arrow keys step each slider',
   },
   {
     step: '08',
@@ -120,8 +120,8 @@ const ACTIVATION = [
     meta: 'Enter activates · standard browser behavior',
   },
   {
-    title: 'Buttons (press demo)',
-    meta: 'Space or Enter · press feedback is a visual settle on the same route',
+    title: 'Buttons (press bench)',
+    meta: 'Space or Enter presses the specimen with no movement · Play press shows the press on request',
   },
   {
     title: 'Sound toggle',
@@ -143,8 +143,8 @@ const REDUCED_MOTION = [
     meta: 'Fade-up durations collapse · content still readable in order',
   },
   {
-    title: 'Press settle',
-    meta: 'Short active scale remains acceptable as state feedback; no bounce',
+    title: 'Press bench',
+    meta: 'A pointer press holds still under reduced motion and Pause · Play press still runs on request',
   },
   {
     title: 'Sound default',
@@ -164,8 +164,8 @@ const RESULTS = [
     status: 'Hold',
   },
   {
-    title: 'Demo buttons are keyboard-operable',
-    meta: 'Native button elements · no pointer-only handlers required',
+    title: 'Demo controls are keyboard-operable',
+    meta: 'Native button and range elements · Play press gives the keyboard the press demo',
     status: 'Hold',
   },
   {
