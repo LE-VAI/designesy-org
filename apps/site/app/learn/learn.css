@@ -1,11 +1,12 @@
 /* The /learn hub and articles.
-   Legacy .learn-article rules remain for articles not yet migrated to Wave B
-   (/learn/why-we-built-a-public-design-score and
-   /learn/the-pause-button-that-emptied-our-pages).
-   Wave B rules (.learn-index-*, .learn-trace*, .wb-page .dx-table) govern
-   /learn, /learn/what-is-design-verification, and
-   /learn/design-verification-vs-linting-vs-visual-regression on the 4-rail
-   Lookdev v0.5 system (0/8/16px radii, 4px spacing ramp, 1 border colour). */
+   Legacy .learn-article rules remain for the article not yet migrated to
+   Wave B (/learn/why-we-built-a-public-design-score).
+   Wave B rules (.learn-index-*, .learn-trace*, .learn-pause*, .wb-page
+   .dx-table) govern /learn, /learn/what-is-design-verification,
+   /learn/design-verification-vs-linting-vs-visual-regression and
+   /learn/the-pause-button-that-emptied-our-pages (whose figure has its own
+   sheet, pause-figure.css) on the 4-rail Lookdev v0.5 system (0/8/16px
+   radii, 4px spacing ramp, 1 border colour). */
 
 .learn-article {
   --learn-margin: 18rem;
@@ -261,6 +262,47 @@
     line-height: var(--leading-prose);
     color: var(--muted);
   }
+}
+
+/* --- The pause case study (Wave B) --------------------------------------- */
+/* Numbered reasons and gates set as shared-wall cells; the list keeps its
+   order for assistive tech, and the rails carry it for the eye. */
+.learn-pause-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A section head's note starts on the 744 text rail with its box there too:
+   padding put the box edge on the 720 seam, a fifth X-rail. */
+.learn-pause .wb-sec-head > :last-child:not(:first-child) {
+  padding-left: 0;
+  margin-left: var(--wb-gutter);
+}
+
+@media (max-width: 720px) {
+  /* waveb.css resets padding on the grid children at 720px, but its desktop
+     :nth-child rules are more specific and keep a 24px indent on every
+     second cell. */
+  .learn-pause .wb-grid-2 > :nth-child(even),
+  .learn-pause .wb-grid-2 > :nth-child(odd),
+  .learn-pause .wb-grid-4 > :nth-child(even),
+  .learn-pause .wb-grid-4 > :nth-child(odd),
+  .learn-pause .wb-sec-head > :first-child,
+  .learn-pause .wb-sec-head > :last-child,
+  .learn-pause .wb-closing > :first-child,
+  .learn-pause .wb-closing > :last-child {
+    padding-inline: 0;
+  }
+  .learn-pause .wb-sec-head > :last-child:not(:first-child) {
+    margin-left: 0;
+  }
+}
+
+.learn-pause .agent-action {
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
 }
 
 /* --- 4-station connected vertical rail ("The four-part contract") -------- */

@@ -1,0 +1,199 @@
+/* The pause case study's figure only (pause-figure.tsx imports this sheet, so
+   it ships with that route). Every selector starts with a .pf class that only
+   the figure sets.
+
+   Lookdev Contract v0.5: the panes sit on the Wave B four-rail grid (three
+   panes and the key, shared walls between them), the drawing's panel corner
+   is 16px and the card inside it 8px (16 = 8 + 8), flat fills, zero
+   gradients, sentence case. The drawings are SVG strokes, so the page keeps
+   its one CSS border colour, and forced colours repaint them in CanvasText
+   with the solid and dashed states still apart. */
+
+.pf {
+  margin: 0;
+}
+
+.pf-pane {
+  gap: var(--space-12);
+}
+
+.pf-stage {
+  display: block;
+  /* One width in every pane: the grid's edge cells are a gutter wider than
+     its middle ones, and a drawing that filled each would scale taller and
+     drop the pane titles out of line. 252px is a middle cell at 1440. */
+  width: 100%;
+  max-width: 15.75rem;
+  height: auto;
+  margin-bottom: var(--space-8);
+  overflow: hidden;
+}
+
+.pf-ground {
+  fill: var(--well);
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.pf-ink {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.pf-shape {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.pf-title {
+  stroke-width: 6;
+}
+
+.pf-clock {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.pf-playhead {
+  fill: var(--ink);
+  transform-box: fill-box;
+}
+
+/* The entrance moves the header from its own centre, as fadeUp in
+   globals.css does. */
+.pf-header {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Paused, before the fix: the entrance's first frame, held. 12px low and at
+   scale 0.98 are fadeUp's from values. At opacity 0 there would be nothing
+   to draw, so the shapes are drawn dashed and muted instead, and the clock's
+   mark stays at 0 ms. */
+.pf-stage[data-pane="held"] .pf-header {
+  transform: translateY(12px) scale(0.98);
+}
+
+.pf-stage[data-pane="held"] .pf-shape {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.pf-stage[data-pane="held"] .pf-title {
+  stroke-width: 6;
+  stroke-dasharray: 6 4;
+}
+
+.pf-stage[data-pane="held"] .pf-playhead {
+  transform: translateX(-206px);
+}
+
+/* Pass and fail lines, read from the check registry. The tag is a word in
+   sentence case; its colour repeats what the word says. */
+.pf-verdict {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  color: var(--ink);
+}
+
+.pf-tag {
+  font-weight: 600;
+}
+
+.pf-verdict[data-tone="fail"] .pf-tag {
+  color: var(--error-ink);
+}
+
+.pf-verdict[data-tone="pass"] .pf-tag {
+  color: var(--ok-ink);
+}
+
+.pf-key {
+  gap: var(--space-16);
+}
+
+.pf-play[aria-disabled="true"] {
+  color: var(--muted);
+  cursor: default;
+}
+
+/* Play, first pane only. Armed is the entrance's first frame, really
+   transparent (the drawing holds no text). Running plays the site's own
+   entrance: --duration and --ease-out are the values .fade-up uses, and the
+   clock's mark travels linearly, because a clock that eased would misstate
+   the time. */
+.pf[data-phase="armed"] .pf-stage[data-pane="motion"] .pf-header {
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+}
+
+.pf[data-phase="armed"] .pf-stage[data-pane="motion"] .pf-playhead {
+  transform: translateX(-206px);
+}
+
+.pf[data-phase="running"] .pf-stage[data-pane="motion"] .pf-header {
+  transition:
+    opacity var(--duration) var(--ease-out),
+    transform var(--duration) var(--ease-out);
+}
+
+.pf[data-phase="running"] .pf-stage[data-pane="motion"] .pf-playhead {
+  transition: transform var(--duration) linear;
+}
+
+/* Reduced motion: no travel. Play still answers with a short fade in place,
+   and the clock's mark stays at the end. */
+@media (prefers-reduced-motion: reduce) {
+  .pf[data-phase="armed"] .pf-stage[data-pane="motion"] .pf-header {
+    transform: none;
+  }
+  .pf[data-phase="running"] .pf-stage[data-pane="motion"] .pf-header {
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+  .pf[data-phase] .pf-stage[data-pane="motion"] .pf-playhead {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Motion paused: the site's switch holds CSS animations, and a transition is
+   not one, so the figure stops its own. Every pane is at its value, nothing
+   travels, and Play is not offered. */
+html[data-motion="paused"] .pf :is(.pf-header, .pf-playhead) {
+  transition: none !important;
+}
+
+html[data-motion="paused"] .pf .pf-stage[data-pane="motion"] .pf-header {
+  opacity: 1;
+  transform: none;
+}
+
+html[data-motion="paused"] .pf .pf-stage[data-pane="motion"] .pf-playhead {
+  transform: none;
+}
+
+html[data-motion="paused"] .pf-play {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .pf-ground {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+  .pf-ink,
+  .pf-shape,
+  .pf-clock,
+  .pf-stage[data-pane="held"] .pf-shape {
+    stroke: CanvasText;
+  }
+  .pf-playhead {
+    fill: CanvasText;
+  }
+}
