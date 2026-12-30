@@ -201,12 +201,20 @@
   white-space: nowrap;
 }
 
+/* Establish a positioned containing block on the bench scroll wrappers and
+   matrix cells so .sr-only captions/labels (position: absolute) stay inside
+   the overflow-x: auto scroll region instead of stretching the document at 390px. */
+.ds-bench .wb-table-wrap {
+  position: relative;
+}
+
 /* Contrast matrix: each cell is a full-width button on the row. */
 .ds-matrix .ds-matrix-cell {
   padding: var(--space-4);
 }
 
 .ds-cell {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
