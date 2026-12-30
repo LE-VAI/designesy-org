@@ -198,7 +198,8 @@
   flex-direction: column;
   gap: var(--space-24);
   padding: 0;
-  margin: 0;
+  margin-block: 0;
+  margin-right: 0;
   max-width: none;
 }
 
@@ -290,9 +291,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-  margin: 0;
-  /* Block and end only: the start padding is the section's 24px past the
-     wall, which a bare `padding: 0` here undid and set every list on it. */
+  margin-block: 0;
+  margin-right: 0;
+  /* Block and end only: keep the section's 24px gutter offset past the wall
+     so lists share the x=744 rail with .surface-note instead of x=720. */
   padding-block: 0;
   padding-right: 0;
   max-width: none;
