@@ -46,7 +46,7 @@ import { ResultReadout, ResultScale, CategoryList } from './result-parts';
 import { ScoreEmptyRun } from './score-empty-run';
 import { ReviewPrompt } from '../lib/review-prompt';
 import { BrandIcon } from '../lib/brand-icons';
-import { useIgnition } from '../lib/engine/ignition';
+import { useIgnition, isCalm } from '../lib/engine/ignition';
 import type { Phase } from '../lib/engine/types';
 
 // Sound: every cue this form plays from its own code goes through
@@ -353,8 +353,9 @@ export function ScoreForm({
       origPoints: result.originality?.points || 0,
       slopTotal: result.slop?.total || 0,
     };
-    // Respect reduced-motion: skip the animation, show final values
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Reduced motion or the site's Pause: skip the animation, show final values.
+    // Read once, as the count starts; a Pause pressed mid-count lets it finish.
+    if (typeof window !== 'undefined' && isCalm()) {
       setAnimatedScore(result.score);
       const finalCats: Record<string, number> = {};
       if (result.categoryScores) {

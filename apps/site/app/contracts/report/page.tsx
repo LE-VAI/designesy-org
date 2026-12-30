@@ -5,7 +5,6 @@ import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { reportContract } from '../../lib/report-contract';
 import { pageMeta } from '../../lib/site-meta';
-import { CountUp } from '../../lib/count-up';
 import { AgentActions } from '../../lib/agent-actions';
 import { CheckSide, KvValue } from '../contract-parts';
 import '../contracts.css';
@@ -110,7 +109,7 @@ export default function ReportContractPage() {
         <section className="doctrine-section fade-up">
           <h2 className="doctrine-heading">Verification</h2>
           <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            <CountUp value={c.verification.checks.length} /> synthesis checks. {c.verification.scoring.replace(/^\d+ (?:synthesis )?checks[^.]*\.\s*/, '')}
+            {c.verification.checks.length} synthesis checks. {c.verification.scoring.replace(/^\d+ (?:synthesis )?checks[^.]*\.\s*/, '')}
           </p>
           <div className="row-stack" role="list">
             {c.verification.checks.map((check, i) => (

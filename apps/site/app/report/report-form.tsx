@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, type CSSProperties } from 'react';
+import { isCalm } from '../lib/engine/ignition';
 import { EngineBar, Segmented } from '../lib/engine/command-bar';
 import { Instrument } from '../lib/engine/instrument';
 import { Findings, type FindingsHandle } from '../lib/engine/findings';
@@ -144,9 +145,17 @@ export function ReportForm({
       <button
         type="button"
         className="eg-start"
-        onClick={() => {
+        onClick={(e) => {
+          // A press from the keyboard, reduced motion or Pause: jump, no glide.
+          const still = e.detail === 0;
           setTab(weakest.key);
-          window.setTimeout(() => document.getElementById('eg-findings-h')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+          window.setTimeout(
+            () =>
+              document
+                .getElementById('eg-findings-h')
+                ?.scrollIntoView({ block: 'start', behavior: still || isCalm() ? 'auto' : 'smooth' }),
+            60,
+          );
         }}
       >
         <span className="eg-label">Start here</span>

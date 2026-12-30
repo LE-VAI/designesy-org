@@ -34,12 +34,12 @@ function persistTheme(theme: Theme) {
 /**
  * The site theme as state, shared by every control that switches it.
  *
- * toggle(origin) flips light and dark. Where the browser has view transitions
- * (and the visitor has not asked for reduced motion), the new theme is revealed
- * as a circle growing from `origin`: the pointer position when the switch was
- * clicked, or the centre of the control when it was pressed from the keyboard.
- * Otherwise the swap is instant. Each instance observes html[data-theme], so
- * two controls on one page never disagree.
+ * toggle(origin) flips light and dark. Where the browser has view transitions,
+ * and motion is neither reduced nor paused, the new theme is revealed as a
+ * circle growing from `origin`, the pointer position of the click. A press
+ * from the keyboard gives no origin, so that swap is instant, as it is under
+ * reduced motion and Pause. Each instance observes html[data-theme], so two
+ * controls on one page never disagree.
  */
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>('dark');
@@ -53,20 +53,59 @@ export function useTheme() {
     return () => mo.disconnect();
   }, []);
 
-  const toggle = useCallback((_origin?: { x: number; y: number }) => {
+  const toggle = useCallback(async (origin?: { x: number; y: number }) => {
     const next: Theme = readTheme() === 'dark' ? 'light' : 'dark';
-    flushSync(() => {
-      persistTheme(next);
-      setTheme(next);
-    });
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+    };
+    const calm =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.dataset.motion === 'paused';
+    if (!doc.startViewTransition || calm || !origin) {
+      flushSync(() => {
+        persistTheme(next);
+        setTheme(next);
+      });
+      return;
+    }
+    const { x, y } = origin;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    // The wipe runs on the contract's own tokens, read from the root.
+    const root = getComputedStyle(document.documentElement);
+    const duration = tokenMs(root.getPropertyValue('--duration-medium'), 350);
+    const easing = root.getPropertyValue('--ease-out').trim() || 'ease-out';
+    await doc.startViewTransition(() => {
+      flushSync(() => {
+        persistTheme(next);
+        setTheme(next);
+      });
+    }).ready;
+    try {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration, easing, pseudoElement: '::view-transition-new(root)' }
+      );
+    } catch {
+      /* an easing the browser cannot parse: the swap has already happened */
+    }
   }, []);
 
   return { theme, mounted, toggle };
 }
 
-/** The pointer position of a click, or the element's centre for a keyboard press. */
+/** A CSS time token in milliseconds: "350ms" or "0.35s". */
+function tokenMs(value: string, fallback: number): number {
+  const v = value.trim();
+  const n = parseFloat(v);
+  if (!Number.isFinite(n)) return fallback;
+  return /ms$/i.test(v) ? n : n * 1000;
+}
+
+/** The pointer position of a click. A press from the keyboard (detail 0) has
+    none, so the swap it starts is instant: keyboard actions stay still. */
 export function originOf(e: { clientX: number; clientY: number; detail: number; currentTarget: Element }) {
-  if (e.detail > 0 && (e.clientX || e.clientY)) return { x: e.clientX, y: e.clientY };
+  if (e.detail === 0) return undefined;
+  if (e.clientX || e.clientY) return { x: e.clientX, y: e.clientY };
   const r = e.currentTarget.getBoundingClientRect();
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 }

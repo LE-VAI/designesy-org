@@ -8,6 +8,7 @@
 import { forwardRef, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from 'react';
 import { BrandIcon } from '../brand-icons';
 import { Lamp } from './instrument';
+import { isCalm } from './ignition';
 import { Segmented } from './command-bar';
 import { display, type Outcomes, type RegistryView, type Status } from './types';
 
@@ -52,7 +53,7 @@ export const Findings = forwardRef<FindingsHandle, {
       requestAnimationFrame(() => {
         const el = rows.current.get(id);
         if (!el) return;
-        el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        el.scrollIntoView({ block: 'center', behavior: isCalm() ? 'auto' : 'smooth' });
         el.focus({ preventScroll: true });
       });
     },
