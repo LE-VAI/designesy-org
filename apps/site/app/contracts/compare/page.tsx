@@ -1,12 +1,22 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { compareContract } from '../../lib/compare-contract';
 import { pageMeta } from '../../lib/site-meta';
-import { AgentActions } from '../../lib/agent-actions';
-import { CheckSide, KvValue } from '../contract-parts';
-import '../contracts.css';
+import {
+  ChecksSection,
+  ContractClosing,
+  ContractHero,
+  FactsSection,
+  Ident,
+  OpenQuestions,
+  RunIt,
+  SourceValue,
+  WbSection,
+  WbTable,
+} from '../wb-contract-parts';
+import '../../waveb.css';
+import '../wb-contracts.css';
 
 export const metadata: Metadata = pageMeta({
   title: 'Compare contract',
@@ -39,122 +49,69 @@ export default function CompareContractPage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page" data-pagefind-meta="priority:high">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Sibling contract</p>
-          <h1 className="surface-title" data-scramble>Compare</h1>
-          <p className="surface-lede">{c.purpose}</p>
-          <p className="surface-note">
-            Version {c.version} · {c.status} · <a href={c.machine_url.replace('https://www.designesy.org', '')}>machine export</a>
-          </p>
-          <AgentActions mdPath="/contracts/compare.md" label="the compare contract" />
-        </section>
+      <main id="main-content" data-pagefind-body className="wb-page" data-pagefind-meta="priority:high">
+        <ContractHero
+          title="Compare contract"
+          purpose={c.purpose}
+          kind="Sibling contract"
+          version={c.version}
+          status={c.status}
+          machineHref={c.machine_url.replace('https://www.designesy.org', '')}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Source authority</h2>
-          <div className="kv-grid">
-            <dl className="kv-cell">
-              <dt>File-level diff</dt>
-              <KvValue text={c.source_authority.file_level} />
-            </dl>
-            <dl className="kv-cell">
-              <dt>Hosted diff</dt>
-              <KvValue text={c.source_authority.hosted} />
-            </dl>
-            <dl className="kv-cell">
-              <dt>Slug-level diff</dt>
-              <KvValue text={c.source_authority.slug_level} />
-            </dl>
-            <dl className="kv-cell is-wide">
-              <dt>URL gap</dt>
-              <KvValue text={c.source_authority.url_gap} />
-            </dl>
-            <dl className="kv-cell is-foot">
-              <dt>Primary source</dt>
-              <dd>{c.source_authority.primary}</dd>
-            </dl>
-          </div>
-        </section>
+        <FactsSection
+          id="compare-sources-h"
+          title="Source authority"
+          note={c.source_authority.primary}
+          facts={[
+            { term: 'File-level diff', value: <SourceValue text={c.source_authority.file_level} /> },
+            { term: 'Hosted diff', value: <SourceValue text={c.source_authority.hosted} /> },
+            { term: 'Slug-level diff', value: <SourceValue text={c.source_authority.slug_level} /> },
+            { term: 'URL gap', value: <SourceValue text={c.source_authority.url_gap} /> },
+          ]}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Diff method</h2>
-          <div className="definition">
-            <p className="definition-label">How it works</p>
-            <p>{c.conformance.diff_method}</p>
-          </div>
-        </section>
+        <WbSection id="compare-method-h" title="Diff method" note={c.conformance.diff_method}>
+          <WbTable
+            label="Diff dimensions"
+            caption="The diff dimensions: what each measures and the response key a client reads it from."
+            columns={['Dimension', 'What it measures', 'Response key']}
+            rows={c.conformance.diff_dimensions.map((dim) => ({
+              key: dim.dimension,
+              cells: [
+                dim.dimension.replace(/-/g, ' '),
+                dim.description,
+                <Ident key="k">{RESPONSE_KEY[dim.dimension] ?? dim.dimension}</Ident>,
+              ],
+            }))}
+          />
+        </WbSection>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Diff dimensions</h2>
-          <div className="row-stack" role="list">
-            {c.conformance.diff_dimensions.map((dim, i) => (
-              <div key={dim.dimension} className="row" role="listitem">
-                <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                <span className="row-body">
-                  <span className="row-title">{dim.dimension.replace(/-/g, ' ')}</span>{' '}
-                  <span className="row-meta">{dim.description}</span>
-                </span>{' '}
-                <span className="row-side">
-                  <span className="row-side-line">{RESPONSE_KEY[dim.dimension] ?? dim.dimension}</span>
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
+        <ChecksSection
+          id="compare-verify-h"
+          checks={c.verification.checks}
+          scoring={c.verification.scoring}
+          validation={c.verification.validation_tools}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Verification</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            {c.verification.checks.length} checks. {c.verification.scoring.replace(/^\d+ (?:synthesis )?checks[^.]*\.\s*/, '')}
-          </p>
-          <div className="row-stack" role="list">
-            {c.verification.checks.map((check, i) => (
-              <div key={check.id} className="row" role="listitem">
-                <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                <span className="row-body">
-                  <span className="row-title">{check.id} · {check.item}</span>
-                </span>{' '}
-                <CheckSide check={check} />
-              </div>
-            ))}
-          </div>
-          <div className="contract-validation">
-            <p className="contract-eyebrow">Validation</p>
-            <p className="surface-note">
-              {c.verification.validation_tools.primary}. Method: {c.verification.validation_tools.method}. Browser-only checks: {c.verification.validation_tools.browser_only}.
-            </p>
-          </div>
-        </section>
+        <OpenQuestions id="compare-open-h" questions={c.open_questions} />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Open questions</h2>
-          <ul className="open-questions">
-            {c.open_questions.map((q, i) => (
-              <li key={i}>{q}</li>
-            ))}
-          </ul>
-        </section>
+        <RunIt
+          id="compare-run-h"
+          note="Compare two URLs to see how their design systems differ."
+          href="/compare"
+          label="Compare two URLs"
+          api="/api/compare"
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Run it</h2>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Compare two URLs to see how their design systems differ:
-          </p>
-          <div className="hero-actions">
-            <Link href="/compare" className="button primary" data-cuelume-hover="tick" data-cuelume-press="tick">
-              Compare two URLs →
-            </Link>
-            <a href="/api/compare" className="button ghost" data-cuelume-hover="tick" data-cuelume-press="tick">
-              API endpoint
-            </a>
-          </div>
-        </section>
-
-        <div className="status-note">
-          The compare contract is the diff engine: it answers &ldquo;what
-          actually changed between two design systems&rdquo; deterministically from
-          live production URLs. <a href={c.machine_url}>Machine export</a>.
-        </div>
+        <ContractClosing mdPath="/contracts/compare.md" label="the compare contract">
+          The compare contract is the diff engine: it answers &ldquo;what actually changed between two design
+          systems&rdquo; deterministically from live production URLs.{' '}
+          <a className="wb-link" href={c.machine_url}>
+            Machine export
+          </a>
+          .
+        </ContractClosing>
       </main>
 
       <Footer />

@@ -1,13 +1,23 @@
 import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { reportContract } from '../../lib/report-contract';
 import { pageMeta } from '../../lib/site-meta';
-import { AgentActions } from '../../lib/agent-actions';
-import { CheckSide, KvValue } from '../contract-parts';
-import '../contracts.css';
+import {
+  ChecksSection,
+  ContractClosing,
+  ContractHero,
+  FactsSection,
+  Ident,
+  OpenQuestions,
+  RunIt,
+  SourceValue,
+  WbSection,
+  WbTable,
+} from '../wb-contract-parts';
+import '../../waveb.css';
+import '../wb-contracts.css';
 
 export const metadata: Metadata = pageMeta({
   title: 'Report contract',
@@ -36,156 +46,101 @@ export default function ReportContractPage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page" data-pagefind-meta="priority:high">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Synthesis contract</p>
-          <h1 className="surface-title" data-scramble>Report</h1>
-          <p className="surface-lede">{c.purpose}</p>
-          <p className="surface-note">
-            Version {c.version} · {c.status} · <a href={c.machine_url.replace('https://www.designesy.org', '')}>machine export</a>
-          </p>
-          <AgentActions mdPath="/contracts/report.md" label="the report contract" />
-        </section>
+      <main id="main-content" data-pagefind-body className="wb-page" data-pagefind-meta="priority:high">
+        <ContractHero
+          title="Report contract"
+          purpose={c.purpose}
+          kind="Synthesis contract"
+          version={c.version}
+          status={c.status}
+          machineHref={c.machine_url.replace('https://www.designesy.org', '')}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Source authority</h2>
-          <div className="kv-grid">
-            <dl className="kv-cell">
-              <dt>Composition</dt>
-              <KvValue text={c.source_authority.composition} />
-            </dl>
-            <dl className="kv-cell">
-              <dt>Shareability</dt>
-              <KvValue text={c.source_authority.shareability} />
-            </dl>
-            <dl className="kv-cell">
-              <dt>URL gap</dt>
-              <KvValue text={c.source_authority.url_gap} />
-            </dl>
-            <dl className="kv-cell is-foot">
-              <dt>Primary source</dt>
-              <dd>{c.source_authority.primary}</dd>
-            </dl>
-          </div>
-        </section>
+        <FactsSection
+          id="report-sources-h"
+          title="Source authority"
+          note={c.source_authority.primary}
+          facts={[
+            { term: 'Composition', value: <SourceValue text={c.source_authority.composition} /> },
+            { term: 'Shareability', value: <SourceValue text={c.source_authority.shareability} /> },
+            { term: 'URL gap', value: <SourceValue text={c.source_authority.url_gap} /> },
+          ]}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Method</h2>
-          <div className="definition">
-            <p className="definition-label">How it works</p>
-            <p>{c.conformance.method}</p>
-          </div>
-        </section>
+        <FactsSection
+          id="report-method-h"
+          title="Method"
+          facts={[{ term: 'How it works', value: c.conformance.method }]}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Weighting</h2>
-          <div className="row-stack" role="list">
-            {c.conformance.weighting.map((w, i) => (
-              <div key={w.dimension} className="row" role="listitem">
-                <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                <span className="row-body">
-                  <span className="row-title">{w.dimension}</span>{' '}
-                  <span className="row-meta">{w.description}</span>
-                </span>{' '}
-                <span className="row-side report-weight">
+        <WbSection id="report-weighting-h" title="Weighting" note={c.conformance.composite_formula}>
+          <WbTable
+            label="Weighting"
+            caption="The weight each engine carries in the composite score."
+            columns={['Engine', 'What it measures', 'Weight']}
+            rows={c.conformance.weighting.map((w) => ({
+              key: w.dimension,
+              cells: [
+                w.dimension,
+                w.description,
+                <span key="w" className="wbc-weight">
                   <span
-                    className="report-weight-bar"
+                    className="wbc-weight-bar"
                     aria-hidden="true"
                     style={{ '--weight': w.weight } as CSSProperties}
                   />
-                  <span className="report-weight-num">
-                    <span className="sr-only">Weight </span>
-                    {w.weight}
-                  </span>
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="surface-note" style={{ marginTop: '1rem' }}>
-            {c.conformance.composite_formula}
-          </p>
-        </section>
+                  <span>{w.weight}</span>
+                </span>,
+              ],
+            }))}
+          />
+        </WbSection>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Verification</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            {c.verification.checks.length} synthesis checks. {c.verification.scoring.replace(/^\d+ (?:synthesis )?checks[^.]*\.\s*/, '')}
-          </p>
-          <div className="row-stack" role="list">
-            {c.verification.checks.map((check, i) => (
-              <div key={check.id} className="row" role="listitem">
-                <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                <span className="row-body">
-                  <span className="row-title">{check.id} · {check.item}</span>
-                </span>{' '}
-                <CheckSide check={check} />
-              </div>
-            ))}
-          </div>
-          <div className="contract-validation">
-            <p className="contract-eyebrow">Validation</p>
-            <p className="surface-note">
-              {c.verification.validation_tools.primary}. Method: {c.verification.validation_tools.method}. Browser-only checks: {c.verification.validation_tools.browser_only}.
-            </p>
-          </div>
-        </section>
+        <ChecksSection
+          id="report-verify-h"
+          checks={c.verification.checks}
+          scoring={c.verification.scoring}
+          noun="synthesis checks"
+          validation={c.verification.validation_tools}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Relationship to core</h2>
-          <div className="row-stack" role="list">
-            {RELATED.map(({ route, text }, i) => {
+        <WbSection
+          id="report-related-h"
+          title="Relationship to core"
+          note="The surfaces the report draws on, and the weight each carries in the composite."
+        >
+          <WbTable
+            label="Relationship to core"
+            caption="Each related surface, how the report relates to it, and its weight in the composite."
+            columns={['Route', 'Relationship', 'Weight']}
+            rows={RELATED.map(({ route, text }) => {
               const weight = WEIGHT.get(route);
-              return (
-                <div key={route} className="row" role="listitem">
-                  <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                  <span className="row-body">
-                    <span className="row-title contract-ident">{route}</span>{' '}
-                    <span className="row-meta">{text}</span>
-                  </span>{' '}
-                  <span className="row-side">
-                    {weight === undefined ? (
-                      <span className="row-side-line">
-                        <span className="row-side-chip" data-state="hold">Not run</span>
-                      </span>
-                    ) : (
-                      <span className="row-side-line">weight {weight}</span>
-                    )}
-                  </span>
-                </div>
-              );
+              return {
+                key: route,
+                cells: [<Ident key="r">{route}</Ident>, text, weight === undefined ? 'Not run' : `weight ${weight}`],
+              };
             })}
-          </div>
-        </section>
+          />
+        </WbSection>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Open questions</h2>
-          <ul className="open-questions">
-            {c.open_questions.map((q, i) => (
-              <li key={i}>{q}</li>
-            ))}
-          </ul>
-        </section>
+        <OpenQuestions id="report-open-h" questions={c.open_questions} />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Run it</h2>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Generate a unified design-intelligence report for any URL:
-          </p>
-          <div className="hero-actions">
-            <Link href="/report" className="button primary" data-cuelume-hover="tick" data-cuelume-press="tick">
-              Generate a report →
-            </Link>
-            <a href="/api/report" className="button ghost" data-cuelume-hover="tick" data-cuelume-press="tick">
-              API endpoint
-            </a>
-          </div>
-        </section>
+        <RunIt
+          id="report-run-h"
+          note="Generate a unified design-intelligence report for any URL."
+          href="/report"
+          label="Generate a report"
+          api="/api/report"
+        />
 
-        <div className="status-note">
-          The report contract is the synthesis capstone: it answers &ldquo;how
-          good is this design, is AI breaking it, and can agents use it&rdquo; in
-          one composite grade. <a href={c.machine_url}>Machine export</a>.
-        </div>
+        <ContractClosing mdPath="/contracts/report.md" label="the report contract">
+          The report contract is the synthesis capstone: it answers &ldquo;how good is this design, is AI breaking it,
+          and can agents use it&rdquo; in one composite grade.{' '}
+          <a className="wb-link" href={c.machine_url}>
+            Machine export
+          </a>
+          .
+        </ContractClosing>
       </main>
 
       <Footer />

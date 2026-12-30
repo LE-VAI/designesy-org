@@ -1,12 +1,21 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { readinessContract } from '../../lib/readiness-contract';
 import { pageMeta } from '../../lib/site-meta';
-import { AgentActions } from '../../lib/agent-actions';
-import { CheckSide, KvValue } from '../contract-parts';
-import '../contracts.css';
+import {
+  ChecksSection,
+  ContractClosing,
+  ContractHero,
+  FactsSection,
+  OpenQuestions,
+  RunIt,
+  SourceValue,
+  WbSection,
+  WbTable,
+} from '../wb-contract-parts';
+import '../../waveb.css';
+import '../wb-contracts.css';
 
 export const metadata: Metadata = pageMeta({
   title: 'AI Readiness contract',
@@ -26,112 +35,78 @@ export default function ReadinessContractPage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page" data-pagefind-meta="priority:high">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Sibling contract</p>
-          <h1 className="surface-title" data-scramble>AI Readiness</h1>
-          <p className="surface-lede">{c.purpose}</p>
-          <p className="surface-note">
-            Version {c.version} · {c.status} · <a href={c.machine_url}>machine export</a>
-          </p>
-          <AgentActions mdPath="/contracts/readiness.md" label="the readiness contract" />
-        </section>
+      <main id="main-content" data-pagefind-body className="wb-page" data-pagefind-meta="priority:high">
+        <ContractHero
+          title="AI Readiness contract"
+          purpose={c.purpose}
+          kind="Sibling contract"
+          version={c.version}
+          status={c.status}
+          machineHref={c.machine_url}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Source authority</h2>
-          <div className="kv-grid">
-            <dl className="kv-cell">
-              <dt>Primary</dt>
-              <KvValue text={c.source_authority.primary} />
-            </dl>
-            <dl className="kv-cell">
-              <dt>Definition</dt>
-              <KvValue text={c.source_authority.ai_ready_definition} />
-            </dl>
-            <dl className="kv-cell">
-              <dt>How-to</dt>
-              <KvValue text={c.source_authority.how_to} />
-            </dl>
+        <FactsSection
+          id="readiness-sources-h"
+          title="Source authority"
+          facts={[
+            { term: 'Primary', value: <SourceValue text={c.source_authority.primary} /> },
+            { term: 'Definition', value: <SourceValue text={c.source_authority.ai_ready_definition} /> },
+            { term: 'How-to', value: <SourceValue text={c.source_authority.how_to} /> },
+          ]}
+        />
+
+        <WbSection id="readiness-axes-h" title="The six maturity axes">
+          <WbTable
+            label="Maturity axes"
+            caption="The six maturity axes and what each measures."
+            columns={['Axis', 'What it measures']}
+            rows={c.conformance.six_maturity_axes.map((axis) => ({
+              key: axis.axis,
+              cells: [axis.axis === 'AI Readiness' ? `${axis.axis} (new)` : axis.axis, axis.description],
+            }))}
+          />
+        </WbSection>
+
+        <section className="wb-section" aria-labelledby="readiness-signals-h">
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <h2 className="wb-h2" id="readiness-signals-h">
+                AI-readiness indicators
+              </h2>
+            </div>
+            <ul className="wb-cell wb-wall wb-prose wbc-list">
+              {c.conformance.ai_readiness_signals.map((signal) => (
+                <li key={signal}>{signal}</li>
+              ))}
+            </ul>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">The six maturity axes</h2>
-          <div className="row-stack" role="list">
-            {c.conformance.six_maturity_axes.map((axis, i) => (
-              <div key={axis.axis} className="row" role="listitem">
-                <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                <span className="row-body">
-                  <span className="row-title">{axis.axis}{axis.axis === 'AI Readiness' && ' (new)'}</span>{' '}
-                  <span className="row-meta">{axis.description}</span>
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
+        <ChecksSection
+          id="readiness-verify-h"
+          checks={c.verification.checks}
+          scoring={c.verification.scoring}
+          validation={c.verification.validation_tools}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">AI-readiness indicators</h2>
-          <ul style={{ listStyle: 'disc', paddingLeft: '1.5rem', color: 'var(--muted)', lineHeight: 1.8 }}>
-            {c.conformance.ai_readiness_signals.map((signal, i) => (
-              <li key={i}>{signal}</li>
-            ))}
-          </ul>
-        </section>
+        <OpenQuestions id="readiness-open-h" questions={c.open_questions} />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Verification</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            {c.verification.checks.length} checks. {c.verification.scoring.replace(/^\d+ (?:synthesis )?checks[^.]*\.\s*/, '')}
-          </p>
-          <div className="row-stack" role="list">
-            {c.verification.checks.map((check, i) => (
-              <div key={check.id} className="row" role="listitem">
-                <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                <span className="row-body">
-                  <span className="row-title">{check.id} · {check.item}</span>
-                </span>{' '}
-                <CheckSide check={check} />
-              </div>
-            ))}
-          </div>
-          <div className="contract-validation">
-            <p className="contract-eyebrow">Validation</p>
-            <p className="surface-note">
-              {c.verification.validation_tools.primary}. Method: {c.verification.validation_tools.method}. Browser-only checks: {c.verification.validation_tools.browser_only}.
-            </p>
-          </div>
-        </section>
+        <RunIt
+          id="readiness-run-h"
+          note="Probe a URL for AI readiness."
+          href="/readiness"
+          label="AI Readiness score"
+          api="/api/readiness"
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Open questions</h2>
-          <ul className="open-questions">
-            {c.open_questions.map((q, i) => (
-              <li key={i}>{q}</li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Run it</h2>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Probe a URL for AI readiness:
-          </p>
-          <div className="hero-actions">
-            <Link href="/readiness" className="button primary" data-cuelume-hover="tick" data-cuelume-press="tick">
-              AI Readiness score →
-            </Link>
-            <a href="/api/readiness" className="button ghost" data-cuelume-hover="tick" data-cuelume-press="tick">
-              API endpoint
-            </a>
-          </div>
-        </section>
-
-        <div className="status-note">
-          The AI Readiness contract reads AI readiness, the sixth axis of
-          zeroheight&apos;s maturity model, with an automated scan of the site in
-          place of a questionnaire. <a href={c.machine_url}>Machine export</a>.
-        </div>
+        <ContractClosing mdPath="/contracts/readiness.md" label="the readiness contract">
+          The AI Readiness contract reads AI readiness, the sixth axis of zeroheight&apos;s maturity model, with an
+          automated scan of the site in place of a questionnaire.{' '}
+          <a className="wb-link" href={c.machine_url}>
+            Machine export
+          </a>
+          .
+        </ContractClosing>
       </main>
 
       <Footer />

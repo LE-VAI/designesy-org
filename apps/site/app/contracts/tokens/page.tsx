@@ -5,9 +5,16 @@ import { Footer } from '../../lib/footer';
 import { tokensContract } from '../../lib/tokens-contract';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { pageMeta } from '../../lib/site-meta';
-import { AgentActions } from '../../lib/agent-actions';
-import { CheckSide, KvValue } from '../contract-parts';
-import '../contracts.css';
+import {
+  ChecksSection,
+  ContractClosing,
+  ContractHero,
+  FactsSection,
+  OpenQuestions,
+  SourceValue,
+} from '../wb-contract-parts';
+import '../../waveb.css';
+import '../wb-contracts.css';
 
 export const metadata: Metadata = pageMeta({
   title: 'Tokens contract',
@@ -20,110 +27,78 @@ export const metadata: Metadata = pageMeta({
   twitterDescription: 'Designesy tokens contract · designesy.org/contracts/tokens',
 });
 
-// The scoring note leads with the live count, so the contract's own leading
-// "10 checks." is dropped (every sibling page drops it the same way).
-const scoringRest = (s: string) => s.replace(/^\d+ (?:synthesis )?checks[^.]*\.\s*/, '');
-
 export default function TokensContractPage() {
   const c = tokensContract;
   return (
     <>
       <Topbar scrolled />
-      <main id="main-content" data-pagefind-body className="surface-page">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Sibling contract</p>
-          <h1 className="surface-title" data-scramble>Tokens</h1>
-          <p className="surface-lede">{c.purpose}</p>
-          <p className="surface-note">
-            Version {c.version} · {c.status} ·{' '}
-            <a href={c.machine_url}>machine export</a>
-          </p>
-          <AgentActions mdPath="/contracts/tokens.md" label="the tokens contract" />
-        </section>
+      <main id="main-content" data-pagefind-body className="wb-page">
+        <ContractHero
+          title="Tokens contract"
+          purpose={c.purpose}
+          kind="Sibling contract"
+          version={c.version}
+          status={c.status}
+          machineHref={c.machine_url}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Source authority</h2>
-          <div className="kv-grid">
-            <dl className="kv-cell">
-              <dt>Primary standard</dt>
-              <KvValue text={c.source_authority.primary} />
-            </dl>
-            <dl className="kv-cell">
-              <dt>JSON Schema</dt>
-              <dd className="kv-mono">
-                <a href={c.source_authority.json_schema}>{c.source_authority.json_schema}</a>
-              </dd>
-            </dl>
-            <dl className="kv-cell">
-              <dt>Reference validator</dt>
-              <KvValue text={c.source_authority.reference_validator} mono />
-            </dl>
-          </div>
-        </section>
+        <FactsSection
+          id="tokens-sources-h"
+          title="Source authority"
+          note="The standard, its JSON Schema and the reference validator the contract follows."
+          facts={[
+            { term: 'Primary standard', value: <SourceValue text={c.source_authority.primary} /> },
+            { term: 'JSON Schema', value: <SourceValue text={c.source_authority.json_schema} /> },
+            { term: 'Reference validator', value: <SourceValue text={c.source_authority.reference_validator} mono /> },
+          ]}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Conformance</h2>
-          <div className="definition">
-            <p className="definition-label">Required token properties</p>
-            <p>
-              <strong>$value</strong> (required) · <strong>$type</strong> (required, direct or
-              inherited) · <strong>$description</strong> (recommended on semantic) · <strong>$extensions</strong> (optional, namespaced)
-            </p>
-          </div>
-          <div className="definition">
-            <p className="definition-label">Standard DTCG types</p>
-            <p>{c.conformance.standard_dtcg_types.join(', ')}</p>
-          </div>
-          <div className="definition">
-            <p className="definition-label">Custom Designesy types</p>
-            <p>
-              <strong>spring</strong> (via $extensions.designesy.spring) · <strong>sound</strong> (via
-              $extensions.designesy.sound)
-            </p>
-          </div>
-          <div className="definition">
-            <p className="definition-label">Color spaces</p>
-            <p>
-              OKLCH mandatory for new tokens · Display-P3 permitted · sRGB bare hex legacy (SHOULD migrate)
-            </p>
-          </div>
-        </section>
+        <FactsSection
+          id="tokens-conformance-h"
+          title="Conformance"
+          note="What a conforming token file carries."
+          facts={[
+            {
+              term: 'Required token properties',
+              value: (
+                // One line: the spaces between the parts live in the text.
+                // prettier-ignore
+                <><strong>$value</strong> (required) · <strong>$type</strong> (required, direct or inherited) · <strong>$description</strong> (recommended on semantic) · <strong>$extensions</strong> (optional, namespaced)</>
+              ),
+            },
+            { term: 'Standard DTCG types', value: c.conformance.standard_dtcg_types.join(', ') },
+            {
+              term: 'Custom Designesy types',
+              value: (
+                <>
+                  <strong>spring</strong> (via $extensions.designesy.spring) · <strong>sound</strong> (via
+                  $extensions.designesy.sound)
+                </>
+              ),
+            },
+            {
+              term: 'Color spaces',
+              value: 'OKLCH mandatory for new tokens · Display-P3 permitted · sRGB bare hex legacy (SHOULD migrate)',
+            },
+          ]}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Verification</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            {c.verification.checks.length} checks. {scoringRest(c.verification.scoring)}
-          </p>
-          <div className="row-stack" role="list">
-            {c.verification.checks.map((check, i) => (
-              <div key={check.id} className="row" role="listitem">
-                <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                <span className="row-body">
-                  <span className="row-title">{check.id} · {check.item}</span>
-                </span>{' '}
-                <CheckSide check={check} />
-              </div>
-            ))}
-          </div>
-        </section>
+        <ChecksSection id="tokens-verify-h" checks={c.verification.checks} scoring={c.verification.scoring} />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Open questions</h2>
-          <ul className="open-questions">
-            {c.open_questions.map((q, i) => (
-              <li key={i}>{q}</li>
-            ))}
-          </ul>
-        </section>
+        <OpenQuestions id="tokens-open-h" questions={c.open_questions} />
 
-        <div className="status-note">
+        <ContractClosing mdPath="/contracts/tokens.md" label="the tokens contract">
           Sibling contract to the design system {CONTRACT_VERSION}. Machine export at{' '}
-          <a href="/contracts/tokens.json">/contracts/tokens.json</a>. The
-          live DTCG export (<Link href="/export/dtcg">/export/dtcg</Link>) scores
-          100, grade A, on the 10 conformance checks: 9 pass, and t07 does not
-          apply because the export declares no custom types (designesy_tokens_score,
-          2026-10-11).
-        </div>
+          <a className="wb-link" href="/contracts/tokens.json">
+            /contracts/tokens.json
+          </a>
+          . The live DTCG export (
+          <Link className="wb-link" href="/export/dtcg">
+            /export/dtcg
+          </Link>
+          ) scores 100, grade A, on the 10 conformance checks: 9 pass, and t07 does not apply because the export
+          declares no custom types (designesy_tokens_score, 2026-10-11).
+        </ContractClosing>
       </main>
       <Footer />
     </>

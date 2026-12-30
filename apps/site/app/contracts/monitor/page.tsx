@@ -1,12 +1,22 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { monitorContract } from '../../lib/monitor-contract';
 import { pageMeta } from '../../lib/site-meta';
-import { AgentActions } from '../../lib/agent-actions';
-import { CheckSide, KvValue } from '../contract-parts';
-import '../contracts.css';
+import {
+  ChecksSection,
+  ContractClosing,
+  ContractHero,
+  FactsSection,
+  Ident,
+  OpenQuestions,
+  RunIt,
+  SourceValue,
+  WbSection,
+  WbTable,
+} from '../wb-contract-parts';
+import '../../waveb.css';
+import '../wb-contracts.css';
 
 export const metadata: Metadata = pageMeta({
   title: 'Monitor contract',
@@ -63,160 +73,100 @@ export default function MonitorContractPage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page" data-pagefind-meta="priority:high">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Sibling contract</p>
-          <h1 className="surface-title" data-scramble>Monitor</h1>
-          <p className="surface-lede">{c.purpose}</p>
-          <p className="surface-note">
-            Version {c.version} · {c.status} · <a href={c.machine_url.replace('https://www.designesy.org', '')}>machine export</a>
-          </p>
-          <AgentActions mdPath="/contracts/monitor.md" label="the monitor contract" />
-        </section>
+      <main id="main-content" data-pagefind-body className="wb-page" data-pagefind-meta="priority:high">
+        <ContractHero
+          title="Monitor contract"
+          purpose={c.purpose}
+          kind="Sibling contract"
+          version={c.version}
+          status={c.status}
+          machineHref={c.machine_url.replace('https://www.designesy.org', '')}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Source authority</h2>
-          <div className="kv-grid">
-            <dl className="kv-cell">
-              <dt>Temporal gap</dt>
-              <KvValue text={c.source_authority.temporal_gap} />
-            </dl>
-            <dl className="kv-cell">
-              <dt>Drift shape</dt>
-              <KvValue text={c.source_authority.drift_shape} />
-            </dl>
-            <dl className="kv-cell is-wide">
-              <dt>Competitor lane</dt>
-              <KvValue text={c.source_authority.competitor_lane} />
-            </dl>
-            <dl className="kv-cell is-foot">
-              <dt>Primary source</dt>
-              <dd>{c.source_authority.primary}</dd>
-            </dl>
-          </div>
-        </section>
+        <FactsSection
+          id="monitor-sources-h"
+          title="Source authority"
+          note={c.source_authority.primary}
+          facts={[
+            { term: 'Temporal gap', value: <SourceValue text={c.source_authority.temporal_gap} /> },
+            { term: 'Drift shape', value: <SourceValue text={c.source_authority.drift_shape} /> },
+            { term: 'Competitor lane', value: <SourceValue text={c.source_authority.competitor_lane} /> },
+          ]}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Monitoring model</h2>
-          <div className="definition">
-            <p className="definition-label">How it works</p>
-            <p>{c.conformance.monitoring_model}</p>
-          </div>
-          <h3 className="contract-eyebrow is-spaced">Snapshot structure</h3>
-          <div className="row-stack" role="list">
-            {c.conformance.snapshot_structure.map((field, i) => (
-              <div key={field.field} className="row" role="listitem">
-                <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                <span className="row-body">
-                  <span className="row-title contract-ident">{field.field}</span>{' '}
-                  <span className="row-meta">{field.description}</span>
-                </span>{' '}
-                <span className="row-side">
-                  <span className="row-side-line">{FIELD_TYPE[field.field] ?? 'JSON'}</span>
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
+        <WbSection id="monitor-model-h" title="Monitoring model" note={c.conformance.monitoring_model}>
+          <h3 className="wb-h3">Snapshot structure</h3>
+          <WbTable
+            label="Snapshot structure"
+            caption="The snapshot fields: what each holds and its JSON type."
+            columns={['Field', 'What it holds', 'Type']}
+            rows={c.conformance.snapshot_structure.map((field) => ({
+              key: field.field,
+              cells: [
+                <Ident key="f">{field.field}</Ident>,
+                field.description,
+                <Ident key="t">{FIELD_TYPE[field.field] ?? 'JSON'}</Ident>,
+              ],
+            }))}
+          />
+        </WbSection>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Cadence options (planned)</h2>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Nothing runs on a schedule today: version {c.version} runs when it is called, on the
-            history the caller passes in. These are the cadences the contract defines for a
-            scheduler.
-          </p>
-          <div className="row-stack" role="list">
-            {c.conformance.cadence_options.map((opt, i) => (
-              <div key={opt.cadence} className="row" role="listitem">
-                <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                <span className="row-body">
-                  <span className="row-title">{opt.cadence}</span>{' '}
-                  <span className="row-meta">{opt.description}</span>
-                </span>{' '}
-                <span className="row-side">
-                  <span className="row-side-line">{interval(opt.description) ?? opt.cadence}</span>
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
+        <WbSection
+          id="monitor-cadence-h"
+          title="Cadence options (planned)"
+          note={`Nothing runs on a schedule today: version ${c.version} runs when it is called, on the history the caller passes in. These are the cadences the contract defines for a scheduler.`}
+        >
+          <WbTable
+            label="Cadence options"
+            caption="The planned cadence options and the interval each names."
+            columns={['Cadence', 'What it does', 'Interval']}
+            rows={c.conformance.cadence_options.map((opt) => ({
+              key: opt.cadence,
+              cells: [opt.cadence, opt.description, interval(opt.description) ?? opt.cadence],
+            }))}
+          />
+        </WbSection>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Alert triggers</h2>
-          <div className="row-stack" role="list">
-            {c.conformance.alert_triggers.map((trigger, i) => {
+        <WbSection id="monitor-alerts-h" title="Alert triggers">
+          <WbTable
+            label="Alert triggers"
+            caption="The alert triggers: what each watches, its condition, and the run it compares against."
+            columns={['Trigger', 'What it watches', 'Condition', 'Compared with']}
+            rows={c.conformance.alert_triggers.map((trigger) => {
               const side = triggerSide(trigger.description);
-              return (
-                <div key={trigger.trigger} className="row" role="listitem">
-                  <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                  <span className="row-body">
-                    <span className="row-title">{trigger.trigger.replace(/-/g, ' ')}</span>{' '}
-                    <span className="row-meta">{trigger.description}</span>
-                  </span>{' '}
-                  <span className="row-side">
-                    {side.condition ? <span className="row-side-line">{side.condition}</span> : null}{' '}
-                    <span className="row-side-line">{side.against}</span>
-                  </span>
-                </div>
-              );
+              return {
+                key: trigger.trigger,
+                cells: [trigger.trigger.replace(/-/g, ' '), trigger.description, side.condition ?? '', side.against],
+              };
             })}
-          </div>
-        </section>
+          />
+        </WbSection>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Verification</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            {c.verification.checks.length} checks. {c.verification.scoring.replace(/^\d+ (?:synthesis )?checks[^.]*\.\s*/, '')}
-          </p>
-          <div className="row-stack" role="list">
-            {c.verification.checks.map((check, i) => (
-              <div key={check.id} className="row" role="listitem">
-                <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                <span className="row-body">
-                  <span className="row-title">{check.id} · {check.item}</span>
-                </span>{' '}
-                <CheckSide check={check} />
-              </div>
-            ))}
-          </div>
-          <div className="contract-validation">
-            <p className="contract-eyebrow">Validation</p>
-            <p className="surface-note">
-              {c.verification.validation_tools.primary}. Method: {c.verification.validation_tools.method}. Browser-only checks: {c.verification.validation_tools.browser_only}.
-            </p>
-          </div>
-        </section>
+        <ChecksSection
+          id="monitor-verify-h"
+          checks={c.verification.checks}
+          scoring={c.verification.scoring}
+          validation={c.verification.validation_tools}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Open questions</h2>
-          <ul className="open-questions">
-            {c.open_questions.map((q, i) => (
-              <li key={i}>{q}</li>
-            ))}
-          </ul>
-        </section>
+        <OpenQuestions id="monitor-open-h" questions={c.open_questions} />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Run it</h2>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Watch a URL for drift over time:
-          </p>
-          <div className="hero-actions">
-            <Link href="/monitor" className="button primary" data-cuelume-hover="tick" data-cuelume-press="tick">
-              Drift monitor →
-            </Link>
-            <a href="/api/monitor" className="button ghost" data-cuelume-hover="tick" data-cuelume-press="tick">
-              API endpoint
-            </a>
-          </div>
-        </section>
+        <RunIt
+          id="monitor-run-h"
+          note="Watch a URL for drift over time."
+          href="/monitor"
+          label="Drift monitor"
+          api="/api/monitor"
+        />
 
-        <div className="status-note">
-          The monitor contract is the governance layer over time: each call
-          compares a URL with the history you pass in.{' '}
-          <a href={c.machine_url}>Machine export</a>.
-        </div>
+        <ContractClosing mdPath="/contracts/monitor.md" label="the monitor contract">
+          The monitor contract is the governance layer over time: each call compares a URL with the history you pass
+          in.{' '}
+          <a className="wb-link" href={c.machine_url}>
+            Machine export
+          </a>
+          .
+        </ContractClosing>
       </main>
 
       <Footer />

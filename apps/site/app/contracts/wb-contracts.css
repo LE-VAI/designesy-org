@@ -1,0 +1,122 @@
+/* ==========================================================================
+   Sibling contract pages on Wave B (wb-contract-parts.tsx + waveb.css).
+   Every rule is scoped to a wbc-* class (Next.js may ship this sheet with
+   other routes' CSS). One border colour (--line), radii 0, zero gradients,
+   no pills. The tables reuse the page's existing type tuples: cells on the
+   body leading (16/400/1.55), every header at 16/600/1.55.
+   ========================================================================== */
+
+.wbc-table {
+  line-height: var(--leading-body);
+}
+
+.wbc-table th,
+.wbc-table th:first-child {
+  font-weight: 600;
+}
+
+.wbc-table td:first-child {
+  font-weight: 400;
+}
+
+.wbc-table tbody th {
+  white-space: nowrap;
+}
+
+.wbc-code {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+  overflow-wrap: anywhere;
+}
+
+.wbc-url {
+  overflow-wrap: anywhere;
+}
+
+/* Facts: term over value, rows split by the one hairline. */
+.wbc-facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.wbc-fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-block: var(--space-16);
+  border-top: 1px solid var(--line);
+}
+
+.wbc-fact:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.wbc-fact > dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.wbc-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16) var(--space-32);
+}
+
+.wbc-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 24ch;
+}
+
+.wbc-source {
+  display: block;
+  margin-top: var(--space-12);
+}
+
+.wbc-list {
+  margin: 0;
+  padding-inline-start: var(--space-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+/* Report weighting: a flat bar the width of the weight, beside the numeral. */
+.wbc-weight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 8rem;
+}
+
+.wbc-weight-bar {
+  display: block;
+  width: calc(var(--weight, 0) * 6rem);
+  height: var(--space-8);
+  border-radius: 0;
+  background: var(--signal-access);
+}
+
+@media (forced-colors: active) {
+  .wbc-weight-bar {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+/* Narrow screens: the tables keep readable columns and scroll inside their
+   labelled scroll region (data-scroll-region) instead of crushing every
+   column to a word a line. The page itself never scrolls sideways. */
+@media (max-width: 720px) {
+  .wbc-table {
+    min-width: 40rem;
+  }
+}
