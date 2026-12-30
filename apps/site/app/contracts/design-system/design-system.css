@@ -1,59 +1,332 @@
-/* Design system contract page (/contracts/design-system) only. Imported by
-   its page.tsx, so Next.js splits it to this route. Every selector carries a
-   class this page alone sets (.ds-*), so the rules stay put if the sheet
-   outlives a client-side navigation. */
+/* /contracts/design-system: the timing ladder (timing-ladder.tsx) and the
+   colour-role inspector (colour-roles.tsx), on the Wave B surface system
+   (waveb.css). Lookdev Contract v0.5: radii 0 / 8px only, the 4px spacing
+   ramp, one border colour (--line, the shared walls and table rules), zero
+   gradients, zero backdrop blur, zero pills, sentence-case labels, no text
+   under --text-label. Bars and the range track are flat --surface-lifted fills
+   (the top of the D195 tonal ladder, the step that reads on the canvas) with no
+   border, so the benches add no bordered boxes. Imported by page.tsx only, and
+   every selector carries a .ds-* class this page alone sets. */
 
-/* An absence in the design.md comparison. "Not covered" is not a value, so it
-   reads in --muted-dim (4.81:1 dark, 4.90:1 light on --mat-reading) behind a
-   drawn dash, never in the --muted of the real values beside it. The dash is
-   CSS, so it stays out of the copy (the voice gate counts em dashes in the
-   built HTML) and out of the accessible name (aria-hidden on its span). */
-.ds-labelled .ds-absent {
-  color: var(--muted-dim);
+.ds-bench {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
 }
 
-.ds-labelled .ds-dash::before {
-  content: "\2014";
-  margin-inline-end: 0.4em;
+.ds-controls,
+.ds-inspect {
+  align-items: start;
 }
 
-/* Stacked tables. From 720px down the head row is hidden and each row runs
-   one cell per line, so "Acoustic cues / Not covered / 10 named cue tokens"
-   had no column names at all. Each labelled cell carries its column's name
-   as an 11px eyebrow above its value: the head row's own caps and tracking,
-   in --muted (7.56:1 dark, 7.36:1 light on --mat-reading). The
-   generated text is part of the cell's accessible name, which is what a
-   screen reader needs there: the hidden head row takes its column headers
-   out of the accessibility tree. */
-@media (max-width: 720px) {
-  .ds-labelled .token-table-row > [data-label]::before {
-    content: attr(data-label);
-    display: block;
-    margin-bottom: var(--space-2);
-    font: 600 var(--text-label)/1.35 var(--sans);
-    font-variant-numeric: normal;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  /* The eyebrow opens a row's second cell: 8px from the cell above it
-     (4px of row gap plus 4px here), so each label groups with its own
-     value, not the line before it. */
-  .ds-labelled .token-table-row > [data-label] {
-    margin-top: var(--space-4);
-  }
+.ds-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
 }
 
-/* An adoption heading names the lab; the version it arrived in rides the
-   heading's line as quiet data, not a second label repeating the heading in
-   the card below. Mono, tabular, --muted (7.98:1 dark, 7.11:1 light on
-   paper). */
-.ds-adopted {
-  margin-inline-start: var(--space-4);
-  font: 500 var(--text-label)/1 var(--mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
+/* Control names share the table header tuple (sans, body, 600). */
+.ds-legend {
+  padding: 0;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  color: var(--ink);
+}
+
+.ds-num {
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+.ds-curve-row,
+.ds-time-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.ds-plot {
+  flex: none;
+  overflow: visible;
+}
+
+.ds-axis,
+.ds-curve {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.ds-axis {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.ds-curve {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.ds-play {
+  min-width: calc(var(--space-96, 6rem) + var(--space-16));
+}
+
+/* The time range: a flat lifted track and a square thumb. No gradient fill
+   behind the thumb; the position reads from the thumb and the output. */
+.ds-range {
+  flex: 1;
+  min-width: calc(var(--space-96, 6rem) * 1.5);
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.ds-range::-webkit-slider-runnable-track {
+  height: var(--space-8);
+  background: var(--surface-lifted);
+  border-radius: 0;
+}
+
+.ds-range::-moz-range-track {
+  height: var(--space-8);
+  background: var(--surface-lifted);
+  border-radius: 0;
+}
+
+.ds-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--space-8);
+  height: var(--space-24);
+  margin-top: calc(var(--space-8) * -1);
+  background: var(--ink);
+  border: 0;
+  border-radius: 0;
+}
+
+.ds-range::-moz-range-thumb {
+  width: var(--space-8);
+  height: var(--space-24);
+  background: var(--ink);
+  border: 0;
+  border-radius: 0;
+}
+
+.ds-range:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+.ds-out {
+  min-width: calc(var(--space-48) + var(--space-8));
+  text-align: right;
+  color: var(--ink);
+}
+
+/* Ladder: the track column takes the room left after token, value and role. */
+.ds-track-head,
+.ds-track-cell {
+  width: 40%;
+  min-width: calc(var(--space-96, 6rem) * 2);
+}
+
+.ds-track-head {
+  position: relative;
+}
+
+.ds-bound-tag {
+  display: block;
+  padding-left: var(--ds-bound);
+  font-weight: 400;
   color: var(--muted);
   white-space: nowrap;
+}
+
+.ds-track-cell {
+  vertical-align: middle;
+}
+
+.ds-stage {
+  position: relative;
+  height: var(--space-24);
+}
+
+.ds-bar {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: var(--space-8);
+  margin-top: calc(var(--space-8) / -2);
+  background: var(--surface-lifted);
+}
+
+.ds-mark {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: var(--space-12);
+  height: var(--space-12);
+  margin-top: calc(var(--space-12) / -2);
+  background: var(--ink);
+}
+
+/* A step past the bound is for panels and entrances, as its role says: the
+   same mark one step quieter. */
+.ds-ladder tr[data-over] .ds-mark {
+  background: var(--muted);
+}
+
+.ds-bound {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--ds-bound);
+  width: 1px;
+  background: var(--signal-text);
+}
+
+/* A token name never breaks at its hyphens ("--" on one line, "surface" on
+   the next); a narrow screen scrolls the table instead. */
+.ds-matrix th,
+.ds-ladder th {
+  white-space: nowrap;
+}
+
+/* Contrast matrix: each cell is a full-width button on the row. */
+.ds-matrix .ds-matrix-cell {
+  padding: var(--space-4);
+}
+
+.ds-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-8);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.ds-cell[aria-pressed="true"] {
+  background: var(--surface-lifted);
+}
+
+.ds-cell:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .ds-cell:hover {
+    background: var(--surface-raised);
+  }
+  .ds-cell[aria-pressed="true"]:hover {
+    background: var(--surface-lifted);
+  }
+}
+
+.ds-grade {
+  color: var(--muted);
+}
+
+.ds-cell[data-under] .ds-num {
+  color: var(--muted);
+}
+
+/* The sample paints the selected pair from the page's own custom properties,
+   so it follows the theme and any OS contrast setting. */
+.ds-sample {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-24);
+  border-radius: var(--radius-md);
+  background: var(--ds-bg);
+  color: var(--ds-fg);
+}
+
+.ds-sample-line,
+.ds-sample-copy {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.ds-sample-line {
+  font-weight: 600;
+}
+
+.ds-read {
+  margin: 0;
+}
+
+.ds-read-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ds-read dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ds-read dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Lab rules: one list per disclosure, at reading measure, flush to the
+   column's rail (no indent, so the list adds no rail of its own); the gap
+   between items separates the rules. */
+.ds-rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-rules li + li {
+  margin-top: var(--space-12);
+}
+
+@media (max-width: 720px) {
+  .ds-bench .wb-grid-2 > :nth-child(even) {
+    padding-left: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .ds-axis,
+  .ds-curve {
+    stroke: CanvasText;
+  }
+  .ds-bar {
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+  .ds-mark,
+  .ds-bound {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .ds-cell[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
 }
