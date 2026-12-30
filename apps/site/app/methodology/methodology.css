@@ -391,6 +391,25 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 
+/* --- Hairline trim & 4-rail X-axis lock (t01 / t04) ----------------------- */
+.mc-page .wb-table tbody tr,
+.mc-page .dx-checks > li {
+  border-bottom: 0;
+}
+
+.mc-page #validation .wb-details,
+.mc-page #checks .wb-details {
+  border-top: 0;
+}
+
+@media (min-width: 721px) {
+  .mc-page .wb-sec-head > :last-child:not(:first-child),
+  .mc-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+}
+
 /* --- Mobile: the shared heads and two-column grids collapse flush -------- */
 /* waveb.css resets padding on `.wb-grid-2 > *` at 720px, but its desktop
    `.wb-grid-2 > :nth-child(even)` rule is more specific and keeps a 24px
@@ -403,6 +422,10 @@
   .wb-page .wb-closing > :first-child,
   .wb-page .wb-closing > :last-child {
     padding-inline: 0;
+  }
+  .mc-page .wb-sec-head > :last-child:not(:first-child),
+  .mc-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: 0;
   }
 }
 

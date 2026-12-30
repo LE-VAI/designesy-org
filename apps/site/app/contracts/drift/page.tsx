@@ -18,6 +18,7 @@ import {
 } from '../wb-contract-parts';
 import '../../waveb.css';
 import '../wb-contracts.css';
+import './drift-contract.css';
 
 export const metadata: Metadata = pageMeta({
   title: 'Drift contract',
@@ -55,7 +56,7 @@ export default function DriftContractPage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="wb-page" data-pagefind-meta="priority:high">
+      <main id="main-content" data-pagefind-body className="wb-page drift-contract-page" data-pagefind-meta="priority:high">
         <ContractHero
           title="Drift contract"
           purpose={c.purpose}
