@@ -6,21 +6,42 @@
    body leading (16/400/1.55), every header at 16/600/1.55.
    ========================================================================== */
 
-.wbc-table {
-  line-height: var(--leading-body);
-}
-
-.wbc-table th,
-.wbc-table th:first-child {
-  font-weight: 600;
-}
-
-.wbc-table td:first-child {
+.wb-table.wbc-table,
+.wb-table.wbc-table td,
+.wb-table.wbc-table td:first-child {
+  font-family: var(--sans);
+  font-size: var(--text-body);
   font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
 }
 
-.wbc-table tbody th {
+.wb-table.wbc-table th,
+.wb-table.wbc-table th:first-child,
+.wbc-fact > dt.wb-label,
+.wb-btn.wbc-btn,
+.wb-h3.wbc-h3 {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.wb-table.wbc-table tbody tr {
+  border-bottom: 0;
+}
+
+.wb-table.wbc-table tbody th {
   white-space: nowrap;
+}
+
+.wb-page .wbc-closing .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
 }
 
 .wbc-code {
@@ -83,7 +104,8 @@
 
 .wbc-list {
   margin: 0;
-  padding-inline-start: var(--space-20);
+  padding-inline-start: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
@@ -112,10 +134,23 @@
   }
 }
 
+@media (min-width: 721px) {
+  .wb-sec-head.wbc-sec-head > :last-child:not(:first-child),
+  .wb-closing.wbc-closing > :last-child:not(:first-child) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+}
+
 /* Narrow screens: the tables keep readable columns and scroll inside their
    labelled scroll region (data-scroll-region) instead of crushing every
    column to a word a line. The page itself never scrolls sideways. */
 @media (max-width: 720px) {
+  .wb-sec-head.wbc-sec-head > :last-child:not(:first-child),
+  .wb-closing.wbc-closing > :last-child:not(:first-child) {
+    margin-left: 0;
+  }
+
   .wbc-table {
     min-width: 40rem;
   }
