@@ -99,7 +99,7 @@ export default function BadgePage() {
       <Topbar />
       <main id="main-content" data-pagefind-body className="wb-page bdg-page">
         <section className="wb-hero">
-          <p className="wb-label">Badge · live score embed</p>
+          <div className="wb-label">Badge · live score embed</div>
           <h1 className="wb-h1">Scored by Designesy</h1>
           <p className="wb-lede">
             Embed the live badge: a contract score for designesy.org (the grade,
@@ -327,11 +327,14 @@ export default function BadgePage() {
                         label={`${v.label} static image snippet`}
                       />
                     </div>
-                    <pre className="wb-pre">
-                      <code data-scroll-region={`${v.label} static image snippet`}>
-                        {snippet}
-                      </code>
-                    </pre>
+                    <details className="wb-details bdg-details">
+                      <summary className="wb-summary">Show HTML snippet</summary>
+                      <pre className="wb-pre">
+                        <code data-scroll-region={`${v.label} static image snippet`}>
+                          {snippet}
+                        </code>
+                      </pre>
+                    </details>
                   </div>
                   <figure className="wb-cell wb-wall bdg-figure">
                     <figcaption className="bdg-head">
@@ -375,7 +378,7 @@ export default function BadgePage() {
                   </Link>
                 </h3>
                 <p className="wb-note">{item.meta}</p>
-                <p className="wb-mono bdg-path">{item.href}</p>
+                <p className="bdg-path">{item.href}</p>
               </div>
             ))}
           </div>
