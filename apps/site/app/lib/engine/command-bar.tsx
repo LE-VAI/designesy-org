@@ -133,6 +133,7 @@ export function EngineBar({
   starters,
   onSample,
   extra,
+  secondaryDisclosure,
 }: {
   fields: Field[];
   onSubmit: () => void;
@@ -155,6 +156,12 @@ export function EngineBar({
   /** Extra controls inside the form, between the URL line and the foot
       (the score bar's "Add your contract"). */
   extra?: ReactNode;
+  /** Optional disclosure wrapping extra controls and starter chips in the foot. */
+  secondaryDisclosure?: {
+    label: string;
+    open: boolean;
+    onToggle: (open: boolean) => void;
+  };
 }) {
   const id = useId();
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
@@ -308,9 +315,23 @@ export function EngineBar({
           </span>
         </button>
       </div>
-      {extra}
+      {!secondaryDisclosure && extra}
       <div className="eg-bar-foot">
-        {buoyant && (chips.length || choices) ? (
+        {secondaryDisclosure ? (
+          <details
+            className="eg-more eg-secondary"
+            open={secondaryDisclosure.open}
+            onToggle={(e) => secondaryDisclosure.onToggle((e.currentTarget as HTMLDetailsElement).open)}
+          >
+            <summary>{secondaryDisclosure.label}</summary>
+            {secondaryDisclosure.open && (
+              <div className="eg-secondary-body">
+                {extra}
+                {starterChips}
+              </div>
+            )}
+          </details>
+        ) : buoyant && (chips.length || choices) ? (
           <div className="eg-bar-rail">
             {starterChips}
             {choices}

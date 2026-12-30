@@ -1,7 +1,7 @@
-/* /score route D203-D207 architectural surface lift.
-   Flattens engine chrome onto Obsidian/Mineral tokens, 0.07 shared-wall
-   hairlines, Deep Azure #016ABB white CTAs, Fraunces opsz:auto/SOFT 0,
-   and x=720 midpoint column alignment (0 gradients, 0 blur, 0 shadows). */
+/* /score architectural surface lift.
+   Flat Obsidian/Mineral tokens, shared-wall hairlines, Deep Azure white CTAs,
+   Fraunces optical size auto with SOFT 0 and WONK 0, 0 gradients, 0 blur,
+   0 shadows, 0 pills, consolidated onto the shared 12-tuple scale budget. */
 
 .eg--score *:not(.ig-dot):not(.ig-halo) {
   backdrop-filter: none !important;
@@ -9,31 +9,146 @@
   box-shadow: none !important;
 }
 
-/* The well owns the focus ring for its field, as in the base engine form:
-   an outline on the well itself so the flat score surface (which retires
-   box-shadows) still draws a four-side ring. */
-.eg--score .eg-bar-field:focus-within {
-  outline: 2px solid var(--signal-access);
-  outline-offset: 2px;
+/* Strip pseudo-element rims, grain, and ambient gradients at rest. */
+.eg--score .eg-bar::before,
+.eg--score .eg-bar::after,
+.eg--score .eg-bar > :first-child::before,
+.eg--score .eg-inst::before,
+.eg--score .eg-inst::after,
+.eg--score .score-bar::before,
+.eg--score .score-bar::after,
+.eg--score .eg-steps-box::before,
+.eg--score .eg-steps-box::after,
+.eg--score .eg-rule,
+.eg--score .eg-formula::before,
+.eg--score .eg-formula::after,
+.eg--score .eg-next-list::before,
+.eg--score .eg-next-list::after,
+.eg--score .eg-next-card::before,
+.eg--score .eg-next-card::after,
+.eg--score .score-welcome-card::before,
+.eg--score .score-welcome-card::after,
+.eg--score .score-history-panel::before,
+.eg--score .score-history-panel::after {
+  content: none !important;
+  display: none !important;
 }
 
-.eg--score .eg-head {
-  padding-block: var(--space-56) var(--space-48);
-}
-
-.eg--score .eg-path {
-  font-family: var(--sans);
-  font-weight: 400;
-}
-
-.eg--score .eg-title,
-.eg--score .eg-h2 {
+/* --- Typography: consolidated onto the shared 12-tuple scale budget ---- */
+.eg--score .eg-title {
+  font-family: var(--display);
+  font-size: clamp(2.375rem, 1.2rem + 3vw, 3.75rem);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.025em;
   font-optical-sizing: auto;
   font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-synthesis: none;
+  text-wrap: balance;
+}
+
+.eg--score .eg-h2 {
+  font-family: var(--display);
+  font-size: var(--text-h1);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-synthesis: none;
+  text-wrap: balance;
 }
 
 .eg--score .eg-thesis {
   max-width: 62ch;
+  font-family: var(--sans);
+  font-size: var(--text-lead);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.eg--score .eg-step-title,
+.eg--score .score-welcome-title {
+  font-family: var(--sans);
+  font-size: var(--text-lead);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.eg--score .eg-bar-input,
+.eg--score .eg-step p,
+.eg--score .eg-go-desc,
+.eg--score .score-hint,
+.eg--score .score-history-meta,
+.eg--score .score-history-foot {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.eg--score .eg-bar-go,
+.eg--score .eg-go-l,
+.eg--score .eg-go-title,
+.eg--score .score-submit,
+.eg--score .btn-primary,
+.eg--score button[type="submit"] {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.eg--score .eg-path,
+.eg--score .eg-path span,
+.eg--score .eg-bar-status,
+.eg--score .eg-bar-note,
+.eg--score .eg-bar-live,
+.eg--score .eg-formula,
+.eg--score .eg-formula span,
+.eg--score .eg-grades,
+.eg--score .eg-op,
+.eg--score .eg-starters-label,
+.eg--score .eg-starter-chip,
+.eg--score .eg-go-route {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  font-size-adjust: none;
+  text-transform: none;
+}
+
+.eg--score .eg-path b,
+.eg--score .eg-more > summary,
+.eg--score .eg-formula b,
+.eg--score .eg-bar-status b,
+.eg--score .eg-attach-toggle,
+.eg--score .score-history-title,
+.eg--score .score-history-clear,
+.eg--score .score-history-rerun {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* --- Layout & flat surfaces -------------------------------------------- */
+.eg--score .eg-head {
+  padding-block: var(--space-56) var(--space-48);
+}
+
+.eg--score .eg-path > span + span::before {
+  background: var(--line);
 }
 
 .eg--score .doctrine-section {
@@ -43,6 +158,8 @@
 
 .eg--score .score-form,
 .eg--score .score-hero-input {
+  width: 100%;
+  max-width: none;
   background: transparent !important;
   background-image: none !important;
   border: 0 !important;
@@ -53,20 +170,99 @@
 .eg--score .score-bar,
 .eg--score .eg-bar,
 .eg--score .score-card,
-.eg--score .eg-inst {
+.eg--score .eg-inst,
+.eg--score .score-history-panel {
+  width: 100%;
+  max-width: none;
   background: var(--surface) !important;
   background-image: none !important;
   border: 1px solid var(--line) !important;
   border-radius: var(--radius-xl) !important;
 }
 
-.eg--score .eg-bar::before,
-.eg--score .eg-bar::after,
-.eg--score .eg-inst::before,
-.eg--score .eg-inst::after,
-.eg--score .score-bar::before,
-.eg--score .score-bar::after {
+.eg--score .eg-bar-field {
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+/* Focus and invalid states remain crisp without box-shadow. */
+.eg--score .eg-bar-field:focus-within {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+.eg--score .eg-bar-field[data-invalid] {
+  border-color: var(--warn);
+}
+
+.eg--score .eg-bar-field[data-invalid]:focus-within {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 3px;
+}
+
+.eg--score .eg-bar-foot > * + .eg-bar-status {
+  border-top-color: var(--line);
+}
+
+.eg--score .eg-secondary {
+  min-width: 0;
+}
+
+.eg--score .eg-secondary > summary {
+  min-height: 2.75rem;
+  color: var(--ink);
+}
+
+.eg--score .eg-secondary:not([open]) > .eg-secondary-body {
   display: none !important;
+}
+
+.eg--score .eg-secondary-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-20);
+  padding-top: var(--space-8);
+}
+
+.eg--score .eg-starters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.eg--score .eg-starter-chip,
+.eg--score .eg-attach-toggle {
+  min-height: 2.75rem;
+  padding: 0 var(--space-12);
+  background: transparent;
+  background-image: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+}
+
+.eg--score .eg-starter-chip:focus-visible,
+.eg--score .eg-attach-toggle:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+.eg--score .score-welcome-card {
+  margin-top: var(--space-24);
+  padding: var(--space-24) 0 0;
+  background: transparent;
+  background-image: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.eg--score .score-hint {
+  max-width: 62ch;
+  margin-inline: auto;
 }
 
 .eg--score .score-attach,
@@ -77,6 +273,11 @@
   border: 0 !important;
   border-radius: 0 !important;
   margin-top: var(--space-48);
+}
+
+.eg--score .score-history-head,
+.eg--score .score-history-item {
+  border-color: var(--line);
 }
 
 .eg--score .eg-section {
@@ -92,12 +293,7 @@
   padding: 0;
 }
 
-.eg--score .eg-steps-box::before,
-.eg--score .eg-steps-box::after,
-.eg--score .eg-rule {
-  display: none !important;
-}
-
+/* Four shared-wall rails on desktop: x = 120 / 444 / 744 / 1044. */
 .eg--score .eg-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -139,9 +335,77 @@
   max-width: 58ch;
 }
 
+.eg--score .eg-formula {
+  background: transparent;
+  background-image: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: var(--space-20) 0 0;
+  margin-top: var(--space-24);
+  color: var(--muted);
+}
+
+.eg--score .eg-formula b {
+  color: var(--ink);
+}
+
+/* Two-column shared-wall next list aligned to x = 120 and x = 744. */
+.eg--score .eg-next-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: var(--space-24);
+  margin: 0;
+  padding: var(--space-24) 0 0;
+  list-style: none;
+  background: transparent;
+  background-image: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  overflow: visible;
+}
+
+.eg--score .eg-next-list > li {
+  min-width: 0;
+  border: 0;
+  padding: 0 var(--space-24) 0 0;
+}
+
+.eg--score .eg-next-list > li:nth-child(even) {
+  margin-left: var(--space-24);
+  padding: 0;
+}
+
+.eg--score .eg-go {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-16) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.eg--score .eg-go:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+.eg--score .eg-go-route {
+  color: var(--muted);
+}
+
+.eg--score .eg-go-arrow {
+  display: none;
+}
+
 .eg--score .eg-next {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 0;
   row-gap: var(--space-24);
   border-top: 1px solid var(--line);
@@ -149,28 +413,20 @@
 
 .eg--score .eg-next-card {
   position: relative;
-  padding: var(--space-20) var(--space-24);
+  padding: var(--space-20) var(--space-24) var(--space-20) 0;
   border: 0;
   border-radius: 0;
   background: transparent !important;
   background-image: none !important;
 }
 
-.eg--score .eg-next-card::before,
-.eg--score .eg-next-card::after {
-  display: none !important;
-}
-
-.eg--score .eg-next-card:first-child {
-  padding-left: 0;
-}
-
-.eg--score .eg-next-card:last-child {
+.eg--score .eg-next-card:nth-child(even) {
+  margin-left: var(--space-24);
   padding-right: 0;
 }
 
-.eg--score .eg-next-card + .eg-next-card {
-  border-left: 1px solid var(--line);
+.eg--score .eg-bar-go:not([aria-busy="true"]) .eg-go-spin {
+  border: 0 !important;
 }
 
 .eg--score .score-submit,
@@ -179,7 +435,7 @@
   background: var(--cta-bg) !important;
   background-image: none !important;
   color: var(--cta-ink) !important;
-  border-color: var(--cta-bg) !important;
+  border: 0 !important;
   border-radius: var(--radius-md);
 }
 
@@ -208,16 +464,31 @@
   .eg--score .eg-step:nth-child(odd)::before {
     display: none;
   }
-  .eg--score .eg-next {
+  .eg--score .eg-next,
+  .eg--score .eg-next-list {
     grid-template-columns: minmax(0, 1fr);
   }
-  .eg--score .eg-next-card {
+  .eg--score .eg-next-list > li,
+  .eg--score .eg-next-list > li:nth-child(even),
+  .eg--score .eg-next-card,
+  .eg--score .eg-next-card:nth-child(even) {
+    margin-left: 0;
     padding-inline: 0;
     border-left: 0;
     border-top: 1px solid var(--line);
   }
+  .eg--score .eg-next-list > li:first-child,
   .eg--score .eg-next-card:first-child {
     border-top: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .eg--score .eg-title {
+    font-size: var(--text-h1);
+  }
+  .eg--score .eg-h2 {
+    font-size: var(--text-h3);
   }
 }
 

@@ -75,8 +75,7 @@ export default function ScorePage() {
           route="/score"
           name="Score against a contract"
           thesis={`Check a live page against your own DESIGN.md or DTCG design tokens. Fidelity reads your contract, baseline reads none, and the two numbers are never blended. A site that sends no contract gets its ${BASELINE_IDS.length} baseline findings and no grade.`}
-          facts={[`${FIDELITY_DEFS.length} fidelity checks`, `${BASELINE_IDS.length} baseline checks`, 'DESIGN.md or DTCG', 'no login']}
-          contract={{ href: '/contracts/design-system', label: `contract ${CONTRACT_VERSION}` }}
+          facts={[`${FIDELITY_DEFS.length} fidelity checks`, `${BASELINE_IDS.length} baseline checks`, 'DESIGN.md or DTCG', 'no login', `contract ${CONTRACT_VERSION}`]}
         />
 
         {/* The score bar keeps the contract-first landing layout (/score/lovable,
@@ -86,7 +85,7 @@ export default function ScorePage() {
             section as list plus inspector. Plain inside main.eg the form was
             held to 680px (edge contract E6/E2). */}
         <section className="doctrine-section">
-          <ScoreForm />
+          <ScoreForm compactSecondary />
         </section>
 
         <EngineMethod
