@@ -87,6 +87,20 @@
   transform: translateX(20px);
 }
 
+/* A stored preference lands still. The switch renders Off until the
+   preference is read on the client; when that read turns it On there was no
+   press, so nothing travels and nothing fades. [data-settled] arrives two
+   frames after the read (preference-switch.tsx), and until then every
+   transition on the switch is off. A press after that moves as above. This
+   rule only removes transitions, so reduced motion and the motion switch,
+   which remove more, are never outranked by it. It sits after the pressed
+   rules because its ::before selector ties with theirs and wins by order. */
+.pref-switch:not([data-settled]) .pref-switch-track,
+.pref-switch:not([data-settled]) .pref-switch-track::before,
+.pref-switch:not([data-settled]) .pref-switch-thumb {
+  transition: none;
+}
+
 .pref-switch-name {
   font-size: var(--text-body);
   font-weight: 600;

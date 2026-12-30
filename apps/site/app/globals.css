@@ -7186,7 +7186,14 @@ html:not(.js-ready) .demo-stagger-bar {
    The header keeps its rise and drops only the fade: riseUp is fadeUp without
    the opacity, so the header paints at full opacity on the first frame and
    LCP lands with FCP. A transform moves no layout, so it adds no layout
-   shift. Every other .fade-up keeps the full fadeUp.
+   shift.
+
+   A .fade-up nested in the header (the meta row on case studies, labs and
+   reviews; the actions on /contracts/design-system) runs no entrance of its
+   own. Its fadeUp started at opacity 0, 80ms after a header that was already
+   painted, and added a second rise and scale to its parent's. With no
+   animation it paints with the header and moves only as part of it. Every
+   .fade-up outside a page header keeps the full fadeUp.
 
    The case-study summary is the same case one section down. On /work and
    /review case studies, section#summary.doctrine-section.fade-up holds the
@@ -7222,6 +7229,10 @@ html:not(.js-ready) .demo-stagger-bar {
   #summary.doctrine-section.fade-up,
   #changelog-log.doctrine-section.fade-up {
     animation-name: riseUp;
+  }
+
+  .surface-header .fade-up {
+    animation: none;
   }
 }
 
