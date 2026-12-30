@@ -132,7 +132,7 @@ export default function OpenHandoffPage() {
     <>
       <Topbar />
 
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page ho-page">
         <section className="wb-hero">
           <div className="wb-label">{`Open · Handoff · catalog v${o.version} · updated ${o.updated}`}</div>
           <h1 className="wb-h1">Open handoff</h1>
