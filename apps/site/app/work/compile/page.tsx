@@ -1,14 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import '../../waveb.css';
+import '../work.css';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
-import { CheckGrid } from '../../lib/check-grid';
-import { checkItemsFromStrings } from '../../lib/check-items';
 import { pageMeta } from '../../lib/site-meta';
 import { AgentActions } from '../../lib/agent-actions';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
-import '../../instrument.css';
-import '../work.css';
 import { BuildReadout, InputList, SourceList, type Input, type Source } from '../case-instrument';
 
 export const metadata: Metadata = pageMeta({
@@ -137,8 +135,6 @@ const VERIFICATION = [
   'Deployment pattern verified: matches Tile and Continuity exactly',
 ];
 
-/* Each input's datum sits in its row's side pane: the build and where it
-   will be hosted, the tool's shape, its channel, the contract version. */
 const INPUTS: Input[] = [
   {
     title: 'Artifact',
@@ -198,59 +194,80 @@ const SOURCES: Source[] = [
 export default function CompileCaseStudyPage() {
   return (
     <>
-      <Topbar scrolled />
+      <Topbar />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow">
-            <Link href="/work" className="lab-crumb">
-              Work
-            </Link>
-            <span aria-hidden="true"> · </span>
-            Case study
-          </p>
-          <h1 className="surface-title">Compile</h1>
-          <p className="surface-lede">
+      <main id="main-content" data-pagefind-body className="wb-page">
+        <section className="wb-hero">
+          <div className="wb-label">
+            <Link href="/work" className="wb-link">Work</Link>
+            {' · Case study · Reviewed 2026-07-13'}
+          </div>
+          <h1 className="wb-h1">Compile</h1>
+          <p className="wb-lede">
             Principle compiler: turns plain language into verifiable design
             contracts.
           </p>
-          <p className="surface-note">
+          <p className="wb-note">
             A tool that takes any plain-language design principle and compiles
             it into tokens, anti-patterns, a review checklist, and a portable
             verification script. A VAI tool, reviewed here as part of the
             Sources to Contracts to Tools chain. Live at{' '}
-            <a className="text-link" href="https://le-vai.github.io/compile/">le-vai.github.io/compile</a>.
+            <a className="wb-link" href="https://le-vai.github.io/compile/">le-vai.github.io/compile</a>.
           </p>
-          <div className="lab-meta fade-up fade-up-delay-1">
-            {/* Neutral, not brand blue: the /work index shows this same state
-                as a neutral ink chip, and state chips are never brand blue. */}
-            <span className="status-badge status-badge--neutral">Ready for review</span>
-            <span className="lab-meta-item">Kit · Design Review</span>
-            <span className="lab-meta-item">Artifact · le-vai.github.io/compile</span>
-            <span className="lab-meta-item">Reviewed · 2026-07-13</span>
-          </div>
-          <AgentActions mdPath="/work/compile.md" label="the compile case study" />
-        </section>
-
-        <section className="doctrine-section fade-up" id="summary">
-          <h2 className="doctrine-heading">Summary</h2>
-          <div className="definition">
-            <p className="definition-label">Outcome · ready for review</p>
-            <p>
-              Compile is the most complete tool in the set. The thesis is
-              focused: compile plain-language principles into verifiable
-              design contracts. The seven-domain engine covers motion,
-              color, typography, spacing, shape, interaction, and acoustic.
-              A local path leak in compiled output was found and fixed
-              2026-07-13. At review,
-              the only remaining work was hosting, packaging, and
-              publication; it has since been hosted.
-            </p>
+          <div className="wb-actions">
+            <Link href="/kits/design-review" className="wb-btn wb-btn--primary" data-cuelume-press>
+              Use Kit One
+            </Link>
+            <Link href="/work" className="wb-btn wb-btn--secondary" data-cuelume-press>
+              All case studies
+            </Link>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="engagement">
-          <h2 className="doctrine-heading">Verification evidence</h2>
+        <section className="wb-section" id="summary" aria-labelledby="summary-h">
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <h2 className="wb-h2" id="summary-h">Summary</h2>
+              <p className="wb-label">Outcome · ready for review</p>
+              <p className="wb-prose">
+                Compile is the most complete tool in the set. The thesis is
+                focused: compile plain-language principles into verifiable
+                design contracts. The seven-domain engine covers motion,
+                color, typography, spacing, shape, interaction, and acoustic.
+                A local path leak in compiled output was found and fixed
+                2026-07-13. At review,
+                the only remaining work was hosting, packaging, and
+                publication; it has since been hosted.
+              </p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dl className="cs-meta-list">
+                <div className="cs-meta-pair">
+                  <dt className="wb-label">Verdict</dt>
+                  <dd className="cs-meta-val">Ready for review</dd>
+                </div>
+                <div className="cs-meta-pair">
+                  <dt className="wb-label">Kit</dt>
+                  <dd className="cs-meta-val">Design Review</dd>
+                </div>
+                <div className="cs-meta-pair">
+                  <dt className="wb-label">Artifact</dt>
+                  <dd className="wb-mono">le-vai.github.io/compile</dd>
+                </div>
+                <div className="cs-meta-pair">
+                  <dt className="wb-label">Reviewed</dt>
+                  <dd className="cs-meta-val">2026-07-13</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <section className="wb-section" id="engagement" aria-labelledby="engagement-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="engagement-h">Verification evidence</h2>
+            <p className="wb-note">Local build · 9 test principles · 7 design domains · 2026-07-13</p>
+          </div>
           <BuildReadout
             label="Build verification for Compile, 2026-07-13: nine test principles compiled across seven design domains"
             target="Local build"
@@ -261,86 +278,146 @@ export default function CompileCaseStudyPage() {
             note="All nine compiled."
             verdictWord="compiled"
             legend="compiled"
-            caption={
-              <>
-                Nine test principles compiled across seven design domains. A
-                security audit found a local path leak in compiled contract
-                output (embedding internal source paths), fixed to reference
-                public designesy.org URLs. Verified clean after fix.
-              </>
-            }
+            caption="Nine test principles compiled across seven design domains. A security audit found a local path leak in compiled contract output (embedding internal source paths), fixed to reference public designesy.org URLs. Verified clean after fix."
           />
         </section>
 
-        <section className="doctrine-section fade-up" id="inputs">
-          <h2 className="doctrine-heading">Inputs used</h2>
+        <section className="wb-section" id="inputs" aria-labelledby="inputs-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="inputs-h">Inputs used</h2>
+            <p className="wb-note">Artifact, claim, audience, and governing contract at review.</p>
+          </div>
           <InputList items={INPUTS} />
         </section>
 
-        <section className="doctrine-section fade-up" id="dimensions">
-          <h2 className="doctrine-heading">Dimension findings</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            Each dimension in Kit One format: observation, judgment, action.
-          </p>
-          <div className="principle-list">
-            {DIMENSIONS.map((d) => (
-              <div className="principle" key={d.num}>
-                <span className="principle-num">{d.num}</span>
-                <div className="principle-body">
-                  <h3 className="cs-card-title">{d.title}</h3>
-                  <p>
-                    <strong style={{ color: 'var(--muted)' }}>Observation.</strong>{' '}
-                    {d.observation}
-                  </p>
-                  <p style={{ marginTop: '0.5rem' }}>
-                    <strong style={{ color: 'var(--muted)' }}>Judgment.</strong>{' '}
-                    {d.judgment}
-                  </p>
-                  <p
-                    style={{
-                      marginTop: '0.5rem',
-                      color: 'var(--muted-dim)',
-                    }}
-                  >
-                    Action · {d.action}
-                  </p>
-                </div>
+        <section className="wb-section" id="dimensions" aria-labelledby="dimensions-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="dimensions-h">Dimension findings</h2>
+            <p className="wb-note">Each dimension in Kit One format: observation, judgment, action.</p>
+          </div>
+          <div className="wb-grid-2">
+            {DIMENSIONS.map((d, idx) => (
+              <div className={`wb-cell${idx % 2 === 1 ? ' wb-wall' : ''}`} key={d.num}>
+                <h3 className="wb-h3">{`${d.num} · ${d.title}`}</h3>
+                <p className="wb-prose">
+                  <strong>Observation.</strong> {d.observation}
+                </p>
+                <p className="wb-prose">
+                  <strong>Judgment.</strong> {d.judgment}
+                </p>
+                <p className="wb-note">{`Action · ${d.action}`}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="holds">
-          <h2 className="doctrine-heading">Holds</h2>
-          <CheckGrid items={checkItemsFromStrings(HOLDS)} />
+        <section className="wb-section" id="holds" aria-labelledby="holds-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="holds-h">Holds</h2>
+            <p className="wb-note">Five verified properties that hold from the review.</p>
+          </div>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <ol className="cs-list">
+                {HOLDS.slice(0, 3).map((item, i) => (
+                  <li className="cs-list-item" key={item}>
+                    <span className="cs-list-num">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="cs-list-text">{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="wb-cell wb-wall">
+              <ol className="cs-list" start={4}>
+                {HOLDS.slice(3).map((item, i) => (
+                  <li className="cs-list-item" key={item}>
+                    <span className="cs-list-num">{String(i + 4).padStart(2, '0')}</span>
+                    <span className="cs-list-text">{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="tensions">
-          <h2 className="doctrine-heading">Tensions</h2>
-          <CheckGrid items={TENSIONS} />
+        <section className="wb-section" id="tensions" aria-labelledby="tensions-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="tensions-h">Tensions</h2>
+            <p className="wb-note">Open brand and contract-version boundaries.</p>
+          </div>
+          <div className="wb-grid-2">
+            {TENSIONS.map((item, idx) => (
+              <div className={`wb-cell${idx % 2 === 1 ? ' wb-wall' : ''}`} key={item.title}>
+                <h3 className="wb-h3">{item.title}</h3>
+                <p className="wb-prose">{item.meta}</p>
+              </div>
+            ))}
+          </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="corrections">
-          <h2 className="doctrine-heading">Corrections</h2>
-          <CheckGrid items={CORRECTIONS} />
+        <section className="wb-section" id="corrections" aria-labelledby="corrections-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="corrections-h">Corrections</h2>
+            <p className="wb-note">Applied hosting action and pending contract derivation update.</p>
+          </div>
+          <div className="wb-grid-2">
+            {CORRECTIONS.map((item, idx) => (
+              <div className={`wb-cell${idx % 2 === 1 ? ' wb-wall' : ''}`} key={item.title}>
+                <h3 className="wb-h3">{item.title}</h3>
+                <p className="wb-prose">{item.meta}</p>
+              </div>
+            ))}
+          </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="verification">
-          <h2 className="doctrine-heading">Verification performed</h2>
-          <CheckGrid items={checkItemsFromStrings(VERIFICATION)} />
+        <section className="wb-section" id="verification" aria-labelledby="verification-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="verification-h">Verification performed</h2>
+            <p className="wb-note">Six build, security, and contract checks run on 2026-07-13.</p>
+          </div>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <ol className="cs-list">
+                {VERIFICATION.slice(0, 3).map((item, i) => (
+                  <li className="cs-list-item" key={item}>
+                    <span className="cs-list-num">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="cs-list-text">{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="wb-cell wb-wall">
+              <ol className="cs-list" start={4}>
+                {VERIFICATION.slice(3).map((item, i) => (
+                  <li className="cs-list-item" key={item}>
+                    <span className="cs-list-num">{String(i + 4).padStart(2, '0')}</span>
+                    <span className="cs-list-text">{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="sources">
-          <h2 className="doctrine-heading">Sources used</h2>
+        <section className="wb-section" id="sources" aria-labelledby="sources-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="sources-h">Sources used</h2>
+            <p className="wb-note">Live artifact, review kit, contract, and sibling study.</p>
+          </div>
           <SourceList items={SOURCES} />
         </section>
 
-        <div className="status-note">
-          Case study of Compile using Use Kit One · Design Review. Outcome:
-          ready for review. The most complete tool in the set: the seven-domain
-          engine works, and the security fix is verified. Hosted since the
-          review, as a VAI tool.
-        </div>
+        <section className="wb-section" aria-label="Case study summary and markdown export">
+          <div className="wb-closing">
+            <p className="wb-note">
+              Case study of Compile using Use Kit One · Design Review. Outcome:
+              ready for review. The most complete tool in the set: the seven-domain
+              engine works, and the security fix is verified. Hosted since the
+              review, as a VAI tool.
+            </p>
+            <AgentActions mdPath="/work/compile.md" label="the compile case study" />
+          </div>
+        </section>
       </main>
 
       <Footer />
