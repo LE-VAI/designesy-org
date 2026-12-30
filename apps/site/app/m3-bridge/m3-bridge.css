@@ -1,0 +1,269 @@
+/* /m3-bridge: Wave B architectural surface system (waveb.css).
+   Flat Obsidian/Mineral surfaces, shared-wall 4-rail layout, unboxed rows and
+   tables, radii 0 / 8px only, 4px spacing ramp, single border colour (--line),
+   zero gradients, zero backdrop blur, zero pills, sentence-case labels,
+   no text under --text-label (12.8px). Listed in check-type-scale.js COVERED. */
+
+/* --- Normalized Wave B typography tuples (<= 12 page-wide) --------------- */
+.m3b-page .wb-btn,
+.m3b-page .wb-table th,
+.m3b-page .wb-table th:first-child,
+.m3b-page strong,
+.m3b-page b {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.m3b-page .wb-note,
+.m3b-page .wb-prose,
+.m3b-page .wb-table td,
+.m3b-page .wb-table td:first-child,
+.m3b-page li {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.m3b-page .wb-h3,
+.m3b-page .wb-lede {
+  line-height: var(--leading-body);
+}
+
+.m3b-page .wb-label,
+.m3b-page .wb-tab,
+.m3b-page .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.m3b-page .wb-mono,
+.m3b-page code,
+.m3b-textarea {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.m3b-page code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.m3b-cmd {
+  white-space: nowrap;
+}
+
+.m3b-path {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.m3b-anchor {
+  scroll-margin-top: var(--space-80, 5rem);
+}
+
+/* --- X-rail alignment lock (t04) ----------------------------------------- */
+@media (min-width: 721px) {
+  .m3b-page .wb-sec-head > :last-child,
+  .m3b-page .wb-closing > :last-child {
+    padding-left: 0;
+    margin-left: var(--wb-gutter);
+  }
+}
+
+/* --- Converter layout (unboxed, flat controls, 4px ramp) ----------------- */
+.m3b-tool,
+.m3b-bench {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+}
+
+.m3b-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.m3b-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.m3b-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 14rem;
+  padding: var(--space-12) var(--space-16);
+  resize: vertical;
+}
+
+.m3b-error-text {
+  color: var(--error-ink);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.m3b-error-text p {
+  margin: 0;
+}
+
+/* --- Pipeline stats and readout bands ------------------------------------ */
+.m3b-stats,
+.m3b-readout {
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--line);
+}
+
+.m3b-warning-list {
+  margin: 0;
+  padding-left: var(--space-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.m3b-ref-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin: 0;
+}
+
+.m3b-ref-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.m3b-ref-item dt {
+  margin: 0;
+  color: var(--ink);
+}
+
+.m3b-ref-item dd {
+  margin: 0;
+}
+
+/* --- Validation check table cells ---------------------------------------- */
+.m3b-check-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.m3b-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.m3b-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.m3b-outcome[data-outcome="PASS"] {
+  color: var(--ok-ink);
+}
+
+.m3b-outcome[data-outcome="FAIL"] {
+  color: var(--error-ink);
+}
+
+.m3b-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--surface-lifted);
+  flex: none;
+}
+
+.m3b-dot[data-outcome="PASS"] {
+  background: var(--ok);
+}
+
+.m3b-dot[data-outcome="FAIL"] {
+  background: var(--error);
+}
+
+/* --- Converted output section -------------------------------------------- */
+.m3b-output {
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+/* --- Method step list (4-rail ordered list) ------------------------------ */
+.m3b-step-num {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.m3b-formula-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.m3b-page .agent-action:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .m3b-cmd {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .m3b-form .wb-toolbar .wb-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3b-page .wb-btn,
+  .m3b-page .wb-tab {
+    transition: none;
+  }
+}
+
+html[data-motion="paused"] .m3b-page .wb-btn,
+html[data-motion="paused"] .m3b-page .wb-tab {
+  transition: none;
+}
+
+@media (forced-colors: active) {
+  .m3b-textarea,
+  .m3b-page .agent-action {
+    border: 1px solid CanvasText;
+  }
+}

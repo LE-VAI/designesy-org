@@ -1,0 +1,577 @@
+/* /monitor: Wave B architectural surface system (waveb.css).
+   Flat Obsidian/Mineral surfaces, shared-wall 4-rail layout, unboxed rows and
+   tables, radii 0 / 8px only, 4px spacing ramp, single border colour (--line),
+   zero gradients, zero backdrop blur, zero pills, sentence-case labels,
+   no text under --text-label (12.8px). Listed in check-type-scale.js COVERED. */
+
+/* --- Normalized Wave B typography tuples (<= 12 page-wide) --------------- */
+.mon-page .wb-btn,
+.mon-page .wb-table th,
+.mon-page .wb-table th:first-child,
+.mon-page strong,
+.mon-page b {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.mon-page .wb-note,
+.mon-page .wb-prose,
+.mon-page .wb-input,
+.mon-page .wb-table td,
+.mon-page .wb-table td:first-child,
+.mon-page li {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.mon-page .wb-h3,
+.mon-page .wb-lede {
+  line-height: var(--leading-body);
+}
+
+.mon-page .wb-label,
+.mon-page .wb-tab,
+.mon-page .eg-attach-toggle,
+.mon-page .eg-attach-link,
+.mon-page .eg-attach-map summary,
+.mon-page .eg-seg-label,
+.mon-page .eg-seg-opt {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.mon-page .wb-mono,
+.mon-page code,
+.mon-page .eg-attach-text {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.mon-page code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.mon-path {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mon-anchor {
+  scroll-margin-top: var(--space-80, 5rem);
+}
+
+/* --- X-rail alignment lock (t04) ----------------------------------------- */
+@media (min-width: 721px) {
+  .mon-page .wb-sec-head > :last-child,
+  .mon-page .wb-closing > :last-child {
+    padding-left: 0;
+    margin-left: var(--wb-gutter);
+  }
+}
+
+/* --- Monitor form (unboxed, flat controls, 4px ramp) --------------------- */
+/* Keeps .eg-bar class for check-status-messages.js selector parity while
+   neutralizing command-bar.css glass, gradient rim, glow, and noise layers. */
+.mon-bench {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+}
+
+.mon-page .mon-form.eg-bar,
+[data-theme="light"] .mon-page .mon-form.eg-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  container: none;
+  isolation: auto;
+}
+
+.mon-page .mon-form.eg-bar::before,
+.mon-page .mon-form.eg-bar::after,
+.mon-page .mon-form.eg-bar > :first-child::before {
+  content: none;
+  display: none;
+  background: none;
+  box-shadow: none;
+  -webkit-mask: none;
+  mask: none;
+}
+
+.mon-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.mon-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.mon-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.mon-input {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.mon-input[aria-invalid="true"] {
+  border-color: var(--line);
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
+}
+
+.mon-error-text {
+  color: var(--error-ink);
+}
+
+/* --- Flatten ContractAttach inside Wave B scope -------------------------- */
+.mon-page .eg-attach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  padding: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  color: var(--muted);
+}
+
+.mon-page .eg-attach.is-open {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-12);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--line);
+  background: transparent;
+}
+
+.mon-page .eg-attach-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.mon-page .eg-attach-toggle,
+.mon-page .eg-attach-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--signal-text);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.mon-page .eg-attach-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.mon-page .eg-attach-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--signal);
+  flex: none;
+}
+
+.mon-page .eg-attach-hint {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.mon-page .eg-attach-text {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.mon-page .eg-attach-error {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  color: var(--error-ink);
+}
+
+.mon-page .eg-attach-map summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.mon-page .eg-seg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.mon-page .eg-seg-label {
+  color: var(--muted);
+}
+
+.mon-page .eg-seg-track {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.mon-page .eg-seg-thumb {
+  display: none;
+}
+
+.mon-page .eg-seg-opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.mon-page .eg-seg-opt[aria-checked="true"] {
+  background: var(--surface-lifted);
+  color: var(--ink);
+}
+
+.mon-page .eg-attach-toggle:focus-visible,
+.mon-page .eg-attach-link:focus-visible,
+.mon-page .eg-attach-text:focus-visible,
+.mon-page .eg-attach-map summary:focus-visible,
+.mon-page .eg-seg-opt:focus-visible,
+.mon-watch-btn:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+/* --- Readout band (unboxed 2-col with shared vertical wall) -------------- */
+.mon-readout {
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--line);
+}
+
+.mon-grade-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-16);
+}
+
+.mon-grade-letter {
+  font-family: var(--display);
+  font-size: var(--text-h1);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+}
+
+.mon-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-20);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mon-tally li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--muted);
+}
+
+.mon-tally strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.mon-ref-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin: 0;
+}
+
+.mon-ref-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mon-ref-item dt {
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+}
+
+.mon-ref-item dd {
+  margin: 0;
+}
+
+/* --- Browser-stored watch list, alerts, and sparkline -------------------- */
+.mon-watch-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mon-watch-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .mon-watch-btn:hover {
+    background: var(--surface-raised);
+  }
+}
+
+.mon-watch-host {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  color: var(--ink);
+}
+
+.mon-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--line);
+}
+
+.mon-alert-list {
+  margin: 0;
+  padding-left: var(--space-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.mon-trend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--line);
+}
+
+.mon-spark {
+  display: block;
+  width: 100%;
+  max-width: 15rem;
+  height: 44px;
+  color: var(--signal-text);
+}
+
+/* --- Sub-bands (drift checks & stored runs) ------------------------------ */
+.mon-subband {
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+
+.mon-delta-up {
+  color: var(--ok-ink);
+}
+
+.mon-delta-down {
+  color: var(--error-ink);
+}
+
+/* --- Unboxed check table cells ------------------------------------------- */
+.mon-check-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mon-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mon-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.mon-outcome[data-outcome="PASS"] {
+  color: var(--ok-ink);
+}
+
+.mon-outcome[data-outcome="WARN"] {
+  color: var(--warn-ink);
+}
+
+.mon-outcome[data-outcome="FAIL"] {
+  color: var(--error-ink);
+}
+
+.mon-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--surface-lifted);
+  flex: none;
+}
+
+.mon-dot[data-outcome="PASS"] {
+  background: var(--ok);
+}
+
+.mon-dot[data-outcome="WARN"] {
+  background: var(--warn);
+}
+
+.mon-dot[data-outcome="FAIL"] {
+  background: var(--error);
+}
+
+.mon-dot[data-outcome="SKIP"] {
+  background: var(--muted-dim);
+}
+
+/* --- Method step list (4-rail ordered list) ------------------------------ */
+.mon-step-num {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.mon-formula-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 720px) {
+  .mon-input {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .mon-input-row .wb-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mon-page .eg-seg-opt,
+  .mon-page .wb-btn,
+  .mon-page .wb-tab,
+  .mon-watch-btn {
+    transition: none;
+  }
+}
+
+html[data-motion="paused"] .mon-page .eg-seg-opt,
+html[data-motion="paused"] .mon-page .wb-btn,
+html[data-motion="paused"] .mon-page .wb-tab,
+html[data-motion="paused"] .mon-watch-btn {
+  transition: none;
+}
+
+@media (forced-colors: active) {
+  .mon-page .eg-attach-text,
+  .mon-page .eg-seg-opt,
+  .mon-watch-btn {
+    border: 1px solid CanvasText;
+  }
+}
