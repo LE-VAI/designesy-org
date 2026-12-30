@@ -51,7 +51,7 @@ pip install designesy-mcp && designesy-mcp
     post-comment: true    # posts a summary comment on PRs (default)
 ```
 
-The same 45-check engine powers an MCP server (17 tools for AI agents), a CLI (`npx @designesy/score`), and a GitHub Action.
+The same 45-check engine powers an MCP server (17 tools for AI agents), a CLI (`npx @designesy/score`), and a GitHub Action. The registry holds 45 checks; contract mode runs the 32 that read the contract or the page (14 fidelity and 18 baseline), and designesy.org's Strict score runs all 45.
 
 **Designesy Contract Check** is a GitHub Action that checks a URL against your design contract (14 fidelity checks) and the 18 baseline checks, and fails your CI workflow when contract conformance drops below your threshold. Pass your DESIGN.md or DTCG contract with the contract input; without one it reports baseline findings and no grade. No LLM in the loop: every check is a published, deterministic rule, so the same page gives the same verdicts.
 
