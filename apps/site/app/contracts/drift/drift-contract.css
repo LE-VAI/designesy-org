@@ -1,0 +1,56 @@
+/* /contracts/drift route-local overrides on the Wave B surface system.
+   Locks section-head and closing right columns to the 744px rail, trims
+   tbody row hairlines and gutter list markers, and consolidates type tuples
+   onto the Major Third scale tokens (<= 12 tuples). */
+
+.drift-contract-page .wbc-list {
+  list-style: none;
+}
+
+.drift-contract-page .wb-table tbody tr {
+  border-bottom: 0;
+}
+
+.drift-contract-page .wb-btn,
+.drift-contract-page .wb-table th,
+.drift-contract-page .wb-table th:first-child,
+.drift-contract-page .wbc-fact > dt.wb-label {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.drift-contract-page .wb-table,
+.drift-contract-page .wb-table td,
+.drift-contract-page .wb-table td:first-child {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.drift-contract-page .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+@media (min-width: 721px) {
+  .drift-contract-page .wb-sec-head > :last-child:not(:first-child),
+  .drift-contract-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .drift-contract-page .wb-sec-head > :last-child:not(:first-child),
+  .drift-contract-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: 0;
+  }
+}

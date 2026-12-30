@@ -669,7 +669,7 @@ export default function MethodologyPage() {
   return (
     <>
       <Topbar scrolled />
-      <main id="main-content" data-pagefind-body className="wb-page" data-pagefind-meta="priority:high">
+      <main id="main-content" data-pagefind-body className="wb-page mc-page" data-pagefind-meta="priority:high">
         <section className="wb-hero">
           <h1 className="wb-h1">Methodology</h1>
           <p className="wb-lede">Two axes, one verdict, and caps that neither axis can buy past.</p>
