@@ -306,8 +306,8 @@ html[data-motion="paused"] .inspect .inspect-step-exit {
 .mp-h1 {
   position: relative;
   padding-right: 9.5rem;
-  font: 600 var(--text-lead) / var(--leading-compact) var(--sans);
-  letter-spacing: -0.01em;
+  font: 600 var(--text-body) / var(--leading-body) var(--sans);
+  letter-spacing: 0;
   color: var(--ink);
 }
 

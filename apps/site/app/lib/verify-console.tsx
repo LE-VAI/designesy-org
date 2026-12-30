@@ -53,7 +53,7 @@ export function VerifyConsole({
   const summary = `${host} verified against contract ${contract}, engine ${ENGINE_VERSION}: ${passCount} automated checks pass, ${manualCount} checks are run by a person, 0 warn and 0 fail. Hygiene ${hygieneText}, Craft ${craftText}, grade ${grade}.`;
 
   return (
-    <article className="vc" aria-labelledby="vc-name">
+    <figure className="vc" aria-labelledby="vc-name">
       <div className="vc-window" role="region" aria-label={summary}>
         <header className="vc-head">
           <span className="vc-name" id="vc-name">
@@ -130,6 +130,6 @@ export function VerifyConsole({
           Dual-axis target readout for contract {contract} (engine {ENGINE_VERSION}).
         </p>
       </div>
-    </article>
+    </figure>
   );
 }

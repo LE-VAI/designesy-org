@@ -141,7 +141,8 @@
 }
 
 .home-sec-head > :last-child {
-  padding-left: var(--home-gutter);
+  margin-left: var(--home-gutter);
+  padding-left: 0;
 }
 
 .home-sec-lede {
@@ -203,7 +204,8 @@
 }
 
 .home .home-points > li:nth-child(even) {
-  padding-left: var(--home-gutter);
+  margin-left: var(--home-gutter);
+  padding-left: 0;
 }
 
 .home .home-point {
@@ -273,12 +275,20 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: repeat(5, auto);
   grid-auto-flow: column;
-  column-gap: var(--home-gutter);
+  column-gap: 0;
   row-gap: var(--space-16);
   margin: var(--space-8) 0 0;
   padding: var(--space-20) 0 0;
   border-top: 1px solid var(--line);
   list-style: none;
+}
+
+.home .home-principle-list > li:nth-child(-n + 5) {
+  padding-right: var(--space-12);
+}
+
+.home .home-principle-list > li:nth-child(n + 6) {
+  margin-left: var(--space-36);
 }
 
 .home .home-principle-list > li {
@@ -296,10 +306,15 @@
   display: grid;
   gap: var(--space-16);
   min-width: 0;
-  padding: 0 0 0 var(--home-gutter);
+  margin-left: var(--home-gutter);
+  padding: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
+}
+
+.home .home-health.home-wall::before {
+  left: calc(-1 * var(--home-gutter));
 }
 
 .home-health-head {
@@ -366,8 +381,8 @@
 
 .home .field-card-title {
   margin: 0;
-  font: 600 var(--text-lead) / var(--leading-compact) var(--sans);
-  letter-spacing: -0.01em;
+  font: 600 var(--text-body) / var(--leading-body) var(--sans);
+  letter-spacing: 0;
   color: var(--ink);
 }
 
@@ -407,7 +422,8 @@
 }
 
 .home .home-index-anchors > li:nth-child(even) {
-  padding-left: var(--home-gutter);
+  margin-left: var(--home-gutter);
+  padding-left: 0;
 }
 
 .home .home-index-list {
@@ -422,11 +438,12 @@
 }
 
 .home .home-index-list > li {
-  padding-inline: var(--home-gutter);
+  margin-left: var(--home-gutter);
+  padding: 0 var(--home-gutter) 0 0;
 }
 
 .home .home-index-list > li:nth-child(4n + 1) {
-  padding-left: 0;
+  margin-left: 0;
 }
 
 .home .home-index-list > li:nth-child(4n) {
@@ -444,8 +461,8 @@
 }
 
 .home-index-anchor .home-index-name {
-  font: 600 var(--text-lead) / var(--leading-compact) var(--sans);
-  letter-spacing: -0.01em;
+  font: 600 var(--text-body) / var(--leading-body) var(--sans);
+  letter-spacing: 0;
   color: var(--ink);
 }
 
@@ -492,7 +509,8 @@
 }
 
 .home .home-ledger > li:nth-child(even) {
-  padding-left: var(--home-gutter);
+  margin-left: var(--home-gutter);
+  padding-left: 0;
 }
 
 .home .home-ledger-row {
@@ -587,17 +605,23 @@
   .home .home-index-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .home .field-card,
-  .home .home-index-list > li {
+  .home .field-card {
     padding-inline: var(--home-gutter);
   }
-  .home-ways-band > :nth-child(odd),
-  .home .home-index-list > li:nth-child(odd) {
+  .home-ways-band > :nth-child(odd) {
     padding-left: 0;
   }
-  .home-ways-band > :nth-child(even),
-  .home .home-index-list > li:nth-child(even) {
+  .home-ways-band > :nth-child(even) {
     padding-right: 0;
+  }
+  .home .home-index-list > li:nth-child(odd) {
+    margin-left: 0;
+    padding-left: 0;
+    padding-right: var(--home-gutter);
+  }
+  .home .home-index-list > li:nth-child(even) {
+    margin-left: var(--home-gutter);
+    padding-inline: 0;
   }
   .home-ways-band > :nth-child(3).home-wall::before,
   .home .home-index-list > li:nth-child(2n + 1).home-wall::before {
@@ -627,12 +651,14 @@
   }
   .home-sec-head > *,
   .home .home-points > li,
+  .home .home-principle-list > li,
   .home-principles-main,
   .home .home-health,
   .home .field-card,
   .home .home-index-anchors > li,
   .home .home-index-list > li,
   .home .home-ledger > li {
+    margin-left: 0;
     padding-inline: 0;
   }
   .home .home-principle-list {

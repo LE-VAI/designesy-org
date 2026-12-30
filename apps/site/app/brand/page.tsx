@@ -229,7 +229,7 @@ export default function BrandPage() {
         style={{ '--brand-ink': INK, '--brand-white': WHITE } as CSSProperties}
       >
         <header className="surface-header brand-hero">
-          <p className="brand-kicker">designesy.org/brand</p>
+          <div className="brand-kicker">designesy.org/brand</div>
           <h1 className="surface-title brand-title">The flame is Azure, inverted.</h1>
           <p className="brand-lede">
             Designesy&apos;s blue is {AZURE}. Invert it, the way <kbd>ctrl</kbd>+<kbd>i</kbd> inverts a screen, and you
@@ -353,11 +353,19 @@ export default function BrandPage() {
               <li className="brand-status" key={s.word}>
                 {(['dark', 'light'] as const).map((theme) => (
                   <span className={`brand-status-cell brand-stage--${theme}`} key={theme}>
-                    <span
-                      className={`brand-status-mark brand-status-mark--${s.mark}`}
+                    <svg
+                      className="brand-status-mark"
+                      viewBox="0 0 12 12"
                       style={{ color: theme === 'dark' ? s.dark : s.light }}
                       aria-hidden="true"
-                    />
+                      focusable="false"
+                    >
+                      {s.mark === 'dot' ? (
+                        <circle cx="6" cy="6" r="6" fill="currentColor" />
+                      ) : (
+                        <circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" strokeWidth="2" />
+                      )}
+                    </svg>
                     <span className="brand-status-word">
                       {s.word}
                       <span className="sr-only">, {theme} theme, mark contrast </span>

@@ -45,13 +45,15 @@
   border-top: 0;
 }
 
-/* --- Copyable lines (lib/definition-copy-enhancer): a flat 8px control -- */
+/* --- Copyable lines (lib/definition-copy-enhancer): unboxed top-ruled block
+   aligned flush to the 120px rail (eliminates the 145px offset rail). ---- */
 main.kr-page .kr-copy {
   margin: 0;
-  padding: var(--space-20) var(--space-24);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  padding: var(--space-16) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   box-shadow: none;
 }
 
@@ -59,9 +61,22 @@ main.kr-page .kr-copy::before {
   display: none;
 }
 
+main.kr-page .kr-copy .definition-copy-badge {
+  top: var(--space-16);
+  right: 0;
+}
+
 main.kr-page .kr-copy.is-copyable:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 4px;
   border-radius: var(--radius-md);
   box-shadow: none;
+}
+
+/* Shift section-head note border-boxes from x=720 to the 744 text rail. */
+main.kr-page .wb-sec-head > :last-child {
+  margin-left: var(--wb-gutter);
+  padding-left: 0;
 }
 
 main.kr-page .kr-copy .definition-label,
@@ -115,7 +130,8 @@ main.kr-page .check-grid > [role="listitem"]:nth-child(odd) {
 }
 
 main.kr-page .check-grid > [role="listitem"]:nth-child(even) {
-  padding-left: var(--wb-gutter);
+  margin-left: var(--wb-gutter);
+  padding-left: 0;
 }
 
 /* The cell's box reaches 8px past its text on both sides, so the inset
@@ -170,8 +186,11 @@ main.kr-page .check-cell-meta {
 }
 
 main.kr-page :is(.check-cell-title, .check-cell-meta) code {
+  font-family: var(--mono);
+  font-size: var(--text-label);
   font-weight: 400;
   line-height: var(--leading-prose);
+  letter-spacing: 0;
 }
 
 main.kr-page .check-cell-tail {
@@ -223,14 +242,24 @@ main.kr-page .copy-prompt-btn {
   border-radius: var(--radius-md);
 }
 
-main.kr-page .copy-prompt-pre {
+main.kr-page .copy-prompt-pre,
+main.kr-page .copy-prompt-pre code,
+main.kr-page .copy-prompt-line {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
   line-height: var(--leading-prose);
+  letter-spacing: 0;
 }
 
 /* --- Tables: cells on the note tuple, every header at 600. Scoped past
    waveb.css's own .wb-table rules, which can load after this sheet. ---- */
 main.kr-page .kr-table {
   line-height: var(--leading-body);
+}
+
+main.kr-page .kr-table tbody tr {
+  border-bottom: 0;
 }
 
 main.kr-page .kr-table th,
@@ -260,6 +289,7 @@ main.kr-page .kr-table td:first-child {
 /* The agent actions take the label tuple's leading. */
 main.kr-page .agent-action {
   line-height: var(--leading-prose);
+  letter-spacing: 0;
 }
 
 @media (max-width: 720px) {
@@ -268,6 +298,7 @@ main.kr-page .agent-action {
   main.kr-page .wb-sec-head > :last-child,
   main.kr-page .wb-grid-2 > :nth-child(even),
   main.kr-page .wb-closing > :last-child {
+    margin-left: 0;
     padding-left: 0;
   }
   main.kr-page .wb-sec-head > :first-child,
@@ -280,6 +311,7 @@ main.kr-page .agent-action {
     grid-template-columns: minmax(0, 1fr);
   }
   main.kr-page .check-grid > [role="listitem"]:nth-child(n) {
+    margin-left: 0;
     padding-inline: 0;
   }
   .kr-sticky {

@@ -155,7 +155,6 @@ export default function PoiseLabPage() {
             <span className="lab-meta-item">Status · public experiment</span>
             <span className="lab-meta-item">Contract · adopted in v0.1.1</span>
           </div>
-          <AgentActions mdPath="/labs/poise.md" label="the Poise lab" />
         </section>
 
         <section className="doctrine-section fade-up" id="demo">
@@ -470,12 +469,15 @@ export default function PoiseLabPage() {
           </div>
         </section>
 
-        <div className="status-note">
-          Poise is Lab One: a public experiment whose portable interaction rules
-          were adopted into design system contract v0.1.1. The lab remains the
-          inspectable source demo. Public judgment lives at /review/poise;
-          keyboard proof at /review/poise/keyboard.
-        </div>
+        <section className="doctrine-section poise-closing" aria-label="Lab status and markdown export">
+          <p className="status-note">
+            Poise is Lab One: a public experiment whose portable interaction rules
+            were adopted into design system contract v0.1.1. The lab remains the
+            inspectable source demo. Public judgment lives at /review/poise;
+            keyboard proof at /review/poise/keyboard.
+          </p>
+          <AgentActions mdPath="/labs/poise.md" label="the Poise lab" />
+        </section>
       </main>
 
       <Footer />
