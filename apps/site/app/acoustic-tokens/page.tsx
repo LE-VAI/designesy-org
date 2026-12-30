@@ -7,6 +7,8 @@ import { acousticTokens } from '../lib/acoustic-tokens';
 import { CONTRACT_VERSION } from '../lib/design-system-contract';
 import { AgentActions } from '../lib/agent-actions';
 import { TokenFormatCard } from './token-format';
+import '../waveb.css';
+import './acoustic-tokens.css';
 
 /* Provenance. Each row's licence and version (or count) and its route stand
    in the side pane behind the 7-line, in mono; the face keeps the title and
@@ -62,174 +64,201 @@ export const metadata: Metadata = pageMeta({
   twitterDescription: 'Acoustic token system · designesy.org/acoustic-tokens',
 });
 
+// The five accessibility requirements, each stated by the token document.
+const A11Y = [
+  { title: 'Reduced motion → sound off', body: acousticTokens.accessibility.reduced_motion_sound_off },
+  { title: 'No focus sounds', body: acousticTokens.accessibility.no_focus_sounds },
+  { title: 'Toggle is keyboard-accessible', body: acousticTokens.accessibility.toggle_keyboard_accessible },
+  { title: 'Silent fallback', body: acousticTokens.accessibility.silent_fallback },
+  { title: 'Volume is not adjustable', body: acousticTokens.accessibility.volume_not_adjustable },
+];
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
 export default function AcousticTokensPage() {
   return (
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Standards contribution</p>
-          <h1 className="surface-title" data-scramble>Acoustic tokens</h1>
-          <p className="surface-lede">
+      <main id="main-content" data-pagefind-body className="wb-page at-page">
+        <section className="wb-hero">
+          <h1 className="wb-h1">Acoustic tokens</h1>
+          <p className="wb-lede">
             The sound parallel to the visual token system.
           </p>
-          <p className="surface-note">
+          <p className="wb-note">
             No sound appears on a Designesy surface without a token name and a
             rationale here. The W3C Design Tokens Format Module 2025.10 does not
             define acoustic token types; this system is net-new relative
             to the canonical standard.
           </p>
-          <div className="lab-meta fade-up fade-up-delay-1">
-            <span className="lab-meta-item">Version · {acousticTokens.version}</span>
-            <span className="lab-meta-item">Engine · {acousticTokens.engine}</span>
-            <span className="lab-meta-item">Machine export · /acoustic-tokens.json</span>
-          </div>
-          <AgentActions mdPath="/acoustic-tokens.md" label="the acoustic tokens page" />
+          <dl className="wb-grid-4 at-facts">
+            <div className="wb-cell">
+              <dt className="wb-label">Kind</dt>
+              <dd className="wb-note">Standards contribution</dd>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dt className="wb-label">Version</dt>
+              <dd className="wb-note">{acousticTokens.version}</dd>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dt className="wb-label">Engine</dt>
+              <dd className="wb-note">{acousticTokens.engine}</dd>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dt className="wb-label">Machine export</dt>
+              <dd className="wb-note">/acoustic-tokens.json</dd>
+            </div>
+          </dl>
         </section>
 
-        <section className="doctrine-section fade-up" id="standards-context">
-          <h2 className="doctrine-heading">Standards context</h2>
+        <section className="wb-section" id="standards-context" aria-labelledby="at-standards-h">
+          <h2 className="wb-h2" id="at-standards-h">Standards context</h2>
           <TokenFormatCard />
         </section>
 
-        <section className="doctrine-section fade-up" id="token-reference">
-          <h2 className="doctrine-heading">Token reference</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            Nineteen cues, nineteen interaction roles. Every sound on a Designesy surface
-            traces to a token here.
-          </p>
-          <div className="principle-list">
-            {acousticTokens.tokens.map((token, i) => (
-              <div className="principle" key={token.token}>
-                <span className="principle-num">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <div className="principle-body">
-                  <h3>
-                    <code>{token.token}</code>{' '}
-                    <span style={{ color: 'var(--muted-dim)' }}>
-                      · {token.cuelume_cue}
-                    </span>
-                  </h3>
-                  <p>
-                    <strong style={{ color: 'var(--muted)' }}>Character.</strong>{' '}
-                    {token.character}
-                  </p>
-                  <p style={{ marginTop: '0.45rem' }}>
-                    <strong style={{ color: 'var(--muted)' }}>Role.</strong>{' '}
-                    {token.interaction_role}
-                  </p>
-                  <p style={{ marginTop: '0.45rem', color: 'var(--muted-dim)' }}>
-                    Where · {token.where_used}
-                  </p>
-                </div>
-              </div>
-            ))}
+        <section className="wb-section" id="token-reference" aria-labelledby="at-reference-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="at-reference-h">Token reference</h2>
+            <p className="wb-note">
+              Nineteen cues, nineteen interaction roles. Every sound on a Designesy surface
+              traces to a token here.
+            </p>
+          </div>
+          <div className="wb-table-wrap" data-scroll-region="Acoustic token reference table">
+            <table className="wb-table at-table at-table--wide">
+              <caption className="sr-only">
+                {`The ${acousticTokens.tokens.length} acoustic tokens: cue, character, role and where each is used`}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="at-num">No.</th>
+                  <th scope="col">Token</th>
+                  <th scope="col">Cue</th>
+                  <th scope="col">Character</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Where</th>
+                </tr>
+              </thead>
+              <tbody>
+                {acousticTokens.tokens.map((token, i) => (
+                  <tr key={token.token}>
+                    <td className="at-num" data-tabular>{pad(i + 1)}</td>
+                    <th scope="row"><code className="at-code">{token.token}</code></th>
+                    <td>{token.cuelume_cue}</td>
+                    <td>{token.character}</td>
+                    <td>{token.interaction_role}</td>
+                    <td>{token.where_used}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="mapping-rules">
-          <h2 className="doctrine-heading">Mapping rules</h2>
-          <ul className="checkmark-list">
-            {acousticTokens.mapping_rules.map((rule, i) => (
-              <li key={i}>{rule}</li>
-            ))}
-          </ul>
+        <section className="wb-section" id="mapping-rules" aria-labelledby="at-mapping-h">
+          <h2 className="wb-h2" id="at-mapping-h">Mapping rules</h2>
+          <div className="wb-table-wrap" data-scroll-region="Acoustic mapping rules table">
+            <table className="wb-table at-table">
+              <caption className="sr-only">
+                {`The ${acousticTokens.mapping_rules.length} acoustic mapping rules`}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="at-num">Rule</th>
+                  <th scope="col">What it maps</th>
+                </tr>
+              </thead>
+              <tbody>
+                {acousticTokens.mapping_rules.map((rule, i) => (
+                  <tr key={i}>
+                    <td className="at-num" data-tabular>{pad(i + 1)}</td>
+                    <td>{rule}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="accessibility">
-          <h2 className="doctrine-heading">Accessibility</h2>
-          <ul className="checkmark-list">
-            <li>
-              <span>
-                <strong>Reduced motion → sound off.</strong>{' '}
-                {acousticTokens.accessibility.reduced_motion_sound_off}
-              </span>
-            </li>
-            <li>
-              <span>
-                <strong>No focus sounds.</strong>{' '}
-                {acousticTokens.accessibility.no_focus_sounds}
-              </span>
-            </li>
-            <li>
-              <span>
-                <strong>Toggle is keyboard-accessible.</strong>{' '}
-                {acousticTokens.accessibility.toggle_keyboard_accessible}
-              </span>
-            </li>
-            <li>
-              <span>
-                <strong>Silent fallback.</strong>{' '}
-                {acousticTokens.accessibility.silent_fallback}
-              </span>
-            </li>
-            <li>
-              <span>
-                <strong>Volume is not adjustable.</strong>{' '}
-                {acousticTokens.accessibility.volume_not_adjustable}
-              </span>
-            </li>
-          </ul>
+        <section className="wb-section" id="accessibility" aria-labelledby="at-a11y-h">
+          <h2 className="wb-h2" id="at-a11y-h">Accessibility</h2>
+          <div className="wb-table-wrap" data-scroll-region="Acoustic accessibility table">
+            <table className="wb-table at-table">
+              <caption className="sr-only">The five acoustic accessibility requirements</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Requirement</th>
+                  <th scope="col">What it means</th>
+                </tr>
+              </thead>
+              <tbody>
+                {A11Y.map((r) => (
+                  <tr key={r.title}>
+                    <th scope="row">{r.title}</th>
+                    <td>{r.body}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="provenance">
-          <h2 className="doctrine-heading">Provenance</h2>
-          <div className="row-stack" role="list">
-            {PROVENANCE.map((row, i) => {
-              const body = (
-                <>
-                  <span className="row-index">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="row-body">
-                    <span className="row-title">{row.title}</span>
-                    <span className="row-meta">{row.meta}</span>
-                  </span>
-                  <span className="row-side">
-                    <span className="row-side-line">{row.datum}</span>
-                    <span className="row-side-line">{row.route}</span>
-                    <span className="row-side-arrow" aria-hidden="true">
+        <section className="wb-section" id="provenance" aria-labelledby="at-provenance-h">
+          <h2 className="wb-h2" id="at-provenance-h">Provenance</h2>
+          <div className="wb-table-wrap" data-scroll-region="Provenance table">
+            <table className="wb-table at-table at-table--wide">
+              <caption className="sr-only">Where the acoustic tokens come from: engine, source, contract and machine export</caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="at-num">No.</th>
+                  <th scope="col">Source</th>
+                  <th scope="col">What it is</th>
+                  <th scope="col">Licence or version</th>
+                  <th scope="col">Route</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PROVENANCE.map((row, i) => (
+                  <tr key={row.href}>
+                    <td className="at-num" data-tabular>{pad(i + 1)}</td>
+                    <th scope="row">
                       {row.external ? (
-                        <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" /></svg>
-                      ) : null}
-                    </span>
-                  </span>
-                </>
-              );
-              return (
-                <div role="listitem" key={row.href}>
-                  {row.external ? (
-                    <a
-                      href={row.href}
-                      className="row"
-                      data-cuelume-hover="bloom"
-                      data-cuelume-press
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {body}
-                    </a>
-                  ) : (
-                    <RouteLink
-                      href={row.href}
-                      className="row"
-                      data-cuelume-hover="bloom"
-                      data-cuelume-press
-                    >
-                      {body}
-                    </RouteLink>
-                  )}
-                </div>
-              );
-            })}
+                        <a
+                          href={row.href}
+                          className="wb-link"
+                          data-cuelume-hover="tick"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {row.title}
+                        </a>
+                      ) : (
+                        <RouteLink href={row.href} className="wb-link" data-cuelume-hover="tick">
+                          {row.title}
+                        </RouteLink>
+                      )}
+                    </th>
+                    <td>{row.meta}</td>
+                    <td>{row.datum}</td>
+                    <td><code className="at-code">{row.route}</code></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
 
-        <div className="status-note">
-          Acoustic token system v{acousticTokens.version}. Engine: {acousticTokens.engine}.
-          Net-new relative to W3C DTCG 2025.10; proposed as a future token type
-          contribution via $type: sound with $extensions.designesy namespacing.
-        </div>
+        <section className="wb-section" aria-label="Token system status and markdown export">
+          <div className="wb-closing">
+            <p className="wb-note">
+              Acoustic token system v{acousticTokens.version}. Engine: {acousticTokens.engine}.
+              Net-new relative to W3C DTCG 2025.10; proposed as a future token type
+              contribution via $type: sound with $extensions.designesy namespacing.
+            </p>
+            <AgentActions mdPath="/acoustic-tokens.md" label="the acoustic tokens page" />
+          </div>
+        </section>
       </main>
 
       <Footer />
