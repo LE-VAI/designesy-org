@@ -8,20 +8,24 @@ import { checkItemsFromStrings } from '../../lib/check-items';
 import { pageMeta } from '../../lib/site-meta';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { AgentActions } from '../../lib/agent-actions';
+import { FIELD_CHECKS, sinceReview } from '../../lib/field-checks';
+import '../../waveb.css';
+import '../packet.css';
+
+const REVIEWED = FIELD_CHECKS.site.reviewed;
 
 export const metadata: Metadata = pageMeta({
   title: 'designesy.org review',
   description:
-    'Public review of the Designesy site against design system contract ' + CONTRACT_VERSION + ', Lab One: Poise, Lab Two: Takt, Lab Three: Cadence, and Lab Four: Acoustics.',
+    'Public review of the Designesy site against its own design system contract, with Poise, Takt, Cadence, and Acoustics in scope. Reviewed ' + REVIEWED + '.',
   path: '/review/designesy-org',
   ogTitle: 'designesy.org · public surface review',
   ogDescription:
     'A public surface checked against its own contract: holds, tensions, and standing rules.',
   twitterDescription:
-    'Field check against design system contract ' + CONTRACT_VERSION + ' · designesy.org/review/designesy-org',
+    'Field check of the public surface, reviewed ' + REVIEWED + ' · designesy.org/review/designesy-org',
 });
 
-const REVIEWED = '2026-07-13';
 
 const VERDICT =
   'The public surface is functional and largely considered. It earns its restraint. What remains is synchronization, fuller verification proof, and keeping adopted Poise, Takt, Cadence, and Acoustics rules synchronized. The design itself stands.';
@@ -52,7 +56,7 @@ const HOLDS = [
   {
     dim: 'System coherence',
     finding:
-      'Live UI draws from a single token foundation. Contract ' + CONTRACT_VERSION + ', the machine export, Poise, Takt, Cadence, and Acoustics reference the same values, including adopted interaction, interface-feel, typography, and acoustic rules. New public UI is expected to cite a contract token or an open tension.',
+      'Live UI draws from a single token foundation. The contract, the machine export, Poise, Takt, Cadence, and Acoustics reference the same values, including adopted interaction, interface-feel, typography, and acoustic rules. New public UI is expected to cite a contract token or an open tension.',
   },
   {
     dim: 'Delight',
@@ -162,7 +166,7 @@ export default function PublicSurfaceReviewPage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
+      <main id="main-content" data-pagefind-body className="wb-page rv-packet">
         <section className="surface-header fade-up">
           <p className="surface-eyebrow">
             <Link href="/review" className="lab-crumb">
@@ -173,7 +177,7 @@ export default function PublicSurfaceReviewPage() {
           </p>
           <h1 className="surface-title" data-scramble>designesy.org</h1>
           <p className="surface-lede">
-            A public review against design system contract {CONTRACT_VERSION}.
+            A public review of the live site against its own design system contract.
           </p>
           <p className="surface-note">
             Review leads with consequences. This packet checks the live public
@@ -183,10 +187,40 @@ export default function PublicSurfaceReviewPage() {
           </p>
           <div className="lab-meta fade-up fade-up-delay-1">
             <span className="status-badge">Published</span>
-            <span className="lab-meta-item">Baseline · contract {CONTRACT_VERSION}</span>
-            <span className="lab-meta-item">Date · {REVIEWED}</span>
+            <span className="lab-meta-item">Reviewed · {REVIEWED}</span>
           </div>
-          <AgentActions mdPath="/review/designesy-org.md" label="the designesy.org review" />
+        </section>
+
+        <section className="doctrine-section fade-up" id="verdict">
+          <h2 className="doctrine-heading">Verdict</h2>
+          <div className="definition definition-split" data-copy={VERDICT} data-copy-label="verdict">
+            <div className="definition-face">
+              {/* The chip carries the state; the label names the subject
+                  (round-3 judge: label + chip repeated "Considered" within
+                  one card). */}
+              <p className="definition-label">Public surface</p>
+              <p>{VERDICT}</p>
+            </div>
+            <div className="definition-side">
+              <span className="row-side-chip" data-state="pass">
+                Considered
+              </span>
+              <dl>
+                <div>
+                  <dt>Reviewed</dt>
+                  <dd>{REVIEWED}</dd>
+                </div>
+                <div>
+                  <dt>Since review</dt>
+                  <dd>{sinceReview(REVIEWED)}</dd>
+                </div>
+                <div>
+                  <dt>Scope</dt>
+                  <dd>{SCOPE.length} routes</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
         </section>
 
         <section className="doctrine-section fade-up">
@@ -213,38 +247,6 @@ export default function PublicSurfaceReviewPage() {
                 </RouteLink>
               </div>
             ))}
-          </div>
-        </section>
-
-        <section className="doctrine-section fade-up" id="verdict">
-          <h2 className="doctrine-heading">Verdict</h2>
-          <div className="definition definition-split" data-copy={VERDICT} data-copy-label="verdict">
-            <div className="definition-face">
-              {/* The chip carries the state; the label names the subject
-                  (round-3 judge: label + chip repeated "Considered" within
-                  one card). */}
-              <p className="definition-label">Public surface</p>
-              <p>{VERDICT}</p>
-            </div>
-            <div className="definition-side">
-              <span className="row-side-chip" data-state="pass">
-                Considered
-              </span>
-              <dl>
-                <div>
-                  <dt>Baseline</dt>
-                  <dd>Contract {CONTRACT_VERSION}</dd>
-                </div>
-                <div>
-                  <dt>Reviewed</dt>
-                  <dd>{REVIEWED}</dd>
-                </div>
-                <div>
-                  <dt>Scope</dt>
-                  <dd>{SCOPE.length} routes</dd>
-                </div>
-              </dl>
-            </div>
           </div>
         </section>
 
@@ -276,7 +278,7 @@ export default function PublicSurfaceReviewPage() {
                 <div className="principle-body">
                   <h3>{item.dim}</h3>
                   <p>{item.finding}</p>
-                  <p style={{ marginTop: '0.5rem', color: 'var(--muted-dim)' }}>
+                  <p>
                     System state · {item.next}
                   </p>
                 </div>
@@ -287,12 +289,12 @@ export default function PublicSurfaceReviewPage() {
 
         <section className="doctrine-section fade-up">
           <h2 className="doctrine-heading">Standing rules</h2>
-          <CheckGrid items={checkItemsFromStrings(NEXT_STATES)} />
+          <CheckGrid items={checkItemsFromStrings(NEXT_STATES)} readonly />
         </section>
 
         <section className="doctrine-section fade-up">
           <h2 className="doctrine-heading">Evidence</h2>
-          <CheckGrid items={EVIDENCE} />
+          <CheckGrid items={EVIDENCE} readonly />
         </section>
 
         <section className="doctrine-section fade-up">
@@ -302,7 +304,7 @@ export default function PublicSurfaceReviewPage() {
               {/* The subject, not the state: the full lab list wrapped to two
                   tracked lines on phones and fought the copy badge for its
                   first line (round-3 judge). The chip below says adopted. */}
-              <p className="definition-label">Adoption · contract {CONTRACT_VERSION}</p>
+              <p className="definition-label">Adoption by contract version</p>
               <p>{ADOPTION}</p>
             </div>
             <div className="definition-side">
@@ -322,11 +324,11 @@ export default function PublicSurfaceReviewPage() {
         </section>
 
         <div className="status-note">
-          Public review of the live designesy.org surface against contract{' '}
-          {CONTRACT_VERSION}. This is institutional quality discipline. It is not a client report
+          {`Public review of the designesy.org surface, reviewed ${REVIEWED}; the design system contract is now ${CONTRACT_VERSION}.`} This is institutional quality discipline. It is not a client report
           or a legal audit. Poise, Takt, Cadence, and Acoustics rules are adopted; the labs remain the
           inspectable source demos.
         </div>
+        <AgentActions mdPath="/review/designesy-org.md" label="the designesy.org review" />
       </main>
 
       <Footer />

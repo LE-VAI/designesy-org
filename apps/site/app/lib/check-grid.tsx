@@ -132,6 +132,10 @@ function withCode(text: string): ReactNode {
 /**
  * Tight interactive checklist grid for peer lists.
  * Non-link cells toggle a checkmark on click (verification/checklist value).
+ * `readonly` renders non-link cells as static list items with no toggle:
+ * use it for a record (a past review's holds, tensions, corrections, the
+ * verification it performed), where an empty box beside each line reads as
+ * a checklist the reader still has to complete.
  * Link cells show an arrow and navigate.
  * Prefer over .row-stack when items are peer checks/labels (~5+).
  * Keep .row-stack for sequential narrative paths and multi-link rows.
@@ -144,6 +148,7 @@ export function CheckGrid({
   className = '',
   start = 1,
   labelledBy,
+  readonly = false,
 }: {
   items: CheckItem[];
   dense?: boolean;
@@ -151,6 +156,8 @@ export function CheckGrid({
   className?: string;
   start?: number;
   labelledBy?: string;
+  /** Static rows: no toggle, no button, no pressed state. */
+  readonly?: boolean;
 }) {
   const [checked, setChecked] = useState<Set<number>>(new Set());
 
@@ -163,7 +170,7 @@ export function CheckGrid({
     });
   }, []);
 
-  const mods = [dense ? 'is-dense' : '', stack ? 'is-stack' : '', className]
+  const mods = [dense ? 'is-dense' : '', stack ? 'is-stack' : '', readonly ? 'is-static' : '', className]
     .filter(Boolean)
     .join(' ');
 
@@ -264,6 +271,19 @@ export function CheckGrid({
               >
                 {body}
               </RouteLink>
+            </div>
+          );
+        }
+
+        if (readonly) {
+          return (
+            <div
+              key={`${index}-${item.title}`}
+              role="listitem"
+              data-span={spans[i]}
+              className={cellClass}
+            >
+              {body}
             </div>
           );
         }

@@ -1,0 +1,153 @@
+/* /review: the index on the Wave B surface system (waveb.css). Plain .css
+   imported by review/page.tsx, so Next.js splits it to this route.
+
+   Lookdev Contract v0.5: radii 0 / 8px / 16px only, the 4px spacing ramp,
+   one border colour (--line), flat fills, zero gradients, zero backdrop
+   blur, zero pills, sentence case, no text under --text-label. The field
+   check ledger is an unboxed table: row rules only, no card grid. */
+
+.rv-index .wb-table {
+  line-height: var(--leading-body);
+}
+
+.rv-index .wb-table th:first-child,
+.rv-index .wb-table td:first-child {
+  font-weight: 600;
+}
+
+.rv-num {
+  width: 4rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.rv-index .wb-table td.rv-num {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* A re-check date rides under the review date, in the cell's own type. */
+.rv-again {
+  display: block;
+  color: var(--muted);
+}
+
+.rv-list {
+  margin: 0;
+  padding: 0 0 0 var(--space-24);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.rv-list > li::marker {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.rv-facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.rv-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.rv-facts > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.rv-facts dt {
+  color: var(--muted);
+}
+
+.rv-facts dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+}
+
+.rv-index .agent-action {
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+@media (max-width: 720px) {
+  /* waveb.css resets padding on `.wb-grid-2 > *` at 720px, but its desktop
+     `:nth-child(even)` and `:last-child` rules are more specific and keep a
+     24px indent on every second cell. */
+  .rv-index .wb-grid-2 > :nth-child(even),
+  .rv-index .wb-grid-2 > :nth-child(odd),
+  .rv-index .wb-sec-head > :first-child,
+  .rv-index .wb-sec-head > :last-child,
+  .rv-index .wb-closing > :first-child,
+  .rv-index .wb-closing > :last-child {
+    padding-inline: 0;
+  }
+
+  /* The ledger on a phone: one block per field check, the name over its
+     facts, each fact labelled by its column. */
+  .rv-ledger,
+  .rv-ledger tbody,
+  .rv-ledger tr,
+  .rv-ledger th,
+  .rv-ledger td {
+    display: block;
+  }
+  .rv-ledger thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rv-ledger tbody tr {
+    padding-block: var(--space-16);
+  }
+  .rv-ledger th,
+  .rv-ledger td,
+  .rv-ledger .is-num {
+    padding: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .rv-ledger td {
+    margin-top: var(--space-4);
+  }
+  .rv-ledger td:nth-of-type(2)::before {
+    content: "Reviewed " / "";
+  }
+  .rv-ledger td:nth-of-type(3)::before {
+    content: "Versions since " / "";
+  }
+  .rv-ledger td:nth-of-type(4)::before {
+    content: "Outcome " / "";
+  }
+  .rv-ledger td::before {
+    color: var(--muted);
+  }
+  .rv-ledger td:nth-of-type(3),
+  .rv-ledger td:nth-of-type(4) {
+    color: var(--ink);
+  }
+  .rv-again {
+    display: inline;
+  }
+  .rv-again::before {
+    content: " · ";
+  }
+}

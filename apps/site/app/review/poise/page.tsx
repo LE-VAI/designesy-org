@@ -4,10 +4,12 @@ import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { CheckGrid } from '../../lib/check-grid';
 import { checkItemsFromStrings } from '../../lib/check-items';
-import { ToggleRow } from '../../lib/toggle-row';
 import { pageMeta } from '../../lib/site-meta';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { AgentActions } from '../../lib/agent-actions';
+import { FIELD_CHECKS, sinceReview } from '../../lib/field-checks';
+import '../../waveb.css';
+import '../packet.css';
 import { designReviewKit } from '../../lib/kits/design-review';
 import { labs } from '../../lib/labs';
 
@@ -159,7 +161,7 @@ const VERIFICATION = [
   'Mobile density: demo first; long doctrine remains a known context cost',
 ];
 
-const REVIEWED = '2026-07-12';
+const REVIEWED = FIELD_CHECKS.poise.reviewed;
 
 const SUMMARY =
   'Poise is a considered lab. The live artifact proves restrained contact: opacity-only wordmark breath, short press settle, opt-in sound, and reduced-motion respect, all token-cited. Full anatomy is present. Keyboard-path verification is published. Interaction rules are adopted into design system contract v0.1.1. Remaining work is synchronization and site-wide proof expansion; adoption is settled.';
@@ -187,7 +189,7 @@ const SOURCES = [
     href: '/contracts/design-system',
     title: 'Design system contract ' + CONTRACT_VERSION,
     meta: 'Governing tokens · Poise interaction rules adopted in v0.1.1',
-    role: `Rules · ${CONTRACT_VERSION}`,
+    role: `Rules · now ${CONTRACT_VERSION}`,
   },
   {
     href: '/review/designesy-org',
@@ -208,7 +210,7 @@ export default function PoiseFieldCheckPage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
+      <main id="main-content" data-pagefind-body className="wb-page rv-packet">
         <section className="surface-header fade-up">
           <p className="surface-eyebrow">
             <Link href="/review" className="lab-crumb">
@@ -230,9 +232,8 @@ export default function PoiseFieldCheckPage() {
             <span className="status-badge status-badge--warn">Pass with notes</span>
             <span className="lab-meta-item">Kit · Design Review</span>
             <span className="lab-meta-item">Artifact · /labs/poise</span>
-            <span className="lab-meta-item">Date · {REVIEWED}</span>
+            <span className="lab-meta-item">Reviewed · {REVIEWED}</span>
           </div>
-          <AgentActions mdPath="/review/poise.md" label="the poise review" />
         </section>
 
         <section className="doctrine-section fade-up" id="summary">
@@ -263,6 +264,10 @@ export default function PoiseFieldCheckPage() {
                   <dt>Reviewed</dt>
                   <dd>{REVIEWED}</dd>
                 </div>
+                <div>
+                  <dt>Since review</dt>
+                  <dd>{sinceReview(REVIEWED)}</dd>
+                </div>
               </dl>
             </div>
           </div>
@@ -270,12 +275,13 @@ export default function PoiseFieldCheckPage() {
 
         <section className="doctrine-section fade-up" id="inputs">
           <h2 className="doctrine-heading">Inputs used</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
+          <p className="surface-note">
             Each input fills one slot in the Kit One prompt; the side line
             names the slot it fills.
           </p>
           <div className="row-stack" role="list">
-            <ToggleRow index="01">
+            <div className="row" role="listitem">
+              <span className="row-index">01</span>
               <span className="row-body">
                 <span className="row-title">Artifact</span>
                 <span className="row-meta">
@@ -285,8 +291,9 @@ export default function PoiseFieldCheckPage() {
               <span className="row-side">
                 <span className="row-side-line">{'{{ARTIFACT}}'}</span>
               </span>
-            </ToggleRow>
-            <ToggleRow index="02">
+            </div>
+            <div className="row" role="listitem">
+              <span className="row-index">02</span>
               <span className="row-body">
                 <span className="row-title">Purpose claim</span>
                 <span className="row-meta">
@@ -296,8 +303,9 @@ export default function PoiseFieldCheckPage() {
               <span className="row-side">
                 <span className="row-side-line">{'{{PURPOSE}}'}</span>
               </span>
-            </ToggleRow>
-            <ToggleRow index="03">
+            </div>
+            <div className="row" role="listitem">
+              <span className="row-index">03</span>
               <span className="row-body">
                 <span className="row-title">Audience and context</span>
                 <span className="row-meta">
@@ -307,8 +315,9 @@ export default function PoiseFieldCheckPage() {
               <span className="row-side">
                 <span className="row-side-line">{'{{CONTEXT}}'}</span>
               </span>
-            </ToggleRow>
-            <ToggleRow index="04">
+            </div>
+            <div className="row" role="listitem">
+              <span className="row-index">04</span>
               <span className="row-body">
                 <span className="row-title">Governing rules</span>
                 <span className="row-meta">
@@ -318,13 +327,13 @@ export default function PoiseFieldCheckPage() {
               <span className="row-side">
                 <span className="row-side-line">{'{{RULES}}'}</span>
               </span>
-            </ToggleRow>
+            </div>
           </div>
         </section>
 
         <section className="doctrine-section fade-up" id="dimensions">
           <h2 className="doctrine-heading">Dimension findings</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
+          <p className="surface-note">
             Each dimension in Kit One format: observation, judgment, action.
           </p>
           <div className="principle-list">
@@ -334,19 +343,14 @@ export default function PoiseFieldCheckPage() {
                 <div className="principle-body">
                   <h3>{d.title}</h3>
                   <p>
-                    <strong style={{ color: 'var(--muted)' }}>Observation.</strong>{' '}
+                    <strong>Observation.</strong>{' '}
                     {d.observation}
                   </p>
-                  <p style={{ marginTop: '0.45rem' }}>
-                    <strong style={{ color: 'var(--muted)' }}>Judgment.</strong>{' '}
+                  <p>
+                    <strong>Judgment.</strong>{' '}
                     {d.judgment}
                   </p>
-                  <p
-                    style={{
-                      marginTop: '0.45rem',
-                      color: 'var(--muted-dim)',
-                    }}
-                  >
+                  <p>
                     Action · {d.action}
                   </p>
                 </div>
@@ -357,22 +361,22 @@ export default function PoiseFieldCheckPage() {
 
         <section className="doctrine-section fade-up" id="holds">
           <h2 className="doctrine-heading">Holds</h2>
-          <CheckGrid items={checkItemsFromStrings(HOLDS)} />
+          <CheckGrid items={checkItemsFromStrings(HOLDS)} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="tensions">
           <h2 className="doctrine-heading">Tensions</h2>
-          <CheckGrid items={TENSIONS} />
+          <CheckGrid items={TENSIONS} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="corrections">
           <h2 className="doctrine-heading">Corrections</h2>
-          <CheckGrid items={CORRECTIONS} />
+          <CheckGrid items={CORRECTIONS} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="verification">
           <h2 className="doctrine-heading">Verification performed</h2>
-          <CheckGrid items={checkItemsFromStrings(VERIFICATION)} />
+          <CheckGrid items={checkItemsFromStrings(VERIFICATION)} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="sources">
@@ -469,6 +473,7 @@ export default function PoiseFieldCheckPage() {
           contract v0.1.1; remaining notes are synchronization and site-wide
           proof expansion.
         </div>
+        <AgentActions mdPath="/review/poise.md" label="the poise review" />
       </main>
 
       <Footer />
