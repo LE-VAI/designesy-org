@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import '../../waveb.css';
 import '../learn.css';
 import './compare.css';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
+import { DataTable } from '../../lib/data/figure';
 import { pageMeta } from '../../lib/site-meta';
 import { AgentActions } from '../../lib/agent-actions';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
@@ -51,135 +53,134 @@ const PRACTICES = [
   },
 ];
 
-// The five rows of the side-by-side, in reading order. Each card renders one
-// line per row, so the rows line up across the three cards (compare.css).
+// The four rows of the side-by-side, in reading order. The practices are the
+// table's columns, so one attribute reads across all three (compare.css).
 const ATTRIBUTES = [
   { key: 'question', label: 'Question' },
   { key: 'input', label: 'Input' },
   { key: 'output', label: 'Output' },
   { key: 'scope', label: 'Scope' },
-  { key: 'fails', label: 'Where it fails alone' },
 ] as const;
+
+const READ_NEXT = [
+  {
+    href: '/learn/what-is-design-verification',
+    title: 'What is design verification?',
+    desc: 'The category definition article',
+    path: '/learn/what-is-design-verification',
+  },
+  {
+    href: '/learn/why-we-built-a-public-design-score',
+    title: 'Why a public score',
+    desc: 'The argument for publishing designesy.org’s own grade',
+    path: '/learn/why-we-built-a-public-design-score',
+  },
+];
 
 export default function ComparisonPage() {
   return (
     <>
-      <Topbar scrolled />
+      <Topbar />
 
-      <main id="main-content" data-pagefind-body className="surface-page learn-article">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Learn · Comparison</p>
-          <h1 className="surface-title" data-scramble>
-            Verification vs linting vs regression
-          </h1>
-          <p className="surface-lede">
+      <main id="main-content" data-pagefind-body className="wb-page">
+        <section className="wb-hero">
+          <h1 className="wb-h1">Verification vs linting vs regression</h1>
+          <p className="wb-lede">
             Three adjacent practices, three different questions.
           </p>
-          <p className="surface-note">
+          <p className="wb-note">
             Design linting, visual regression, and design verification are
             often grouped together as &ldquo;design quality tooling.&rdquo;
             They answer different questions, take different inputs, and fail
             in different places. This article is the side-by-side.
           </p>
-          <AgentActions mdPath="/learn/design-verification-vs-linting-vs-visual-regression.md" label="the verification vs linting article" />
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">The three questions</h2>
-          {/* The side-by-side: every card is asked the same five things, and
-              from a 48rem list each card is a subgrid of the list's rows, so
-              a label sits at one height in all three (compare.css). Each
-              label is a <strong> in its own <p>, so the markdown twin keeps
-              the comparison as "**Question** ..." lines. */}
-          <div className="learn-compare">
+        <section className="wb-section" aria-labelledby="compare-questions-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="compare-questions-h">The three questions</h2>
+            <p className="wb-note">
+              Each practice compared across the question it asks, its input, its
+              output, and its scope.
+            </p>
+          </div>
+          <div className="wb-table-wrap learn-compare-table">
+            <DataTable
+              caption="Design linting, visual regression and design verification compared, attribute by attribute."
+              head={[<span key="h" className="sr-only">Attribute</span>, ...PRACTICES.map((p) => p.name)]}
+              rows={ATTRIBUTES.map((a) => [a.label, ...PRACTICES.map((p) => p[a.key])])}
+              stack="rows"
+            />
+          </div>
+          <div className="learn-compare-fails">
+            <h3 className="learn-compare-fails-title">Where each fails alone</h3>
             {PRACTICES.map((p) => (
-              <div className="principle learn-compare-card" key={p.num}>
-                <span className="principle-num">{p.num}</span>
-                <div className="principle-body">
-                  <h3>{p.name}</h3>
-                  {ATTRIBUTES.map((a) => (
-                    <p
-                      key={a.key}
-                      className="learn-compare-attr"
-                      data-attr={a.key}
-                    >
-                      <strong className="learn-compare-key">{a.label}</strong> {p[a.key]}
-                    </p>
-                  ))}
-                </div>
-              </div>
+              <p className="wb-prose" key={p.num}>
+                <strong>{p.name}.</strong> {p.fails}
+              </p>
             ))}
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Why they layer</h2>
-          <div className="definition">
-            <p className="definition-label">The argument</p>
-            <p>
+        <section className="wb-section" aria-labelledby="compare-layer-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="compare-layer-h">Why they layer</h2>
+            <p className="wb-note">
               Linting catches token drift at authoring time. Regression
               catches pixel drift at shipping time. Verification catches
-              contract drift at visitor time. Each one fails where the
-              others succeed, which is why mature teams run all three.
-              Verification needs only a URL and a published contract, so it can
-              score a site you do not control.
+              contract drift at visitor time.
             </p>
           </div>
-          <p className="surface-note">
-            Linting needs the source, and regression needs a baseline captured
-            earlier. A visitor, a reviewer, a procurement team, or a design
-            system author evaluating someone else&rsquo;s site usually has only
-            the URL. Of the three practices, verification is the one that takes
-            a URL alone and returns findings; with a contract it returns a grade.
+          <p className="wb-prose">
+            Each one fails where the others succeed, which is why mature teams
+            run all three. Verification needs only a URL and a published
+            contract, so it can score a site you do not control. Linting needs
+            the source, and regression needs a baseline captured earlier. A
+            visitor, a reviewer, a procurement team, or a design system author
+            evaluating someone else&rsquo;s site usually has only the URL. Of
+            the three practices, verification is the one that takes a URL alone
+            and returns findings; with a contract it returns a grade.
           </p>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Read next</h2>
-          <div className="row-stack" role="list">
-            <div role="listitem">
-              <Link
-                href="/learn/what-is-design-verification"
-                className="row"
-                data-cuelume-hover="bloom"
-                data-cuelume-press
-              >
-                <span className="row-index">01</span>
-                <span className="row-body">
-                  <span className="row-title">What is design verification?</span>
-                  <span className="row-meta">The category definition article</span>
-                </span>
-                <span className="row-side">
-                  <span className="row-side-line">/learn/what-is-design-verification</span>
-                  <span className="row-side-arrow" aria-hidden="true" />
-                </span>
-              </Link>
-            </div>
-            <div role="listitem">
-              <Link
-                href="/learn/why-we-built-a-public-design-score"
-                className="row"
-                data-cuelume-hover="bloom"
-                data-cuelume-press
-              >
-                <span className="row-index">02</span>
-                <span className="row-body">
-                  <span className="row-title">Why a public score</span>
-                  <span className="row-meta">The argument for publishing designesy.org&rsquo;s own grade</span>
-                </span>
-                <span className="row-side">
-                  <span className="row-side-line">/learn/why-we-built-a-public-design-score</span>
-                  <span className="row-side-arrow" aria-hidden="true" />
-                </span>
-              </Link>
-            </div>
+        <section className="wb-section" aria-labelledby="compare-next-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="compare-next-h">Read next</h2>
+            <p className="wb-note">
+              The category definition and the case for a public self-score.
+            </p>
           </div>
+          <ul className="learn-index-list">
+            {READ_NEXT.map((item) => (
+              <li className="learn-index-item" key={item.href}>
+                <Link
+                  href={item.href}
+                  className="learn-index-row"
+                  data-cuelume-press
+                >
+                  <span className="learn-index-main">
+                    <span className="learn-index-title">{item.title}</span>
+                    <span className="learn-index-lede">{item.desc}</span>
+                  </span>
+                  <span className="learn-index-meta">
+                    <span className="learn-index-detail">{item.path}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
-        <div className="status-note">
-          Citations: the design system contract ({CONTRACT_VERSION}) for verification
-          scope, and the /score endpoint for the runnable artifact.
-        </div>
+        <section className="wb-section" aria-label="Citations and machine actions">
+          <div className="wb-closing">
+            <p className="wb-note">
+              Citations: the design system contract ({CONTRACT_VERSION}) for
+              verification scope, and the /score endpoint for the runnable
+              artifact.
+            </p>
+            <AgentActions mdPath="/learn/design-verification-vs-linting-vs-visual-regression.md" label="the verification vs linting article" />
+          </div>
+        </section>
       </main>
 
       <Footer />

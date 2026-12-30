@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import '../../waveb.css';
 import '../learn.css';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
-import { CheckGrid } from '../../lib/check-grid';
-import { checkItemsFromStrings } from '../../lib/check-items';
+import { DataTable } from '../../lib/data/figure';
 import { pageMeta } from '../../lib/site-meta';
-import { CONTRACT_VERSION } from '../../lib/design-system-contract';
+import { CONTRACT_VERSION, designSystemContract } from '../../lib/design-system-contract';
 import { AgentActions } from '../../lib/agent-actions';
-import { ENGINE_CHECK_COUNT, ENGINE_SCORED_CHECK_COUNT } from '../../lib/check-definitions';
+import { CHECKS, ENGINE_CHECK_COUNT, ENGINE_SCORED_CHECK_COUNT } from '../../lib/check-definitions';
 import { BASELINE_IDS } from '../../lib/own-contract/baseline';
 
 export const metadata: Metadata = pageMeta({
@@ -43,155 +43,184 @@ const CONTRACT_LAYERS = [
   {
     num: '04',
     name: 'Verification',
-    desc: `A runnable checklist (${ENGINE_CHECK_COUNT} checks in Designesy\'s case, ${ENGINE_SCORED_CHECK_COUNT} of them automated) that checks a live URL against a contract\'s tokens, rules, and behavior and returns findings; it returns a grade only when a contract is supplied.`,
+    desc: `A runnable checklist (${ENGINE_CHECK_COUNT} checks in Designesy's case, ${ENGINE_SCORED_CHECK_COUNT} of them automated) that checks a live URL against a contract's tokens, rules, and behavior and returns findings; it returns a grade only when a contract is supplied.`,
   },
 ];
 
-const DISTINGUISHING_CHECKS = [
+// The promise the figure follows: a hover that answers quickly and names what
+// it moves. Each value below is read from the contract module or the check
+// registry, so the figure cannot print a value the site no longer ships. A
+// missing rule or check stops the build.
+const MOTION = designSystemContract.motion;
+const EXPLICIT_RULE = MOTION.ten_standards.find((s) => s.includes('transition:all'));
+const RULE_CHECK = CHECKS.find((c) => c.id === 'v11');
+if (!EXPLICIT_RULE || !RULE_CHECK) {
+  throw new Error('The design verification article traces the transition:all rule and check v11, and one of them is missing.');
+}
+const EXPLICIT = EXPLICIT_RULE;
+const CHECK_V11 = RULE_CHECK;
+
+// One row per practice; the last is the one this article defines. The columns
+// are the three properties that set verification apart (what a practice reads,
+// what it measures against, what it returns) and when it runs.
+const PRACTICES = [
+  ['Design linting', 'Source files', 'The linter\'s token rules', 'Warnings about token misuse', 'In CI, before the site ships'],
+  ['Visual regression', 'Screenshots, before and after', 'A baseline captured earlier', 'Pixel differences: what drifted', 'After a change, against that baseline'],
+  ['Heuristic review', 'The interface, as a reviewer sees it', 'The reviewer\'s judgment', 'Findings in prose, with no grade', 'When a reviewer runs it'],
+  [
+    'Design verification',
+    'The HTML and CSS a live URL sends',
+    'A published, versioned contract',
+    `Per-check findings (${BASELINE_IDS.length} baseline checks without a contract, or a fidelity grade with one)`,
+    'Against production, the same way every time',
+  ],
+];
+
+const WHERE_TO_SEE_IT = [
   {
-    label: 'It runs against a live URL instead of a source tree',
-    desc: 'Design linting reads your code. Visual regression diffs your screenshots. Design verification fetches the HTML and CSS your production server sends, then runs checks against them.',
+    href: '/score',
+    title: 'Check a URL',
+    desc: `Check any live site against your own contract, or read the ${BASELINE_IDS.length} baseline checks, including this one`,
+    path: '/score',
   },
   {
-    label: 'It scores against a published contract instead of a private baseline',
-    desc: 'Regression compares to last week\'s snapshot. Verification compares to a contract that is published, versioned, and citable: the same contract for every site it scores.',
+    href: '/contracts/design-system',
+    title: 'Read the contract',
+    desc: `Designesy design system ${CONTRACT_VERSION}: tokens, rules, behavior, verification`,
+    path: '/contracts/design-system',
   },
   {
-    label: 'It returns findings against a contract instead of a diff',
-    desc: `Linting emits warnings. Regression emits pixel deltas. Verification returns per-check findings against a contract, and a fidelity score and grade when a contract is present; without one it returns the ${BASELINE_IDS.length} baseline findings.`,
+    href: '/learn/design-verification-vs-linting-vs-visual-regression',
+    title: 'Comparison article',
+    desc: 'Design verification vs design linting vs visual regression',
+    path: '/learn/design-verification-vs-linting-vs-visual-regression',
+  },
+  {
+    href: '/learn/why-we-built-a-public-design-score',
+    title: 'Why a public score',
+    desc: 'The argument for publishing designesy.org’s own grade',
+    path: '/learn/why-we-built-a-public-design-score',
   },
 ];
 
 export default function WhatIsDesignVerificationPage() {
   return (
     <>
-      <Topbar scrolled />
+      <Topbar />
 
-      <main id="main-content" data-pagefind-body className="surface-page learn-article">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Learn · Category definition</p>
-          <h1 className="surface-title" data-scramble>What is design verification?</h1>
-          <p className="surface-lede">
+      <main id="main-content" data-pagefind-body className="wb-page">
+        <section className="wb-hero">
+          <h1 className="wb-h1">What is design verification?</h1>
+          <p className="wb-lede">
             The automated evaluation of a live site against a published design
             system contract.
           </p>
-          <p className="surface-note">
+          <p className="wb-note">
             Design verification sits between three established practices (design
             linting, visual regression, and heuristic design review) and does
             something none of them do alone: it asks whether a live
             site keeps the promises its own design system makes, and returns
             findings any visitor can read, and a grade when the site or visitor supplies a contract.
           </p>
-          <AgentActions mdPath="/learn/what-is-design-verification.md" label="the design verification article" />
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Working definition</h2>
-          <div className="definition">
-            <p className="definition-label">One sentence</p>
-            <p>
+        <section className="wb-section" aria-labelledby="def-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="def-h">Working definition</h2>
+            <p className="wb-note">
               Design verification is the automated evaluation of a live site
               against a published design system contract, returning per-check
               findings, with a contract fidelity score and grade only when a contract is present.
             </p>
           </div>
-          <p className="surface-note">
-            Three words in that sentence do the work. <em>Automated</em>{' '}
+          <p className="wb-prose">
+            Three words in that sentence do the work. <strong>Automated</strong>{' '}
             means the same checks run the same way for every URL, with no
-            human reviewer in the loop. <em>Live</em> means the input is the
+            human reviewer in the loop. <strong>Live</strong> means the input is the
             site your visitors receive, rather than a source tree or a screenshot.{' '}
-            <em>Published contract</em> means the standard is public,
+            <strong>Published contract</strong> means the standard is public,
             versioned, and citable: the same one for every site it scores.
           </p>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">The four-part contract</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            A design system contract, in the verification sense, goes beyond a
-            Figma library: it is a layered agreement a site makes about how it
-            will look, feel, and behave, plus a checklist that scores
-            whether it keeps that agreement.
-          </p>
-          <div className="principle-list">
-            {CONTRACT_LAYERS.map((layer) => (
-              <div className="principle" key={layer.num}>
-                <span className="principle-num">{layer.num}</span>
-                <div className="principle-body">
-                  <h3>{layer.name}</h3>
-                  <p>{layer.desc}</p>
-                </div>
-              </div>
-            ))}
+        <section className="wb-section" aria-labelledby="layers-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="layers-h">The four-part contract</h2>
+            <p className="wb-note">
+              A design system contract, in the verification sense, goes beyond a
+              Figma library: it is a layered agreement a site makes about how it
+              will look, feel, and behave, plus a checklist that scores
+              whether it keeps that agreement.
+            </p>
           </div>
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">What distinguishes it</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            Three properties, each absent from at least one adjacent practice.
-          </p>
-          <div className="principle-list">
-            {DISTINGUISHING_CHECKS.map((check, i) => (
-              <div className="principle" key={i}>
-                <span className="principle-num">{String(i + 1).padStart(2, '0')}</span>
-                <div className="principle-body">
-                  <h3>{check.label}</h3>
-                  <p>{check.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">What it is not</h2>
-          <div className="doctrine-cols">
-            <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.75rem' }}>
-                Not design linting
-              </h3>
-              <CheckGrid items={checkItemsFromStrings([
-                'Linters read source files; verification reads the shipped CSS',
-                'Linters warn about token misuse; verification scores contract conformance',
-                'Linters integrate into CI; verification runs against production',
-              ])} />
+          <div className="learn-trace">
+            <div className="learn-trace-station">
+              <span className="learn-trace-node" aria-hidden="true" />
+              <h3>{CONTRACT_LAYERS[0].name}</h3>
+              <p>{CONTRACT_LAYERS[0].desc}</p>
+              <p className="learn-trace-value">
+                The promise as a token: <code>{MOTION.duration_fast.token}</code> is{' '}
+                <code>{MOTION.duration_fast.value}</code> and <code>{MOTION.ease_out.token}</code> is{' '}
+                <code>{MOTION.ease_out.value}</code>.
+              </p>
             </div>
-            <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.75rem' }}>
-                Not visual regression
-              </h3>
-              <CheckGrid items={checkItemsFromStrings([
-                'Regression diffs screenshots; verification checks the rules a page declares',
-                'Regression needs a baseline; verification needs a contract',
-                'Regression catches drift; verification catches broken promises',
-              ])} />
+            <div className="learn-trace-station">
+              <span className="learn-trace-node" aria-hidden="true" />
+              <h3>{CONTRACT_LAYERS[1].name}</h3>
+              <p>{CONTRACT_LAYERS[1].desc}</p>
+              <p className="learn-trace-value">As a rule: {EXPLICIT}.</p>
             </div>
-            <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.75rem' }}>
-                Not heuristic review
-              </h3>
-              <CheckGrid items={checkItemsFromStrings([
-                'Heuristic review needs a reviewer; verification runs the same way every time',
-                'Heuristic findings are prose; verification findings are pass, fail, warn, or skip',
-                'Heuristic review is ungradeable; verification returns findings and, with a contract, a grade',
-              ])} />
+            <div className="learn-trace-station">
+              <span className="learn-trace-node" aria-hidden="true" />
+              <h3>{CONTRACT_LAYERS[2].name}</h3>
+              <p>{CONTRACT_LAYERS[2].desc}</p>
+              <p className="learn-trace-value">
+                As behavior: a hover whose transition names what it moves, for example{' '}
+                <code>transition: transform {MOTION.duration_fast.token} {MOTION.ease_out.token}</code>.
+              </p>
+            </div>
+            <div className="learn-trace-station" data-terminal>
+              <span className="learn-trace-node" aria-hidden="true" />
+              <h3>{CONTRACT_LAYERS[3].name}</h3>
+              <p>{CONTRACT_LAYERS[3].desc}</p>
+              <p className="learn-trace-value">
+                As a check: <code>{CHECK_V11.id}</code> reads the stylesheet a site ships. Pass:{' '}
+                {CHECK_V11.pass}. Fail: {CHECK_V11.fail}. Of the four layers, the check reads the
+                rule; the token and the behavior are the site&apos;s to keep.
+              </p>
             </div>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Why it matters</h2>
-          <div className="definition">
-            <p className="definition-label">The argument</p>
-            <p>
+        <section className="wb-section" aria-labelledby="distinguishes-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="distinguishes-h">What distinguishes it</h2>
+            <p className="wb-note">
+              Three properties, each absent from at least one adjacent practice:
+              what it reads, what it measures against, and what it returns.
+            </p>
+          </div>
+          <div className="wb-table-wrap learn-practices">
+            <DataTable
+              caption="Design linting, visual regression, heuristic review and design verification compared."
+              head={['Practice', 'Reads', 'Measures against', 'Returns', 'Runs']}
+              rows={PRACTICES}
+              stack="rows"
+            />
+          </div>
+        </section>
+
+        <section className="wb-section" aria-labelledby="matters-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="matters-h">Why it matters</h2>
+            <p className="wb-note">
               A design system without verification is a document. A verified
               design system is a contract. The difference is whether anyone
               can run the same checks against the same URL and get the same
               grade, including the people who wrote the contract.
             </p>
           </div>
-          <p className="surface-note">
+          <p className="wb-prose">
             This is why Designesy publishes its own score. The /score engine runs
             designesy.org against its own contract every time a visitor asks, the
             same definition your site can use. The same checks that grade
@@ -200,89 +229,44 @@ export default function WhatIsDesignVerificationPage() {
           </p>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Where to see it</h2>
-          <div className="row-stack" role="list">
-            <div role="listitem">
-              <Link
-                href="/score"
-                className="row"
-                data-cuelume-hover="bloom"
-                data-cuelume-press
-              >
-                <span className="row-index">01</span>
-                <span className="row-body">
-                  <span className="row-title">Check a URL</span>
-                  <span className="row-meta">Check any live site against your own contract, or read the {BASELINE_IDS.length} baseline checks, including this one</span>
-                </span>
-                <span className="row-side">
-                  <span className="row-side-line">/score</span>
-                  <span className="row-side-arrow" aria-hidden="true" />
-                </span>
-              </Link>
-            </div>
-            <div role="listitem">
-              <Link
-                href="/contracts/design-system"
-                className="row"
-                data-cuelume-hover="bloom"
-                data-cuelume-press
-              >
-                <span className="row-index">02</span>
-                <span className="row-body">
-                  <span className="row-title">Read the contract</span>
-                  <span className="row-meta">Designesy design system {CONTRACT_VERSION}: tokens, rules, behavior, verification</span>
-                </span>
-                <span className="row-side">
-                  <span className="row-side-line">/contracts/design-system</span>
-                  <span className="row-side-arrow" aria-hidden="true" />
-                </span>
-              </Link>
-            </div>
-            <div role="listitem">
-              <Link
-                href="/learn/design-verification-vs-linting-vs-visual-regression"
-                className="row"
-                data-cuelume-hover="bloom"
-                data-cuelume-press
-              >
-                <span className="row-index">03</span>
-                <span className="row-body">
-                  <span className="row-title">Comparison article</span>
-                  <span className="row-meta">Design verification vs design linting vs visual regression</span>
-                </span>
-                <span className="row-side">
-                  <span className="row-side-line">/learn/design-verification-vs-linting-vs-visual-regression</span>
-                  <span className="row-side-arrow" aria-hidden="true" />
-                </span>
-              </Link>
-            </div>
-            <div role="listitem">
-              <Link
-                href="/learn/why-we-built-a-public-design-score"
-                className="row"
-                data-cuelume-hover="bloom"
-                data-cuelume-press
-              >
-                <span className="row-index">04</span>
-                <span className="row-body">
-                  <span className="row-title">Why a public score</span>
-                  <span className="row-meta">The argument for publishing designesy.org&rsquo;s own grade</span>
-                </span>
-                <span className="row-side">
-                  <span className="row-side-line">/learn/why-we-built-a-public-design-score</span>
-                  <span className="row-side-arrow" aria-hidden="true" />
-                </span>
-              </Link>
-            </div>
+        <section className="wb-section" aria-labelledby="see-it-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="see-it-h">Where to see it</h2>
+            <p className="wb-note">
+              The live verifier, the published contract, and the companion articles.
+            </p>
           </div>
+          <ul className="learn-index-list">
+            {WHERE_TO_SEE_IT.map((item) => (
+              <li className="learn-index-item" key={item.href}>
+                <Link
+                  href={item.href}
+                  className="learn-index-row"
+                  data-cuelume-press
+                >
+                  <span className="learn-index-main">
+                    <span className="learn-index-title">{item.title}</span>
+                    <span className="learn-index-lede">{item.desc}</span>
+                  </span>
+                  <span className="learn-index-meta">
+                    <span className="learn-index-detail">{item.path}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
-        <div className="status-note">
-          This is a category-defining article. If you
-          cite it, cite the contract version ({CONTRACT_VERSION}) and the score endpoint
-          (/api/score) as the primary sources.
-        </div>
+        <section className="wb-section" aria-label="Citation and machine actions">
+          <div className="wb-closing">
+            <p className="wb-note">
+              This is a category-defining article. If you cite it, cite the
+              contract version ({CONTRACT_VERSION}) and the score endpoint
+              (/api/score) as the primary sources.
+            </p>
+            <AgentActions mdPath="/learn/what-is-design-verification.md" label="the design verification article" />
+          </div>
+        </section>
       </main>
 
       <Footer />
