@@ -163,7 +163,7 @@ export function useDockPacing(ref: RefObject<HTMLElement | null>, active = true)
  * content column. The phone menu carries the Studio link too, so on a phone
  * it is never more than a tap away.
  */
-const DOCK_HIDDEN_ROUTES = new Set(['/', '/index', '/docs/mcp', '/pricing', '/benchmarks/slop-off', '/brand', '/score', '/contracts', '/labs', '/spring-validator', '/labs/cadence', '/contracts/motion', '/labs/poise', '/contracts/design-system', '/learn', '/learn/what-is-design-verification', '/learn/design-verification-vs-linting-vs-visual-regression', '/labs/takt', '/score/report', '/labs/acoustics', '/contracts/components', '/methodology', '/review', '/review/poise', '/review/poise/keyboard', '/review/takt', '/review/cadence', '/review/acoustics', '/review/designesy-org', '/review/keyboard', '/benchmarks', '/changelog', '/learn/the-pause-button-that-emptied-our-pages', '/docs', '/open']);
+const DOCK_HIDDEN_ROUTES = new Set(['/', '/index', '/docs/mcp', '/pricing', '/benchmarks/slop-off', '/brand', '/score', '/contracts', '/labs', '/spring-validator', '/labs/cadence', '/contracts/motion', '/labs/poise', '/contracts/design-system', '/learn', '/learn/what-is-design-verification', '/learn/design-verification-vs-linting-vs-visual-regression', '/labs/takt', '/score/report', '/labs/acoustics', '/contracts/components', '/methodology', '/review', '/review/poise', '/review/poise/keyboard', '/review/takt', '/review/cadence', '/review/acoustics', '/review/designesy-org', '/review/keyboard', '/benchmarks', '/changelog', '/learn/the-pause-button-that-emptied-our-pages', '/docs', '/open', '/work']);
 
 export function DirectorDock() {
   const pathname = usePathname();
