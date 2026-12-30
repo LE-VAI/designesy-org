@@ -84,8 +84,8 @@ export default async function ContractPage({ searchParams }: { searchParams?: Pr
 
   return (
     <>
-      <Topbar scrolled />
-      <main id="main-content" className="eg cf">
+      <Topbar />
+      <main id="main-content" className="eg cf eg--contract">
         <EngineHead
           route="/score/contract"
           name="Your contract, verified"
@@ -93,6 +93,31 @@ export default async function ContractPage({ searchParams }: { searchParams?: Pr
           facts={[`${total} checks`, 'DESIGN.md or DTCG', 'free on every plan', 'nothing stored']}
           contract={{ href: '/contracts/design-system', label: `baseline rules ${CONTRACT_VERSION}` }}
         />
+
+        <section className="eg-contract-overview" aria-label="Contract verification overview">
+          <div className="eg-contract-rail4">
+            <div className="eg-contract-cell">
+              <p className="eg-contract-kicker">Checks</p>
+              <p className="eg-contract-fig">{total}</p>
+              <p className="eg-contract-note">{`${fidelity.length} fidelity and ${baseline.length} baseline checks, reported separately.`}</p>
+            </div>
+            <div className="eg-contract-cell eg-contract-wall">
+              <p className="eg-contract-kicker">Formats</p>
+              <p className="eg-contract-fig">DESIGN.md</p>
+              <p className="eg-contract-note">Front matter Markdown or DTCG token JSON, pasted, uploaded, or linked.</p>
+            </div>
+            <div className="eg-contract-cell eg-contract-wall">
+              <p className="eg-contract-kicker">Access</p>
+              <p className="eg-contract-fig">Free</p>
+              <p className="eg-contract-note">No account required on every plan; deep links carry only HTTPS addresses.</p>
+            </div>
+            <div className="eg-contract-cell eg-contract-wall">
+              <p className="eg-contract-kicker">Retention</p>
+              <p className="eg-contract-fig">None</p>
+              <p className="eg-contract-note">Your contract is discarded after each run; only anonymous usage counts stay.</p>
+            </div>
+          </div>
+        </section>
 
         <ContractForm
           initialUrl={initialUrl}

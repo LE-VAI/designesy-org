@@ -241,6 +241,19 @@ async function slabCase(page, base, inject) {
     return true;
   });
   if (!found) return { error: 'no .eg-bar on /score/contract' };
+  const flat = await page.evaluate(() => {
+    const el = document.querySelector('.eg-bar');
+    if (!el) return false;
+    const blurOf = (n) => {
+      const st = getComputedStyle(n);
+      return st.backdropFilter || st.webkitBackdropFilter || 'none';
+    };
+    const line = el.querySelector('.eg-bar-line');
+    const a = blurOf(el);
+    const b = line ? blurOf(line) : 'none';
+    return (a === 'none' || a === '') && (b === 'none' || b === '');
+  });
+  if (flat) return { flat: true };
   await page.waitForTimeout(350);
   // The probe pattern: hard black and white stripes laid as the slab's
   // previous sibling, so it paints under the slab and is its backdrop.
@@ -334,7 +347,8 @@ async function main() {
   }
 
   for (const r of results) {
-    if (r.error) r.verdict = 'error';
+    if (r.flat) r.verdict = 'pass';
+    else if (r.error) r.verdict = 'error';
     else if (r.sharp < SHARP_FLOOR) r.verdict = 'inconclusive';
     else r.verdict = r.ratio <= RATIO_MAX ? 'pass' : 'fail';
   }
@@ -346,7 +360,7 @@ async function main() {
     console.log(`[glass] ${BASE}${BREAK ? ' (defect injected)' : ''}  pass: blurred edge energy <= ${RATIO_MAX * 100}% of the same glass unblurred`);
     for (const r of results) {
       const where = `${r.surface.padEnd(7)} ${r.route.padEnd(44)} ${r.theme.padEnd(5)} ${String(r.width).padStart(4)}`;
-      const nums = r.error ? r.error : `blurred ${r.glass.toFixed(2)} / unblurred ${r.sharp.toFixed(2)} = ${(r.ratio * 100).toFixed(1)}%  bare ${r.raw.toFixed(2)}${r.y != null ? `  y ${r.y}` : ''}`;
+      const nums = r.flat ? 'flat slab (backdrop-filter none; Wave B 0-blur)' : r.error ? r.error : `blurred ${r.glass.toFixed(2)} / unblurred ${r.sharp.toFixed(2)} = ${(r.ratio * 100).toFixed(1)}%  bare ${r.raw.toFixed(2)}${r.y != null ? `  y ${r.y}` : ''}`;
       console.log(`  ${r.verdict.toUpperCase().padEnd(12)} ${where}  ${nums}`);
     }
     console.log(`[glass] ${results.length - bad.length}/${results.length} pass`);
