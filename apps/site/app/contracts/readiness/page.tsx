@@ -16,6 +16,7 @@ import {
 } from '../wb-contract-parts';
 import '../../waveb.css';
 import '../wb-contracts.css';
+import './readiness-contract.css';
 
 export const metadata: Metadata = pageMeta({
   title: 'AI Readiness contract',
@@ -35,7 +36,7 @@ export default function ReadinessContractPage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="wb-page" data-pagefind-meta="priority:high">
+      <main id="main-content" data-pagefind-body className="wb-page readiness-contract-page" data-pagefind-meta="priority:high">
         <ContractHero
           title="AI Readiness contract"
           purpose={c.purpose}
