@@ -1,0 +1,135 @@
+/* ==========================================================================
+   Recovery surfaces (404 not-found and error boundary).
+   Built on Lookdev Contract v0.5 tokens (waveb.css): 0/8/16px radii, 4px
+   spacing ramp, sentence case, >= 12.8px text, 0 gradients, 0 blur, 0 pills.
+   ========================================================================== */
+
+.rec-page {
+  min-height: 60vh;
+}
+
+.rec-hero {
+  max-width: 42rem;
+}
+
+/* Hide floating glass dock and back pill on recovery routes (which can occur
+   on any arbitrary pathname, so static route sets cannot enumerate them). */
+body:has(.rec-page) .back-button,
+body:has(.rec-page) .director-dock {
+  display: none;
+}
+
+.rec-kicker {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.rec-address {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.rec-list {
+  margin: var(--space-16) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.rec-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.rec-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-16);
+  min-height: 44px;
+  padding: var(--space-16) 0;
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.rec-row:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+.rec-index {
+  color: var(--muted);
+}
+
+.rec-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.rec-title {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  color: var(--ink);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.rec-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.rec-arrow {
+  color: var(--muted);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .rec-row:hover .rec-title,
+  .rec-row:hover .rec-arrow {
+    color: var(--signal-text);
+  }
+}
+
+.rec-actions {
+  margin-top: var(--space-16);
+}
+
+.rec-digest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec-row,
+  .rec-title,
+  .rec-arrow {
+    transition-duration: 0.12s;
+    transition-delay: 0ms;
+  }
+}
+
+html[data-motion="paused"] .rec-row,
+html[data-motion="paused"] .rec-title,
+html[data-motion="paused"] .rec-arrow {
+  transition: none;
+}
+
+@media (forced-colors: active) {
+  .rec-row:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

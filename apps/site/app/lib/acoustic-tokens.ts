@@ -101,7 +101,7 @@ export const acousticTokens = {
       cuelume_cue: 'error',
       character: 'Low descending two-note buzz (330→196Hz)',
       interaction_role: 'Error / corrective feedback',
-      where_used: 'Score form network failure, copy failure, not-found page, error page',
+      where_used: 'Score form network failure, copy failure',
     },
     {
       token: '--cue:warning',
