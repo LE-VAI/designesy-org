@@ -1,168 +1,283 @@
-/* changelog route-only styles. Plain .css imported in changelog/page.tsx, so
-   Next.js code-splits it to /changelog. They replace the page's inline
-   styles, which could not express hover, focus or a container query. */
+/* /changelog on the Wave B surface system (waveb.css). Plain .css imported by
+   changelog/page.tsx, so Next.js splits it to this route.
 
-/* ── Dimension jump links ───────────────────────────────────────────────
-   Inline boxes in a balanced block: text-wrap: balance evens the rows, so
-   thirteen links take two rows of six and seven at 1180px instead of a full
-   row and "Verification (4)" alone on the next. Each count is its own quiet
-   badge ("Tokens 1"), not a glued parenthesis ("Tokens(1)"). */
-.changelog-tabs {
-  margin: 0 0 var(--space-32);
-  text-wrap: balance;
+   Lookdev Contract v0.5: radii 0 / 8px / 16px only, the 4px spacing ramp,
+   one border colour (--line), flat fills, zero gradients, zero backdrop blur,
+   zero pills, sentence case, no text under --text-label. The log is a list of
+   unboxed rows: the prose on the first rail, the key (version, date,
+   dimension, change, checks) behind the shared wall on the third. */
+
+/* ── Dimension filters ──────────────────────────────────────────────────
+   Links before hydration, aria-pressed buttons after (changelog-filters.tsx).
+   A filter changes the list at once: no transition, so a keyboard user who
+   steps through them sees each result as soon as it is chosen. */
+.cl-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
 }
 
-.changelog-tab {
-  display: inline-flex;
-  align-items: center;
+.cl-page .changelog-tab {
   gap: var(--space-8);
-  /* 44px target: these are the only way to move through the log. */
-  min-height: 2.75rem;
-  margin: 0 var(--space-8) var(--space-8) 0;
-  padding: 0 var(--space-12);
-  vertical-align: top;
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--muted);
-  font-size: var(--text-label);
-  font-weight: 500;
-  line-height: var(--leading-single);
+  line-height: var(--leading-prose);
   text-decoration: none;
   white-space: nowrap;
-  transition:
-    background var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+  transition: none;
+}
+
+.cl-tab-count {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.cl-page .changelog-tab[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 @media (hover: hover) {
-  .changelog-tab:hover {
-    background: var(--surface-raised);
+  .cl-page .changelog-tab:not([aria-pressed="true"]):hover {
+    background: var(--surface-lifted);
     color: var(--ink);
   }
 }
 
-.changelog-tab:focus-visible {
-  outline: 2px solid var(--focus-ring);
+/* Proportional figures: tabular ones set the comma and period as wide as a
+   digit, so "65 entries, newest first." read with a gap before each mark. */
+.cl-status {
+  font-variant-numeric: normal;
+}
+
+/* A section head's note starts on the 744 text rail with its box there too:
+   padding put the box edge on the 720 seam, a fifth X-rail. */
+.cl-page .wb-sec-head > :last-child:not(:first-child) {
+  padding-left: 0;
+  margin-left: var(--wb-gutter);
+}
+
+/* ── Latest contract facts ─────────────────────────────────────────────── */
+.cl-facts {
+  margin: 0;
+}
+
+.cl-facts dd {
+  margin: 0;
+}
+
+/* ── The log ───────────────────────────────────────────────────────────── */
+.cl-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* wb-grid-2 sets display: grid, which outranks the user agent's [hidden]
+   rule; the filter's hidden rows must leave the layout. */
+.cl-log > .cl-entry[hidden] {
+  display: none;
+}
+
+/* Two classes deep: waveb.css resets padding on .wb-grid-2, and the two
+   sheets' chunk order is not fixed. */
+.cl-log > .cl-entry {
+  padding-block: var(--space-32);
+  border-top: 1px solid var(--line);
+}
+
+.cl-log > .cl-entry:first-child {
+  border-top: 0;
+  padding-top: var(--space-8);
+}
+
+.cl-entry-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.cl-desc,
+.cl-why {
+  margin: 0;
+  max-width: 62ch;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.cl-desc {
+  color: var(--ink);
+}
+
+.cl-why {
+  color: var(--muted);
+}
+
+.cl-source {
+  margin: 0;
+  max-width: 62ch;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  color: var(--muted);
+  overflow-wrap: break-word;
+}
+
+.cl-entry-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.cl-meta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cl-meta > div {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: var(--space-12);
+  align-items: baseline;
+}
+
+.cl-meta dt,
+.cl-meta dd,
+.cl-checks-label {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+}
+
+.cl-meta dt,
+.cl-checks-label {
+  color: var(--muted);
+}
+
+.cl-meta dd {
+  color: var(--ink);
+}
+
+.cl-meta .cl-version {
+  font-weight: 600;
+}
+
+/* Check links: flat text links on a 44px target, the house 8px control
+   radius for the focus ring. */
+.changelog-entry-checks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-12);
+}
+
+.cl-checks-label {
+  min-width: 6rem;
+}
+
+.changelog-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--signal-text);
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  .changelog-check:hover {
+    color: var(--signal-text);
+  }
+}
+
+.changelog-check:focus-visible {
+  outline: 2px solid var(--signal-access);
   outline-offset: 2px;
 }
 
-.changelog-tab-count {
-  min-width: 1.25rem;
-  padding: var(--space-2) var(--space-6);
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: var(--text-label);
+/* ── Version summary table ─────────────────────────────────────────────── */
+/* The table sets the body leading and one heading weight, so its cells share
+   the page's body and label tuples (waveb.css sets prose leading and 500 on
+   the first column). */
+.cl-page .wb-table.cl-versions {
+  line-height: var(--leading-body);
+}
+
+.cl-page .wb-table.cl-versions th {
   font-weight: 600;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .changelog-tab {
-    transition: none;
-  }
+.cl-versions th[scope="row"] {
+  white-space: nowrap;
 }
 
-@media (forced-colors: active) {
-  .changelog-tab {
-    border: 1px solid CanvasText;
-  }
+.cl-v-title {
+  color: var(--ink);
+  font-weight: 600;
 }
 
-/* ── Log entries ────────────────────────────────────────────────────────
-   Each row is the shared instrument row (globals.css, .surface-page
-   .row-stack .row): index and body in the face, and anything after the body
-   in the side pane, which starts on the 7-line from a 64rem list (804.17px at
-   1440). Here the side pane holds what a reader scans by: version, date,
-   dimension, the kind of change and the checks it touched. They were stacked
-   in the face over the prose, beside a 490px dead column on all 16 rows.
-   Under 64rem the row is single-column and the side pane follows the prose
-   in the body's column. */
-.changelog-entry > .changelog-entry-side {
-  grid-column: 2;
-  min-width: 0;
-  margin-top: var(--space-12);
+.cl-page .agent-action {
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
 }
 
-@container rows (width >= 64rem) {
-  .surface-page .row-stack .changelog-entry > .changelog-entry-side {
-    margin-top: 0;
+@media (max-width: 720px) {
+  /* waveb.css resets padding on the grid children at 720px, but its desktop
+     :nth-child and :last-child rules are more specific and keep a 24px
+     indent on every second cell. */
+  .cl-page .wb-grid-2 > :nth-child(even),
+  .cl-page .wb-grid-2 > :nth-child(odd),
+  .cl-page .wb-grid-4 > :nth-child(even),
+  .cl-page .wb-grid-4 > :nth-child(odd),
+  .cl-page .wb-sec-head > :first-child,
+  .cl-page .wb-sec-head > :last-child,
+  .cl-page .wb-closing > :first-child,
+  .cl-page .wb-closing > :last-child {
+    padding-inline: 0;
   }
-}
-
-/* Below a 64rem list the key is one line under the title, the way a log is
-   scanned on a phone: "v0.4.1 · 2026-09-28 · All dimensions · MODIFIED".
-   The side pane used to stack after the description, the rationale and the
-   source, so version and date landed 285 to 438px under their title, off
-   screen with it. The body and the side step out of the way (display:
-   contents on plain divs; the dl keeps its semantics), so the title, the
-   key, the prose and the check chips are the row's own cells in its body
-   column, ordered title, key, prose, chips. The labels stay for screen
-   readers; the eye gets values parted by a middle dot. The check chips stay
-   at the end of the entry. */
-@container rows (width < 64rem) {
-  .surface-page .row-stack .changelog-entry {
-    row-gap: 0;
+  .cl-page .wb-sec-head > :last-child:not(:first-child) {
+    margin-left: 0;
   }
 
-  .changelog-entry > .row-body,
-  .changelog-entry > .changelog-entry-side {
-    display: contents;
+  /* On a phone the key follows the prose under one hairline per entry; the
+     side pane drops the wall's own rule and padding. */
+  .cl-log > .cl-entry {
+    row-gap: var(--space-16);
+  }
+  .cl-page .cl-entry-side.wb-wall {
+    padding-top: 0;
+    border-top: 0;
   }
 
-  .changelog-entry > .row-body > *,
-  .changelog-entry > .changelog-entry-side > * {
-    grid-column: 2;
-    min-width: 0;
+  /* The version table: one block per release, the version over its facts,
+     each fact labelled by its column. */
+  .cl-page .wb-table.cl-versions,
+  .cl-page .wb-table.cl-versions tbody,
+  .cl-page .wb-table.cl-versions tr,
+  .cl-page .wb-table.cl-versions th,
+  .cl-page .wb-table.cl-versions td {
+    display: block;
   }
-
-  .changelog-entry .changelog-entry-meta {
-    order: 1;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 var(--space-8);
-    margin-top: var(--space-6);
-  }
-
-  .changelog-entry .changelog-entry-meta > div {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-8);
-  }
-
-  .changelog-entry .changelog-entry-meta > div + div::before {
-    content: "\00b7" / "";
-    color: var(--muted-dim);
-  }
-
-  /* A four-part key (the log) sets two lines, version and date over
-     dimension and change, so no line opens on a dangling dot where a free
-     wrap would have broken it. The break is the list's own zero-height
-     flex item, ordered between the pairs. The three-part summary key
-     ("v0.1.3 · 2026-07-12 · 38 checks") fits one line. */
-  .changelog-entry .changelog-entry-meta:has(> :nth-child(4))::after {
-    content: "";
-    flex-basis: 100%;
-    order: 2;
-  }
-
-  .changelog-entry .changelog-entry-meta:has(> :nth-child(4)) > :nth-child(-n + 2) {
-    order: 1;
-  }
-
-  .changelog-entry .changelog-entry-meta:has(> :nth-child(4)) > :nth-child(n + 3) {
-    order: 3;
-  }
-
-  .changelog-entry .changelog-entry-meta:has(> :nth-child(4)) > :nth-child(3)::before {
-    content: none;
-  }
-
-  .changelog-entry .changelog-entry-meta dt {
+  .cl-page .wb-table.cl-versions thead {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -170,149 +285,38 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
-
-  .changelog-entry .changelog-entry-meta dd {
-    font-size: var(--text-label);
+  .cl-page .wb-table.cl-versions tbody tr {
+    padding-block: var(--space-16);
+  }
+  .cl-page .wb-table.cl-versions th,
+  .cl-page .wb-table.cl-versions td,
+  .cl-page .wb-table.cl-versions .is-num {
+    padding: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .cl-page .wb-table.cl-versions td {
+    margin-top: var(--space-4);
+  }
+  .cl-page .wb-table.cl-versions td:nth-of-type(1)::before {
+    content: "Date " / "";
+  }
+  .cl-page .wb-table.cl-versions td:nth-of-type(2)::before {
+    content: "Checks " / "";
+  }
+  .cl-page .wb-table.cl-versions td.is-num::before {
     color: var(--muted);
   }
+}
 
-  .changelog-entry .changelog-entry-meta .changelog-version {
-    color: var(--ink);
+@media (forced-colors: active) {
+  .cl-page .changelog-tab[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: CanvasText;
   }
-
-  .changelog-entry .changelog-entry-meta .changelog-dimension {
-    color: var(--signal-text);
+  .changelog-check:focus-visible {
+    outline-color: Highlight;
   }
-
-  .changelog-entry .changelog-check-count::after {
-    content: " checks" / "";
-  }
-
-  .changelog-entry :is(.changelog-entry-desc, .changelog-entry-why, .changelog-entry-source) {
-    order: 2;
-  }
-
-  .changelog-entry .changelog-entry-checks {
-    order: 3;
-  }
-}
-
-.changelog-entry-desc {
-  max-width: 70ch;
-  margin: var(--space-8) 0 0;
-  font-size: var(--text-body);
-  line-height: var(--leading-note);
-  color: var(--ink);
-  text-wrap: pretty;
-}
-
-.changelog-entry-why {
-  max-width: 70ch;
-  margin: var(--space-12) 0 0;
-  font-size: var(--text-body);
-  font-style: italic;
-  line-height: var(--leading-prose);
-  color: var(--muted);
-  text-wrap: pretty;
-  overflow-wrap: break-word;
-}
-
-/* Capped like the rationale above it: uncapped, this full sentence ran 108
-   characters. */
-.changelog-entry-source {
-  max-width: 70ch;
-  margin: var(--space-4) 0 0;
-  font-size: var(--text-label);
-  line-height: var(--leading-meta);
-  color: var(--muted-dim);
-}
-
-.changelog-entry-meta {
-  display: grid;
-  gap: var(--space-6);
-  margin: 0;
-}
-
-.changelog-entry-meta > div {
-  display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  gap: var(--space-12);
-  align-items: baseline;
-}
-
-.changelog-entry-meta dt {
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  font-weight: 500;
-  line-height: 1rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.changelog-entry-meta dd {
-  margin: 0;
-  font-size: var(--text-label);
-  line-height: var(--leading-meta);
-  color: var(--ink);
-}
-
-.changelog-entry-meta .changelog-version {
-  font-family: var(--mono);
-  font-weight: 600;
-}
-
-/* Every dimension in the one colour, the check chips' blue: a category is
-   named by its label and never borrows a state colour (Accessibility was
-   --ok and Security --error). */
-.changelog-entry-meta .changelog-dimension {
-  color: var(--signal-text);
-}
-
-.changelog-change {
-  display: inline-block;
-  padding: var(--space-2) var(--space-8);
-  border: 1px solid currentColor;
-  border-radius: var(--radius-sm);
-  font-size: var(--text-label);
-  font-weight: 700;
-  line-height: var(--leading-lede);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.changelog-entry-checks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-fine-40);
-  margin-top: var(--space-12);
-}
-
-/* 44px target in both dimensions: the label is three characters. */
-.changelog-check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  padding: var(--space-2) var(--space-6);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--signal-text);
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .changelog-check:hover {
-    background: var(--surface-raised);
-  }
-}
-
-.changelog-check:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
 }
