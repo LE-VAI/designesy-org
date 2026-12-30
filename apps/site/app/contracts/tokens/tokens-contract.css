@@ -1,0 +1,64 @@
+/* /contracts/tokens route-local overrides on the Wave B surface system.
+   Trims fact dividers, table tbody row hairlines, and gutter list markers,
+   locks section-head and closing right columns to the 744px rail, and
+   consolidates type tuples onto the Major Third scale tokens (<= 12). */
+
+.tokens-contract-page .wbc-fact {
+  border-top: 0;
+}
+
+.tokens-contract-page .wbc-list {
+  list-style: none;
+}
+
+.tokens-contract-page .wbc-list:not(.wb-cell) {
+  padding-inline-start: 0;
+}
+
+.tokens-contract-page .wb-table tbody tr {
+  border-bottom: 0;
+}
+
+.tokens-contract-page .wb-btn,
+.tokens-contract-page .wb-table th,
+.tokens-contract-page .wb-table th:first-child,
+.tokens-contract-page .wbc-fact > dt.wb-label {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.tokens-contract-page .wb-table,
+.tokens-contract-page .wb-table td,
+.tokens-contract-page .wb-table td:first-child {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.tokens-contract-page .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+@media (min-width: 721px) {
+  .tokens-contract-page .wb-sec-head > :last-child:not(:first-child),
+  .tokens-contract-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .tokens-contract-page .wb-sec-head > :last-child:not(:first-child),
+  .tokens-contract-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: 0;
+  }
+}
