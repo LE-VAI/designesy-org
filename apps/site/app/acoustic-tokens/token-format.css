@@ -1,7 +1,11 @@
-/* The reference-format card (token-format.tsx), imported by the component,
-   so /acoustic-tokens and /labs/acoustics both carry it. The card is the
-   face/side definition (globals.css, .definition-split); only the code well
-   and the accented value are set here.
+/* The reference-format card (token-format.tsx), imported by the component.
+   /acoustic-tokens renders the card; /labs/acoustics reads only its FORMAT
+   and STANDARDS_FACTS. The card is the face/side definition (globals.css,
+   .definition-split) made copyable by lib/definition-copy-enhancer, set here
+   on the Wave B system: a flat 8px control with one 1px --line border, no
+   rim layer (its rim is a gradient mask), no elevation, the face and side
+   split by the same hairline, and labels in sentence case on the label
+   tuple. The code sits in the face unboxed, on the wb-mono tuple.
 
    The sample is the label step (--text-label, the floor for all text) at
    every width, and the well does not scroll sideways. It used to keep each
@@ -30,18 +34,79 @@
    the well ran 8px over on a 320px screen at twice the default text size.
    overflow-x stays as the fallback: a line that still cannot fit scrolls
    inside the well and never widens the page. */
+/* --- The card ------------------------------------------------------------ */
+.definition.token-format {
+  --definition-divider: var(--line);
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.definition.token-format::before {
+  display: none;
+}
+
+.definition.token-format.is-copyable:focus-visible {
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+/* Side by side from the 720 breakpoint: two equal panes, the side behind
+   the hairline; stacked below it, the hairline sits above the side. */
+@media (min-width: 721px) {
+  .definition.token-format {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .token-format > .definition-side {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}
+
+.definition.token-format .definition-label,
+.definition.token-format .definition-copy-badge,
+.token-format > .definition-side dt {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.definition.token-format .definition-label {
+  margin-block: 0;
+}
+
+.definition.token-format > .definition-face > p:not(.definition-label) {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  color: var(--muted);
+}
+
+.token-format > .definition-side dd {
+  font: 400 var(--text-label) / var(--leading-prose) var(--mono);
+}
+
 .token-format > .definition-face {
   container-type: inline-size;
 }
 
 .token-format-json {
-  margin: var(--space-8) 0 var(--space-12);
-  padding: var(--space-12);
-  border-radius: var(--radius-sm);
-  background: var(--surface-soft);
-  box-shadow: inset 0 0 0 1px var(--line-faint);
+  margin: var(--space-12) 0 var(--space-16);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   color: var(--ink);
-  font: 500 var(--text-label) / 1.6 var(--mono);
+  font: 400 var(--text-label) / var(--leading-prose) var(--mono);
   font-variant-ligatures: none;
   tab-size: 2;
   white-space: normal;

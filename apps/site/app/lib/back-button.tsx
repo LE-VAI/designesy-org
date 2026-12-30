@@ -19,7 +19,7 @@ import { useDockPacing } from './director-dock';
  * (2026-09-27: it was an unlabelled circle at mid-height on the left edge,
  * opposite another on the right; the pair read as carousel arrows.)
  */
-const BACK_HIDDEN_ROUTES = new Set(['/', '/index', '/docs/mcp', '/pricing', '/benchmarks/slop-off', '/brand', '/score', '/contracts', '/labs', '/spring-validator', '/labs/cadence', '/contracts/motion', '/labs/poise', '/contracts/design-system', '/learn', '/learn/what-is-design-verification', '/learn/design-verification-vs-linting-vs-visual-regression', '/labs/takt', '/score/report', '/labs/acoustics', '/contracts/components', '/methodology', '/review', '/review/poise', '/review/poise/keyboard', '/review/takt', '/review/cadence', '/review/acoustics', '/review/designesy-org', '/review/keyboard']);
+const BACK_HIDDEN_ROUTES = new Set(['/', '/index', '/docs/mcp', '/pricing', '/benchmarks/slop-off', '/brand', '/score', '/contracts', '/labs', '/spring-validator', '/labs/cadence', '/contracts/motion', '/labs/poise', '/contracts/design-system', '/learn', '/learn/what-is-design-verification', '/learn/design-verification-vs-linting-vs-visual-regression', '/labs/takt', '/score/report', '/labs/acoustics', '/contracts/components', '/methodology', '/review', '/review/poise', '/review/poise/keyboard', '/review/takt', '/review/cadence', '/review/acoustics', '/review/designesy-org', '/review/keyboard', '/acoustic-tokens']);
 
 export function BackButton() {
   const rawPathname = usePathname();
