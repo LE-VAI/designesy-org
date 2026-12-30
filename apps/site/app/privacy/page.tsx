@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import '../waveb.css';
+import './privacy.css';
 import { RouteLink } from '../lib/route-link';
 import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
@@ -15,6 +17,8 @@ export const metadata: Metadata = pageMeta({
     'Plain-language trust surface for designesy.org: logs, contact, open exports, and what we do not track.',
   twitterDescription: 'Trust language for designesy.org · designesy.org/privacy',
 });
+
+const UPDATED = '2026-07-19';
 
 const PRINCIPLES = [
   {
@@ -39,8 +43,8 @@ const PRINCIPLES = [
   },
 ];
 
-// Each item's side pane states who holds it and the line it never crosses,
-// both taken from its own description (and principle 04 for mail).
+// Each item states who holds it and the line it never crosses, both taken
+// from its own description (and principle 04 for mail).
 const COLLECT = [
   {
     title: 'What you send us',
@@ -82,7 +86,7 @@ const DO_NOT = [
   'Ask for more personal detail than the work requires',
 ];
 
-// Each export's side pane shows its route, as the link goes, and its format.
+// Each export's row shows its route, as the link goes, and its format.
 const OPEN_SCOPE = [
   {
     href: '/open',
@@ -110,185 +114,249 @@ const OPEN_SCOPE = [
   },
 ];
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
 export default function PrivacyPage() {
   return (
     <>
-      <Topbar scrolled />
+      <Topbar />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Trust surface</p>
-          <h1 className="surface-title" data-scramble>Privacy</h1>
-          <p className="surface-lede">
-            Designesy treats privacy as infrastructure.
-          </p>
-          <p className="surface-note">
+      <main id="main-content" data-pagefind-body className="wb-page privacy-page">
+        <section className="wb-hero">
+          <h1 className="wb-h1">Privacy</h1>
+          <p className="wb-lede">Designesy treats privacy as infrastructure.</p>
+          <p className="wb-note">
             This page states how the public designesy.org surface handles
             information: what is collected, what is not, and how open design
             intelligence stays fetchable without turning visitors into product.
             Operator: Designesy LLC. Contact:{' '}
-            <a href="mailto:hello@designesy.org" data-cuelume-hover="droplet">
+            <a href="mailto:hello@designesy.org" className="wb-link" data-cuelume-hover="droplet">
               hello@designesy.org
             </a>
             .
           </p>
-          <div className="lab-meta fade-up fade-up-delay-1">
-            <span className="status-badge">Public</span>
-            <span className="lab-meta-item">Plain language · not a cookie wall</span>
-            <span className="lab-meta-item">Updated 2026-07-19</span>
-          </div>
-          <AgentActions mdPath="/privacy.md" label="the privacy page" />
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Stance</h2>
-          <div className="definition">
-            <p className="definition-label">Working sentence</p>
-            <p>
-              The public site exists so people and agents can inspect design
-              rules, review practice, and portable packages. Trust is part of
-              that product: fewer hidden systems, clearer defaults, and no
-              invented surveillance language.
-            </p>
+          <div className="wb-actions">
+            <a href="mailto:hello@designesy.org" className="wb-btn wb-btn--primary">
+              Write to hello@designesy.org
+            </a>
+            <a href="#collect" className="wb-btn wb-btn--secondary">
+              What may be collected
+            </a>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Principles</h2>
-          <div className="principle-list">
-            {PRINCIPLES.map((item) => (
-              <div
-                className="principle"
-                key={item.num}
-              >
-                <span className="principle-num">{item.num}</span>
-                <div className="principle-body">
-                  <h3>{item.title}</h3>
-                  <p>{item.desc}</p>
-                </div>
-              </div>
+        <section className="wb-section" aria-label="About this page">
+          <dl className="wb-grid-4 privacy-facts">
+            <div className="wb-cell">
+              <dt className="wb-label">Surface</dt>
+              <dd className="wb-note">Public trust surface</dd>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dt className="wb-label">Language</dt>
+              <dd className="wb-note">Plain language · not a cookie wall</dd>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dt className="wb-label">Operator</dt>
+              <dd className="wb-note">Designesy LLC</dd>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dt className="wb-label">Updated</dt>
+              <dd className="wb-note">
+                <time dateTime={UPDATED}>{UPDATED}</time>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="wb-section" aria-labelledby="privacy-stance-h">
+          <div className="wb-sec-head privacy-stance">
+            <h2 className="wb-h2" id="privacy-stance-h">
+              Stance
+            </h2>
+            <div className="wb-cell">
+              <p className="wb-label">Working sentence</p>
+              <p className="wb-prose">
+                The public site exists so people and agents can inspect design
+                rules, review practice, and portable packages. Trust is part of
+                that product: fewer hidden systems, clearer defaults, and no
+                invented surveillance language.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="wb-section" aria-labelledby="privacy-principles-h">
+          <h2 className="wb-h2" id="privacy-principles-h">
+            Principles
+          </h2>
+          <ol className="wb-grid-4 privacy-principles">
+            {PRINCIPLES.map((item, i) => (
+              <li key={item.num} className={`wb-cell${i > 0 ? ' wb-wall' : ''}`}>
+                <p className="wb-mono">{item.num}</p>
+                <h3 className="wb-h3">{item.title}</h3>
+                <p className="wb-note">{item.desc}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
 
         {/* Both lists are statements of fact, so their rows are static: no
             toggle, no check well. A pressable row with an empty box beside
             each disclosure read as a consent toggle, the theatre principle
             02 says this page does not run. */}
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">What may be collected</h2>
-          <div className="row-stack" role="list">
+        <section className="wb-section" id="collect" aria-labelledby="privacy-collect-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="privacy-collect-h">
+              What may be collected
+            </h2>
+            <p className="wb-note">
+              Each item names who holds it and the line it never crosses.
+            </p>
+          </div>
+          <ol className="privacy-rows">
             {COLLECT.map((item, i) => (
-              <div className="row" role="listitem" key={item.title}>
-                <span className="row-index">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span className="row-body">
-                  <span className="row-title">{item.title}</span>
-                  <span className="row-meta row-meta--prose">{item.meta}</span>
-                </span>
-                <span className="row-side">
-                  <span className="row-side-line">{item.held}</span>
-                  <span className="row-side-line">{item.limit}</span>
-                </span>
-              </div>
+              <li className="privacy-row" key={item.title}>
+                <div className="privacy-row-head">
+                  <p className="wb-mono">{pad(i + 1)}</p>
+                  <h3 className="wb-h3">{item.title}</h3>
+                </div>
+                <p className="wb-prose privacy-row-body">{item.meta}</p>
+                <dl className="privacy-row-facts">
+                  <div>
+                    <dt className="wb-label">Who holds it</dt>
+                    <dd className="wb-note">{item.held}</dd>
+                  </div>
+                  <div>
+                    <dt className="wb-label">Limit</dt>
+                    <dd className="wb-note">{item.limit}</dd>
+                  </div>
+                </dl>
+              </li>
             ))}
+          </ol>
+        </section>
+
+        <section className="wb-section" aria-labelledby="privacy-donot-h">
+          <div className="wb-sec-head privacy-donot">
+            <h2 className="wb-h2" id="privacy-donot-h">
+              What we do not do here
+            </h2>
+            <ol className="privacy-donot-list">
+              {DO_NOT.map((item, i) => (
+                <li key={item}>
+                  <span className="wb-mono" aria-hidden="true">
+                    {pad(i + 1)}
+                  </span>
+                  <span className="wb-note">{item}</span>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">What we do not do here</h2>
-          <div className="row-stack" role="list">
-            {DO_NOT.map((item, i) => (
-              <div className="row is-avoid" role="listitem" key={item}>
-                <span className="row-index">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span className="row-body">
-                  <span className="row-title">{item}</span>
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Open exports</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            These routes publish design packages on purpose. They describe
-            Designesy systems and review cargo. They are not personal profiles
-            of site visitors.
-          </p>
-          <div className="row-stack" role="list">
-            {OPEN_SCOPE.map((item, i) => (
-              <div role="listitem" key={item.href}>
-                <RouteLink
-                  href={item.href}
-                  className="row"
-                  data-cuelume-hover="bloom"
-                  data-cuelume-press
-                >
-                  <span className="row-index">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <span className="row-body">
-                    <span className="row-title">{item.title}</span>
-                    <span className="row-meta">{item.meta}</span>
-                  </span>
-                  <span className="row-side">
-                    <span className="row-side-line">{item.href}</span>
-                    <span className="row-side-line">{item.format}</span>
-                    <span className="row-side-arrow" aria-hidden="true" />
-                  </span>
-                </RouteLink>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Third parties</h2>
-          <div className="definition">
-            <p className="definition-label">Hosting and mail</p>
-            <p>
-              The site is served through a web host and content delivery
-              network. Those providers process the technical request data needed
-              to deliver pages. Email is handled through ordinary mail
-              infrastructure when you write to us. We do not add separate
-              advertising SDKs to this public surface.
+        <section className="wb-section" aria-labelledby="privacy-open-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="privacy-open-h">
+              Open exports
+            </h2>
+            <p className="wb-note">
+              These routes publish design packages on purpose. They describe
+              Designesy systems and review cargo. They are not personal profiles
+              of site visitors.
             </p>
           </div>
-          <div className="definition" style={{ marginTop: '1rem' }}>
-            <p className="definition-label">If this changes</p>
-            <p>
-              If Designesy adds accounts, analytics products, payment flows, or
-              other personal-data systems, this page will be updated before
-              those systems become the default public path. Silence is not
-              adoption of hidden tracking.
-            </p>
+          <div className="wb-table-wrap" data-scroll-region="Open exports table">
+            <table className="wb-table">
+              <caption className="sr-only">
+                Open exports: each route, what it publishes, and its format.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Export</th>
+                  <th scope="col">What it publishes</th>
+                  <th scope="col">Route</th>
+                  <th scope="col">Format</th>
+                </tr>
+              </thead>
+              <tbody>
+                {OPEN_SCOPE.map((item) => (
+                  <tr key={item.href}>
+                    <th scope="row">{item.title}</th>
+                    <td>{item.meta}</td>
+                    <td>
+                      <RouteLink href={item.href} className="wb-link privacy-route" data-cuelume-press>
+                        {item.href}
+                      </RouteLink>
+                    </td>
+                    <td>{item.format}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Requests</h2>
-          <p className="surface-note">
-            For privacy questions, correction requests about correspondence you
-            sent, or operational concerns, write to{' '}
-            <a href="mailto:hello@designesy.org" data-cuelume-hover="droplet">
-              hello@designesy.org
-            </a>
-            . Include enough context to locate the request. We respond as an organization.
-          </p>
-          <div className="lab-meta" style={{ marginTop: '1.25rem' }}>
-            <Link href="/docs" data-cuelume-hover="tick" data-cuelume-press="tick">
-              Docs →
+        <section className="wb-section" aria-labelledby="privacy-third-h">
+          <h2 className="wb-h2" id="privacy-third-h">
+            Third parties
+          </h2>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <h3 className="wb-h3">Hosting and mail</h3>
+              <p className="wb-prose">
+                The site is served through a web host and content delivery
+                network. Those providers process the technical request data needed
+                to deliver pages. Email is handled through ordinary mail
+                infrastructure when you write to us. We do not add separate
+                advertising SDKs to this public surface.
+              </p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <h3 className="wb-h3">If this changes</h3>
+              <p className="wb-prose">
+                If Designesy adds accounts, analytics products, payment flows, or
+                other personal-data systems, this page will be updated before
+                those systems become the default public path. Silence is not
+                adoption of hidden tracking.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="wb-section" aria-labelledby="privacy-requests-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="privacy-requests-h">
+              Requests
+            </h2>
+            <p className="wb-note">
+              For privacy questions, correction requests about correspondence you
+              sent, or operational concerns, write to{' '}
+              <a href="mailto:hello@designesy.org" className="wb-link" data-cuelume-hover="droplet">
+                hello@designesy.org
+              </a>
+              . Include enough context to locate the request. We respond as an organization.
+            </p>
+          </div>
+          <div className="wb-actions">
+            <Link href="/docs" className="wb-btn wb-btn--secondary" data-cuelume-press="tick">
+              Docs
             </Link>
-            <Link href="/open" data-cuelume-hover="tick" data-cuelume-press="tick">
-              Open →
+            <Link href="/open" className="wb-btn wb-btn--secondary" data-cuelume-press="tick">
+              Open
             </Link>
-            <Link href="/contracts/design-system" data-cuelume-hover="tick" data-cuelume-press="tick">
-              Design system →
+            <Link href="/contracts/design-system" className="wb-btn wb-btn--secondary" data-cuelume-press="tick">
+              Design system
             </Link>
+          </div>
+        </section>
+
+        <section className="wb-section" aria-label="Markdown export">
+          <div className="wb-closing">
+            <p className="wb-note">
+              Plain language, updated {UPDATED}. Agents can read this page as
+              Markdown.
+            </p>
+            <AgentActions mdPath="/privacy.md" label="the privacy page" />
           </div>
         </section>
       </main>
