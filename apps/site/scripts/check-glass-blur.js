@@ -29,7 +29,7 @@
  *           nothing, so "inconclusive" fails too).
  *   Cases: the header capsule, scrolled over body text on /contracts/report,
  *   /work/designesy-org, /labs and a /learn article, at 1440x900 and 390x844,
- *   dark and light; and the engine command slab on /drift, over a striped
+ *   dark and light; and the engine command slab on /score/contract, over a striped
  *   probe pattern laid directly behind it (its in-flow backdrop is otherwise
  *   flat page, which no blur changes).
  *
@@ -232,7 +232,7 @@ async function capsuleCase(page, base, route, inject) {
 }
 
 async function slabCase(page, base, inject) {
-  await page.goto(base + '/drift', { waitUntil: 'load', timeout: 60000 });
+  await page.goto(base + '/score/contract', { waitUntil: 'load', timeout: 60000 });
   if (inject) await addStyle(page, inject);
   const found = await page.evaluate(() => {
     const el = document.querySelector('.eg-bar');
@@ -240,7 +240,7 @@ async function slabCase(page, base, inject) {
     el.scrollIntoView({ block: 'center' });
     return true;
   });
-  if (!found) return { error: 'no .eg-bar on /drift' };
+  if (!found) return { error: 'no .eg-bar on /score/contract' };
   await page.waitForTimeout(350);
   // The probe pattern: hard black and white stripes laid as the slab's
   // previous sibling, so it paints under the slab and is its backdrop.
@@ -324,7 +324,7 @@ async function main() {
         }
         if (cases.includes('slab')) {
           const r = await slabCase(page, BASE, inject);
-          results.push({ surface: 'slab', route: '/drift', theme, width: vp.w, ...r });
+          results.push({ surface: 'slab', route: '/score/contract', theme, width: vp.w, ...r });
         }
         await ctx.close();
       }
