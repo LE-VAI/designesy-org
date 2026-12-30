@@ -66,8 +66,8 @@ export function CopyRow({
         onClick={copy}
         aria-describedby={descId}
       >
-        {index && <span className="row-index">{index}</span>}{' '}
-        {children}{' '}
+        {index && <span className="row-index">{`${index} `}</span>}
+        {children}
         <span className="row-copy-badge" aria-hidden="true">
           {copied ? 'Copied' : 'Copy'}
         </span>
