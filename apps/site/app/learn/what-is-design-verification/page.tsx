@@ -108,7 +108,7 @@ export default function WhatIsDesignVerificationPage() {
     <>
       <Topbar />
 
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page learn-what-is">
         <section className="wb-hero">
           <h1 className="wb-h1">What is design verification?</h1>
           <p className="wb-lede">
