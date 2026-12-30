@@ -414,6 +414,23 @@
   font-weight: 600;
 }
 
+.wb-target .wb-h1 {
+  letter-spacing: -0.0235em;
+}
+
+.wb-target .wb-lede {
+  font-size: var(--text-body);
+  color: var(--ink);
+}
+
+.wb-target .wb-table-wrap {
+  position: relative;
+}
+
+.wb-target .wb-table tbody tr {
+  border-bottom: 0;
+}
+
 @media (max-width: 720px) {
   .wb-target :is(.wb-sec-head, .wb-closing) > :is(:first-child, :last-child) {
     padding-inline: 0;

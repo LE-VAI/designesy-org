@@ -1,0 +1,59 @@
+/* /learn hub route-local overrides on the Wave B surface system.
+   Trims redundant article-ledger hairlines (t01), calibrates display tracking
+   (t12), aligns the hero lede and index metadata onto the <= 12 Major Third
+   tuple set (t11), and locks section-head / closing columns to the 744px rail. */
+
+.learn-hub .wb-h1 {
+  letter-spacing: -0.0235em;
+}
+
+.learn-hub .wb-lede {
+  font-size: var(--text-body);
+  color: var(--ink);
+}
+
+.learn-hub .learn-index-list {
+  border-top: 0;
+}
+
+.learn-hub .learn-index-item {
+  border-bottom: 0;
+}
+
+.learn-hub .learn-index-title {
+  letter-spacing: 0;
+}
+
+.learn-hub .learn-index-kind,
+.learn-hub .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.learn-hub .learn-index-detail {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+}
+
+@media (min-width: 721px) {
+  .learn-hub .wb-sec-head > :last-child:not(:first-child),
+  .learn-hub .wb-closing > :last-child:not(:first-child) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .learn-hub .wb-sec-head > :first-child,
+  .learn-hub .wb-sec-head > :last-child,
+  .learn-hub .wb-closing > :first-child,
+  .learn-hub .wb-closing > :last-child {
+    padding-inline: 0;
+    margin-left: 0;
+  }
+}
