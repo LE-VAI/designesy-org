@@ -1,0 +1,94 @@
+/* /docs/mcp route-only overrides on the Wave B surface system.
+   Locks section-head notes to the 744px rail, trims tool disclosure hairlines
+   and inactive tab fills, trims mono share to machine code only, and keeps
+   all type tuples on the Major Third scale tokens (<= 12 tuples). */
+
+main.mcp-page .wb-sec-head > :last-child {
+  margin-left: var(--wb-gutter);
+  padding-left: 0;
+}
+
+main.mcp-page .mcp-tools-grid {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-8);
+}
+
+main.mcp-page .mcp-tools-grid > .wb-details {
+  border-top: 0;
+}
+
+main.mcp-page .wb-tab:not([aria-pressed="true"]):not([aria-selected="true"]) {
+  background: transparent;
+}
+
+@media (hover: hover) {
+  main.mcp-page .wb-tab:not([aria-pressed="true"]):not([aria-selected="true"]):hover {
+    background: var(--surface-raised);
+    color: var(--ink);
+  }
+}
+
+.mcp-meta,
+.mcp-tool-kind {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.mcp-index {
+  margin-inline-end: var(--space-12);
+}
+
+.mcp-tool-kind {
+  margin-inline-start: var(--space-12);
+}
+
+.mcp-manifest-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+main.mcp-page .wb-h3 {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+main.mcp-page .wb-summary {
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+main.mcp-page .wb-tab,
+main.mcp-page .agent-action {
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+main.mcp-page .wb-pre {
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+@media (max-width: 720px) {
+  main.mcp-page .wb-sec-head > :last-child {
+    margin-left: 0;
+  }
+}

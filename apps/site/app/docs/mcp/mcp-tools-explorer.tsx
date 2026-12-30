@@ -124,7 +124,7 @@ export function McpToolsExplorer({ tools }: { tools: McpToolItem[] }) {
         Showing {visible.length} of {tools.length} tools. Select any tool to inspect its schema, arguments, and source route.
       </p>
 
-      <div className="wb-grid-2">
+      <div className="wb-grid-2 mcp-tools-grid">
         {visible.map(({ tool, index }) => (
           <details
             key={`${tool.name}-${expandAll ? 'open' : 'closed'}`}
@@ -133,18 +133,11 @@ export function McpToolsExplorer({ tools }: { tools: McpToolItem[] }) {
           >
             <summary className="wb-summary">
               <span>
-                <span className="wb-mono" style={{ marginInlineEnd: 'var(--space-12)' }}>
+                <span className="mcp-meta mcp-index">
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <span>{tool.name}</span>
-                <span
-                  style={{
-                    marginInlineStart: 'var(--space-12)',
-                    fontSize: 'var(--text-label)',
-                    fontWeight: 400,
-                    color: 'var(--muted)',
-                  }}
-                >
+                <span className="mcp-tool-kind">
                   {tool.kind}
                 </span>
               </span>
@@ -219,7 +212,7 @@ export function McpClientConfigs({ configs }: { configs: McpClientConfig[] }) {
                 </a>
               )}
             </div>
-            <p className="wb-mono" style={{ margin: 0, overflowWrap: 'anywhere' }}>
+            <p className="mcp-meta">
               {cfg.file.split('\n').join(' · ')}
             </p>
             <pre className="wb-pre">

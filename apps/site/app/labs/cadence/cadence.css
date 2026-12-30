@@ -7,6 +7,7 @@
 
 /* --- Page-level Lookdev normalization (matches Wave B /labs pattern) --- */
 .cadence-page * {
+  border-color: var(--line);
   background-image: none !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
@@ -56,8 +57,13 @@
 .cadence-page .lab-card-title,
 .cadence-page .principle-body h3,
 .cadence-page .demo-tracking-row > .demo-tracking-heading {
-  font: 600 var(--text-lead)/var(--leading-prose) var(--sans);
+  font: 600 var(--text-body)/var(--leading-body) var(--sans);
   letter-spacing: 0;
+}
+
+.cadence-page b,
+.cadence-page strong {
+  font-weight: 600;
 }
 
 .cadence-page p,
@@ -137,7 +143,8 @@
 }
 
 .cadence-page .demo-tracking-row > .demo-tracking-heading {
-  font: 600 var(--text-lead)/var(--leading-prose) var(--sans);
+  font: 600 var(--text-body)/var(--leading-body) var(--sans);
+  letter-spacing: 0;
 }
 
 .cadence-page .cad-row-role,
@@ -169,7 +176,7 @@
 .cadence-page .surface-note,
 .cadence-page .definition p,
 .cadence-page .principle-body p {
-  max-width: 62ch;
+  max-width: min(100%, 36rem);
 }
 
 /* Flatten badges and chips: 0 pills, 1 border colour */
@@ -211,10 +218,19 @@
   margin-bottom: var(--space-8);
 }
 
+.cadence-page .definition-copy-badge {
+  top: 0;
+  right: 0;
+}
+
 .cadence-page .check-grid,
-.cadence-page .check-grid.dense {
+.cadence-page .check-grid.dense,
+.cadence-page .check-grid.is-dense,
+.cadence-page .check-grid:not(.is-stack):not([data-cols="1"]) {
+  container-type: normal;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0;
   row-gap: var(--space-12);
   border: 0 !important;
   border-top: 1px solid var(--line) !important;
@@ -224,13 +240,50 @@
 }
 
 .cadence-page .check-grid > *,
-.cadence-page .check-grid.dense > * {
+.cadence-page .check-grid.dense > *,
+.cadence-page .check-grid.is-dense > * {
+  grid-column: auto !important;
+  min-width: 0;
   padding: 0 !important;
   border: 0 !important;
 }
 
-.cadence-page .principle {
-  padding-inline: 0 !important;
+.cadence-page .check-grid > :nth-child(odd),
+.cadence-page .check-grid.dense > :nth-child(odd),
+.cadence-page .check-grid.is-dense > :nth-child(odd) {
+  padding-right: var(--space-24) !important;
+}
+
+.cadence-page .check-grid > :nth-child(even),
+.cadence-page .check-grid.dense > :nth-child(even),
+.cadence-page .check-grid.is-dense > :nth-child(even) {
+  margin-left: var(--space-24) !important;
+}
+
+.cadence-page .principle-list {
+  container-type: normal;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: var(--space-24);
+}
+
+.cadence-page .principle-list > * {
+  grid-column: auto !important;
+  min-width: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.cadence-page .principle-list > :nth-child(odd) {
+  padding-right: var(--space-24) !important;
+}
+
+.cadence-page .principle-list > :nth-child(even) {
+  margin-left: var(--space-24) !important;
+  padding-left: 0 !important;
 }
 
 .cadence-page .row-stack {
@@ -250,8 +303,10 @@
 }
 
 .cadence-page .toggle-row-check,
-.cadence-page .check-mark {
-  border-radius: var(--radius-md);
+.cadence-page .check-mark,
+.cadence-page .row-check,
+.cadence-page .lab-tally-led {
+  border-radius: 0;
   border-color: var(--line);
 }
 
@@ -261,12 +316,22 @@
   background: var(--surface);
 }
 
-.cadence-page .lab-card {
+.cadence-page .lab-card,
+.cadence-page .lab-card.is-split {
+  container-type: normal;
+  display: block;
   border: 0 !important;
   border-top: 1px solid var(--line) !important;
   border-radius: 0 !important;
   background: transparent !important;
   padding: 0 !important;
+}
+
+.cadence-page .lab-card-panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: var(--space-24);
 }
 
 .cadence-page .lab-card-face {
@@ -278,8 +343,27 @@
 }
 
 .cadence-page .lab-card-side {
-  border-left: 1px solid var(--line);
-  padding: var(--space-24) 0 var(--space-24) var(--space-24) !important;
+  margin-left: var(--space-24);
+  border: 0;
+  padding: var(--space-24) 0 !important;
+}
+
+.cadence-page .cadence-closing {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: var(--space-20);
+  align-items: start;
+}
+
+.cadence-page .cadence-closing > :first-child {
+  margin: 0;
+  border-top: 0;
+  padding: 0 var(--space-24) 0 0;
+}
+
+.cadence-page .cadence-closing > :last-child {
+  margin-left: var(--space-24);
 }
 
 .cadence-page .status-note {
@@ -291,13 +375,26 @@
   color: var(--muted);
 }
 
-@media (max-width: 760px) {
-  .cadence-page .check-grid {
+@media (max-width: 720px) {
+  .cadence-page .check-grid,
+  .cadence-page .check-grid.dense,
+  .cadence-page .check-grid.is-dense,
+  .cadence-page .check-grid:not(.is-stack):not([data-cols="1"]),
+  .cadence-page .principle-list,
+  .cadence-page .lab-card-panes,
+  .cadence-page .cadence-closing {
     grid-template-columns: minmax(0, 1fr);
   }
-  .cadence-page .check-grid > :nth-child(odd),
-  .cadence-page .check-grid > :nth-child(even) {
-    padding-inline: 0;
+  .cadence-page .check-grid > *,
+  .cadence-page .check-grid.dense > *,
+  .cadence-page .check-grid.is-dense > *,
+  .cadence-page .principle-list > *,
+  .cadence-page .lab-card-face,
+  .cadence-page .lab-card-side,
+  .cadence-page .cadence-closing > :first-child,
+  .cadence-page .cadence-closing > :last-child {
+    margin-left: 0 !important;
+    padding-inline: 0 !important;
   }
 }
 
@@ -774,7 +871,6 @@
 .cad-specimen-sample {
   color: var(--ink);
   font-optical-sizing: auto;
-  font-variation-settings: "SOFT" 0, "WONK" 0;
   overflow-wrap: break-word;
 }
 

@@ -216,6 +216,7 @@ export function TypeLadder({ rows }: { rows: LadderRow[] }) {
               fontWeight: active.weight,
               lineHeight: `var(${active.leading})`,
               letterSpacing: active.tracking,
+              fontVariationSettings: active.faceVar === '--display' ? '"SOFT" 0, "WONK" 0' : 'normal',
             }}
           >
             Cadence is the rhythm of text composed with intent.

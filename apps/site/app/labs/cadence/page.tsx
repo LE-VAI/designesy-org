@@ -304,12 +304,12 @@ export default function CadenceLabPage() {
 
       <main id="main-content" data-pagefind-body className="surface-page cadence-page">
         <section className="surface-header fade-up">
-          <p className="surface-eyebrow">
+          <div className="surface-eyebrow">
             <Link href="/labs" data-cuelume-press="tick">
               Labs
             </Link>
             {' · Lab Three'}
-          </p>
+          </div>
           <h1 className="surface-title">Cadence</h1>
           <p className="surface-lede">
             Text rhythm: the flow of words across a surface. Font
@@ -336,7 +336,6 @@ export default function CadenceLabPage() {
               Field check · {labs.cadence.field_check.outcome}
             </span>
           </div>
-          <AgentActions mdPath="/labs/cadence.md" label="the Cadence lab" />
         </section>
 
         <section className="doctrine-section fade-up">
@@ -614,12 +613,15 @@ export default function CadenceLabPage() {
           </div>
         </section>
 
-        <div className="status-note">
-          Lab Three · Cadence studies text rhythm as portable rules. Rules
-          compiled from external typography intelligence (Jakub Krehel
-          /better-typography) and adopted into design system contract v0.1.3.
-          Field check lives at /review/cadence.
-        </div>
+        <section className="doctrine-section cadence-closing" aria-label="Lab summary and markdown exports">
+          <p className="status-note">
+            Lab Three · Cadence studies text rhythm as portable rules. Rules
+            compiled from external typography intelligence (Jakub Krehel
+            /better-typography) and adopted into design system contract v0.1.3.
+            Field check lives at /review/cadence.
+          </p>
+          <AgentActions mdPath="/labs/cadence.md" label="the Cadence lab" />
+        </section>
       </main>
 
       <Footer />

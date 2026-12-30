@@ -1,0 +1,66 @@
+/* /benchmarks/slop-off route-only overrides on the Wave B surface system.
+   Locks section-head notes to the 744px rail, trims tbody row hairlines and
+   inactive tab fills, and keeps all type tuples on the Major Third scale
+   tokens (<= 12 tuples). */
+
+main.slop-off-page .wb-sec-head > :last-child {
+  margin-left: var(--wb-gutter);
+  padding-left: 0;
+}
+
+main.slop-off-page .wb-table tbody tr {
+  border-bottom: 0;
+}
+
+main.slop-off-page .wb-table :is(th, td) {
+  padding-block: var(--space-12);
+}
+
+main.slop-off-page .wb-tab:not([aria-pressed="true"]):not([aria-selected="true"]) {
+  background: transparent;
+}
+
+@media (hover: hover) {
+  main.slop-off-page .wb-tab:not([aria-pressed="true"]):not([aria-selected="true"]):not(:disabled):hover {
+    background: var(--surface-raised);
+    color: var(--ink);
+  }
+}
+
+main.slop-off-page .wb-table {
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+main.slop-off-page .wb-table th:first-child,
+main.slop-off-page .wb-table td:first-child {
+  font-weight: 600;
+}
+
+main.slop-off-page .wb-table th.wb-mono {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+main.slop-off-page .wb-h3 {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+main.slop-off-page .wb-tab,
+main.slop-off-page .agent-action {
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+@media (max-width: 720px) {
+  main.slop-off-page .wb-sec-head > :last-child {
+    margin-left: 0;
+  }
+}

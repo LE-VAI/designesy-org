@@ -80,6 +80,7 @@ const ENFORCE_LADDER = true;
 /** The sheets on the scale. Add a sheet here once its sizes are moved. */
 const COVERED = [
   'app/badge/badge.css',
+  'app/benchmarks/slop-off/slop-off.css',
   'app/brand/brand.css',
   'app/changelog/changelog.css',
   'app/compare/compare.css',
@@ -88,6 +89,7 @@ const COVERED = [
   'app/contracts/design-system/design-system.css',
   'app/data.css',
   'app/docs/docs.css',
+  'app/docs/mcp/mcp.css',
   'app/drift/drift.css',
   'app/engine.css',
   'app/globals.css',
