@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import '../../waveb.css';
 import '../learn.css';
+import './why.css';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { CheckGrid } from '../../lib/check-grid';
@@ -46,156 +48,145 @@ const REASONS = [
   },
 ];
 
+// What the choice costs, both sides as checklists a reader can tick through.
+const GIVE_UP = [
+  'The ability to quietly score our own site higher than yours',
+  'A private threshold we could tune without publishing the change',
+  'A score that flatters the publisher: the universal vendor sin',
+];
+
+const GET = [
+  'A score visitors can verify by running it themselves',
+  'A contract that has to remain publishable to remain valid',
+  'A grade on designesy.org that can fall, and has',
+  'A runnable category definition',
+];
+
+const RUN_IT = [
+  {
+    href: '/score?url=designesy.org',
+    title: 'Score designesy.org',
+    desc: 'The verifier against its own publisher',
+    path: '/score?url=designesy.org',
+  },
+  {
+    href: '/score',
+    title: 'Check a page against your contract',
+    desc: `Run the ${FIDELITY_IDS.length} fidelity and ${BASELINE_IDS.length} baseline checks against your own site`,
+    path: '/score',
+  },
+  {
+    href: '/learn/what-is-design-verification',
+    title: 'What is design verification?',
+    desc: 'The category definition this score belongs to',
+    path: '/learn/what-is-design-verification',
+  },
+];
+
 export default function WhyPublicScorePage() {
   return (
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page learn-article">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Learn · Position</p>
-          <h1 className="surface-title" data-scramble>Why a public score</h1>
-          <p className="surface-lede">
+      <main id="main-content" data-pagefind-body className="wb-page learn-why">
+        <section className="wb-hero">
+          <h1 className="wb-h1">Why a public score</h1>
+          <p className="wb-lede">
             A score is a contract you can run.
           </p>
-          <p className="surface-note">
+          <p className="wb-note">
             The /score engine checks a page against a contract: designesy.org&rsquo;s own
             contract for designesy.org, the contract you supply for your site, or
             the {BASELINE_IDS.length} baseline checks when no contract is present.
             This article is the short version of why we made that choice, and what it costs.
           </p>
-          <AgentActions mdPath="/learn/why-we-built-a-public-design-score.md" label="the public score article" />
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">The four reasons</h2>
-          <div className="principle-list">
-            {REASONS.map((r) => (
-              <div className="principle" key={r.num}>
-                <span className="principle-num">{r.num}</span>
-                <div className="principle-body">
-                  <h3>{r.title}</h3>
-                  <p>{r.desc}</p>
-                </div>
+        <section className="wb-section" aria-labelledby="why-reasons-h">
+          <h2 className="wb-h2" id="why-reasons-h">The four reasons</h2>
+          <div className="wb-grid-2 learn-why-list" role="list">
+            {REASONS.map((r, i) => (
+              <div className={i % 2 ? 'wb-cell wb-wall' : 'wb-cell'} role="listitem" key={r.num}>
+                <p className="wb-label">{r.num}</p>
+                <h3 className="wb-h3">{r.title}</h3>
+                <p className="wb-prose">{r.desc}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">What it costs</h2>
-          <div className="doctrine-cols">
-            <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.75rem' }}>
-                We give up
-              </h3>
-              <CheckGrid items={checkItemsFromStrings([
-                'The ability to quietly score our own site higher than yours',
-                'A private threshold we could tune without publishing the change',
-                'A score that flatters the publisher: the universal vendor sin',
-              ], { avoid: true })} />
+        <section className="wb-section" aria-labelledby="why-costs-h">
+          <h2 className="wb-h2" id="why-costs-h">What it costs</h2>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <h3 className="wb-h3" id="why-give-up-h">We give up</h3>
+              <CheckGrid
+                labelledBy="why-give-up-h"
+                items={checkItemsFromStrings(GIVE_UP, { avoid: true })}
+              />
             </div>
-            <div>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--ink)', marginBottom: '0.75rem' }}>
-                We get
-              </h3>
-              <CheckGrid items={checkItemsFromStrings([
-                'A score visitors can verify by running it themselves',
-                'A contract that has to remain publishable to remain valid',
-                'A grade on designesy.org that can fall, and has',
-                'A runnable category definition',
-              ])} />
+            <div className="wb-cell wb-wall">
+              <h3 className="wb-h3" id="why-get-h">We get</h3>
+              <CheckGrid labelledBy="why-get-h" items={checkItemsFromStrings(GET)} />
             </div>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">The honest MANUAL and N/A</h2>
-          <div className="definition">
-            <p className="definition-label">Transparency rule</p>
-            <p>
-              When the engine cannot run a check because it needs a live
-              browser (viewport overflow, sound toggle, Core Web Vitals), it
-              returns a MANUAL status with a diagnostic string. When a check
-              is not applicable because the site lacks the convention (no
-              DESIGN.md, no tokens, no buttons), it returns N/A. It does not
-              silently pass. A public score that hides its gaps is worse than
-              no score.
+        <section className="wb-section" aria-labelledby="why-manual-h">
+          <h2 className="wb-h2" id="why-manual-h">The honest MANUAL and N/A</h2>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <p className="wb-label">Transparency rule</p>
+              <p className="wb-prose learn-why-ink">
+                When the engine cannot run a check because it needs a live
+                browser (viewport overflow, sound toggle, Core Web Vitals), it
+                returns a MANUAL status with a diagnostic string. When a check
+                is not applicable because the site lacks the convention (no
+                DESIGN.md, no tokens, no buttons), it returns N/A. It does not
+                silently pass. A public score that hides its gaps is worse than
+                no score.
+              </p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-prose">
+                This is why the audit endpoint returns honest MANUALs until env
+                vars are set, and why the static score never claims a check it
+                did not run. The grade is only as good as the visibility behind
+                it.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="wb-section" aria-labelledby="why-run-h">
+          <h2 className="wb-h2" id="why-run-h">Run it</h2>
+          <ul className="learn-index-list">
+            {RUN_IT.map((item) => (
+              <li className="learn-index-item" key={item.href}>
+                <Link href={item.href} className="learn-index-row" data-cuelume-press>
+                  <span className="learn-index-main">
+                    <span className="learn-index-title">{item.title}</span>
+                    <span className="learn-index-lede">{item.desc}</span>
+                  </span>
+                  <span className="learn-index-meta">
+                    <span className="learn-index-detail">{item.path}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="wb-section" aria-label="Citation and machine actions">
+          <div className="wb-closing">
+            <p className="wb-note">
+              The score is the artifact; this article is the language around it.
+              If you cite it, cite /api/score and /contracts/design-system as the
+              primary sources rather than this page.
             </p>
-          </div>
-          <p className="surface-note">
-            This is why the audit endpoint returns honest MANUALs until env
-            vars are set, and why the static score never claims a check it
-            did not run. The grade is only as good as the visibility behind
-            it.
-          </p>
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Run it</h2>
-          <div className="row-stack" role="list">
-            <div role="listitem">
-              <Link
-                href="/score?url=designesy.org"
-                className="row"
-                data-cuelume-hover="bloom"
-                data-cuelume-press
-              >
-                <span className="row-index">01</span>
-                <span className="row-body">
-                  <span className="row-title">Score designesy.org</span>
-                  <span className="row-meta">The verifier against its own publisher</span>
-                </span>
-                <span className="row-side">
-                  <span className="row-side-line">/score?url=designesy.org</span>
-                  <span className="row-side-arrow" aria-hidden="true" />
-                </span>
-              </Link>
-            </div>
-            <div role="listitem">
-              <Link
-                href="/score"
-                className="row"
-                data-cuelume-hover="bloom"
-                data-cuelume-press
-              >
-                <span className="row-index">02</span>
-                <span className="row-body">
-                  <span className="row-title">Check a page against your contract</span>
-                  <span className="row-meta">Run the {FIDELITY_IDS.length} fidelity and {BASELINE_IDS.length} baseline checks against your own site</span>
-                </span>
-                <span className="row-side">
-                  <span className="row-side-line">/score</span>
-                  <span className="row-side-arrow" aria-hidden="true" />
-                </span>
-              </Link>
-            </div>
-            <div role="listitem">
-              <Link
-                href="/learn/what-is-design-verification"
-                className="row"
-                data-cuelume-hover="bloom"
-                data-cuelume-press
-              >
-                <span className="row-index">03</span>
-                <span className="row-body">
-                  <span className="row-title">What is design verification?</span>
-                  <span className="row-meta">The category definition this score belongs to</span>
-                </span>
-                <span className="row-side">
-                  <span className="row-side-line">/learn/what-is-design-verification</span>
-                  <span className="row-side-arrow" aria-hidden="true" />
-                </span>
-              </Link>
-            </div>
+            <AgentActions mdPath="/learn/why-we-built-a-public-design-score.md" label="the public score article" />
           </div>
         </section>
-
-        <div className="status-note">
-          The score is the artifact; this article is the language around it.
-          If you cite it, cite /api/score and /contracts/design-system as the
-          primary sources rather than this page.
-        </div>
       </main>
 
       <Footer />

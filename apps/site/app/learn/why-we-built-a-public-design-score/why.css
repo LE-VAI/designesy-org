@@ -1,0 +1,117 @@
+/* /learn/why-we-built-a-public-design-score on Wave B (waveb.css wb-*
+   utilities plus the shared learn.css index rows). Every rule is scoped to
+   main.learn-why (Next.js may ship this sheet with other routes' CSS).
+   The two cost checklists keep CheckGrid's toggles; here its card is
+   re-skinned onto flat ledger rows: no rim layer (a gradient mask), no
+   contact glow (a radial gradient), no elevation, one border colour
+   (--line), radius 0. Type reuses the page's wb-* tuples. */
+
+.learn-why-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learn-why-list > .wb-cell,
+main.learn-why .wb-grid-2 > .wb-cell {
+  gap: var(--space-12);
+}
+
+main.learn-why .learn-why-ink {
+  color: var(--ink);
+}
+
+/* --- CheckGrid as one stacked list: a hairline opens it, rows part on
+   spacing. One track here, set on the page, so the list never splits into
+   the grid's count-aware columns inside a half-width cell. ------------- */
+main.learn-why .check-grid,
+main.learn-why .check-grid:not(.is-stack):not([data-cols="1"]) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+main.learn-why .check-grid::before {
+  display: none;
+}
+
+main.learn-why .check-grid > [role="listitem"] {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* The cell's box reaches 8px past its text on both sides, so the inset
+   focus ring (globals .check-cell:focus-visible) clears the glyphs while
+   the text stays on the column's rail. */
+main.learn-why .check-cell {
+  grid-template-columns: var(--space-32) minmax(0, 1fr) auto;
+  gap: var(--space-12);
+  width: calc(100% + 2 * var(--space-8));
+  min-height: 44px;
+  margin-inline: calc(-1 * var(--space-8));
+  padding: var(--space-16) var(--space-8);
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+main.learn-why .check-cell::before {
+  display: none;
+}
+
+main.learn-why .check-cell.is-avoid {
+  background: transparent;
+}
+
+main.learn-why .check-cell-index {
+  padding-top: var(--space-4);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+main.learn-why .check-cell-body {
+  gap: var(--space-4);
+  padding-top: 0;
+}
+
+main.learn-why .check-cell-title,
+main.learn-why .check-cell.is-avoid .check-cell-title {
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  color: var(--ink);
+}
+
+main.learn-why .check-cell-title code {
+  font-weight: 400;
+  line-height: var(--leading-prose);
+}
+
+main.learn-why .check-cell-tail {
+  padding-top: var(--space-4);
+}
+
+/* The agent actions take the label tuple's leading. */
+main.learn-why .agent-action {
+  line-height: var(--leading-prose);
+}
+
+@media (max-width: 720px) {
+  /* waveb.css resets padding on the grid children at 720px, but its desktop
+     :nth-child rules are more specific and keep a 24px indent on every
+     second cell. */
+  main.learn-why .wb-grid-2 > :nth-child(even),
+  main.learn-why .wb-grid-2 > :nth-child(odd),
+  main.learn-why .wb-closing > :first-child,
+  main.learn-why .wb-closing > :last-child {
+    padding-inline: 0;
+  }
+}
