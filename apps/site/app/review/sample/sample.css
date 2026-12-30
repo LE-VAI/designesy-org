@@ -37,9 +37,25 @@
   font-size: var(--text-label);
   font-weight: 400;
   line-height: var(--leading-prose);
+  letter-spacing: 0;
   color: var(--ink);
   font-variant-numeric: tabular-nums lining-nums;
   overflow-wrap: anywhere;
+}
+
+.rs-target,
+.rs-digest {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.rs-digest {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 /* Measured layers: term over value, rows split by the one hairline. */
@@ -73,23 +89,53 @@
   line-height: var(--leading-body);
 }
 
+.rs-page .wb-btn,
 .rs-table th,
 .rs-table th:first-child {
+  font-family: var(--sans);
+  font-size: var(--text-body);
   font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
 }
 
+.rs-table td,
 .rs-table td:first-child {
+  font-family: var(--sans);
+  font-size: var(--text-body);
   font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.rs-table tbody tr {
+  border-bottom: 0;
 }
 
 /* Patch diffs and the agent actions share the inline-code and label
    leading, so they add no type tuple of their own. */
 .rs-page .wb-pre {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
   line-height: var(--leading-prose);
+  letter-spacing: 0;
 }
 
 .rs-page .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
   line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+@media (min-width: 721px) {
+  .rs-page .wb-sec-head > :last-child,
+  .rs-page .wb-closing > :last-child {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
 }
 
 .rs-nowrap {
@@ -102,6 +148,7 @@
   .rs-page .wb-sec-head > :last-child,
   .rs-page .wb-grid-2 > :nth-child(even),
   .rs-page .wb-closing > :last-child {
+    margin-left: 0;
     padding-left: 0;
   }
   .rs-page .wb-sec-head > :first-child,

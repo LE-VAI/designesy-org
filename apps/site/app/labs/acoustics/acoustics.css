@@ -9,6 +9,68 @@
    holding 8px cue buttons (16 = 8 + 8). Cells are flat fills with no border,
    so the rack adds no bordered boxes. */
 
+/* --- Normalized Wave B typography tuples (<= 12 page-wide) --------------- */
+.ac-page .wb-btn,
+.ac-page .wb-table th,
+.ac-page .wb-table th:first-child,
+.wb-page .pref-switch-name,
+.cue-cell-cue,
+.cue-readout-cue,
+.cue-readout-list dt,
+.ac-fact dt {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.ac-page .wb-table td,
+.ac-page .wb-table td:first-child,
+.wb-page .pref-switch-state,
+.cue-cell-role,
+.cue-readout-head,
+.cue-readout-idle,
+.cue-readout-list dd,
+.ac-fact dd,
+.ac-prompt {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.ac-page .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.ac-page .wb-pre,
+.cue-cell-token,
+.cue-readout-token {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.ac-page .wb-table tbody tr {
+  border-bottom: 0;
+}
+
+@media (min-width: 721px) {
+  .ac-page .wb-sec-head > :last-child,
+  .ac-page .wb-closing > :last-child {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+}
+
 /* --- Sound preference row --- */
 .ac-pref {
   display: flex;
@@ -38,6 +100,7 @@
 }
 
 .wb-page .pref-switch-track {
+  border-color: var(--line);
   border-radius: 0;
   background: var(--surface-raised);
   box-shadow: inset 0 0 0 1px var(--line);
@@ -58,12 +121,10 @@
 }
 
 .wb-page .pref-switch-name {
-  line-height: var(--leading-prose);
+  line-height: var(--leading-body);
 }
 
 .wb-page .pref-switch-state {
-  font: 400 var(--text-body) / var(--leading-body) var(--sans);
-  letter-spacing: 0;
   text-transform: none;
 }
 
@@ -153,22 +214,15 @@
 }
 
 .cue-cell-token {
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  line-height: var(--leading-prose);
   color: var(--muted);
   overflow-wrap: anywhere;
 }
 
 .cue-cell-cue {
-  font-size: var(--text-body);
-  font-weight: 600;
-  line-height: var(--leading-prose);
+  color: var(--ink);
 }
 
 .cue-cell-role {
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
   color: var(--muted);
 }
 
@@ -196,21 +250,14 @@
 .cue-readout-head,
 .cue-readout-idle {
   margin: 0;
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
   color: var(--muted);
 }
 
 .cue-readout-token {
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  line-height: var(--leading-prose);
   color: var(--signal-text);
 }
 
 .cue-readout-cue {
-  font-weight: 600;
-  line-height: var(--leading-prose);
   color: var(--ink);
 }
 
@@ -223,15 +270,12 @@
 
 .cue-readout-list dt,
 .ac-fact dt {
-  font-weight: 600;
-  line-height: var(--leading-prose);
   color: var(--ink);
 }
 
 .cue-readout-list dd,
 .ac-fact dd {
   margin: 0;
-  line-height: var(--leading-body);
   color: var(--muted);
 }
 
@@ -253,9 +297,6 @@
   border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--ink);
-  font-family: var(--sans);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -297,7 +338,10 @@
   }
   /* The shared .wb-grid-2 > * reset (one class) loses to the two-class
      :nth-child(even) gutter; match its weight so the lists stack on one rail. */
+  .ac-page .wb-sec-head > :last-child,
+  .ac-page .wb-closing > :last-child,
   .wb-page .wb-grid-2 > :nth-child(even) {
+    margin-left: 0;
     padding-left: 0;
   }
 }
