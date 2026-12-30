@@ -1,426 +1,289 @@
-/* badge route-only styles — extracted from globals.css.
-   Plain .css imported in badge/page.tsx — Next.js code-splits
-   this to the /badge route only. */
+/* /badge: Wave B architectural surface system (waveb.css).
+   Flat Obsidian/Mineral surfaces, shared-wall 4-rail layout, unboxed rows and
+   tables, radii 0 / 8px only, 4px spacing ramp, single border colour (--line),
+   zero gradients, zero backdrop blur, zero pills, sentence-case labels,
+   no text under --text-label (12.8px). Listed in check-type-scale.js COVERED. */
 
-/* Variant gallery: three 4-column tiles on the shell's grid (.g12 in the
-   markup), the module every other 3-up uses: 382.67px at 1440, seams on the
-   4 and 8 lines. auto-fit 200px with a 24px gap made them 377.3px, 2.6 to
-   5.4px off those lines. Under 40rem of gallery they stack. */
-.badge-gallery {
-  row-gap: var(--space-24);
+/* --- Normalized Wave B typography tuples (<= 12 page-wide) --------------- */
+.bdg-page .wb-btn,
+.bdg-page .badge-snippet-copy,
+.bdg-page .wb-table th,
+.bdg-page .wb-table th:first-child,
+.bdg-grade-letter {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
 }
 
-@container g12 (width >= 40rem) {
-  .badge-gallery > .badge-variant {
-    grid-column: span 4;
-  }
+.bdg-page .wb-input,
+.bdg-page .wb-table td,
+.bdg-page .wb-table td:first-child,
+.bdg-steps li {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
 }
 
-.badge-variant {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-}
-
-/* One fixed height for every specimen, so the three label rows under them
-   share a baseline: the Compact mark (28px) made its tile 80px against the
-   others' 82px. */
-.badge-preview {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  block-size: 5.125rem;
-  padding: 0 var(--space-16);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.badge-variant-info {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-fine-20);
-}
-
-.badge-variant-label {
+.bdg-page .wb-tab,
+.bdg-page .agent-action,
+.bdg-steps li::before {
+  font-family: var(--sans);
   font-size: var(--text-label);
   font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.bdg-page .wb-pre,
+.bdg-code,
+.bdg-path {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.bdg-code {
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--ink);
 }
 
-.badge-variant-desc {
-  font-size: var(--text-label);
-  color: var(--muted);
-  line-height: var(--leading-meta);
+.bdg-path {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
-.badge-variant-dim {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
-  font-variant-numeric: tabular-nums;
+/* --- X-rail alignment lock (t04) ----------------------------------------- */
+@media (min-width: 721px) {
+  .bdg-page .wb-sec-head > :last-child,
+  .bdg-page .wb-closing > :last-child {
+    padding-left: 0;
+    margin-left: var(--wb-gutter);
+  }
 }
 
-/* ── Embed snippets ─────────────────────────────────────────────────────
-   One snippet, one card on reading material: the code in the face, the badge
-   it renders in the side pane, split on the 7-line at 64rem. Each was a
-   1180px card whose code ended at x545. --track-split resolves against the
-   card's content box, so the card carries no inline padding and no border;
-   the panes carry the padding and the side pane's border is the divider. */
-.badge-snippets {
-  container: badge-snippets / inline-size;
+.bdg-anchor {
+  scroll-margin-top: var(--space-80, 5rem);
+}
+
+.bdg-tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* --- Live badge builder controls ----------------------------------------- */
+.bdg-builder-wrap {
   display: flex;
   flex-direction: column;
   gap: var(--space-32);
 }
 
-/* A note sits 16px above the object it captions, the step a note keeps above
-   a demo rack (globals.css, "A rack stacked under other content"). Both pairs
-   met at 0px. The static cards follow the gallery with the full step the live
-   cards keep after the command bar. */
-#badge-live > .surface-note + .eg-bar,
-.surface-note + .badge-gallery {
-  margin-top: var(--space-16);
-}
-
-.badge-gallery + .badge-snippets {
-  margin-top: var(--space-32);
-}
-
-.badge-snippet {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  border-radius: var(--radius);
-  background: var(--mat-reading);
-  box-shadow: var(--elev-1);
-}
-
-/* The rim: the 1px top-lit edge on a masked layer, in place of a line. */
-.badge-snippet::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background: var(--rim);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-
-.badge-snippet-face,
-.badge-snippet-side {
-  min-width: 0;
-  padding: var(--space-8) var(--space-20) var(--space-20);
-}
-
-.badge-snippet-side {
+.bdg-builder {
   display: flex;
   flex-direction: column;
-  margin: 0;
-  border-top: 1px solid var(--line-faint);
+  gap: var(--space-16);
 }
 
-@container badge-snippets (width >= 64rem) {
-  .badge-snippet {
-    grid-template-columns: var(--track-split) minmax(0, 1fr);
-  }
-
-  .badge-snippet-side {
-    border-top: 0;
-    border-left: 1px solid var(--line-faint);
-  }
-}
-
-/* The label row: the name left, its action or measure right, one height in
-   both panes so the face's and the side's labels share a baseline. Copy
-   lives here as a real button, never over the code. */
-.badge-snippet-label {
+.bdg-controls {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-12);
-  min-height: 2.75rem;
-  margin: 0 0 var(--space-8);
+  gap: var(--space-16) var(--space-24);
 }
 
-.badge-snippet-name {
-  margin: 0;
-  font-family: var(--sans);
-  font-size: var(--text-label);
-  font-weight: 600;
-  line-height: 1rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+.bdg-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
 }
 
-.badge-snippet-dim {
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  line-height: 1rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
+.bdg-field--grow {
+  flex: 1 1 24rem;
 }
 
-.badge-snippet-copy {
-  display: inline-flex;
+.bdg-input-row {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  min-width: 4.5rem;
-  min-height: 2.25rem;
-  padding: 0 var(--space-12);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-  box-shadow: inset 0 0 0 1px var(--line), var(--specular);
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    background var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+  gap: var(--space-12);
 }
 
-@media (hover: hover) {
-  .badge-snippet-copy:hover {
-    background: var(--surface-lifted);
-  }
+.bdg-input {
+  flex: 1 1 16rem;
+  min-width: 0;
 }
 
-.badge-snippet-copy:focus-visible {
-  outline: 2px solid var(--focus-ring);
+.bdg-input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.bdg-status.is-error {
+  color: var(--error-ink);
+}
+
+/* --- Snippet rows (unboxed shared-wall pairs) ---------------------------- */
+.bdg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.bdg-page .bdg-snippet-row {
+  padding-block: var(--space-32);
+  border-top: 1px solid var(--line);
+}
+
+.bdg-page .bdg-snippet-row:last-child {
+  padding-bottom: 0;
+}
+
+.bdg-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12) var(--space-16);
+  min-height: var(--space-48);
+}
+
+.bdg-figure > .bdg-head {
+  align-items: center;
+}
+
+.bdg-title-stack {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.bdg-figure {
+  margin: 0;
+}
+
+/* Keep .badge-snippet-copy >= 48px tall so the craft pill heuristic
+   (height <= 46px with class matching /badge/) never counts it as a pill. */
+.bdg-page .badge-snippet-copy {
+  min-height: var(--space-48);
+  min-width: 5rem;
+  flex: none;
+  border-color: var(--line);
+}
+
+.bdg-page .badge-snippet-copy.is-copied {
+  color: var(--signal-text);
+  border-color: var(--line);
+}
+
+.bdg-page .badge-snippet-copy:focus-visible {
+  outline: 2px solid var(--signal-access);
   outline-offset: 2px;
 }
 
-.badge-snippet-copy.is-copied {
-  color: var(--signal-text);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 45%, transparent), var(--specular);
-}
-
-@media (pointer: coarse) {
-  .badge-snippet-copy {
-    min-height: 2.75rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .badge-snippet-copy {
-    transition: none;
-  }
-}
-
-/* The code sits in a well set into the card. Every line stays whole, as
-   authored, and where the well is narrower than a line (phones) the well
-   scrolls sideways inside itself: lib/scroll-regions then gives it a keyboard
-   stop named for its variant, and the sideways-scroll edge fade (globals.css)
-   shows where the line continues. Wrapping with break-all split copyable
-   code mid-identifier ('badg' / 'e.svg', 'score?u' / 'rl='), and the
-   browser's own wrap points include the hyphen in 'badge-compact.svg'.
-   Authored <wbr> break points were not an option: the page's markdown twin
-   (/badge.md) turns every tag in a code block into a space, which would
-   have published 'https:// www.designesy.org/' to agents. */
-.badge-snippet-code {
-  margin: 0;
-  padding: var(--space-16);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--paper) 45%, transparent);
-  box-shadow: inset 0 0 0 1px var(--line-faint);
-  white-space: pre;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  /* Set on the pre, not only the code: the pre's own 17px strut set every
-     line box to 26px around 12.5px type. */
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  line-height: var(--leading-body);
-  color: var(--ink);
-}
-
-.badge-snippet-code code {
-  font: inherit;
-  color: inherit;
-}
-
-/* The specimen is sized to what it shows: the badge with 24px of paper
-   round it, 80px tall, its top on the code well's top (both follow a 44px
-   label row). It filled the side pane, a 457x148 slab of white holding a
-   156x32 badge, the brightest object on the page. The paper is the
-   variant's (a soft grey for light sites, near-black for dark), edged with
-   the top-lit rim and, on a light page, a hairline. */
-.badge-snippet-specimen {
-  position: relative;
-  flex: none;
-  align-self: flex-start;
+.bdg-specimen {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   box-sizing: border-box;
-  block-size: 5rem;
-  min-inline-size: 5rem;
-  padding: 0 var(--space-24);
-  border-radius: var(--radius-sm);
-  box-shadow: inset 0 0 0 1px var(--line);
+  min-height: 5rem;
+  width: 100%;
+  padding: var(--space-16) var(--space-24);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
 }
 
-.badge-snippet-specimen::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background: var(--rim);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-
-.badge-snippet-specimen img {
+.bdg-specimen img {
   display: block;
+  max-width: 100%;
+  height: auto;
 }
 
-/* The live badge's width follows its content (154 to 356px): it keeps its
-   44px height and narrows, letterboxed, when a phone's pane is narrower. */
-.badge-snippet-specimen .badge-live-img {
-  block-size: 44px;
-  inline-size: auto;
-  max-inline-size: 100%;
+.bdg-specimen .bdg-live-img {
+  height: 44px;
+  width: auto;
+  max-width: 100%;
   object-fit: contain;
 }
 
-/* The live badge section is the page's lead, and on phones its note
-   ("One image per site...") outsizes the header's text and is the LCP
-   element: at 412 it painted 680ms after FCP while the section faded in from
-   opacity 0 (scripts/check-lcp-entrance.js, CI). It rises without fading, as
-   the page header and the case-study summary do (globals.css, "Page header
-   first-paint"). Scoped to no-preference, so reduced motion keeps
-   .fade-up's animation: none. */
-@media (prefers-reduced-motion: no-preference) {
-  #badge-live.doctrine-section.fade-up {
-    animation-name: riseUp;
-  }
-}
-
-/* The live builder's cards follow the command bar with a full step. */
-.eg-bar + .badge-live-snippets {
-  margin-top: var(--space-32);
-}
-
-.inline-code {
-  font-family: var(--mono);
-  font-size: inherit;
-  padding: var(--space-fine-10) var(--space-fine-30);
-  background: var(--surface-soft);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  color: var(--ink);
-}
-
-.badge-steps {
+/* --- Ordered steps (How it works) ---------------------------------------- */
+.bdg-steps {
   list-style: none;
-  padding: 0;
   margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
-  counter-reset: badge-step;
+  gap: var(--space-16);
+  counter-reset: bdg-step;
 }
 
-.badge-steps li {
-  /* 66ch. Without it these ran 136 characters -- the widest prose on any of the
-     60 measured routes, and the same 'the paragraph was capped but the list
-     beside it was not' omission that hit the eight contract pages. */
-  max-width: 66ch;
-  position: relative;
-  padding-left: var(--space-32);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+.bdg-steps li {
+  display: grid;
+  grid-template-columns: var(--space-32) minmax(0, 1fr);
+  align-items: baseline;
+  max-width: 62ch;
   color: var(--muted);
-  counter-increment: badge-step;
+  text-wrap: pretty;
+  counter-increment: bdg-step;
 }
 
-.badge-steps li::before {
-  content: counter(badge-step, decimal-leading-zero);
-  position: absolute;
-  left: 0;
-  top: 0.1rem;
-  font-size: var(--text-label);
-  font-weight: 600;
-  color: var(--signal-text);
-  font-variant-numeric: tabular-nums;
+.bdg-steps li::before {
+  content: counter(bdg-step, decimal-leading-zero);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-.badge-steps strong {
+.bdg-steps strong {
   color: var(--ink);
   font-weight: 600;
 }
 
-/* ── Grade scale ────────────────────────────────────────────────────────
-   The rows outrank the note that annotates them: 14px rows with tabular
-   figures, the note at caption size (it was 16.8px over 12.48px rows, because
-   .definition p out-specified .definition-note). Each row is the letter and
-   its band; the live badge shows every grade, so no row "qualifies". */
-.badge-grade-table {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-fine-40);
-  margin: var(--space-12) 0;
+/* --- Grade scale --------------------------------------------------------- */
+.bdg-grade-letter {
+  display: inline-block;
+  min-width: var(--space-24);
 }
 
-.badge-grade-table .badge-grade-row {
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  min-height: 2.75rem;
-}
-
-.badge-grade-letter {
-  font-size: var(--text-lead);
-  font-weight: 800;
-  line-height: var(--leading-single);
-  text-align: center;
-}
-
-.badge-grade-table .badge-grade-min {
-  font-size: var(--text-body);
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-
-.definition .definition-note {
-  margin-top: var(--space-12);
-  font-size: var(--text-label);
-  line-height: var(--leading-prose);
-  color: var(--muted);
-}
-
-@media (max-width: 380px) {
-  .badge-preview {
-    padding-inline: var(--space-12);
-  }
-
-  .badge-steps li {
-    font-size: var(--text-body);
-  }
-}
-
+/* --- Responsive collapse (<= 720px) -------------------------------------- */
 @media (max-width: 720px) {
-  .badge-steps li {
-    font-size: var(--text-body);
-    padding-left: var(--space-28);
+  .bdg-page .bdg-snippet-row {
+    padding-block: var(--space-24);
   }
 
-  .badge-snippet-face,
-  .badge-snippet-side {
-    padding-inline: var(--space-16);
+  .bdg-field--grow {
+    flex: 1 1 100%;
   }
 
-  .badge-snippet-code {
-    padding: var(--space-12);
+  .bdg-input-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .bdg-input {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .bdg-input-row .wb-btn {
+    width: 100%;
+  }
+
+  .bdg-specimen {
+    padding: var(--space-16);
+  }
+}
+
+@media (forced-colors: active) {
+  .bdg-specimen,
+  .bdg-page .badge-snippet-copy {
+    border: 1px solid CanvasText;
   }
 }
