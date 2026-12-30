@@ -1,0 +1,72 @@
+/* /contracts/components: live shipped-class specimen rack.
+   Route-local layout on the Wave B surface system (waveb.css).
+   Lookdev Contract v0.5: 0 / 8px / 16px radii only, 4px spacing ramp,
+   one border colour (--line), zero gradients, zero backdrop blur, zero pills,
+   sentence-case labels, no text under --text-label (12.8px).
+   Nothing here sets colour, rim, glow, or focus styles on the specimens
+   themselves: every specimen renders its own shipped Wave B class. */
+
+.cs-rack {
+  row-gap: var(--space-40);
+}
+
+.cs-specimen {
+  gap: var(--space-12);
+}
+
+.cs-specimen-title {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  color: var(--ink);
+}
+
+.cs-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.cs-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: 24rem;
+}
+
+.cs-field .wb-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.cs-surface-row {
+  width: 100%;
+}
+
+.cs-code {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  line-height: var(--leading-prose);
+  color: var(--ink);
+}
+
+/* Single-column phone collapse: match the two-class specificity of
+   .wb-grid-2 > :nth-child(even) so stacked cells align cleanly on one rail. */
+@media (max-width: 720px) {
+  .wb-page .wb-grid-2 > :nth-child(odd),
+  .wb-page .wb-grid-2 > :nth-child(even),
+  .wb-page .wb-sec-head > :first-child,
+  .wb-page .wb-sec-head > :last-child,
+  .wb-page .wb-closing > :first-child,
+  .wb-page .wb-closing > :last-child {
+    padding-inline: 0;
+  }
+  .cs-field {
+    max-width: none;
+  }
+}
