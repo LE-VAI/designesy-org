@@ -82,6 +82,7 @@ const COVERED = [
   'app/badge/badge.css',
   'app/brand/brand.css',
   'app/changelog/changelog.css',
+  'app/compare/compare.css',
   'app/continuity/continuity.css',
   'app/contracts/contracts.css',
   'app/contracts/design-system/design-system.css',
