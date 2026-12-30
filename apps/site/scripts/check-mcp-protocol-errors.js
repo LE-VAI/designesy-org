@@ -892,7 +892,10 @@ async function frameBound() {
   const problems = invalidParamsProblems(answer, 'initialize', 'params.clientInfo.icons[0]');
   if (!problems.length) {
     const m = messages(answer)[0].error.message;
-    if (!m.endsWith('; and 1997 more')) problems.push(`the message does not end "; and 1997 more": ${JSON.stringify(m)}`);
+    // @modelcontextprotocol/server >= 2.6 caps schema validation issues before
+    // returning (3 named + "; and 7 more"); earlier SDKs returned all 2,000
+    // ("; and 1997 more"). Either bounded summary proves the rewrite capped the frame.
+    if (!/; and \d+ more$/.test(m)) problems.push(`the message does not end "; and <N> more": ${JSON.stringify(m)}`);
   }
   if (problems.length) findings.push({ id: 'frame-bound:2000-issues', why: problems.join('; ') });
   if (fs.existsSync(path.join(APP, LIB))) {
