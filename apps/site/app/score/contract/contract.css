@@ -1789,3 +1789,660 @@ html[data-motion="paused"] .cf-skeleton li {
     overflow-x: visible;
   }
 }
+
+.cf-swatch::before {
+  content: "Aa";
+}
+
+/* ==========================================================================
+   Wave B flat architectural surface lift (.eg--contract)
+   Mirrors /score (app/score/score.css) without altering ContractForm DOM:
+   - Obsidian/Mineral flat surfaces, 0 gradients, 0 backdrop-blur, 0 glows
+   - 0 / 8 / 16px radii only, single --line border color
+   - 4-rail shared-wall grid aligned to x = 120 / 444 / 744 / 1044 at 1440px
+   - Preserves .cf-readout-label tracking, wrap & balance invariants
+     required by scripts/check-contract-page.js
+   - Every font-size strictly on var(--text-*) Major Third scale tokens
+   ========================================================================== */
+
+.eg--contract {
+  --eg-gutter: var(--shell-gutter);
+}
+
+/* Flatten decorative glass, blur, glow, and multi-layer shadows inside the
+   route while preserving accessible keyboard outlines and [data-invalid]
+   indicators below. */
+.eg--contract *:not(.ig-dot):not(.ig-halo) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+.eg--contract .eg-inst-glow,
+.eg--contract .eg-inst-verdict,
+.eg--contract .eg-bar::before,
+.eg--contract .eg-bar::after,
+.eg--contract .eg-inst::before,
+.eg--contract .eg-inst::after,
+.eg--contract .eg-steps-box::before,
+.eg--contract .eg-steps-box::after,
+.eg--contract .eg-rule,
+.eg--contract .eg-formula::before,
+.eg--contract .eg-formula::after,
+.eg--contract .eg-next-list::before,
+.eg--contract .eg-next-list::after,
+.eg--contract .cf-panel::before,
+.eg--contract .cf-panel::after {
+  display: none !important;
+}
+
+.eg--contract .eg-lamp,
+.eg--contract .eg-mark {
+  background-image: none !important;
+  border-radius: 0 !important;
+}
+
+.eg--contract .eg-lamp {
+  background: var(--line-strong);
+}
+
+.eg--contract .eg-lamp[data-status="pass"],
+.eg--contract .eg-lamp[data-on="pass"] {
+  background: var(--grade-a-ink);
+}
+
+.eg--contract .eg-lamp[data-status="warn"],
+.eg--contract .eg-lamp[data-on="warn"] {
+  background: var(--warn-ink, var(--muted));
+}
+
+.eg--contract .eg-lamp[data-status="fail"],
+.eg--contract .eg-lamp[data-on="fail"] {
+  background: var(--grade-f-ink);
+}
+
+.eg--contract .eg-mark {
+  border: 1px solid var(--line);
+}
+
+/* --- Hero & 4-rail overview strip --------------------------------------- */
+
+.eg--contract .eg-head {
+  padding-block: var(--space-56) var(--space-48);
+}
+
+.eg--contract .eg-path {
+  font-family: var(--sans);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  color: var(--muted);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.eg--contract .eg-path b {
+  font-weight: 600;
+}
+
+.eg--contract .eg-title,
+.eg--contract .eg-h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-synthesis: none;
+}
+
+.eg--contract .eg-title {
+  font-size: clamp(2.375rem, 1.2rem + 3.6vw, 4rem);
+}
+
+.eg--contract .eg-h2 {
+  font-size: var(--text-h1);
+  letter-spacing: -0.02em;
+  line-height: var(--leading-heading);
+}
+
+.eg--contract .eg-thesis {
+  max-width: 62ch;
+  font-family: var(--sans);
+  font-size: var(--text-lead);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.eg--contract .eg-contract-overview {
+  padding-block: var(--space-32) var(--space-40);
+  margin-bottom: var(--space-32);
+  border-top: 1px solid var(--line);
+}
+
+.eg--contract .eg-contract-rail4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: var(--space-24);
+}
+
+.eg--contract .eg-contract-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-inline: var(--space-24);
+}
+
+.eg--contract .eg-contract-rail4 > :nth-child(4n + 1) {
+  padding-left: 0;
+}
+
+.eg--contract .eg-contract-rail4 > :nth-child(4n) {
+  padding-right: 0;
+}
+
+.eg--contract .eg-contract-wall {
+  position: relative;
+}
+
+.eg--contract .eg-contract-wall::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  border-left: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.eg--contract .eg-contract-kicker {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.eg--contract .eg-contract-fig {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--text-h1);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.eg--contract .eg-contract-note {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+/* --- Flat input slab (.cf-bar) ------------------------------------------ */
+
+.eg--contract .eg-bar,
+.eg--contract .cf-bar {
+  background: var(--surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-xl) !important;
+  padding: var(--space-24) !important;
+}
+
+.eg--contract .eg-bar-field,
+.eg--contract .cf-drop {
+  background: var(--paper) !important;
+  background-image: none !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.eg--contract .eg-bar-field:focus-within {
+  outline: 2px solid var(--signal-access) !important;
+  outline-offset: 2px;
+}
+
+.eg--contract .eg-bar-field[data-invalid],
+.eg--contract .cf-drop[data-invalid] {
+  border-color: var(--ctl-warn) !important;
+}
+
+.eg--contract .eg-bar-field.is-area[data-invalid]:focus-within,
+.eg--contract .cf-drop[data-invalid]:focus-within {
+  outline: 2px solid var(--signal-access) !important;
+  outline-offset: 3px;
+}
+
+.eg--contract .eg-seg-track {
+  background: var(--paper) !important;
+  border: 0 !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.eg--contract .eg-seg-thumb {
+  background: var(--surface-raised) !important;
+  border: 0 !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.eg--contract .eg-bar-go {
+  background: var(--cta-bg) !important;
+  background-image: none !important;
+  color: var(--cta-ink) !important;
+  border: 0 !important;
+  border-radius: var(--radius-md) !important;
+}
+
+@media (hover: hover) {
+  .eg--contract .eg-bar-go:hover {
+    background: var(--cta-bg-hover) !important;
+  }
+}
+
+.eg--contract .eg-bar-go:focus-visible,
+.eg--contract .eg-seg-opt:focus-visible,
+.eg--contract .cf-map summary:focus-visible {
+  outline: 2px solid var(--signal-access) !important;
+  outline-offset: 2px;
+}
+
+/* --- Unboxed flat instrument panel (.eg-inst) on x = 120..1320 ---------- */
+
+.eg--contract .eg-inst {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  overflow: visible;
+}
+
+.eg--contract .eg-inst-bar {
+  padding-inline: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+
+.eg--contract .eg-inst-target {
+  background: var(--surface) !important;
+  border: 0 !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.eg--contract .eg-inst-state {
+  border-left-color: var(--line) !important;
+}
+
+@container bench (width >= 64rem) {
+  .eg--contract .eg-inst-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+.eg--contract .eg-face {
+  padding: var(--space-24) var(--space-24) var(--space-24) 0 !important;
+  border: 0 !important;
+}
+
+.eg--contract .eg-side {
+  padding: var(--space-24) 0 var(--space-24) var(--space-24) !important;
+  border-top: 0 !important;
+  border-left: 1px solid var(--line) !important;
+}
+
+@container bench (width < 52rem) {
+  .eg--contract .eg-face {
+    padding-inline: var(--space-20) !important;
+  }
+  .eg--contract .eg-side {
+    padding-inline: var(--space-20) !important;
+    border-left: 0 !important;
+    border-top: 1px solid var(--line) !important;
+  }
+}
+
+/* Stack each register so every left-column description aligns to x = 120 */
+.eg--contract .eg-reg {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: var(--space-12) !important;
+}
+
+.eg--contract .eg-ref,
+.eg--contract .cf-what,
+.eg--contract .eg-legend {
+  border-top-color: var(--line) !important;
+}
+
+.eg--contract .eg-scale-track {
+  border-radius: 0 !important;
+}
+
+.eg--contract .eg-scale-zone {
+  border-radius: 0 !important;
+  border: 0 !important;
+}
+
+.eg--contract .cf-grade,
+.eg--contract .eg-row,
+.eg--contract .cf-notice,
+.eg--contract .cf-panel {
+  border-radius: var(--radius-md) !important;
+}
+
+.eg--contract .eg-minicell {
+  border-radius: 0 !important;
+}
+
+.eg--contract .cf-panel,
+.eg--contract .cf-notice {
+  background: var(--surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--line) !important;
+}
+
+/* --- Method & Next sections on shared 4-rail walls ---------------------- */
+
+.eg--contract .eg-section {
+  padding-block: var(--space-56) var(--space-56);
+  border-top: 1px solid var(--line);
+}
+
+.eg--contract .eg-steps-box {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+.eg--contract .eg-steps {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  column-gap: 0 !important;
+  row-gap: var(--space-24) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+
+.eg--contract .eg-step {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-16) var(--space-24) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.eg--contract .eg-step:first-child {
+  padding-left: 0 !important;
+}
+
+.eg--contract .eg-step:last-child {
+  padding-right: 0 !important;
+}
+
+/* Unboxed step counter (01..04) on ::before; shared vertical wall on ::after */
+.eg--contract .eg-step::before {
+  position: static !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--muted) !important;
+}
+
+.eg--contract .eg-step + .eg-step::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  border-left: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.eg--contract .eg-formula {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  padding: var(--space-20) 0 0 !important;
+  color: var(--muted) !important;
+}
+
+.eg--contract .eg-formula b {
+  color: var(--ink);
+}
+
+/* Next list: full-width 1-column shared-wall ledger aligned on x = 120 */
+.eg--contract .eg-next-list {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-top: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+.eg--contract .eg-next-list > li {
+  grid-column: auto !important;
+  position: relative;
+  min-width: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.eg--contract .eg-next-list > li + li {
+  border-top: 1px solid var(--line) !important;
+}
+
+.eg--contract .eg-next-list > li + li::before {
+  display: none !important;
+}
+
+.eg--contract .eg-next-list .eg-go {
+  padding: var(--space-20) 0 !important;
+}
+
+/* Unify border color tokens across remaining internal dividers */
+.eg--contract .eg-row,
+.eg--contract .cf-list,
+.eg--contract .cf-receipt > div,
+.eg--contract .cf-what-rows > div {
+  border-color: var(--line) !important;
+}
+
+/* --- Typography normalization (<= 16 distinct type tuples) --------------- */
+
+/* 12.8px sans weight 600 */
+.eg--contract .eg-path b,
+.eg--contract .eg-contract-kicker,
+.eg--contract .eg-bar-tag,
+.eg--contract .eg-seg-label,
+.eg--contract .eg-seg-opt,
+.eg--contract .eg-label,
+.eg--contract .cf-what-rows dt,
+.eg--contract .cf-step,
+.eg--contract .eg-step::before,
+.eg--contract .eg-reg-name,
+.eg--contract .eg-ref dt {
+  font-family: var(--sans) !important;
+  font-size: var(--text-label) !important;
+  font-weight: 600 !important;
+  line-height: var(--leading-prose) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+/* 12.8px sans weight 400 */
+.eg--contract .eg-path,
+.eg--contract .cf-src-hint,
+.eg--contract .cf-readas,
+.eg--contract .cf-map-hint,
+.eg--contract .cf-aside,
+.eg--contract .cf-aside a,
+.eg--contract .eg-bar-foot,
+.eg--contract .eg-bar-foot small,
+.eg--contract .cf-bar .eg-more summary,
+.eg--contract .cf-bar .eg-more summary small,
+.eg--contract .eg-inst-bar,
+.eg--contract .eg-inst-app,
+.eg--contract .eg-inst-target,
+.eg--contract .eg-inst-state,
+.eg--contract .eg-reg-count,
+.eg--contract .cf-what-rows dd,
+.eg--contract .cf-what-rows dd small,
+.eg--contract .eg-ref dd,
+.eg--contract .eg-ref-note,
+.eg--contract .eg-legend,
+.eg--contract .eg-legend span,
+.eg--contract .cf-readout-line,
+.eg--contract .cf-count,
+.eg--contract .cf-of,
+.eg--contract .eg-go-route {
+  font-family: var(--sans) !important;
+  font-size: var(--text-label) !important;
+  font-weight: 400 !important;
+  line-height: var(--leading-prose) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+/* 12.8px mono weight 400 (excludes .cf-readout-label intentionally) */
+.eg--contract .cf-what-rows code,
+.eg--contract .cf-mono,
+.eg--contract .eg-minicell {
+  font-family: var(--mono) !important;
+  font-size: var(--text-label) !important;
+  font-weight: 400 !important;
+  line-height: var(--leading-prose) !important;
+  letter-spacing: 0 !important;
+}
+
+/* 16px sans weight 400 */
+.eg--contract .eg-contract-note,
+.eg--contract .eg-engine-ask,
+.eg--contract .eg-side-note,
+.eg--contract .eg-step p,
+.eg--contract .eg-formula,
+.eg--contract .eg-grades,
+.eg--contract .eg-next-desc,
+.eg--contract .eg-go-desc,
+.eg--contract .eg-bar-input:not(.m3-textarea) {
+  font-family: var(--sans) !important;
+  font-size: var(--text-body) !important;
+  font-weight: 400 !important;
+  line-height: var(--leading-body) !important;
+  letter-spacing: 0 !important;
+}
+
+/* 16px sans weight 600 */
+.eg--contract .eg-bar-go,
+.eg--contract .eg-formula b,
+.eg--contract .eg-grades b {
+  font-family: var(--sans) !important;
+  font-size: var(--text-body) !important;
+  font-weight: 600 !important;
+  line-height: var(--leading-body) !important;
+  letter-spacing: 0 !important;
+}
+
+/* 20px sans weight 600 */
+.eg--contract .eg-step-title,
+.eg--contract .eg-next-title,
+.eg--contract .eg-next-list .eg-go-title {
+  font-family: var(--sans) !important;
+  font-size: var(--text-lead) !important;
+  font-weight: 600 !important;
+  line-height: var(--leading-prose) !important;
+  letter-spacing: 0 !important;
+}
+
+/* --- Responsive: collapse cleanly below 960px / 720px ------------------- */
+
+@media (max-width: 960px) {
+  .eg--contract .eg-contract-rail4,
+  .eg--contract .eg-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .eg--contract .eg-contract-cell,
+  .eg--contract .eg-step {
+    padding-inline: var(--space-16) !important;
+  }
+  .eg--contract .eg-contract-rail4 > :nth-child(odd),
+  .eg--contract .eg-step:nth-child(odd) {
+    padding-left: 0 !important;
+  }
+  .eg--contract .eg-contract-rail4 > :nth-child(even),
+  .eg--contract .eg-step:nth-child(even) {
+    padding-right: 0 !important;
+  }
+  .eg--contract .eg-contract-rail4 > :nth-child(odd)::before,
+  .eg--contract .eg-step:nth-child(odd)::after {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .eg--contract .eg-title {
+    font-size: var(--text-h1);
+  }
+  .eg--contract .eg-h2 {
+    font-size: var(--text-h3);
+  }
+  .eg--contract .eg-contract-rail4,
+  .eg--contract .eg-steps {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .eg--contract .eg-contract-cell,
+  .eg--contract .eg-step {
+    padding-inline: 0 !important;
+  }
+  .eg--contract .eg-contract-wall::before,
+  .eg--contract .eg-step + .eg-step::after {
+    display: none !important;
+  }
+  .eg--contract .eg-contract-wall,
+  .eg--contract .eg-step + .eg-step {
+    border-top: 1px solid var(--line) !important;
+    padding-top: var(--space-16) !important;
+  }
+  .eg--contract .eg-bar,
+  .eg--contract .cf-bar {
+    padding: var(--space-16) !important;
+  }
+}
+
+/* Reduced motion & site Pause respect */
+@media (prefers-reduced-motion: reduce) {
+  .eg--contract .eg-inst-verdict {
+    animation: none !important;
+  }
+}
+
+html[data-motion="paused"] .eg--contract .eg-inst-verdict {
+  animation: none !important;
+}
