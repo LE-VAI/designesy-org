@@ -29,11 +29,19 @@ main.learn-why .check-grid:not(.is-stack):not([data-cols="1"]) {
   grid-template-columns: minmax(0, 1fr);
   gap: 0;
   margin-top: var(--space-4);
-  border-top: 1px solid var(--line);
+  border-top: 0;
   border-radius: 0;
   overflow: visible;
   background: transparent;
   box-shadow: none;
+}
+
+main.learn-why .learn-index-list {
+  border-top: 0;
+}
+
+main.learn-why .learn-index-item {
+  border-bottom: 0;
 }
 
 main.learn-why .check-grid::before {
@@ -91,8 +99,10 @@ main.learn-why .check-cell.is-avoid .check-cell-title {
 }
 
 main.learn-why .check-cell-title code {
+  font-size: var(--text-label);
   font-weight: 400;
   line-height: var(--leading-prose);
+  letter-spacing: 0;
 }
 
 main.learn-why .check-cell-tail {
@@ -102,6 +112,14 @@ main.learn-why .check-cell-tail {
 /* The agent actions take the label tuple's leading. */
 main.learn-why .agent-action {
   line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+@media (min-width: 721px) {
+  main.learn-why .wb-closing > :last-child:not(:first-child) {
+    padding-left: 0;
+    margin-left: var(--wb-gutter);
+  }
 }
 
 @media (max-width: 720px) {
@@ -113,5 +131,6 @@ main.learn-why .agent-action {
   main.learn-why .wb-closing > :first-child,
   main.learn-why .wb-closing > :last-child {
     padding-inline: 0;
+    margin-left: 0;
   }
 }
