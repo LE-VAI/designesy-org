@@ -330,7 +330,7 @@ async function probe(browser, surface) {
           const f = document.querySelector(sel);
           return !!f && Object.keys(f).some((k) => k.startsWith('__react'));
         },
-        surface.hydrated ?? 'form.eg-bar, form.home-cmd',
+        surface.hydrated ?? 'form.eg-bar, form.home-cmd, form.drf-form, form.rdn-form, form.grd-form, form.rpt-form',
         { timeout: 30000 },
       );
     }
@@ -380,7 +380,7 @@ async function probe(browser, surface) {
     }
     if (surface.instrument) {
       // What the instrument's live line reads now: the stop, and the reason.
-      out.line = await page.evaluate(() => document.querySelector('.eg-inst > p[aria-live="polite"]')?.textContent ?? null);
+      out.line = await page.evaluate(() => { const el = document.querySelector('.eg-inst > p[aria-live="polite"], p[aria-live="polite"].sr-only'); return el ? el.textContent ?? null : null; });
       const others = roots.filter((dom) => {
         const region = after.regions.find((r) => r.dom === dom);
         return !(region?.live === 'polite' && region.role !== 'alert' && preexisting.has(dom));

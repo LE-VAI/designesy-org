@@ -2,12 +2,12 @@ import { NO_CONTRACT_EYEBROW, NO_CONTRACT_TITLE, noContractAction, noContractFou
 import { driftNoContractReason } from '../lib/drift-copy';
 
 /**
- * The side column for a Drift Radar run with no contract: no grade, no score,
+ * The readout column for a Drift Radar run with no contract: no grade, no score,
  * no scale marker. It states the reason and the counts, names the site's own
  * DESIGN.md when the engine found one, and offers the contract run. The 12
- * drift findings themselves are listed by the Findings section below the
- * instrument. Kept free of hooks and client-only imports so the gates can
- * render it on the server and assert on the markup.
+ * drift findings themselves are listed in the check table below. Kept free of
+ * hooks and client-only imports so the gates can render it on the server and
+ * assert on the markup.
  */
 
 export type DriftNoContractResult = {
@@ -33,18 +33,22 @@ export function DriftNoContractSide({ url, result }: { url: string; result: Drif
 
   return (
     <>
-      <span className="eg-label">{NO_CONTRACT_EYEBROW}</span>
-      <p className="eg-side-note"><b>{NO_CONTRACT_TITLE}</b></p>
-      <p className="eg-side-note">
+      <p className="wb-label">{NO_CONTRACT_EYEBROW}</p>
+      <h3 className="wb-h3">{NO_CONTRACT_TITLE}</h3>
+      <p className="wb-prose">
         {result.unreachable
           ? result.unreachableDetail || driftNoContractReason(result.total ?? 0)
           : driftNoContractReason(result.total ?? 0)}
       </p>
       {found && (
-        <p className="eg-side-note">{`${found} Add it above and scan again to run contract mode.`}</p>
+        <p className="wb-prose">{`${found} Add it above and scan again to run contract mode.`}</p>
       )}
-      <p className="eg-side-note">{counts}</p>
-      <a className="score-action-btn" href={action.href} data-cuelume-press="tick">{action.label}</a>
+      <p className="wb-note">{counts}</p>
+      <div className="wb-actions">
+        <a className="wb-btn wb-btn--secondary" href={action.href} data-cuelume-press="tick">
+          {action.label}
+        </a>
+      </div>
     </>
   );
 }
