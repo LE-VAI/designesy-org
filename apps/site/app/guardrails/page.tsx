@@ -58,9 +58,9 @@ export default async function GuardrailsPage({ searchParams }: { searchParams?: 
         className="wb-page grd-page"
       >
         <section className="wb-hero">
-          <p className="wb-label">
+          <div className="wb-label">
             {`/guardrails · ${reg.count} files · compiled CSS · DTCG and DESIGN.md`}
-          </p>
+          </div>
           <h1 className="wb-h1">Guardrails</h1>
           <p className="wb-lede">
             Turn a live site&apos;s tokens into a build contract an AI coding agent reads before it writes UI: the tokens, the lint rules that hold them, and the rules for using them.
