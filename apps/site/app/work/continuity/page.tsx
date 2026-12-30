@@ -1,14 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import '../../waveb.css';
+import '../work.css';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
-import { CheckGrid } from '../../lib/check-grid';
-import { checkItemsFromStrings } from '../../lib/check-items';
 import { pageMeta } from '../../lib/site-meta';
 import { AgentActions } from '../../lib/agent-actions';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
-import '../../instrument.css';
-import '../work.css';
 import { InputList, SourceList, ViewsReadout, type Input, type Source } from '../case-instrument';
 
 export const metadata: Metadata = pageMeta({
@@ -99,8 +97,6 @@ const FINDINGS = [
   'Single engagement data point: the pattern is consistent, but the sample is too small to be statistically robust',
 ];
 
-/* Each input's datum sits in its row's side pane: the host, the post and
-   its date, the account it went out on, the contract version. */
 const INPUTS: Input[] = [
   {
     title: 'Artifact',
@@ -155,56 +151,76 @@ const SOURCES: Source[] = [
 export default function ContinuityCaseStudyPage() {
   return (
     <>
-      <Topbar scrolled />
+      <Topbar />
 
-      <main id="main-content" data-pagefind-body className="surface-page continuity-page">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow">
-            <Link href="/work" className="lab-crumb">
-              Work
-            </Link>
-            <span aria-hidden="true"> · </span>
-            Case study
-          </p>
-          <h1 className="surface-title">Continuity</h1>
-          <p className="surface-lede">
+      <main id="main-content" data-pagefind-body className="wb-page">
+        <section className="wb-hero">
+          <div className="wb-label">
+            <Link href="/work" className="wb-link">Work</Link>
+            {' · Case study · Reviewed 2026-07-12'}
+          </div>
+          <h1 className="wb-h1">Continuity</h1>
+          <p className="wb-lede">
             A founder-narrative article published as a single X post.
           </p>
-          <p className="surface-note">
+          <p className="wb-note">
             A long-form narrative article deployed on GitHub Pages and
             published to X. Initial thread format withdrawn; single-post
             revision published 2026-07-12. Outcome: channel-format mismatch.
           </p>
-          <div className="lab-meta fade-up fade-up-delay-1">
-            <span className="status-badge status-badge--warn">Needs revision</span>
-            <span className="lab-meta-item">Kit · Design Review</span>
-            <span className="lab-meta-item">Artifact · le-vai.github.io/continuity</span>
-            <span className="lab-meta-item">Reviewed · 2026-07-12</span>
-          </div>
-          <AgentActions mdPath="/work/continuity.md" label="the continuity case study" />
-        </section>
-
-        <section className="doctrine-section fade-up" id="summary">
-          <h2 className="doctrine-heading">Summary</h2>
-          <div className="definition">
-            <p className="definition-label">Outcome · needs revision</p>
-            <p>
-              A well-built artifact with a clear motive. The article is
-              clearly written, the visual surface is coherent, and the
-              deployment is solid. The publication format did not match the
-              channel: a long backstory in a link card does not communicate
-              in a scroll feed. Initial thread format withdrawn; single-post
-              revision published 2026-07-12. The artifact is retained as a
-              reference; the feed format is not reused.
-            </p>
+          <div className="wb-actions">
+            <a href="https://le-vai.github.io/continuity/" className="wb-btn wb-btn--primary" data-cuelume-press>
+              Open live artifact
+            </a>
+            <Link href="/work/tile" className="wb-btn wb-btn--secondary" data-cuelume-press>
+              Compare with Tile
+            </Link>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="engagement">
-          <h2 className="doctrine-heading">Engagement</h2>
-          {/* No view count was captured for Continuity, so none is drawn: its
-              track is an empty well beside Tile's measured bar, and its value
-              column says so in the readout's words. */}
+        <section className="wb-section" id="summary" aria-labelledby="summary-h">
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <h2 className="wb-h2" id="summary-h">Summary</h2>
+              <p className="wb-label">Outcome · needs revision</p>
+              <p className="wb-prose">
+                A well-built artifact with a clear motive. The article is
+                clearly written, the visual surface is coherent, and the
+                deployment is solid. The publication format did not match the
+                channel: a long backstory in a link card does not communicate
+                in a scroll feed. Initial thread format withdrawn; single-post
+                revision published 2026-07-12. The artifact is retained as a
+                reference; the feed format is not reused.
+              </p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dl className="cs-meta-list">
+                <div className="cs-meta-pair">
+                  <dt className="wb-label">Verdict</dt>
+                  <dd className="cs-meta-val cs-meta-val--warn">Needs revision</dd>
+                </div>
+                <div className="cs-meta-pair">
+                  <dt className="wb-label">Kit</dt>
+                  <dd className="cs-meta-val">Design Review</dd>
+                </div>
+                <div className="cs-meta-pair">
+                  <dt className="wb-label">Artifact</dt>
+                  <dd className="wb-mono">le-vai.github.io/continuity</dd>
+                </div>
+                <div className="cs-meta-pair">
+                  <dt className="wb-label">Reviewed</dt>
+                  <dd className="cs-meta-val">2026-07-12</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <section className="wb-section" id="engagement" aria-labelledby="engagement-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="engagement-h">Engagement</h2>
+            <p className="wb-note">24-hour X post comparison captured 2026-07-12.</p>
+          </div>
           <ViewsReadout
             label="Engagement for Continuity on X, 2026-07-12: not in the top visible posts after 24 hours, beside Tile in the same period"
             date="2026-07-12"
@@ -216,69 +232,86 @@ export default function ContinuityCaseStudyPage() {
             max={700}
             readout={{ label: 'After 24 hours', text: 'Not surfaced', sub: 'Tile, same period: 617 views' }}
             note="The feed format rewards shipped, visible product over narrative content."
-            caption={
-              <>
-                Continuity did not surface in the top visible posts on the
-                profile after 24 hours. Tile&apos;s product-demo format earned
-                617 views in the same period.
-              </>
-            }
+            caption="Continuity did not surface in the top visible posts on the profile after 24 hours. Tile's product-demo format earned 617 views in the same period."
           />
         </section>
 
-        <section className="doctrine-section fade-up" id="inputs">
-          <h2 className="doctrine-heading">Inputs used</h2>
+        <section className="wb-section" id="inputs" aria-labelledby="inputs-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="inputs-h">Inputs used</h2>
+            <p className="wb-note">Artifact, claim, channel context, and governing rules.</p>
+          </div>
           <InputList items={INPUTS} />
         </section>
 
-        <section className="doctrine-section fade-up" id="dimensions">
-          <h2 className="doctrine-heading">Dimension findings</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            Each dimension in Kit One format: observation, judgment, action.
-          </p>
-          <div className="principle-list">
-            {DIMENSIONS.map((d) => (
-              <div className="principle" key={d.num}>
-                <span className="principle-num">{d.num}</span>
-                <div className="principle-body">
-                  <h3 className="cs-card-title">{d.title}</h3>
-                  <p>
-                    <strong style={{ color: 'var(--muted)' }}>Observation.</strong>{' '}
-                    {d.observation}
-                  </p>
-                  <p style={{ marginTop: '0.5rem' }}>
-                    <strong style={{ color: 'var(--muted)' }}>Judgment.</strong>{' '}
-                    {d.judgment}
-                  </p>
-                  <p
-                    style={{
-                      marginTop: '0.5rem',
-                      color: 'var(--muted-dim)',
-                    }}
-                  >
-                    Action · {d.action}
-                  </p>
-                </div>
+        <section className="wb-section" id="dimensions" aria-labelledby="dimensions-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="dimensions-h">Dimension findings</h2>
+            <p className="wb-note">Each dimension in Kit One format: observation, judgment, action.</p>
+          </div>
+          <div className="wb-grid-2">
+            {DIMENSIONS.map((d, idx) => (
+              <div className={`wb-cell${idx % 2 === 1 ? ' wb-wall' : ''}`} key={d.num}>
+                <h3 className="wb-h3">{`${d.num} · ${d.title}`}</h3>
+                <p className="wb-prose">
+                  <strong>Observation.</strong> {d.observation}
+                </p>
+                <p className="wb-prose">
+                  <strong>Judgment.</strong> {d.judgment}
+                </p>
+                <p className="wb-note">{`Action · ${d.action}`}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="findings">
-          <h2 className="doctrine-heading">Findings</h2>
-          <CheckGrid items={checkItemsFromStrings(FINDINGS)} />
+        <section className="wb-section" id="findings" aria-labelledby="findings-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="findings-h">Findings</h2>
+            <p className="wb-note">Six documented findings from the publication review.</p>
+          </div>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <ol className="cs-list">
+                {FINDINGS.slice(0, 3).map((item, i) => (
+                  <li className="cs-list-item" key={item}>
+                    <span className="cs-list-num">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="cs-list-text">{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="wb-cell wb-wall">
+              <ol className="cs-list" start={4}>
+                {FINDINGS.slice(3).map((item, i) => (
+                  <li className="cs-list-item" key={item}>
+                    <span className="cs-list-num">{String(i + 4).padStart(2, '0')}</span>
+                    <span className="cs-list-text">{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="sources">
-          <h2 className="doctrine-heading">Sources used</h2>
+        <section className="wb-section" id="sources" aria-labelledby="sources-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="sources-h">Sources used</h2>
+            <p className="wb-note">Live artifact, review method, contract, and Tile comparison.</p>
+          </div>
           <SourceList items={SOURCES} />
         </section>
 
-        <div className="status-note">
-          Case study · Continuity. Outcome: needs revision. Channel-format
-          mismatch: the artifact is retained as a reference, and the feed
-          format is retired.
-        </div>
+        <section className="wb-section" aria-label="Case study summary and markdown export">
+          <div className="wb-closing">
+            <p className="wb-note">
+              Case study · Continuity. Outcome: needs revision. Channel-format
+              mismatch: the artifact is retained as a reference, and the feed
+              format is retired.
+            </p>
+            <AgentActions mdPath="/work/continuity.md" label="the continuity case study" />
+          </div>
+        </section>
       </main>
 
       <Footer />

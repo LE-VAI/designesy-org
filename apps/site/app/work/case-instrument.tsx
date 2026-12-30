@@ -1,20 +1,12 @@
 import type { CSSProperties, ReactNode } from 'react';
 import Link from 'next/link';
 import { DigitStrip, stripValues } from '../lib/digit-strip';
-import { ToggleRow } from '../lib/toggle-row';
 
 /**
  * Case-study instruments: the score-delta panel, the build readout, the
  * engagement readout, and the pieces the case-study pages share (the split
- * title, the state chips, the inputs and sources lists). Styles:
- * app/work/work.css; the lists use the shared row contract (globals.css).
- *
- * The register is the engine instrument's (engine.css .eg-inst), so a case
- * study reads its evidence in the same language the engines report it: an
- * opaque, top-lit panel whose title bar and body split their face from their
- * side on the 7-line, mono labels, and one lit glass cell per check. The face
- * holds the runs on one shared scale (a cell is a check, so equal counts are
- * equal widths by construction); the side holds the verdict.
+ * title, the state indicators, the inputs table and sources ledger). Styles:
+ * app/work/work.css on the Wave B surface system (app/waveb.css).
  *
  * Every number on a panel is also in its text: the cells, the rolling digit
  * strips and the grade scale are aria-hidden drawings, and each pane states
@@ -58,17 +50,12 @@ function cellsFor(c: Counts): State[] {
  * A page title in two parts, "name · tail". On a line wide enough for both
  * the separator sits between them; when the tail wraps it starts the next
  * line flush, and its separator wraps with it into a strip the title clips,
- * so no line ever starts or ends on the dot (at 390 the h1 broke as
- * "designesy.org" / "· D to A"). The dot stays in the text, so the heading's
- * accessible name and the markdown twin still read "name · tail".
- *
- * (The dated definition labels that split at "2026-" / "07-13" were the
- * engagement and build-verification callouts; their dates now sit in the
- * instruments' title bars, which never wrap.)
+ * so no line ever starts or ends on the dot. The dot stays in the text, so
+ * the heading's accessible name and the markdown twin still read "name · tail".
  */
 export function CaseTitle({ name, tail }: { name: string; tail: string }) {
   return (
-    <h1 className="surface-title cs-title">
+    <h1 className="wb-h1 cs-title">
       <span className="cs-title-run">
         <span className="cs-title-part">{name}</span>
         <span className="cs-title-part">
@@ -83,10 +70,8 @@ export function CaseTitle({ name, tail }: { name: string; tail: string }) {
 const STATE_OF: Record<string, State> = { PASS: 'pass', FAIL: 'fail', WARN: 'warn', SKIP: 'skip' };
 
 /**
- * A check status as a chip in its state token: fail, warn and skip in their
- * own hue, pass in Azure, the engine's pass colour. `before` is the
- * superseded state, drawn at reduced emphasis: a hollow lamp and a quieter
- * ring, the same hue.
+ * A check verdict in its state ink with a small mark dot. `before` marks the
+ * superseded state with a hollow dot and muted ink.
  */
 export function StateChip({ status, before = false }: { status: string; before?: boolean }) {
   const state = STATE_OF[status.toUpperCase()];
@@ -100,78 +85,81 @@ export function StateChip({ status, before = false }: { status: string; before?:
 /** "FAIL → PASS": the move a check made between two runs. */
 export function StateMove({ before, after }: { before: string; after: string }) {
   return (
-    <p className="cs-move">
+    <span className="cs-move">
       <StateChip status={before} before />
-      <span className="cs-move-arrow"> → </span>
+      <span className="cs-move-arrow" aria-hidden="true">→</span>
       <StateChip status={after} />
-    </p>
+    </span>
   );
 }
 
 /* ---------------------------------------------------------------------------
-   Inputs and sources: row lists whose side pane holds each row's datum
+   Inputs and sources
    ------------------------------------------------------------------------ */
-
-/*
- * Both lists fill the row contract's side slot (.row-side, globals.css "THE
- * ROW CONTRACT"): from a 64rem list it is the pane right of the 7-line, so a
- * row's datum (a host, a version, a channel, a route) reads in its own column
- * instead of an empty pane behind the divider. Every row carries one, so the
- * list draws its divider down every row; the face keeps the sentence.
- */
 
 export type Input = {
   title: string;
   meta: string;
-  /** The side pane's lines: the row's datum first (a host, a version). */
+  /** The context column lines: the row's datum first (a host, a version). */
   side: string[];
 };
 
-/** "Inputs used": verification steps a reader can tick (ToggleRow). */
+/** "Inputs used": unboxed Wave B record table (converts to GFM in .md twins). */
 export function InputList({ items }: { items: Input[] }) {
   return (
-    <div className="row-stack" role="list">
-      {items.map((item, i) => (
-        <ToggleRow key={item.title} index={String(i + 1).padStart(2, '0')}>
-          <span className="row-body">
-            <span className="row-title">{item.title}</span>
-            <span className="row-meta">{item.meta}</span>
-          </span>
-          <span className="row-side">
-            {item.side.map((line) => (
-              <span key={line} className="row-side-line">
-                {line}
-              </span>
-            ))}
-          </span>
-        </ToggleRow>
-      ))}
+    <div className="wb-table-wrap" data-scroll-region="Inputs used">
+      <table className="wb-table cs-input-table">
+        <caption className="sr-only">Inputs used in this case study review.</caption>
+        <thead>
+          <tr>
+            <th scope="col">No.</th>
+            <th scope="col">Input</th>
+            <th scope="col">Scope</th>
+            <th scope="col">Context</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item, i) => (
+            <tr key={item.title}>
+              <td className="cs-td-num">{String(i + 1).padStart(2, '0')}</td>
+              <th scope="row">{item.title}</th>
+              <td>{item.meta}</td>
+              <td className="wb-mono">{item.side.join(' · ')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
 export type Source = { href: string; title: string; meta: string };
 
-/** A source's address as the side pane prints it: the route, or host and path. */
+/** A source's address as the side column prints it: the route, or host and path. */
 function addressOf(href: string): string {
   return href.replace(/^https?:\/\//, '').replace(/\/$/, '');
 }
 
-/** "Sources used": links, each with its address in mono and the route arrow. */
+/**
+ * "Sources used": unboxed Wave B ledger list.
+ * The cs-row-title and cs-row-meta class names keep the substring hooks
+ * scripts/generate-markdown.js reads inside role="list" anchors.
+ */
 export function SourceList({ items }: { items: Source[] }) {
   return (
-    <div className="row-stack" role="list">
+    <div className="cs-source-list" role="list">
       {items.map((item, i) => (
-        <div role="listitem" key={item.href}>
-          <Link href={item.href} className="row" data-cuelume-hover="bloom" data-cuelume-press>
-            <span className="row-index">{String(i + 1).padStart(2, '0')}</span>
-            <span className="row-body">
-              <span className="row-title">{item.title}</span>
-              <span className="row-meta">{item.meta}</span>
+        <div className="cs-source-item" role="listitem" key={item.href}>
+          <Link href={item.href} className="cs-source-row" data-cuelume-press>
+            <span className="cs-source-face">
+              <span className="cs-source-head">
+                <span className="cs-row-num">{String(i + 1).padStart(2, '0')}</span>
+                <span className="cs-row-title">{item.title}</span>
+              </span>
+              <span className="cs-row-meta">{item.meta}</span>
             </span>
-            <span className="row-side">
-              <span className="row-side-line">{addressOf(item.href)}</span>
-              <span className="row-side-arrow" aria-hidden="true" />
+            <span className="cs-source-side">
+              <span className="cs-row-meta cs-source-addr">{addressOf(item.href)}</span>
             </span>
           </Link>
         </div>
@@ -184,10 +172,6 @@ export function SourceList({ items }: { items: Source[] }) {
    The panel
    ------------------------------------------------------------------------ */
 
-// 'done' is a confirmed fact (shipped, verified with a public proof link):
-// the check glyph, not a lit dot. 'none' is a state stated in words alone (a
-// pending build, a measurement window): no glyph and no dot (the
-// flame is only for something happening now).
 type Lamp = 'pass' | 'done' | 'warn' | 'pending' | 'none';
 
 function Panel({
@@ -227,8 +211,6 @@ function Panel({
         </div>
         <div className="cs-inst-body">
           <div className="cs-face">{face}</div>
-          {/* The divider: its 1px border-left lands on the 7-line (edge
-              contract E4 measures [data-divider]). */}
           <div className="cs-side" data-divider="">
             {side}
           </div>
@@ -264,16 +246,9 @@ function RunRow({
   resolve: boolean;
   /** The states this registry reports (a test run has no warn or skip). */
   states?: readonly State[];
-  /**
-   * A short run (nine tests) keeps the console's lamp width, so its cells end
-   * well short of the face. Its note then moves to the end of the row as a
-   * count ("9 / 9"), right-aligned on the face's content edge, so the run
-   * ends on the same edge as a 26-cell run. No leader connects the lamps to
-   * the count: a dotted line read as unfilled slots (round-3 judge).
-   */
+  /** A short run keeps its note right-aligned at the end of the row. */
   count?: boolean;
-  /** Legend items in place of one per state: a run that records what it
-   *  produced, not a verdict, shows a single "9 compiled". */
+  /** Legend items in place of one per state, e.g. "9 compiled". */
   tally?: { state: State; word: string }[];
 }) {
   const cells = cellsFor(run.counts);
@@ -287,12 +262,7 @@ function RunRow({
     >
       <span className="cs-run-head">
         <span className="cs-run-label">{run.label}</span>
-        {count ? null : (
-          <>
-            {' '}
-            <span className="cs-run-note">{run.note}</span>
-          </>
-        )}
+        {count ? null : <span className="cs-run-note">{run.note}</span>}
       </span>
       <span className="cs-cells" aria-hidden="true" style={{ '--cs-n': scale } as CSSProperties}>
         {Array.from({ length: scale }, (_, i) => (
@@ -308,7 +278,8 @@ function RunRow({
         {legend.map(({ state, word }) => (
           <span key={state} className="cs-tally-item">
             <span className={`cs-swatch is-${state}`} aria-hidden="true" />
-            <b>{run.counts[state]}</b> {word}
+            <b>{run.counts[state]}</b>
+            <span>{word}</span>
           </span>
         ))}
       </span>
@@ -321,13 +292,6 @@ function GradeScale({
   projected,
 }: {
   marks: { at: number; was?: boolean }[];
-  /**
-   * A projected grade, drawn from the measured score to the top of the scale.
-   * No number was measured for it, so it is a hollow, dashed range, never a
-   * point: it says "higher, unscored", the convention of the dashed projected
-   * verdict above it. Its grade is named over the range, at the scale's end
-   * (the tick row has no room for it beside "A 90" in a 40px zone).
-   */
   projected?: { from: number; grade: string };
 }) {
   const now = marks.find((m) => !m.was);
@@ -363,7 +327,7 @@ function GradeScale({
         {BANDS.map((b) => (
           <span key={b.grade} style={{ '--w': b.to - b.from } as CSSProperties}>
             {b.grade}
-            {b.from ? <span className="cs-tick-n"> {b.from}</span> : null}
+            {b.from ? <span className="cs-tick-n">{` ${b.from}`}</span> : null}
           </span>
         ))}
       </span>
@@ -373,8 +337,7 @@ function GradeScale({
 
 /**
  * The runs' axis: a ruler on the cells' own columns, ticked every five checks
- * and ended at the scale ("26 checks"), so it measures what the cells count. A
- * tick that would crowd the end label is left out (25 beside 26).
+ * and ended at the scale ("26 checks").
  */
 function CellAxis({ scale }: { scale: number }) {
   const ticks = Array.from({ length: Math.floor(scale / 5) + 1 }, (_, i) => i * 5).filter(
@@ -423,9 +386,6 @@ export function ScoreDelta({
 }) {
   const scale = Math.max(...runs.map((r) => total(r.counts)));
   const end = after ?? before;
-  // The strip climbs through every grade line it crosses, so the letter and
-  // the number change together: 67.4 → 70.0 → 80.0 → 90.0 → 96.3 reads
-  // D, C, B, A, A. A snapshot has one row and does not move.
   const stops =
     after == null ? [before] : [before, ...BANDS.map((b) => b.from).filter((t) => t > before && t < after), after];
   const fmt = (n: number) => n.toFixed(1);
@@ -462,7 +422,7 @@ export function ScoreDelta({
               </>
             ) : null}
             <span
-              className={stops.length > 1 ? 'cs-now cs-roll' : 'cs-now'}
+              className={stops.length > 1 ? 'wb-figure cs-now cs-roll' : 'wb-figure cs-now'}
               style={{ '--cs-steps': stops.length } as CSSProperties}
             >
               <span className="cs-glyph">
@@ -547,7 +507,7 @@ export function BuildReadout({
             />
           </ol>
           <div className="cs-domains">
-            <span className="cs-label">{domains.length} domains</span>
+            <span className="cs-label">{`${domains.length} domains`}</span>
             <ul>
               {domains.map((d) => (
                 <li key={d}>{d}</li>
@@ -560,16 +520,12 @@ export function BuildReadout({
       side={
         <>
           <span className="cs-label">Verdict</span>
-          <div className="cs-readout" aria-hidden="true" data-pagefind-ignore="">
-            <span className="cs-big">
-              {passed}/{tests}
-            </span>
+          <div className="wb-figure cs-readout" aria-hidden="true" data-pagefind-ignore="">
+            <span className="cs-big">{`${passed}/${tests}`}</span>
             <span className="cs-unit">{verdictWord}</span>
           </div>
           <p className="cs-side-note">
-            <span className="sr-only">
-              {passed} of {tests} tests {verdictWord}.{' '}
-            </span>
+            <span className="sr-only">{`${passed} of ${tests} tests ${verdictWord}. `}</span>
             {note}
           </p>
         </>
@@ -589,11 +545,7 @@ export type Post = {
   label: string;
   /** Views; null when the post did not surface at all. */
   views: number | null;
-  /**
-   * Said in the value column when there is no number. The row keeps the
-   * chart's track (an empty dashed well from the origin), so every row ends
-   * on the same edge and every value on the face's.
-   */
+  /** Said in the value column when there is no number. */
   absent?: string;
 };
 
@@ -663,7 +615,7 @@ export function ViewsReadout({
           {floor ? (
             <p className="cs-legend">
               <span className="cs-swatch is-band" aria-hidden="true" />
-              Noise floor: {floor[0]} to {floor[1]} views
+              {`Noise floor: ${floor[0]} to ${floor[1]} views`}
             </p>
           ) : null}
           {caption ? <p className="cs-face-note">{caption}</p> : null}
@@ -674,7 +626,7 @@ export function ViewsReadout({
           <span className="cs-label">{readout.label}</span>
           {readout.views != null ? (
             <div
-              className="cs-readout cs-roll"
+              className="wb-figure cs-readout cs-roll"
               aria-hidden="true"
               data-pagefind-ignore=""
               style={{ '--cs-steps': ROLL_STEPS + 1 } as CSSProperties}
@@ -685,10 +637,10 @@ export function ViewsReadout({
               <span className="cs-unit">views</span>
             </div>
           ) : (
-            <span className="cs-readout-text">{readout.text}</span>
+            <span className="wb-figure cs-readout-text">{readout.text}</span>
           )}
           <p className="cs-readout-sub">
-            {readout.views != null ? <span className="sr-only">{readout.views} views, </span> : null}
+            {readout.views != null ? <span className="sr-only">{`${readout.views} views, `}</span> : null}
             {readout.sub}
           </p>
           <p className="cs-side-note">{note}</p>
