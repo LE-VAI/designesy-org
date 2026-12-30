@@ -864,3 +864,144 @@ html[data-motion="paused"] .cad-slider-fill {
     background: Highlight;
   }
 }
+
+/* --- Measured checks (measured-checks.tsx) ---
+   Flat rows on one hairline (the head rule), 4px-grid spacing, existing
+   type tuples only. A verdict is a word plus a glyph, never colour alone. */
+.cad-mc {
+  display: grid;
+  gap: var(--space-16);
+  margin-block-end: var(--space-32);
+}
+
+.cad-mc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12) var(--space-24);
+}
+
+/* Proportional numerals here: in Schibsted, tabular-nums also widens the
+   comma and colon, which spaces the sentence out. */
+.cadence-page .cad-mc-summary {
+  margin: 0;
+  color: var(--ink);
+}
+
+.cad-mc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.cad-mc-table thead tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.cad-mc-table th,
+.cad-mc-table td {
+  padding: var(--space-12) var(--space-16) var(--space-12) 0;
+  border: 0;
+  text-align: start;
+  vertical-align: top;
+}
+
+.cad-mc-table th:last-child,
+.cad-mc-table td:last-child {
+  padding-inline-end: 0;
+  white-space: nowrap;
+}
+
+.cadence-page .cad-mc-table thead th {
+  font: 600 var(--text-label)/var(--leading-prose) var(--sans);
+  color: var(--muted);
+  padding-block: 0 var(--space-8);
+}
+
+.cad-mc-table tbody th {
+  font-weight: 400;
+}
+
+.cadence-page .cad-mc-check,
+.cadence-page .cad-mc-expected {
+  display: block;
+}
+
+.cadence-page .cad-mc-expected {
+  margin-block-start: var(--space-4);
+}
+
+.cadence-page .cad-mc-check {
+  font: 400 var(--text-body)/var(--leading-body) var(--sans);
+  color: var(--ink);
+}
+
+.cadence-page .cad-mc-expected,
+.cadence-page .cad-mc-measured {
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.cadence-page .cad-mc-measured {
+  color: var(--ink);
+  padding-block-start: calc(var(--space-12) + var(--space-4));
+}
+
+.cadence-page .cad-mc-verdict {
+  display: inline-block;
+  padding-block-start: var(--space-4);
+  font: 600 var(--text-label)/var(--leading-prose) var(--sans);
+  color: var(--muted);
+}
+
+.cadence-page .cad-mc-verdict > span {
+  font: inherit;
+}
+
+.cadence-page .cad-mc-verdict[data-verdict="pass"] {
+  color: var(--signal-text);
+}
+
+.cadence-page .cad-mc-verdict[data-verdict="warn"] {
+  color: var(--ink);
+}
+
+.cadence-page .cad-mc-verdict[data-verdict="fail"] {
+  color: var(--error-ink);
+}
+
+@media (max-width: 640px) {
+  .cad-mc-table th,
+  .cad-mc-table td {
+    padding-inline-end: var(--space-8);
+  }
+}
+
+/* Lookdev fixes the measured checks surfaced on this page:
+   - masked gradient rims (opacity 0.6) on definition, principle and status
+     note, and the radial hover glow on check cells: 0 gradients;
+   - off-scale radii (principle 6px, row check 4px, tally dot 50%): 0;
+   - the span and table-cell font shorthands above reset numerals to
+     proportional: data numerals go back to tabular-nums. */
+.cadence-page .definition::before,
+.cadence-page .principle::before,
+.cadence-page .status-note::before,
+.cadence-page .check-cell::before {
+  display: none !important;
+}
+
+.cadence-page .principle,
+.cadence-page .row-check,
+.cadence-page .lab-tally-led {
+  border-radius: 0;
+}
+
+.cadence-page .principle-num,
+.cadence-page .lab-meta-item,
+.cadence-page .row-index,
+.cadence-page .check-cell-index,
+.cadence-page .cad-table .cad-num-cell {
+  font-variant-numeric: tabular-nums;
+}
