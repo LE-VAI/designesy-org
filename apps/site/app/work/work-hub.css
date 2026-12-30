@@ -404,6 +404,21 @@
   }
 }
 
+/* --- Route-local polish (D53 / Wave E #18) ----------------------------- */
+.work-hub-page .wb-h1 {
+  letter-spacing: -0.0235em;
+}
+
+.work-hub-page .wb-lede {
+  font-size: var(--text-body);
+  color: var(--ink);
+}
+
+.work-hub-page .work-hub-item,
+.work-hub-page .work-receipts-table tbody tr {
+  border-bottom: 0;
+}
+
 /* --- Motion pause & reduced motion ------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .work-row-title {

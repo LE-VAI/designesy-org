@@ -1,0 +1,18 @@
+/* /work/tile route-local overrides on the Wave B surface system.
+   Trims inputs-table tbody row rules and source-ledger row dividers (t01),
+   aligns the hero lede onto the body scale step in full ink (t11), and
+   calibrates display H1 tracking to -0.0235em (t12). */
+
+.tile-case-page .wb-h1 {
+  letter-spacing: -0.0235em;
+}
+
+.tile-case-page .wb-lede {
+  font-size: var(--text-body);
+  color: var(--ink);
+}
+
+.tile-case-page .wb-table tbody tr,
+.tile-case-page .cs-source-item {
+  border-bottom: 0;
+}
