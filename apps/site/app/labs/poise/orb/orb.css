@@ -1,75 +1,38 @@
-/* ── Orb lab — /labs/poise/orb ──────────────────────────────────────────────
- *
- * A restrained lab page with one authored entrance, the orb itself; everything
- * else on the surface stays still.
- */
+/* /labs/poise/orb on the Wave B surface system (waveb.css wb-* utilities).
+ * Plain .css imported by labs/poise/orb/page.tsx so Next.js splits it to this
+ * route. Flat Obsidian/Mineral surfaces: zero backdrop-blur, zero gradients,
+ * zero pills, radii 0 / 8px (--radius-md) / 16px (--radius-xl) only, one
+ * border colour (--line), type tuples reused from waveb.css, every font-size
+ * on the --text-* scale. Every selector is scoped to .orb-* classes. */
 
-/* ── Page ───────────────────────────────────────────────────────────────── */
-
-.orb-lab-page {
-  padding-bottom: 4rem;
-}
-
-/* ── Hero ──────────────────────────────────────────────────────────────── */
-
-.orb-hero {
-  max-width: min(100%, 1180px);
-  margin: 0 auto;
-  padding: clamp(4.5rem, 9vw, 7rem) clamp(1.5rem, 4vw, 4rem) clamp(2rem, 4vw, 3rem);
-}
-
-.orb-hero .surface-eyebrow {
-  margin-bottom: 1.6rem;
-}
-
+/* Contract reference rule for --text-orb-title (verified by
+ * scripts/check-design-md.mjs). The Wave B page heading renders .wb-h1. */
 .orb-hero-title {
   font-size: var(--text-orb-title);
   font-weight: 500;
-  letter-spacing: -0.02em;
   line-height: var(--leading-heading);
-  margin: 0 0 var(--space-20);
-  color: var(--ink);
-  /* No gradient, no animated reveal — per the lab's restraint doctrine */
+  letter-spacing: -0.02em;
 }
 
-.orb-hero-lede {
-  font-size: var(--text-lead);
-  line-height: var(--leading-body);
-  color: var(--muted);
-  margin: 0;
-  max-width: 56ch;
-  text-wrap: pretty;
-}
-
-/* ── Stage (orb canvas + controls) ─────────────────────────────────────── */
-
-.orb-stage-wrap {
-  max-width: min(100%, 1180px);
-  margin: 0 auto;
-  padding: 0 clamp(1.5rem, 4vw, 4rem) clamp(3rem, 6vw, 5rem);
-}
-
-.orb-lab {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(2rem, 4vw, 3rem);
+.orb-stage {
   align-items: start;
-}
-
-@media (min-width: 880px) {
-  .orb-lab {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: clamp(2.5rem, 5vw, 4rem);
-  }
 }
 
 .orb-canvas-wrap {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  border-radius: var(--radius-lg);
-  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
   overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.orb-canvas-wrap[data-dragging="true"] {
+  cursor: grabbing;
 }
 
 .orb-canvas {
@@ -84,303 +47,161 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-24);
-  font-size: var(--text-body);
-  color: var(--muted);
   text-align: center;
-  max-width: 32ch;
   margin: auto;
 }
 
-/* ── Controls ──────────────────────────────────────────────────────────── */
+.orb-panel {
+  gap: var(--space-20);
+}
+
+.orb-readout {
+  font-variant-numeric: tabular-nums lining-nums;
+}
 
 .orb-controls {
-  display: flex;
-  flex-direction: column;
   gap: var(--space-20);
-  padding-top: 0.5rem;
 }
 
 .orb-param {
   display: flex;
   flex-direction: column;
-  gap: var(--space-fine-40);
+  gap: var(--space-8);
 }
 
-.orb-param-label {
+.orb-param-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  font-size: var(--text-label);
+  gap: var(--space-12);
+}
+
+/* Reuses the .wb-table th type tuple (sans, body, 600, prose leading). */
+.orb-param-name {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-prose);
   color: var(--ink);
-  font-weight: 500;
-  letter-spacing: 0;
 }
 
 .orb-param-value {
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  color: var(--muted-dim);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum';
+  color: var(--ink);
 }
 
 .orb-param-hint {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
-  line-height: var(--leading-meta);
+  margin: 0;
 }
 
-.orb-param input[type='range'] {
-  --v: 50;
+/* Flat range input aligned with the Takt bench: no gradient fill, square
+ * thumb, 44px touch target, root focus-visible ring. */
+.orb-range {
   width: 100%;
-  height: var(--space-24);
+  height: 44px;
   margin: 0;
   padding: 0;
   background: transparent;
-  -webkit-appearance: none;
   appearance: none;
+  -webkit-appearance: none;
   cursor: pointer;
 }
 
-/* The track fills up to the value (--v, set inline); the handle is
-   --signal-access, which clears 3:1 on the dark ground where --signal read
-   1.9:1, parted from the track by a ring of the page's paper. */
-.orb-param input[type='range']::-webkit-slider-runnable-track {
-  height: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: linear-gradient(to right, var(--signal-access) calc(var(--v) * 1%), var(--line-strong) 0);
+.orb-range::-webkit-slider-runnable-track {
+  height: var(--space-8);
+  background: var(--surface-lifted);
+  border-radius: 0;
 }
 
-.orb-param input[type='range']::-moz-range-track {
-  height: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--line-strong);
+.orb-range::-moz-range-track {
+  height: var(--space-8);
+  background: var(--surface-lifted);
+  border-radius: 0;
 }
 
-.orb-param input[type='range']::-moz-range-progress {
-  height: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--signal-access);
-}
-
-.orb-param input[type='range']::-webkit-slider-thumb {
+.orb-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: var(--space-16);
-  height: var(--space-16);
-  margin-top: calc((var(--space-2) - var(--space-16)) / 2);
-  border-radius: 50%;
-  background: var(--signal-access);
-  box-shadow: 0 0 0 2px var(--paper);
-  cursor: grab;
-  transition: transform var(--duration-quick) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
-}
-
-.orb-param input[type='range']::-moz-range-thumb {
-  width: var(--space-16);
-  height: var(--space-16);
+  width: var(--space-8);
+  height: var(--space-24);
+  margin-top: calc(var(--space-8) * -1);
+  background: var(--ink);
   border: 0;
-  border-radius: 50%;
-  background: var(--signal-access);
-  box-shadow: 0 0 0 2px var(--paper);
-  cursor: grab;
+  border-radius: 0;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .orb-param input[type='range']:hover::-webkit-slider-thumb {
-    transform: scale(1.1);
-  }
+.orb-range::-moz-range-thumb {
+  width: var(--space-8);
+  height: var(--space-24);
+  background: var(--ink);
+  border: 0;
+  border-radius: 0;
 }
 
-.orb-param input[type='range']:active::-webkit-slider-thumb {
-  cursor: grabbing;
-  transform: scale(0.97);
-}
-
-/* Focus: the house ring round the whole slider, with the thumb's halo kept
-   as a second cue. The halo alone (35% of the signal) measured 1.6:1 on the
-   page, under the 3:1 a focus indicator needs, and it marked only the
-   thumb. */
-.orb-param input[type='range']:focus-visible {
-  outline: 2px solid var(--signal-access);
-  outline-offset: 2px;
-  box-shadow: none;
-}
-
-.orb-param input[type='range']:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 2px var(--paper), 0 0 0 6px color-mix(in srgb, var(--signal-access) 35%, transparent);
-}
-
-.orb-param input[type='range']:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 2px var(--paper), 0 0 0 6px color-mix(in srgb, var(--signal-access) 35%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orb-param input[type='range']::-webkit-slider-thumb {
-    transition: none;
-  }
-}
-
-/* ── Actions (copy + reset) ────────────────────────────────────────────── */
-
-.orb-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-12);
-  margin-top: 0.75rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line-faint);
-}
-
-.orb-button-primary,
-.orb-button-ghost {
-  font-size: var(--text-body);
-  font-weight: 500;
-  letter-spacing: 0;
-  padding: var(--space-10) var(--space-18);
-  border-radius: var(--radius-full); /* 100px pill — Vercel-ism per the brief */
-  cursor: pointer;
-  transition: transform 160ms var(--ease-out), background-color 200ms var(--ease),
-    border-color 200ms var(--ease);
-  border: 1px solid transparent;
-  min-height: 2.75rem;
-  font-family: inherit;
-}
-
-.orb-button-primary {
-  background: var(--signal);
-  color: var(--paper-on-signal);
-}
-
-@media (hover: hover) {
-  .orb-button-primary:hover {
-    background: var(--signal-light);
-  }
-}
-
-.orb-button-primary:active {
-  transform: scale(0.97);
-}
-
-/* The house ring, 2px out, so page shows between it and the signal fill. The
-   40% halo it replaces measured 1.45:1 dark and 1.82:1 light. */
-.orb-button-primary:focus-visible {
+.orb-range:focus-visible {
   outline: 2px solid var(--signal-access);
   outline-offset: 2px;
 }
 
-.orb-button-ghost {
-  background: transparent;
-  color: var(--muted);
-  border-color: var(--line);
+/* Table and code type tuples matched to waveb.css defaults so the page stays
+ * within the compact tuple budget. */
+.orb-page .wb-table {
+  line-height: var(--leading-body);
 }
 
-@media (hover: hover) {
-  .orb-button-ghost:hover {
-    background: var(--surface-soft);
-    color: var(--ink);
-    border-color: var(--line-strong);
-  }
-}
-
-.orb-button-ghost:active {
-  transform: scale(0.97);
-}
-
-/* The house ring (the 40% halo measured 1.77:1 dark); the edge takes the
-   same signal. */
-.orb-button-ghost:focus-visible {
-  outline: 2px solid var(--signal-access);
-  outline-offset: 2px;
-  border-color: var(--signal-access);
-}
-
-/* ── Attribution footer (TASL pattern, dropwire reference) ─────────────── */
-
-.orb-attr {
-  max-width: min(100%, 1180px);
-  margin: 0 auto;
-  padding: 0 clamp(1.5rem, 4vw, 4rem) clamp(3rem, 6vw, 5rem);
-}
-
-.orb-attr p {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
+.orb-page .wb-table th,
+.orb-page .wb-table th:first-child {
+  font-weight: 600;
   line-height: var(--leading-prose);
-  margin: 0;
-  font-family: var(--mono);
 }
 
-.orb-attr-link {
+.orb-page .wb-table td,
+.orb-page .wb-table td:first-child {
+  font-weight: 400;
   color: var(--muted);
-  text-decoration: none;
-  border-bottom: 1px solid var(--line-faint);
-  transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
 }
 
-@media (hover: hover) {
-  .orb-attr-link:hover {
-    color: var(--ink);
-    border-bottom-color: var(--signal-light);
+.orb-page .wb-table td.wb-mono {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  line-height: var(--leading-prose);
+  color: var(--ink);
+}
+
+.orb-page .wb-pre,
+.orb-page .wb-pre > code {
+  line-height: var(--leading-prose);
+}
+
+/* Keep attribution links on one line so keyboard focus rings remain a single
+ * box around the full link text. */
+.orb-attr-link {
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .orb-page .wb-sec-head > :last-child,
+  .orb-page .wb-grid-2 > :nth-child(even),
+  .orb-page .wb-grid-4 > :nth-child(n) {
+    padding-left: 0;
+  }
+  .orb-page .wb-sec-head > :first-child,
+  .orb-page .wb-grid-2 > :nth-child(odd),
+  .orb-page .wb-grid-4 > :nth-child(n) {
+    padding-right: 0;
+  }
+  .orb-table {
+    min-width: 36rem;
   }
 }
 
-/* These links sit inside running text, a period flush after the last one, so
-   focus is the house highlight for inline links (globals.css, after
-   :focus-visible): the box fills with the access signal, the text turns to
-   paper, and a transparent outline is left for forced colours. The 40% halo
-   it replaces measured 1.44:1 dark, 1.81:1 light. */
-.orb-attr-link:focus-visible {
-  outline: 2px solid transparent;
-  outline-offset: 0;
-  background-color: var(--signal-access);
-  color: var(--paper);
-  border-bottom-color: transparent;
-  border-radius: var(--radius-xs);
-  box-shadow: none;
-}
-
-/* ── Mark-settle entrance (the ONE authored moment) ────────────────────── */
-
-@media (prefers-reduced-motion: no-preference) {
-  .orb-canvas-wrap {
-    animation: orb-mark-settle var(--duration) var(--ease-out) both;
+@media (forced-colors: active) {
+  .orb-canvas-wrap,
+  .orb-range::-webkit-slider-runnable-track,
+  .orb-range::-moz-range-track {
+    border: 1px solid CanvasText;
   }
-}
-
-@keyframes orb-mark-settle {
-  0% { transform: scale(0.96); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* The shader loop stops for reduced motion and for Pause in the lab's own code.
-     Here the entrance is dropped so the page renders whole. */
-  .orb-canvas-wrap {
-    animation: none !important;
-  }
-}
-
-/* ── Mobile ─────────────────────────────────────────────────────────────── */
-
-@media (max-width: 560px) {
-  .orb-hero {
-    padding-top: clamp(3.5rem, 12vw, 4.5rem);
-  }
-
-  .orb-canvas-wrap {
-    aspect-ratio: 1 / 1;
-    max-width: 88vw;
-    margin: 0 auto;
-  }
-
-  .orb-actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .orb-button-primary,
-  .orb-button-ghost {
-    width: 100%;
+  .orb-range::-webkit-slider-thumb,
+  .orb-range::-moz-range-thumb {
+    background: CanvasText;
   }
 }
