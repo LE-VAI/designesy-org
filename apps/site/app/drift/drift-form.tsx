@@ -1,13 +1,12 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { EngineBar } from '../lib/engine/command-bar';
-import { Instrument } from '../lib/engine/instrument';
-import { Findings, type FindingsHandle } from '../lib/engine/findings';
-import { EngineShare } from '../lib/engine/engine-share';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import Link from 'next/link';
+import { checkUrl } from '../lib/engine/command-bar';
+import { TARGET_EVENT } from '../lib/engine/engine-next';
 import { normalizeUrl, stamp, useAutoRun, useEngineRun } from '../lib/engine/use-engine-run';
-import { hostOf, toOutcomes, type RegistryView } from '../lib/engine/types';
-import { isNoContract } from '../score/verdict';
+import { display, hostOf, toOutcomes, type Outcomes, type Phase, type RegistryView, type VerdictData } from '../lib/engine/types';
+import { STATUS_LABEL, fmtScore, isNoContract, statusCountWords } from '../score/verdict';
 import { ContractAttach, EMPTY_CONTRACT_DRAFT, attachedOf, contractPayload, type ContractDraft } from '../score/contract-attach';
 import { driftNoContractAnnouncement } from '../lib/drift-copy';
 import { DriftNoContractSide } from './drift-no-contract';
@@ -34,13 +33,379 @@ type DriftResponse = {
   error?: string;
 };
 
+type Filter = 'all' | 'work' | 'passed';
+
+function DriftShare({ path, text }: { path: string; text: string }) {
+  const [copied, setCopied] = useState(false);
+  const [origin, setOrigin] = useState('');
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
+  const shareUrl = `${origin}${path}`;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      /* clipboard refused: external share links below remain usable */
+    }
+  };
+
+  return (
+    <div className="wb-actions">
+      <button
+        type="button"
+        className="wb-btn wb-btn--secondary"
+        onClick={copy}
+        data-cuelume-press="tick"
+      >
+        <span aria-hidden="true">{copied ? 'Link copied' : 'Copy link'}</span>
+        <span className="sr-only">Copy link to this drift result</span>
+      </button>
+      <a
+        className="wb-btn wb-btn--ghost"
+        href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-cuelume-press="tick"
+      >
+        Share on X
+      </a>
+      <a
+        className="wb-btn wb-btn--ghost"
+        href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-cuelume-press="tick"
+      >
+        Share on LinkedIn
+      </a>
+      <span className="sr-only" role="status" aria-live="polite">
+        {copied ? 'Result link copied to clipboard.' : ''}
+      </span>
+    </div>
+  );
+}
+
+function DriftReadout({
+  name,
+  registry,
+  phase,
+  target,
+  outcomes,
+  verdict,
+  verdictNode,
+  doneAnnouncement,
+  error,
+  errorText,
+  metaLine,
+  sharePath,
+  shareText,
+  contractName,
+}: {
+  name: string;
+  registry: RegistryView;
+  phase: Phase;
+  target: string;
+  outcomes: Outcomes;
+  verdict: VerdictData | null;
+  verdictNode?: ReactNode;
+  doneAnnouncement?: string;
+  error: ReactNode;
+  errorText: string;
+  metaLine: string;
+  sharePath: string;
+  shareText: string;
+  contractName?: string | null;
+}) {
+  const [filter, setFilter] = useState<Filter>('all');
+
+  const groupLabelOf = new Map(registry.groups.map((g) => [g.id, g.label]));
+
+  const counts = registry.checks.reduce(
+    (acc, c) => {
+      const outcome = outcomes[c.id];
+      if (!outcome) return acc;
+      acc.all += 1;
+      if (outcome.status === 'FAIL' || outcome.status === 'WARN') acc.work += 1;
+      else if (outcome.status === 'PASS') acc.passed += 1;
+      return acc;
+    },
+    { all: 0, work: 0, passed: 0 },
+  );
+
+  const visibleChecks = registry.checks.filter((c) => {
+    if (phase !== 'done' || filter === 'all') return true;
+    const outcome = outcomes[c.id]?.status;
+    if (filter === 'work') return outcome === 'FAIL' || outcome === 'WARN';
+    return outcome === 'PASS';
+  });
+
+  const firstIssue =
+    phase === 'done'
+      ? registry.checks.find((c) => outcomes[c.id]?.status === 'FAIL') ??
+        registry.checks.find((c) => outcomes[c.id]?.status === 'WARN')
+      : undefined;
+
+  const announce =
+    phase === 'done' && verdict
+      ? `${name}: grade ${verdict.grade}, ${fmtScore(verdict.score)} out of 100. ${verdict.pass} ${statusCountWords('PASS', verdict.pass)}, ${verdict.warn} ${statusCountWords('WARN', verdict.warn)}, ${verdict.fail} ${statusCountWords('FAIL', verdict.fail)}.`
+      : phase === 'done' && doneAnnouncement
+        ? `${name}: ${doneAnnouncement}`
+        : phase === 'error'
+          ? `${name} stopped without a result.${errorText ? ` ${errorText}` : ''}`
+          : '';
+
+  const outcomeLabel = (checkId: string) => {
+    if (phase === 'running') return 'Checking';
+    if (phase === 'done' && outcomes[checkId]) return STATUS_LABEL[outcomes[checkId].status] ?? outcomes[checkId].status;
+    return 'Ready';
+  };
+
+  return (
+    <div className="drf-bench">
+      <div className="drf-readout wb-grid-2">
+        <div className="wb-cell">
+          {phase === 'running' ? (
+            <>
+              <p className="wb-label">Checking</p>
+              <h3 className="wb-h3">{`Running ${registry.checks.length} checks on ${target}`}</h3>
+              <p className="wb-prose">
+                Reading the page HTML, every linked stylesheet, and inline style blocks.
+              </p>
+            </>
+          ) : phase === 'error' ? (
+            <>
+              <p className="wb-label">No result</p>
+              <h3 className="wb-h3">Scan stopped</h3>
+              <div className="wb-prose drf-error-text">{error}</div>
+            </>
+          ) : phase === 'done' && verdictNode ? (
+            verdictNode
+          ) : phase === 'done' && verdict ? (
+            <>
+              <p className="wb-label">Verdict</p>
+              <div className="drf-grade-row">
+                <span
+                  className="drf-grade-letter"
+                  style={{ color: `var(--grade-${verdict.grade.toLowerCase()}-ink)` }}
+                >
+                  {verdict.grade}
+                </span>
+                <p className="wb-figure">{`${fmtScore(verdict.score)} /100`}</p>
+              </div>
+              <ul className="drf-tally">
+                <li>
+                  <span className="drf-dot" data-outcome="PASS" aria-hidden="true" />
+                  <span>
+                    <strong>{verdict.pass}</strong>
+                    {` ${statusCountWords('PASS', verdict.pass)}`}
+                  </span>
+                </li>
+                <li>
+                  <span className="drf-dot" data-outcome="WARN" aria-hidden="true" />
+                  <span>
+                    <strong>{verdict.warn}</strong>
+                    {` ${statusCountWords('WARN', verdict.warn)}`}
+                  </span>
+                </li>
+                <li>
+                  <span className="drf-dot" data-outcome="FAIL" aria-hidden="true" />
+                  <span>
+                    <strong>{verdict.fail}</strong>
+                    {` ${statusCountWords('FAIL', verdict.fail)}`}
+                  </span>
+                </li>
+                {!!verdict.skip && (
+                  <li>
+                    <span className="drf-dot" data-outcome="SKIP" aria-hidden="true" />
+                    <span>
+                      <strong>{verdict.skip}</strong>
+                      {` ${statusCountWords('SKIP', verdict.skip)}`}
+                    </span>
+                  </li>
+                )}
+              </ul>
+              {firstIssue ? (
+                <p className="wb-prose">
+                  <strong>{`Start here: ${firstIssue.id} ${firstIssue.label}.`}</strong>
+                  {outcomes[firstIssue.id]?.detail ? ` ${display(outcomes[firstIssue.id].detail)}` : ''}
+                </p>
+              ) : (
+                <p className="wb-prose">Every check passed.</p>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="wb-label">Verdict</p>
+              <h3 className="wb-h3">Waiting for a URL</h3>
+              <p className="wb-prose">
+                Scan a URL against its contract and the grade lands here on the A to F scale. Without a contract the checks come back as findings.
+              </p>
+              <p className="wb-note">pass 1 · warn 0.5 · fail 0 · skipped checks leave the count</p>
+            </>
+          )}
+        </div>
+
+        <div className="wb-cell wb-wall">
+          {phase === 'done' && target ? (
+            <>
+              <p className="wb-label">Run record</p>
+              <h3 className="wb-h3">{target}</h3>
+              <p className="wb-note">{metaLine}</p>
+              {contractName && (
+                <p className="wb-note">{`Contract: ${contractName}`}</p>
+              )}
+              {sharePath && <DriftShare path={sharePath} text={shareText} />}
+            </>
+          ) : (
+            <>
+              <p className="wb-label">What one scan cannot see</p>
+              <dl className="drf-ref-list">
+                <div className="drf-ref-item">
+                  <dt>Amnesia between sessions (monitor)</dt>
+                  <dd className="wb-note">Values worked out again from scratch, landing somewhere else.</dd>
+                </div>
+                <div className="drf-ref-item">
+                  <dt>Silent breaking changes (monitor)</dt>
+                  <dd className="wb-note">Token values changed with no version bump.</dd>
+                </div>
+              </dl>
+              <p className="wb-note">
+                A scan catches the two failure modes listed below. These two need history, which Monitor keeps.
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+
+      <p className="sr-only" aria-live="polite">
+        {announce}
+      </p>
+
+      {phase === 'done' && (
+        <div className="wb-toolbar">
+          <div className="wb-filter-group" role="group" aria-label="Filter drift checks">
+            <button
+              type="button"
+              className="wb-tab"
+              aria-pressed={filter === 'all'}
+              onClick={() => setFilter('all')}
+            >
+              {`All (${counts.all})`}
+            </button>
+            <button
+              type="button"
+              className="wb-tab"
+              aria-pressed={filter === 'work'}
+              onClick={() => setFilter('work')}
+            >
+              {`Needs work (${counts.work})`}
+            </button>
+            <button
+              type="button"
+              className="wb-tab"
+              aria-pressed={filter === 'passed'}
+              onClick={() => setFilter('passed')}
+            >
+              {`Passed (${counts.passed})`}
+            </button>
+          </div>
+          <p className="wb-label" role="status" aria-live="polite">
+            {`Showing ${visibleChecks.length} of ${registry.checks.length} checks.`}
+          </p>
+        </div>
+      )}
+
+      <div className="wb-table-wrap" data-scroll-region="Drift radar checks">
+        <table className="wb-table">
+          <caption className="sr-only">
+            Twelve deterministic drift checks read from compiled CSS.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Check</th>
+              <th scope="col">Group</th>
+              <th scope="col">Criterion and finding</th>
+              <th scope="col">Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visibleChecks.length === 0 ? (
+              <tr>
+                <td colSpan={4}>
+                  {filter === 'work' ? 'Nothing here needs work.' : 'No checks in this view.'}
+                </td>
+              </tr>
+            ) : (
+              visibleChecks.map((c) => {
+                const outcome = phase === 'done' ? outcomes[c.id] : undefined;
+                const state = phase === 'done' && outcome ? outcome.status : undefined;
+                return (
+                  <tr key={c.id}>
+                    <th scope="row">
+                      <div className="drf-check-cell">
+                        <span className="wb-mono">{c.id}</span>
+                        <span>{c.label}</span>
+                      </div>
+                    </th>
+                    <td>{groupLabelOf.get(c.group) ?? c.group}</td>
+                    <td>
+                      <div className="drf-detail-stack">
+                        <span>{outcome?.detail ? display(outcome.detail) : c.item}</span>
+                        <span className="wb-note">{`Passes when: ${c.pass}`}</span>
+                        {outcome && (
+                          <span className="wb-mono">{`${registry.machine} · ${c.id}`}</span>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <span className="drf-outcome" data-outcome={state}>
+                        <span className="drf-dot" data-outcome={state} aria-hidden="true" />
+                        <span>{outcomeLabel(c.id)}</span>
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="wb-grid-2">
+        <div className="wb-cell">
+          <p className="wb-label">Tokens resolve</p>
+          <p className="wb-prose">
+            <strong>Token fabrication</strong> (d02, d11, d12): names that look like tokens and resolve to nothing.
+          </p>
+        </div>
+        <div className="wb-cell wb-wall">
+          <p className="wb-label">Values cluster</p>
+          <p className="wb-prose">
+            <strong>Drift within a session</strong> (d03 to d10): one role, several raw values, in the same build.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function DriftForm({ initialUrl, registry }: { initialUrl: string; registry: RegistryView }) {
+  const inputId = useId();
+  const helperId = useId();
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
   const [url, setUrl] = useState(initialUrl);
   const [draft, setDraft] = useState<ContractDraft>(EMPTY_CONTRACT_DRAFT);
   const [attachOpen, setAttachOpen] = useState(false);
   const [attachError, setAttachError] = useState<string | null>(null);
+  const [refused, setRefused] = useState<string | null>(null);
   const { phase, result, scanned, error, when, run } = useEngineRun<DriftResponse>('/api/drift', 'drift engine');
-  const findings = useRef<FindingsHandle>(null);
 
   const start = (target: string) => {
     const u = normalizeUrl(target);
@@ -66,38 +431,94 @@ export function DriftForm({ initialUrl, registry }: { initialUrl: string; regist
   };
   useAutoRun(initialUrl, start);
 
+  const onSubmit = (ev: FormEvent<HTMLFormElement>) => {
+    ev.preventDefault();
+    if (phase === 'running') return;
+    if (!url.trim()) {
+      setRefused('Add a URL first, like example.com.');
+      inputRef.current?.focus();
+      return;
+    }
+    const checked = checkUrl(url, 'page');
+    if (checked && !checked.ok) {
+      setRefused(checked.plain);
+      inputRef.current?.focus();
+      return;
+    }
+    setRefused(null);
+    start(url);
+  };
+
   const outcomes = toOutcomes(result?.checks);
   const host = scanned ? hostOf(scanned) : '';
   const noContract = !!result && phase === 'done' && isNoContract(result);
   const modeLabel = noContract ? 'No grade' : 'Strict rules';
+  const live = !refused ? checkUrl(url, 'page') : null;
+  const busy = phase === 'running';
 
   return (
-    <div className="eg-bench">
-      <EngineBar
-        fields={[{ value: url, onChange: setUrl, label: 'URL to scan for drift', placeholder: 'A public URL, like example.com' }]}
-        onSubmit={() => start(url)}
-        busy={phase === 'running'}
-        go="Scan for drift"
-        goBusy="Scanning"
-        extra={
-          <ContractAttach
-            draft={draft}
-            onChange={(next) => {
-              setAttachError(null);
-              setDraft(next);
-            }}
-            open={attachOpen}
-            onToggle={setAttachOpen}
-            disabled={phase === 'running'}
-            error={attachError}
-          />
-        }
-        note="Reads the page, every stylesheet it links, and its inline styles. No login. Contract mode runs the Strict checks and a grade; with no contract the checks come back as findings."
-      />
-      <Instrument
+    <div className="drf-bench">
+      <form className="drf-form" onSubmit={onSubmit} noValidate aria-busy={busy}>
+        <div className="drf-field">
+          <label htmlFor={inputId} className="wb-label">
+            URL to scan for drift
+          </label>
+          <div className="drf-input-row">
+            <input
+              ref={inputRef}
+              id={inputId}
+              className="wb-input drf-input"
+              type="text"
+              inputMode="url"
+              enterKeyHint="go"
+              autoComplete="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={url}
+              onChange={(ev) => {
+                if (refused) setRefused(null);
+                setUrl(ev.target.value);
+              }}
+              placeholder="A public URL, like example.com"
+              readOnly={busy}
+              aria-invalid={refused ? true : undefined}
+              aria-describedby={helperId}
+            />
+            <button type="submit" className="wb-btn wb-btn--primary" aria-busy={busy} data-cuelume-press="sparkle">
+              {busy ? 'Scanning' : 'Scan for drift'}
+            </button>
+          </div>
+        </div>
+
+        <ContractAttach
+          draft={draft}
+          onChange={(next) => {
+            setAttachError(null);
+            setDraft(next);
+          }}
+          open={attachOpen}
+          onToggle={setAttachOpen}
+          disabled={busy}
+          error={attachError}
+        />
+
+        <p
+          id={helperId}
+          className={`wb-note${refused ? ' drf-error-text' : ''}`}
+          role={refused ? 'alert' : undefined}
+        >
+          {refused
+            ? refused
+            : live
+              ? live.plain
+              : 'Reads the page, every stylesheet it links, and its inline styles. No login. Contract mode runs the Strict checks and a grade; with no contract the checks come back as findings.'}
+        </p>
+      </form>
+
+      <DriftReadout
         name="Drift radar"
         registry={registry}
-        face="tiles"
         phase={phase}
         target={host}
         outcomes={outcomes}
@@ -122,53 +543,88 @@ export function DriftForm({ initialUrl, registry }: { initialUrl: string; regist
         doneAnnouncement={noContract && result ? driftNoContractAnnouncement(result) : undefined}
         error={
           <>
-            <p><b>{host || 'This URL'}</b> could not be scanned.</p>
+            <p>
+              <strong>{host || 'This URL'}</strong> could not be scanned.
+            </p>
             <p>{error}</p>
           </>
         }
         errorText={error}
-        scoring="pass 1 · warn 0.5 · fail 0 · skipped checks leave the count"
-        restNote="Scan a URL against its contract and the grade lands on this scale. Without a contract the checks come back as findings."
-        groupNotes={{
-          resolve: <><b>Token fabrication</b>, d02 d11 d12: names that look like tokens and resolve to nothing.</>,
-          cluster: <><b>Drift within a session</b>, d03 to d10: one role, several raw values, in the same build.</>,
-        }}
-        restCard={
-          <div className="eg-ref">
-            <span className="eg-label">What one scan cannot see</span>
-            <dl>
-              <div>
-                <dt>Amnesia between sessions <span className="eg-ref-where">monitor</span></dt>
-                <dd>Values worked out again from scratch, landing somewhere else.</dd>
-              </div>
-              <div>
-                <dt>Silent breaking changes <span className="eg-ref-where">monitor</span></dt>
-                <dd>Token values changed with no version bump.</dd>
-              </div>
-            </dl>
-            <p className="eg-ref-note">A scan catches the two failure modes named under the cells. These two need history, which Monitor keeps.</p>
-          </div>
-        }
-        onOpen={(id) => findings.current?.open(id)}
-        sideExtra={
-          phase === 'done' && scanned ? (
-            <EngineShare path={`/drift?url=${encodeURIComponent(scanned)}`} text={`Designesy drift radar: ${host}`} label="Share this result" />
-          ) : null
-        }
+        metaLine={[
+          `${result?.total ?? registry.checks.length} checks on ${host}`,
+          modeLabel,
+          typeof result?.tokensExtracted === 'number' ? `${result.tokensExtracted} custom properties read` : '',
+          stamp(when),
+        ].filter(Boolean).join(' · ')}
+        sharePath={scanned ? `/drift?url=${encodeURIComponent(scanned)}` : ''}
+        shareText={`Designesy drift radar: ${host}`}
+        contractName={result?.contract?.name ?? null}
       />
-      {phase === 'done' && result && (
-        <Findings
-          ref={findings}
-          registry={registry}
-          outcomes={outcomes}
-          sub={[
-            `${result.total ?? registry.checks.length} checks on ${host}`,
-            modeLabel,
-            typeof result.tokensExtracted === 'number' ? `${result.tokensExtracted} custom properties read` : '',
-            stamp(when),
-          ].filter(Boolean).join(' · ')}
-        />
-      )}
+    </div>
+  );
+}
+
+export function DriftNextSteps({
+  engineCheckCount,
+  driftCount,
+  contractVersion,
+  contractStatus,
+}: {
+  engineCheckCount: number;
+  driftCount: number;
+  contractVersion: string;
+  contractStatus: string;
+}) {
+  const [target, setTarget] = useState('');
+
+  useEffect(() => {
+    const on = (e: Event) => setTarget(String((e as CustomEvent).detail || ''));
+    window.addEventListener(TARGET_EVENT, on);
+    return () => window.removeEventListener(TARGET_EVENT, on);
+  }, []);
+
+  const withUrl = (route: string) => (target ? `${route}?url=${encodeURIComponent(target)}` : route);
+
+  const items = [
+    {
+      href: withUrl('/monitor'),
+      route: '/monitor',
+      title: 'Watch it over time',
+      desc: `Monitor runs these ${driftCount} checks again each time and compares the run with your first and your last.`,
+    },
+    {
+      href: withUrl('/guardrails'),
+      route: '/guardrails',
+      title: 'Freeze it for your agents',
+      desc: 'Guardrails turns the same tokens into a build contract and the lint rules that hold it.',
+    },
+    {
+      href: withUrl('/score'),
+      route: '/score',
+      title: 'Run the full audit',
+      desc: `The ${engineCheckCount}-check contract score, drift and AI readiness on one URL, with one combined score.`,
+    },
+    {
+      href: '/contracts/drift',
+      route: '/contracts/drift',
+      title: 'Read the drift contract',
+      desc: `Contract ${contractVersion} (${contractStatus}): the four drift modes and check thresholds behind this tool.`,
+    },
+  ];
+
+  return (
+    <div className="wb-grid-4">
+      {items.map((item, idx) => (
+        <div key={item.route} className={`wb-cell${idx > 0 ? ' wb-wall' : ''}`}>
+          <p className="wb-mono drf-path">{item.route}</p>
+          <h3 className="wb-h3">
+            <Link href={item.href} className="wb-link">
+              {item.title}
+            </Link>
+          </h3>
+          <p className="wb-note">{item.desc}</p>
+        </div>
+      ))}
     </div>
   );
 }
