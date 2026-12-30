@@ -1,0 +1,558 @@
+/* /review/* field-check packets on the Wave B surface system (waveb.css).
+   Every packet imports this sheet and sets main.wb-page.rv-packet, so the
+   shared Wave A components the packets are written in (surface-header,
+   doctrine-section, definition, principle, check-grid, row-stack, status
+   chips) are drawn here as Wave B surfaces on this route family only:
+
+   - each section is a two-column split, the heading on the 120 rail and the
+     content on the 744 rail behind the 720 wall, so the family keeps four
+     rails and its index numbers ride inline in the titles;
+   - fills, rims, contact glows and masks are cleared: flat surfaces, one
+     border colour (--line) for section rules and the wall, list items
+     parted by space, no card grid, no pill chips;
+   - type holds to body (16/400), strong (16/600), label (12.8/400), code
+     (mono 12.8) and the display faces; no uppercase, no tracking.
+
+   Lookdev Contract v0.5: radii 0 / 8px / 16px only, the 4px spacing ramp,
+   zero gradients, zero backdrop blur, zero pills, text >= --text-label.
+   waveb.css comes in through each packet's own import. */
+
+/* --- Materials cleared ---------------------------------------------------- */
+.rv-packet :is(.definition, .definition-split, .definition-face, .definition-side, .principle, .principle-list, .check-grid, .check-cell, .status-note, .row-stack, .row, .row-side-chip, .status-badge, .lab-meta) {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  -webkit-mask: none;
+  mask: none;
+  backdrop-filter: none;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.rv-packet :is(.definition, .definition-split, .principle, .check-grid, .check-cell, .status-note, .row, .row-side-chip, .status-badge, .surface-header, .doctrine-section, .definition-side)::before,
+.rv-packet :is(.definition, .definition-split, .principle, .check-grid, .check-cell, .status-note, .row, .row-side-chip, .status-badge, .surface-header, .doctrine-section, .definition-side)::after {
+  content: none;
+  display: none;
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+}
+
+.rv-packet :is(dt, dd, th, td, .definition-label) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* --- Hero ------------------------------------------------------------------ */
+.rv-packet .surface-header {
+  padding-block: var(--space-56);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  max-width: none;
+  margin: 0;
+}
+
+/* Body size: it is the first paragraph in main, which is what the display
+   to body ratio reads, and a 12.8px crumb put that ratio at 5.3. */
+.rv-packet .surface-eyebrow {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.rv-packet .lab-crumb {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--signal-text);
+  text-underline-offset: 0.2em;
+}
+
+.rv-packet .surface-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2.375rem, 1.2rem + 3.6vw, 4.25rem);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  text-wrap: balance;
+}
+
+.rv-packet .surface-lede {
+  margin: 0;
+  max-width: 58ch;
+  font-family: var(--sans);
+  font-size: var(--text-lead);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  color: var(--muted);
+}
+
+.rv-packet :is(.surface-note, .status-note, .definition p, .principle-body p, .definition-side dd, .definition-side dt) {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.rv-packet .surface-note {
+  margin: 0;
+  max-width: 62ch;
+}
+
+/* The meta line: status, kit, artifact and date as one plain label line. */
+.rv-packet .lab-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-16);
+  margin: 0;
+  padding: 0;
+}
+
+.rv-packet :is(.lab-meta-item, .status-badge) {
+  padding: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.rv-packet .status-badge {
+  color: var(--ink);
+}
+
+/* --- Sections: heading on the left rail, content behind the wall --------- */
+.rv-packet .doctrine-section {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  margin: 0;
+  max-width: none;
+  padding-block: var(--space-56) var(--space-64);
+  border-top: 1px solid var(--line);
+}
+
+/* The wall at the seam (x = 720 at 1440), drawn once per section, as the
+   Wave B .wb-wall draws it: a line, never a box edge on the content. */
+.rv-packet .doctrine-section::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: var(--space-56);
+  bottom: var(--space-64);
+  left: 50%;
+  width: 0;
+  border-left: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.rv-packet .doctrine-section > * {
+  grid-column: 2;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding-left: var(--wb-gutter);
+}
+
+.rv-packet .doctrine-section > * + * {
+  padding-top: var(--space-24);
+}
+
+.rv-packet .doctrine-section > .doctrine-heading {
+  grid-column: 1;
+  grid-row: 1 / span 20;
+  padding: 0 var(--wb-gutter) 0 0;
+  border-left: 0;
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--text-h1);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: var(--ink);
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  text-wrap: balance;
+}
+
+/* --- The verdict pane: outcome text over its facts -------------------------- */
+.rv-packet .definition,
+.rv-packet .definition-split {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: 0;
+  margin: 0;
+  max-width: none;
+}
+
+.rv-packet .definition-face,
+.rv-packet .definition-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.rv-packet .definition p {
+  margin: 0;
+  max-width: 62ch;
+}
+
+.rv-packet :is(.definition-label, .definition .definition-label) {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.rv-packet .definition-side .row-side-chip {
+  align-self: flex-start;
+  padding: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  color: var(--ink);
+}
+
+.rv-packet .definition-side dl {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+
+.rv-packet .definition-side dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding-block: var(--space-4);
+  border: 0;
+}
+
+.rv-packet .definition-side dt {
+  margin: 0;
+}
+
+.rv-packet .definition-side dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+  /* Tabular figures widen the period in this face: "v0 . 1". */
+  font-variant-numeric: normal;
+}
+
+/* The copy badge on a definition: a plain label control. */
+.rv-packet .definition-copy-badge {
+  position: static;
+  align-self: flex-start;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+/* --- Lists: principles, check grids and row stacks as spaced rows --------- */
+/* Space parts the items; a rule under every row read as a ledger of boxes. */
+.rv-packet :is(.principle-list, .check-grid, .row-stack) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  margin: 0;
+  /* Block and end only: the start padding is the section's 24px past the
+     wall, which a bare `padding: 0` here undid and set every list on it. */
+  padding-block: 0;
+  padding-right: 0;
+  max-width: none;
+  width: auto;
+  list-style: none;
+  container-type: normal;
+}
+
+.rv-packet :is(.principle-list, .check-grid, .row-stack) > * {
+  display: block;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rv-packet :is(.principle, .check-cell, .row) {
+  display: block;
+  position: static;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  transform: none;
+  transition: none;
+}
+
+.rv-packet :is(a.check-cell, a.row) {
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* The well keeps its own containing block: its ::before is the checked fill,
+   inset 0, and made static it spread over the whole section and took every
+   click meant for the rows below. */
+.rv-packet :is(.check-cell > *, .principle > *, .row > :not(.row-check)) {
+  position: static;
+}
+
+/* globals.css draws a rule above every row after the first
+   (`.row-stack > * + [role="listitem"] > .row`, 0-3-0); space parts them here. */
+.rv-packet .row-stack > * + .row,
+.rv-packet .row-stack > * + [role="listitem"] > .row,
+.rv-packet .row + .row {
+  border-top: 0;
+}
+
+/* The index rides inline at the start of the title line. */
+.rv-packet :is(.principle-num, .check-cell-index, .row-index) {
+  display: inline;
+  margin: 0 var(--space-8) 0 0;
+  padding: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.rv-packet :is(.principle-num, .check-cell-index, .row-index)::before,
+.rv-packet :is(.principle-num, .check-cell-index, .row-index)::after {
+  content: none;
+}
+
+.rv-packet :is(.principle-body, .check-cell-body, .row-body) {
+  display: inline;
+  margin: 0;
+  padding: 0;
+}
+
+.rv-packet :is(.principle-body h3, .check-cell-title, .row-title) {
+  display: inline;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.rv-packet .principle-body p {
+  margin: var(--space-8) 0 0;
+  max-width: 62ch;
+}
+
+.rv-packet .principle-body strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.rv-packet :is(.check-cell-meta, .row-meta) {
+  display: block;
+  margin: var(--space-4) 0 0;
+  max-width: 62ch;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+/* A state (Open, Resolved, Holds) is a plain label after the title. */
+.rv-packet .check-cell-status {
+  display: block;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.rv-packet .check-cell-status::before,
+.rv-packet .check-cell-status::after {
+  content: none;
+}
+
+.rv-packet .check-cell-status:is(.is-warn, .is-fail, .is-hold) {
+  color: var(--ink);
+}
+
+.rv-packet .row-side {
+  display: block;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  text-align: left;
+}
+
+.rv-packet .row-side-line {
+  display: inline;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.rv-packet :is(.row-side-arrow, .check-cell-arrow, .row-check, .check-cell-tail) {
+  display: none;
+}
+
+/* A link row says it is a link the way prose does: its title underlined. */
+.rv-packet :is(a.row, a.check-cell) :is(.row-title, .check-cell-title) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--signal-text);
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  .rv-packet :is(a.row, a.check-cell):hover :is(.row-title, .check-cell-title) {
+    color: var(--signal-text);
+  }
+}
+
+.rv-packet :is(a.row, a.check-cell, button.row, button.check-cell):focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+/* An interactive checklist row (the keyboard packets' tab order and re-run
+   steps): its check is a square 8px-radius well at the end of the title. */
+.rv-packet button.row,
+.rv-packet button.check-cell {
+  cursor: pointer;
+}
+
+.rv-packet button.row .row-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-20);
+  height: var(--space-20);
+  margin: 0 0 0 var(--space-8);
+  vertical-align: middle;
+  position: relative;
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  background: var(--surface-lifted);
+}
+
+.rv-packet button.row.is-checked .row-check {
+  box-shadow: none;
+}
+
+.rv-packet > .agent-actions {
+  padding-top: var(--space-24);
+}
+
+.rv-packet .wb-page code,
+.rv-packet code {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  color: var(--ink);
+}
+
+/* --- The closing note ------------------------------------------------------ */
+.rv-packet .status-note {
+  margin: 0;
+  padding: var(--space-56) 0 0;
+  max-width: 62ch;
+  border-top: 1px solid var(--line);
+}
+
+.rv-packet .agent-actions {
+  margin: 0;
+}
+
+.rv-packet .agent-action {
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+@media (max-width: 720px) {
+  .rv-packet .surface-header {
+    padding-block: var(--space-32) var(--space-40);
+  }
+  .rv-packet .surface-title {
+    font-size: 2.375rem;
+  }
+  .rv-packet .doctrine-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+    padding-block: var(--space-40);
+  }
+  .rv-packet .doctrine-section::before {
+    display: none;
+  }
+  .rv-packet .doctrine-section > * {
+    padding-left: 0;
+  }
+  .rv-packet .doctrine-section > * + * {
+    padding-top: 0;
+  }
+  .rv-packet .doctrine-section > .doctrine-heading {
+    padding: 0;
+    font-size: 1.75rem;
+  }
+}

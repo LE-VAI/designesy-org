@@ -7,6 +7,9 @@ import { ToggleRow } from '../../../lib/toggle-row';
 import { pageMeta } from '../../../lib/site-meta';
 import { CONTRACT_VERSION } from '../../../lib/design-system-contract';
 import { AgentActions } from '../../../lib/agent-actions';
+import { FIELD_CHECKS, sinceReview } from '../../../lib/field-checks';
+import '../../../waveb.css';
+import '../../packet.css';
 import { withUrl } from '../../url-break';
 
 export const metadata: Metadata = pageMeta({
@@ -197,7 +200,7 @@ const METHOD = [
   { step: 'Record any trap, missing ring, or unlabeled control as a tension', uses: 'Tensions' },
 ];
 
-const REVIEWED = '2026-07-12';
+const REVIEWED = FIELD_CHECKS.poiseKeyboard.reviewed;
 
 const VERDICT =
   'Poise demo controls and shared chrome are reachable and operable by keyboard. Focus rings follow contract tokens. Sound does not fire on focus alone. Reduced motion removes non-essential motion without removing controls. Site-wide chrome is covered by /review/keyboard; this packet remains Lab One specific.';
@@ -237,7 +240,7 @@ export default function PoiseKeyboardVerificationPage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
+      <main id="main-content" data-pagefind-body className="wb-page rv-packet">
         <section className="surface-header fade-up">
           <p className="surface-eyebrow">
             <Link href="/review" className="lab-crumb">
@@ -262,10 +265,9 @@ export default function PoiseKeyboardVerificationPage() {
           <div className="lab-meta fade-up fade-up-delay-1">
             <span className="status-badge">Published</span>
             <span className="lab-meta-item">Scope · Lab One · Poise</span>
-            <span className="lab-meta-item">Date · {REVIEWED}</span>
+            <span className="lab-meta-item">Reviewed · {REVIEWED}</span>
             <span className="lab-meta-item">Result · holds</span>
           </div>
-          <AgentActions mdPath="/review/poise/keyboard.md" label="the poise keyboard review" />
         </section>
 
         <section className="doctrine-section fade-up" id="verdict">
@@ -294,6 +296,10 @@ export default function PoiseKeyboardVerificationPage() {
                   <dt>Reviewed</dt>
                   <dd>{REVIEWED}</dd>
                 </div>
+                <div>
+                  <dt>Since review</dt>
+                  <dd>{sinceReview(REVIEWED)}</dd>
+                </div>
               </dl>
             </div>
           </div>
@@ -301,12 +307,12 @@ export default function PoiseKeyboardVerificationPage() {
 
         <section className="doctrine-section fade-up" id="scope">
           <h2 className="doctrine-heading">Scope</h2>
-          <CheckGrid items={SCOPE} />
+          <CheckGrid items={SCOPE} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="tab-order">
           <h2 className="doctrine-heading">Expected tab order</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
+          <p className="surface-note">
             Order is document order. No positive tabindex values are used on
             Poise controls. Check each stop off as you verify it; checks stay
             on this device only.
@@ -342,12 +348,12 @@ export default function PoiseKeyboardVerificationPage() {
 
         <section className="doctrine-section fade-up" id="results">
           <h2 className="doctrine-heading">Results</h2>
-          <CheckGrid items={RESULTS} />
+          <CheckGrid items={RESULTS} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="method">
           <h2 className="doctrine-heading">Re-run method</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
+          <p className="surface-note">
             Check each stop off as you verify it; checks stay on this device
             only.
           </p>
@@ -398,6 +404,7 @@ export default function PoiseKeyboardVerificationPage() {
           claims cite proof. Site-wide route packets remain an open system
           state; this artifact covers Lab One only.
         </div>
+        <AgentActions mdPath="/review/poise/keyboard.md" label="the poise keyboard review" />
       </main>
 
       <Footer />

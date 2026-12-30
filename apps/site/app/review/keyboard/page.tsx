@@ -7,6 +7,9 @@ import { ToggleRow } from '../../lib/toggle-row';
 import { pageMeta } from '../../lib/site-meta';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { AgentActions } from '../../lib/agent-actions';
+import { FIELD_CHECKS, sinceReview } from '../../lib/field-checks';
+import '../../waveb.css';
+import '../packet.css';
 import { withUrl } from '../url-break';
 
 export const metadata: Metadata = pageMeta({
@@ -192,7 +195,7 @@ const METHOD = [
   { step: 'For Lab One demo buttons, also run /review/poise/keyboard', uses: 'Lab One packet' },
 ];
 
-const REVIEWED = '2026-07-12';
+const REVIEWED = FIELD_CHECKS.keyboard.reviewed;
 
 const VERDICT =
   'Shared topbar now exposes a skip link as the first focusable control. Public mains expose a main-content landmark. Primary navigation, sound preference, body rows, and footer links remain native interactive elements with contract focus rings. Lab One keeps its dedicated packet for demo controls.';
@@ -227,7 +230,7 @@ export default function SiteKeyboardPage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
+      <main id="main-content" data-pagefind-body className="wb-page rv-packet">
         <section className="surface-header fade-up">
           <p className="surface-eyebrow">
             <Link href="/review" className="lab-crumb">
@@ -250,10 +253,9 @@ export default function SiteKeyboardPage() {
           <div className="lab-meta fade-up fade-up-delay-1">
             <span className="status-badge">Published</span>
             <span className="lab-meta-item">Scope · site-wide chrome + surfaces</span>
-            <span className="lab-meta-item">Date · {REVIEWED}</span>
+            <span className="lab-meta-item">Reviewed · {REVIEWED}</span>
             <span className="lab-meta-item">Result · holds</span>
           </div>
-          <AgentActions mdPath="/review/keyboard.md" label="the keyboard review" />
         </section>
 
         <section className="doctrine-section fade-up" id="verdict">
@@ -285,6 +287,10 @@ export default function SiteKeyboardPage() {
                   <dt>Reviewed</dt>
                   <dd>{REVIEWED}</dd>
                 </div>
+                <div>
+                  <dt>Since review</dt>
+                  <dd>{sinceReview(REVIEWED)}</dd>
+                </div>
               </dl>
             </div>
           </div>
@@ -292,12 +298,12 @@ export default function SiteKeyboardPage() {
 
         <section className="doctrine-section fade-up" id="scope">
           <h2 className="doctrine-heading">Scope</h2>
-          <CheckGrid items={SCOPE} />
+          <CheckGrid items={SCOPE} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="tab-order">
           <h2 className="doctrine-heading">Expected tab order</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
+          <p className="surface-note">
             Order is document order. No positive tabindex values are used on
             shared chrome. Check each stop off as you verify it; checks stay
             on this device only.
@@ -333,12 +339,12 @@ export default function SiteKeyboardPage() {
 
         <section className="doctrine-section fade-up" id="results">
           <h2 className="doctrine-heading">Results</h2>
-          <CheckGrid items={RESULTS} />
+          <CheckGrid items={RESULTS} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="method">
           <h2 className="doctrine-heading">Re-run method</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
+          <p className="surface-note">
             Check each stop off as you verify it; checks stay on this device
             only.
           </p>
@@ -389,6 +395,7 @@ export default function SiteKeyboardPage() {
           pattern ships without native focus and activation, treat that as an
           open tension; silence is not accessibility adoption.
         </div>
+        <AgentActions mdPath="/review/keyboard.md" label="the keyboard review" />
       </main>
 
       <Footer />

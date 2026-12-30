@@ -4,10 +4,12 @@ import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { CheckGrid } from '../../lib/check-grid';
 import { checkItemsFromStrings } from '../../lib/check-items';
-import { ToggleRow } from '../../lib/toggle-row';
 import { pageMeta } from '../../lib/site-meta';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { AgentActions } from '../../lib/agent-actions';
+import { FIELD_CHECKS, sinceReview } from '../../lib/field-checks';
+import '../../waveb.css';
+import '../packet.css';
 import { designReviewKit } from '../../lib/kits/design-review';
 import { labs } from '../../lib/labs';
 
@@ -121,7 +123,7 @@ const TENSIONS = [
 
 const CORRECTIONS = [
   {
-    title: 'Create this field check page · APPLIED',
+    title: 'Create this field check page · applied',
     meta: 'Lab Four now has the same Kit One field check as Labs One, Two, and Three (fixed 2026-08-01)',
   },
   {
@@ -154,7 +156,7 @@ const VERIFICATION = [
   'Checked naming: Acoustics remains human product language; Cuelume is attributed',
 ];
 
-const REVIEWED = '2026-08-01';
+const REVIEWED = FIELD_CHECKS.acoustics.reviewed;
 
 const SUMMARY =
   'Acoustics is a considered lab. The cue grid confirms all nineteen tokens fire their named Cuelume sounds on hover (fine pointer) and press. Sound is muted by default (including under reduced motion); the toggle remains functional. No focus-event sounds fire during keyboard navigation. Silent fallback handles blocked Web Audio without errors. Nine mapping rules are adopted into design system contract v0.3.0. Five accessibility protections are documented and verified. Eight anti-patterns are explicitly prohibited. Two tensions remain: this field check page did not exist until now (resolved by this page), and Cuelume engine coupling is a durability risk. Acoustic rules are adopted; remaining work is engine maintenance and synchronization.';
@@ -176,7 +178,7 @@ const SOURCES = [
     href: '/contracts/design-system',
     title: 'Design system contract',
     meta: 'Governing tokens · acoustic section adopted in v0.3.0',
-    role: `Rules · ${CONTRACT_VERSION}`,
+    role: `Rules · now ${CONTRACT_VERSION}`,
   },
   {
     href: '/acoustic-tokens',
@@ -203,7 +205,7 @@ export default function AcousticsFieldCheckPage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
+      <main id="main-content" data-pagefind-body className="wb-page rv-packet">
         <section className="surface-header fade-up">
           <p className="surface-eyebrow">
             <Link href="/review" className="lab-crumb">
@@ -225,9 +227,8 @@ export default function AcousticsFieldCheckPage() {
             <span className="status-badge status-badge--warn">Pass with notes</span>
             <span className="lab-meta-item">Kit · Design Review</span>
             <span className="lab-meta-item">Artifact · /labs/acoustics</span>
-            <span className="lab-meta-item">Date · {REVIEWED}</span>
+            <span className="lab-meta-item">Reviewed · {REVIEWED}</span>
           </div>
-          <AgentActions mdPath="/review/acoustics.md" label="the acoustics review" />
         </section>
 
         <section className="doctrine-section fade-up" id="summary">
@@ -258,6 +259,10 @@ export default function AcousticsFieldCheckPage() {
                   <dt>Reviewed</dt>
                   <dd>{REVIEWED}</dd>
                 </div>
+                <div>
+                  <dt>Since review</dt>
+                  <dd>{sinceReview(REVIEWED)}</dd>
+                </div>
               </dl>
             </div>
           </div>
@@ -266,7 +271,8 @@ export default function AcousticsFieldCheckPage() {
         <section className="doctrine-section fade-up" id="inputs">
           <h2 className="doctrine-heading">Inputs used</h2>
           <div className="row-stack" role="list">
-            <ToggleRow index="01">
+            <div className="row" role="listitem">
+              <span className="row-index">01</span>
               <span className="row-body">
                 <span className="row-title">Artifact</span>
                 <span className="row-meta">
@@ -276,8 +282,9 @@ export default function AcousticsFieldCheckPage() {
               <span className="row-side">
                 <span className="row-side-line">{'{{ARTIFACT}}'}</span>
               </span>
-            </ToggleRow>
-            <ToggleRow index="02">
+            </div>
+            <div className="row" role="listitem">
+              <span className="row-index">02</span>
               <span className="row-body">
                 <span className="row-title">Purpose claim</span>
                 <span className="row-meta">
@@ -287,8 +294,9 @@ export default function AcousticsFieldCheckPage() {
               <span className="row-side">
                 <span className="row-side-line">{'{{PURPOSE}}'}</span>
               </span>
-            </ToggleRow>
-            <ToggleRow index="03">
+            </div>
+            <div className="row" role="listitem">
+              <span className="row-index">03</span>
               <span className="row-body">
                 <span className="row-title">Audience and context</span>
                 <span className="row-meta">
@@ -298,8 +306,9 @@ export default function AcousticsFieldCheckPage() {
               <span className="row-side">
                 <span className="row-side-line">{'{{CONTEXT}}'}</span>
               </span>
-            </ToggleRow>
-            <ToggleRow index="04">
+            </div>
+            <div className="row" role="listitem">
+              <span className="row-index">04</span>
               <span className="row-body">
                 <span className="row-title">Governing rules</span>
                 <span className="row-meta">
@@ -309,13 +318,13 @@ export default function AcousticsFieldCheckPage() {
               <span className="row-side">
                 <span className="row-side-line">{'{{RULES}}'}</span>
               </span>
-            </ToggleRow>
+            </div>
           </div>
         </section>
 
         <section className="doctrine-section fade-up" id="dimensions">
           <h2 className="doctrine-heading">Dimension findings</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
+          <p className="surface-note">
             Each dimension in Kit One format: observation, judgment, action.
           </p>
           <div className="principle-list">
@@ -325,19 +334,14 @@ export default function AcousticsFieldCheckPage() {
                 <div className="principle-body">
                   <h3>{d.title}</h3>
                   <p>
-                    <strong style={{ color: 'var(--muted)' }}>Observation.</strong>{' '}
+                    <strong>Observation.</strong>{' '}
                     {d.observation}
                   </p>
-                  <p style={{ marginTop: '0.45rem' }}>
-                    <strong style={{ color: 'var(--muted)' }}>Judgment.</strong>{' '}
+                  <p>
+                    <strong>Judgment.</strong>{' '}
                     {d.judgment}
                   </p>
-                  <p
-                    style={{
-                      marginTop: '0.45rem',
-                      color: 'var(--muted-dim)',
-                    }}
-                  >
+                  <p>
                     Action · {d.action}
                   </p>
                 </div>
@@ -348,22 +352,22 @@ export default function AcousticsFieldCheckPage() {
 
         <section className="doctrine-section fade-up" id="holds">
           <h2 className="doctrine-heading">Holds</h2>
-          <CheckGrid items={checkItemsFromStrings(HOLDS)} />
+          <CheckGrid items={checkItemsFromStrings(HOLDS)} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="tensions">
           <h2 className="doctrine-heading">Tensions</h2>
-          <CheckGrid items={TENSIONS} />
+          <CheckGrid items={TENSIONS} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="corrections">
           <h2 className="doctrine-heading">Corrections</h2>
-          <CheckGrid items={CORRECTIONS} />
+          <CheckGrid items={CORRECTIONS} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="verification">
           <h2 className="doctrine-heading">Verification performed</h2>
-          <CheckGrid items={checkItemsFromStrings(VERIFICATION)} />
+          <CheckGrid items={checkItemsFromStrings(VERIFICATION)} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="sources">
@@ -478,6 +482,7 @@ export default function AcousticsFieldCheckPage() {
           a client report. Acoustic rules are adopted into contract v0.3.0;
           remaining notes are engine coupling awareness and synchronization.
         </div>
+        <AgentActions mdPath="/review/acoustics.md" label="the acoustics review" />
       </main>
 
       <Footer />

@@ -4,10 +4,12 @@ import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { CheckGrid } from '../../lib/check-grid';
 import { checkItemsFromStrings } from '../../lib/check-items';
-import { ToggleRow } from '../../lib/toggle-row';
 import { pageMeta } from '../../lib/site-meta';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { AgentActions } from '../../lib/agent-actions';
+import { FIELD_CHECKS, sinceReview } from '../../lib/field-checks';
+import '../../waveb.css';
+import '../packet.css';
 import { designReviewKit } from '../../lib/kits/design-review';
 import { labs } from '../../lib/labs';
 
@@ -140,11 +142,11 @@ const TENSIONS = [
 
 const CORRECTIONS = [
   {
-    title: 'font-synthesis: none added to :root · APPLIED',
+    title: 'font-synthesis: none added to :root · applied',
     meta: 'Prevents the browser from synthesizing fake weights with one line in globals.css (fixed 2026-07-15)',
   },
   {
-    title: 'text-underline-position: from-font and text-decoration-skip-ink: auto added to :root · APPLIED',
+    title: 'text-underline-position: from-font and text-decoration-skip-ink: auto added to :root · applied',
     meta: 'Aligns underlines to font metrics and skips descenders, which improves link readability (fixed 2026-07-15)',
   },
   {
@@ -164,7 +166,7 @@ const CORRECTIONS = [
 const VERIFICATION = [
   'Live route inspected: /labs/cadence structure, demo blocks, status language',
   'Live CSS audit (48,755 bytes): font smoothing, line-heights, letter-spacing, text-wrap, tabular-nums, ::selection, user-select all parsed',
-  'Compared to design system contract ' + CONTRACT_VERSION + ' typography block',
+  'Compared to the design system contract typography block',
   'Compared to Use Kit One · Design Review output format',
   'Checked anti-patterns: no px font sizes, no decorative display fonts, no default ::selection',
   'Checked naming: Cadence remains human product language',
@@ -172,12 +174,12 @@ const VERIFICATION = [
   'Mobile: 16px root, rem-based scale, text-wrap: pretty confirmed',
 ];
 
-const REVIEWED = '2026-07-13';
+const REVIEWED = FIELD_CHECKS.cadence.reviewed;
 
 // The lab page was checked again on CHECKED_AGAIN. The findings in this file
 // are the review's record and are left in place. CHECKED_AGAIN_NOTE names the
 // one confirmed rule now marked fail and two things the site does differently.
-const CHECKED_AGAIN = '2026-11-20';
+const CHECKED_AGAIN = FIELD_CHECKS.cadence.checkedAgain;
 
 const CHECKED_AGAIN_NOTE =
   `This review is dated ${REVIEWED}, with fixes recorded on 2026-07-15. The lab page was checked against the shipped CSS on ${CHECKED_AGAIN}, and one rule confirmed here is now marked fail on /labs/cadence: the measure. The lab's notes cap at 660px where the rule asks 520 to 580px. The review also describes a system font stack and text settings on :root. The site now ships three self-hosted faces and sets those settings on body. The findings stay on this page as the review's record.`;
@@ -202,7 +204,7 @@ const SOURCES = [
     href: '/contracts/design-system',
     title: 'Design system contract ' + CONTRACT_VERSION,
     meta: 'Governing tokens · typography block (Cadence adopted in v0.1.3)',
-    role: `Rules · ${CONTRACT_VERSION}`,
+    role: `Rules · now ${CONTRACT_VERSION}`,
   },
   {
     href: 'https://github.com/jakubkrehel/skills',
@@ -229,7 +231,7 @@ export default function CadenceFieldCheckPage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
+      <main id="main-content" data-pagefind-body className="wb-page rv-packet">
         <section className="surface-header fade-up">
           <p className="surface-eyebrow">
             <Link href="/review" className="lab-crumb">
@@ -251,9 +253,8 @@ export default function CadenceFieldCheckPage() {
             <span className="status-badge status-badge--warn">Pass with notes</span>
             <span className="lab-meta-item">Kit · Design Review</span>
             <span className="lab-meta-item">Artifact · /labs/cadence</span>
-            <span className="lab-meta-item">Date · {REVIEWED}</span>
+            <span className="lab-meta-item">Reviewed · {REVIEWED}</span>
           </div>
-          <AgentActions mdPath="/review/cadence.md" label="the cadence review" />
         </section>
 
         <section className="doctrine-section fade-up" id="summary">
@@ -284,6 +285,10 @@ export default function CadenceFieldCheckPage() {
                   <dt>Reviewed</dt>
                   <dd>{REVIEWED}</dd>
                 </div>
+                <div>
+                  <dt>Since review</dt>
+                  <dd>{sinceReview(REVIEWED)}</dd>
+                </div>
               </dl>
             </div>
           </div>
@@ -297,7 +302,8 @@ export default function CadenceFieldCheckPage() {
         <section className="doctrine-section fade-up" id="inputs">
           <h2 className="doctrine-heading">Inputs used</h2>
           <div className="row-stack" role="list">
-            <ToggleRow index="01">
+            <div className="row" role="listitem">
+              <span className="row-index">01</span>
               <span className="row-body">
                 <span className="row-title">Artifact</span>
                 <span className="row-meta">
@@ -307,8 +313,9 @@ export default function CadenceFieldCheckPage() {
               <span className="row-side">
                 <span className="row-side-line">{'{{ARTIFACT}}'}</span>
               </span>
-            </ToggleRow>
-            <ToggleRow index="02">
+            </div>
+            <div className="row" role="listitem">
+              <span className="row-index">02</span>
               <span className="row-body">
                 <span className="row-title">Purpose claim</span>
                 <span className="row-meta">
@@ -318,8 +325,9 @@ export default function CadenceFieldCheckPage() {
               <span className="row-side">
                 <span className="row-side-line">{'{{PURPOSE}}'}</span>
               </span>
-            </ToggleRow>
-            <ToggleRow index="03">
+            </div>
+            <div className="row" role="listitem">
+              <span className="row-index">03</span>
               <span className="row-body">
                 <span className="row-title">Audience and context</span>
                 <span className="row-meta">
@@ -329,24 +337,25 @@ export default function CadenceFieldCheckPage() {
               <span className="row-side">
                 <span className="row-side-line">{'{{CONTEXT}}'}</span>
               </span>
-            </ToggleRow>
-            <ToggleRow index="04">
+            </div>
+            <div className="row" role="listitem">
+              <span className="row-index">04</span>
               <span className="row-body">
                 <span className="row-title">Governing rules</span>
                 <span className="row-meta">
-                  Contract {CONTRACT_VERSION} · Kit One Design Review · Krehel /better-typography
+                  Design system contract · Kit One Design Review · Krehel /better-typography
                 </span>
               </span>
               <span className="row-side">
                 <span className="row-side-line">{'{{RULES}}'}</span>
               </span>
-            </ToggleRow>
+            </div>
           </div>
         </section>
 
         <section className="doctrine-section fade-up" id="dimensions">
           <h2 className="doctrine-heading">Dimension findings</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
+          <p className="surface-note">
             Each dimension in Kit One format: observation, judgment, action.
           </p>
           <div className="principle-list">
@@ -356,19 +365,14 @@ export default function CadenceFieldCheckPage() {
                 <div className="principle-body">
                   <h3>{d.title}</h3>
                   <p>
-                    <strong style={{ color: 'var(--muted)' }}>Observation.</strong>{' '}
+                    <strong>Observation.</strong>{' '}
                     {d.observation}
                   </p>
-                  <p style={{ marginTop: '0.45rem' }}>
-                    <strong style={{ color: 'var(--muted)' }}>Judgment.</strong>{' '}
+                  <p>
+                    <strong>Judgment.</strong>{' '}
                     {d.judgment}
                   </p>
-                  <p
-                    style={{
-                      marginTop: '0.45rem',
-                      color: 'var(--muted-dim)',
-                    }}
-                  >
+                  <p>
                     Action · {d.action}
                   </p>
                 </div>
@@ -379,22 +383,22 @@ export default function CadenceFieldCheckPage() {
 
         <section className="doctrine-section fade-up" id="holds">
           <h2 className="doctrine-heading">Holds</h2>
-          <CheckGrid items={checkItemsFromStrings(HOLDS)} />
+          <CheckGrid items={checkItemsFromStrings(HOLDS)} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="tensions">
           <h2 className="doctrine-heading">Tensions</h2>
-          <CheckGrid items={TENSIONS} />
+          <CheckGrid items={TENSIONS} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="corrections">
           <h2 className="doctrine-heading">Corrections</h2>
-          <CheckGrid items={CORRECTIONS} />
+          <CheckGrid items={CORRECTIONS} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="verification">
           <h2 className="doctrine-heading">Verification performed</h2>
-          <CheckGrid items={checkItemsFromStrings(VERIFICATION)} />
+          <CheckGrid items={checkItemsFromStrings(VERIFICATION)} readonly />
         </section>
 
         <section className="doctrine-section fade-up" id="sources">
@@ -493,6 +497,7 @@ export default function CadenceFieldCheckPage() {
           The lab page was checked again on {CHECKED_AGAIN}, and its measure
           rule is now marked fail.
         </div>
+        <AgentActions mdPath="/review/cadence.md" label="the cadence review" />
       </main>
 
       <Footer />
