@@ -5972,10 +5972,18 @@ const RECOGNIZED_BUTTON_COMMANDS = new Set([
   //   expand  "Expand all", "Expand section": verb only
   //   select  "Select all", "Select plan": an imperative in button use
   //   read    "Read more", "Read the guide": an imperative in button use
-  // Left out on purpose: switch and watch, which are common nouns ("Switch",
-  // a toggle's name; "Watch", a product) as well as verbs.
+  // Left out on purpose: watch, a common noun ("Watch", a product) as well
+  // as a verb. "switch" is read as a verb only when it leads a phrase (see
+  // PHRASAL_VERBS): the single word alone is a toggle's name.
   'flip', 'learn', 'sign', 'join', 'expand', 'select', 'read',
 ]);
+
+// Verbs that are also common nouns on their own. They count as a verb when
+// they lead a longer label ("Switch to light theme"), while the bare word
+// ("Switch") is still read as a toggle's name and kept out of the recognized
+// set above. Found on the facelift preview: v38 flagged the icon button
+// aria-label "Switch to light theme" because "switch" was never accepted.
+const PHRASAL_VERBS = new Set(['switch']);
 
 function isVerbLike(word: string): boolean {
   const w = word.toLowerCase().trim();
@@ -6202,6 +6210,9 @@ export function checkButtonTextVerb(html: string): CheckResult {
 
     // Allow recognized single-word commands
     if (RECOGNIZED_BUTTON_COMMANDS.has(firstWord)) continue;
+    // A noun that is also a verb ("Switch") reads as a verb when the label
+    // continues past the word itself ("Switch to light theme").
+    if (PHRASAL_VERBS.has(firstWord) && words.length > 1) continue;
     // Allow if first word is verb-like
     if (isVerbLike(firstWord)) continue;
     // "Get X", "Set X", "Try X" are allowed above: get, set and try are in
