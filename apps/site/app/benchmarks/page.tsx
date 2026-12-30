@@ -4,11 +4,8 @@
 // research of 2026-08-01, dated where it is shown.
 
 import type { Metadata } from 'next';
-import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import '../instrument.css';
-import '../engine.css';
-import '../data.css';
+import '../waveb.css';
 import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
 import { pageMeta } from '../lib/site-meta';
@@ -17,10 +14,9 @@ import { BASELINE_IDS } from '../lib/own-contract/baseline';
 import { FIDELITY_IDS } from '../lib/own-contract/formula';
 import { AgentActions } from '../lib/agent-actions';
 import { CATEGORY_WEIGHTS, CHECKS as REGISTRY, ENGINE_MANUAL_CHECK_COUNT } from '../lib/check-definitions';
-import { EngineHead, EngineNext } from '../lib/engine/engine-page';
 import { display } from '../lib/engine/types';
 import { byUrl, SELF_URL, SCORES_DATE, SCORES_ENGINE_VERSION, fmt } from '../lib/data/cohort';
-import { DataTable, NotMeasured } from '../lib/data/figure';
+import { NotMeasured } from '../lib/data/figure';
 import { unbroken } from '../lib/data/unbroken';
 
 export const metadata: Metadata = pageMeta({
@@ -88,9 +84,6 @@ const DESIGNESY_ONLY = [
   { id: 'v37', what: 'DESIGN.md spec layer (DESIGN.md format lint)' },
 ];
 
-// The longest id run, in characters: the id column's width (data.css).
-const ID_LEN = Math.max(...DESIGNESY_ONLY.map((c) => c.id.length));
-
 const THEIRS_ONLY = [
   { what: 'AI-slop look: purple gradients, centred heroes, fake chrome', where: 'hallmark 1 to 7, 42, 43, 45, 47; slop-eval C1 to C15, T1 to T10, K1 to K27, L1 to L21' },
   { what: 'Structural variety across pages', where: 'hallmark 8, 20, 21, 32, 57; slop-eval L15, L19, L21, axis 7' },
@@ -112,13 +105,6 @@ const FIELD = [
   { name: 'Atlassian ADS MCP', approach: 'A design-system MCP server (v0.21.1)', note: 'Benchmarked against design.md: fewer tokens, lower variance' },
 ];
 
-// One column law for every table on the page, in shell columns (of 12): the
-// label takes 2 and the next column 4, so the hallmark and slop-eval columns
-// (3 and 3) fall on the same lines in each comparison, and a descriptive
-// table's last column starts on the hallmark line.
-const COMPARE = [2, 4, 3, 3];
-const DESCRIBE = [2, 4, 6];
-
 const SOURCES = [
   { what: 'Designesy score', where: `designesy.org's own score, measured ${SCORES_DATE}, engine ${SCORES_ENGINE_VERSION}` },
   { what: 'hallmark, 57 gates', where: 'github.com/Nutlope/hallmark, skills/hallmark/references/slop-test.md' },
@@ -131,196 +117,348 @@ const SOURCES = [
 export default function BenchmarksPage() {
   return (
     <>
-      <Topbar scrolled />
-      <main id="main-content" data-pagefind-body className="eg dx">
-        <EngineHead
-          route="/benchmarks"
-          name="Benchmarks"
-          thesis="Three tools, three questions. hallmark stops slop as a design is generated, slop-eval scores slop after the fact, and Designesy verifies a site against a versioned contract. Where they overlap, and what each one catches alone."
-          facts={['3 tools', `researched ${RESEARCHED}`, SELF ? `self-score ${fmt(SELF.score)} ${SELF.grade}` : 'self-score']}
-          contract={{ href: '/methodology', label: 'the methodology' }}
-        >
-          <AgentActions mdPath="/benchmarks.md" label="the benchmarks page" />
-        </EngineHead>
+      <Topbar />
+      <main id="main-content" data-pagefind-body className="wb-page">
+        <section className="wb-hero">
+          <p className="wb-label">
+            3 tools · researched {RESEARCHED} · {SELF ? `self-score ${fmt(SELF.score)} ${SELF.grade}` : 'self-score'}
+          </p>
+          <h1 className="wb-h1">Benchmarks</h1>
+          <p className="wb-lede">
+            Three tools, three questions. hallmark stops slop as a design is
+            generated, slop-eval scores slop after the fact, and Designesy
+            verifies a site against a versioned contract. Where they overlap,
+            and what each one catches alone.
+          </p>
+          <div className="wb-actions">
+            <Link href="/benchmarks/slop-off" className="wb-btn wb-btn--primary">
+              Slop Off 115-page audit
+            </Link>
+            <Link href="/methodology" className="wb-btn wb-btn--secondary">
+              Read the methodology
+            </Link>
+          </div>
+        </section>
 
-        <section className="eg-section" aria-labelledby="bm-tools-h">
-          <div className="eg-section-head">
-            <div>
-              <h2 className="eg-h2" id="bm-tools-h">
-                The three tools
-              </h2>
-              <p className="eg-section-sub">
-                Designesy from its registry; the others as researched on <span className="dx-nowrap">{RESEARCHED}</span>
-              </p>
+        <section className="wb-section" aria-label="Benchmark overview">
+          <div className="wb-grid-4">
+            <div className="wb-cell">
+              <p className="wb-label">Tools compared</p>
+              <p className="wb-figure">3</p>
+              <p className="wb-note">Designesy, hallmark, and slop-eval, researched {RESEARCHED}.</p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-label">Designesy checks</p>
+              <p className="wb-figure">{ENGINE_CHECK_COUNT}</p>
+              <p className="wb-note">Across {CATEGORIES} categories, including {ENGINE_MANUAL_CHECK_COUNT} browser-manual.</p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-label">Shared overlap</p>
+              <p className="wb-figure">{SHARED.length} checks</p>
+              <p className="wb-note">Designesy checks with an equivalent in hallmark or slop-eval.</p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-label">Self-score</p>
+              <p className="wb-figure">{SELF ? `${fmt(SELF.score)} ${SELF.grade}` : 'Not scored'}</p>
+              <p className="wb-note">Measured {SCORES_DATE} on designesy.org, engine {SCORES_ENGINE_VERSION}.</p>
             </div>
           </div>
-          <div className="dx-table-box">
-            <DataTable
-              caption="Designesy, hallmark and slop-eval compared, attribute by attribute."
-              head={[<span key="h" className="sr-only">Attribute</span>, 'Designesy', 'hallmark', 'slop-eval']}
-              cols={COMPARE}
-              stack="rows"
-              rows={TOOLS.map((t) => [unbroken(t.attr), t.d === null ? <NotMeasured key="nm" /> : unbroken(t.d), unbroken(t.h), unbroken(t.s)])}
-            />
+        </section>
+
+        <section className="wb-section" aria-labelledby="bm-tools-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="bm-tools-h">
+              The three tools
+            </h2>
+            <p className="wb-note">
+              Designesy from its registry; the others as researched on {RESEARCHED}.
+            </p>
           </div>
-          <p className="dx-lead dx-after">
-            A full pipeline can use all three: hallmark while a design is generated, slop-eval to score what exists, Designesy to
-            verify the result against the contract. Of the three, only Designesy scores a URL through an API, which is what CI
-            and automated pipelines call.
+          <div className="wb-table-wrap" data-scroll-region="The three tools comparison">
+            <table className="wb-table">
+              <caption className="sr-only">
+                Designesy, hallmark and slop-eval compared, attribute by attribute.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col"><span className="sr-only">Attribute</span></th>
+                  <th scope="col">Designesy</th>
+                  <th scope="col">hallmark</th>
+                  <th scope="col">slop-eval</th>
+                </tr>
+              </thead>
+              <tbody>
+                {TOOLS.map((t) => (
+                  <tr key={t.attr}>
+                    <th scope="row">{unbroken(t.attr)}</th>
+                    <td>{t.d === null ? <NotMeasured /> : unbroken(t.d)}</td>
+                    <td>{unbroken(t.h)}</td>
+                    <td>{unbroken(t.s)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="wb-prose">
+            A full pipeline can use all three: hallmark while a design is
+            generated, slop-eval to score what exists, Designesy to verify the
+            result against the contract. Of the three, only Designesy scores a
+            URL through an API, which is what CI and automated pipelines call.
           </p>
         </section>
 
-        <section className="eg-section" aria-labelledby="bm-shared-h">
-          <div className="eg-section-head">
-            <div>
-              <h2 className="eg-h2" id="bm-shared-h">
-                Where they overlap
-              </h2>
-              <p className="eg-section-sub">{SHARED.length} Designesy checks with an equivalent in either tool</p>
-            </div>
+        <section className="wb-section" aria-labelledby="bm-shared-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="bm-shared-h">
+              Where they overlap
+            </h2>
+            <p className="wb-note">
+              {SHARED.length} Designesy checks with an equivalent in either tool.
+            </p>
           </div>
-          <div className="dx-table-box">
-            <DataTable
-              caption="Designesy checks with an equivalent in hallmark or slop-eval."
-              head={['Check', 'What it asks', 'hallmark', 'slop-eval']}
-              cols={COMPARE}
-              stack="lead"
-              rows={SHARED.map((r) => [<code key="c">{r.d}</code>, r.what, r.h, r.s])}
-            />
-          </div>
-        </section>
-
-        <section className="eg-section" aria-labelledby="bm-ours-h">
-          <div className="eg-section-head">
-            <div>
-              <h2 className="eg-h2" id="bm-ours-h">
-                What Designesy checks that they do not
-              </h2>
-              <p className="eg-section-sub">{DESIGNESY_ONLY.length} checks with no hallmark or slop-eval equivalent</p>
-            </div>
-          </div>
-          {/* The id column is as wide as the longest id run (data.css,
-              .dx-checks-cols), so "x01, x02, x03" never wraps in it and every
-              row's label starts at one x. */}
-          <ul className="dx-checks dx-checks-cols" style={{ '--dx-id-len': ID_LEN } as CSSProperties}>
-            {DESIGNESY_ONLY.map((c) => (
-              <li key={c.id}>
-                <span className="dx-check-head">
-                  <code>{c.id}</code>
-                  <span className="dx-check-item">{unbroken(c.what)}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="eg-section" aria-labelledby="bm-theirs-h">
-          <div className="eg-section-head">
-            <div>
-              <h2 className="eg-h2" id="bm-theirs-h">
-                What they check that Designesy does not
-              </h2>
-              <p className="eg-section-sub">the gaps: how a design looks, which the contract leaves to them</p>
-            </div>
-          </div>
-          <ul className="dx-checks dx-checks-split">
-            {THEIRS_ONLY.map((c) => (
-              <li key={c.what}>
-                <span className="dx-check-item">{unbroken(c.what)}</span>
-                <span className="dx-check-how">{unbroken(c.where)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="eg-section" aria-labelledby="bm-self-h">
-          <div className="eg-section-head">
-            <div>
-              <h2 className="eg-h2" id="bm-self-h">
-                On designesy.org itself
-              </h2>
-              <p className="eg-section-sub">
-                measured <span className="dx-nowrap">{SCORES_DATE}</span>
-              </p>
-            </div>
-          </div>
-          <div className="dx-table-box">
-            <DataTable
-              caption="Each tool on designesy.org."
-              head={['Tool', 'Result', 'What it found']}
-              cols={DESCRIBE}
-              stack="rows"
-              rows={[
-                [
-                  'Designesy',
-                  SELF ? (
-                    <span key="s" className="dx-rank-sg">
-                      <span className="dx-grade" data-grade={SELF.grade.toLowerCase()}>
-                        {SELF.grade}
-                      </span>
-                      <span className="dx-num">{fmt(SELF.score)}</span>
-                    </span>
-                  ) : (
-                    'not scored'
-                  ),
-                  SELF
-                    ? `${SELF.pass} pass, ${SELF.warn} warn, ${SELF.fail} fail, ${SELF.skip} skipped. ${ENGINE_MANUAL_CHECK_COUNT} manual checks (${MANUAL_ITEMS.join(', ')}) need a browser, so they sit outside the score.`
-                    : '',
-                ],
-                ['hallmark', 'Not run', 'A skill with no URL API. Expected to flag near-pure black and white, zero-chroma neutrals and the navigation structure.'],
-                ['slop-eval', 'Not run', 'A skill with no URL API. Expected to flag the cool charcoal dark theme, the mono house voice (minor), and to pass the focus states.'],
-              ]}
-            />
+          <div className="wb-table-wrap" data-scroll-region="Shared checks overlap">
+            <table className="wb-table">
+              <caption className="sr-only">
+                Designesy checks with an equivalent in hallmark or slop-eval.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Check</th>
+                  <th scope="col">What it asks</th>
+                  <th scope="col">hallmark</th>
+                  <th scope="col">slop-eval</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SHARED.map((r) => (
+                  <tr key={r.d}>
+                    <th scope="row" className="wb-mono" style={{ whiteSpace: 'nowrap' }}>{r.d}</th>
+                    <td>{r.what}</td>
+                    <td>{r.h}</td>
+                    <td>{r.s}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
 
-        <section className="eg-section" aria-labelledby="bm-field-h">
-          <div className="eg-section-head">
-            <div>
-              <h2 className="eg-h2" id="bm-field-h">
-                The wider field
-              </h2>
-              <p className="eg-section-sub">
-                newer entrants worth tracking, as of <span className="dx-nowrap">{RESEARCHED}</span>
-              </p>
-            </div>
+        <section className="wb-section" aria-labelledby="bm-ours-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="bm-ours-h">
+              What Designesy checks that they do not
+            </h2>
+            <p className="wb-note">
+              {DESIGNESY_ONLY.length} checks with no hallmark or slop-eval equivalent.
+            </p>
           </div>
-          <div className="dx-table-box">
-            <DataTable
-              caption={`Newer design-verification tools, as of ${RESEARCHED}.`}
-              head={['Tool', 'Approach', 'What sets it apart']}
-              cols={DESCRIBE}
-              stack="rows"
-              rows={FIELD.map((f) => [f.name, unbroken(f.approach), unbroken(f.note)])}
-            />
+          <div className="wb-table-wrap" data-scroll-region="Designesy-only checks">
+            <table className="wb-table">
+              <caption className="sr-only">
+                Designesy checks with no hallmark or slop-eval equivalent.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Check</th>
+                  <th scope="col">What it verifies</th>
+                </tr>
+              </thead>
+              <tbody>
+                {DESIGNESY_ONLY.map((c) => (
+                  <tr key={c.id}>
+                    <th scope="row" className="wb-mono" style={{ whiteSpace: 'nowrap' }}>{c.id}</th>
+                    <td>{unbroken(c.what)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <p className="dx-src">
-            mcpservers.org indexed 81 design-related MCP servers on <span className="dx-nowrap">{RESEARCHED}</span>. The Designesy MCP server has 17 tools; see the{' '}
-            <Link href="/docs/mcp">MCP docs</Link>.
+        </section>
+
+        <section className="wb-section" aria-labelledby="bm-theirs-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="bm-theirs-h">
+              What they check that Designesy does not
+            </h2>
+            <p className="wb-note">
+              The gaps: how a design looks, which the contract leaves to them.
+            </p>
+          </div>
+          <div className="wb-table-wrap" data-scroll-region="hallmark and slop-eval only checks">
+            <table className="wb-table">
+              <caption className="sr-only">
+                Checks in hallmark or slop-eval that Designesy does not run.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">What it checks</th>
+                  <th scope="col">Where it lives</th>
+                </tr>
+              </thead>
+              <tbody>
+                {THEIRS_ONLY.map((c) => (
+                  <tr key={c.what}>
+                    <th scope="row">{unbroken(c.what)}</th>
+                    <td>{unbroken(c.where)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="wb-section" aria-labelledby="bm-self-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="bm-self-h">
+              On designesy.org itself
+            </h2>
+            <p className="wb-note">
+              Measured {SCORES_DATE}.
+            </p>
+          </div>
+          <div className="wb-table-wrap" data-scroll-region="Each tool on designesy.org">
+            <table className="wb-table">
+              <caption className="sr-only">
+                Each tool on designesy.org.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Tool</th>
+                  <th scope="col">Result</th>
+                  <th scope="col">What it found</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Designesy</th>
+                  <td style={{ whiteSpace: 'nowrap' }}>
+                    {SELF ? `${SELF.grade} ${fmt(SELF.score)}` : 'Not scored'}
+                  </td>
+                  <td>
+                    {SELF
+                      ? `${SELF.pass} pass, ${SELF.warn} warn, ${SELF.fail} fail, ${SELF.skip} skipped. ${ENGINE_MANUAL_CHECK_COUNT} manual checks (${MANUAL_ITEMS.join(', ')}) need a browser, so they sit outside the score.`
+                      : ''}
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">hallmark</th>
+                  <td style={{ whiteSpace: 'nowrap' }}>Not run</td>
+                  <td>
+                    A skill with no URL API. Expected to flag near-pure black and white, zero-chroma neutrals and the navigation structure.
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">slop-eval</th>
+                  <td style={{ whiteSpace: 'nowrap' }}>Not run</td>
+                  <td>
+                    A skill with no URL API. Expected to flag the cool charcoal dark theme, the mono house voice (minor), and to pass the focus states.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="wb-section" aria-labelledby="bm-field-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="bm-field-h">
+              The wider field
+            </h2>
+            <p className="wb-note">
+              Newer entrants worth tracking, as of {RESEARCHED}.
+            </p>
+          </div>
+          <div className="wb-table-wrap" data-scroll-region="The wider field">
+            <table className="wb-table">
+              <caption className="sr-only">
+                Newer design-verification tools, as of {RESEARCHED}.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Tool</th>
+                  <th scope="col">Approach</th>
+                  <th scope="col">What sets it apart</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FIELD.map((f) => (
+                  <tr key={f.name}>
+                    <th scope="row">{f.name}</th>
+                    <td>{unbroken(f.approach)}</td>
+                    <td>{unbroken(f.note)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="wb-prose">
+            mcpservers.org indexed 81 design-related MCP servers on {RESEARCHED}.
+            The Designesy MCP server has 17 tools; see the{' '}
+            <Link href="/docs/mcp" className="wb-link">MCP docs</Link>.
           </p>
         </section>
 
-        <section className="eg-section" aria-labelledby="bm-src-h">
-          <h2 className="eg-h2" id="bm-src-h">
-            Sources
-          </h2>
-          <dl className="dx-defs">
-            {SOURCES.map((s) => (
-              <div key={s.what}>
-                <dt>{s.what}</dt>
-                <dd>{unbroken(display(s.where))}</dd>
+        <section className="wb-section" aria-labelledby="bm-src-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="bm-src-h">
+              Sources
+            </h2>
+            <p className="wb-note">
+              Primary repositories, specs, and self-score provenance as of {RESEARCHED}.
+            </p>
+          </div>
+          <dl className="wb-grid-2">
+            {SOURCES.map((s, idx) => (
+              <div key={s.what} className={`wb-cell${idx % 2 === 1 ? ' wb-wall' : ''}`}>
+                <dt className="wb-h3">{s.what}</dt>
+                <dd className="wb-prose" style={{ margin: 0 }}>{unbroken(display(s.where))}</dd>
               </div>
             ))}
           </dl>
         </section>
 
-        <EngineNext
-          items={[
-            { title: 'Slop Off 115-page audit', desc: `A dated 2026-12-06 record of WCAG 2.2 AA and ${BASELINE_IDS.length} baseline-check results across five models; the Standard scope was retired.`, route: '/benchmarks/slop-off' },
-            { title: 'The methodology', desc: 'Every Designesy check, its weight and how it is decided.', route: '/methodology' },
-            { title: 'Check a site', desc: `Run the engine on a URL against your own contract (${FIDELITY_IDS.length} fidelity checks), or read the ${BASELINE_IDS.length} baseline checks.`, route: '/score' },
-          ]}
-        />
+        <section className="wb-section" aria-labelledby="bm-next-h">
+          <h2 className="wb-h2" id="bm-next-h">Next steps</h2>
+          <div className="wb-grid-4">
+            <div className="wb-cell">
+              <p className="wb-mono" style={{ margin: 0 }}>/benchmarks/slop-off</p>
+              <h3 className="wb-h3">
+                <Link href="/benchmarks/slop-off" className="wb-link">
+                  Slop Off 115-page audit
+                </Link>
+              </h3>
+              <p className="wb-note">
+                A dated 2026-12-06 record of WCAG 2.2 AA and {BASELINE_IDS.length} baseline-check results across five models; the Standard scope was retired.
+              </p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-mono" style={{ margin: 0 }}>/methodology</p>
+              <h3 className="wb-h3">
+                <Link href="/methodology" className="wb-link">
+                  The methodology
+                </Link>
+              </h3>
+              <p className="wb-note">
+                Every Designesy check, its weight and how it is decided.
+              </p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-mono" style={{ margin: 0 }}>/score</p>
+              <h3 className="wb-h3">
+                <Link href="/score" className="wb-link">
+                  Check a site
+                </Link>
+              </h3>
+              <p className="wb-note">
+                Run the engine on a URL against your own contract ({FIDELITY_IDS.length} fidelity checks), or read the {BASELINE_IDS.length} baseline checks.
+              </p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-label">Export this page</p>
+              <AgentActions mdPath="/benchmarks.md" label="the benchmarks page" />
+            </div>
+          </div>
+        </section>
       </main>
       <Footer />
     </>
