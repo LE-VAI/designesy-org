@@ -67,7 +67,7 @@ import { isNonPageHref } from './route-link';
  * Reduced motion drops the height ease and the open scale.
  */
 
-type SearchItem = {
+export type SearchItem = {
   title: string;
   href: string;
   group: 'Verify' | 'Contract' | 'Learn' | 'Labs' | 'Kits' | 'Machine' | 'Company';
@@ -75,7 +75,7 @@ type SearchItem = {
   meta?: string;
 };
 
-const INDEX: SearchItem[] = [
+export const INDEX: SearchItem[] = [
   // Verify
   { title: 'Score a site', href: '/score', group: 'Verify', keywords: 'verify audit grade checks engine test url composite four engines contract conformance contrast typography spacing motion accessibility score my site', meta: `${ENGINE_CHECK_COUNT}-check engine` },
   { title: 'Score your Bolt site', href: '/score/bolt', group: 'Verify', keywords: 'bolt bolt.new stackblitz ai built site app score grade', meta: 'Bolt' },

@@ -47,10 +47,9 @@ function getContext(): AudioContext | null {
  * makes before each attempt. Where a sound control has mounted,
  * html[data-audio] says it: use-sound.tsx writes it on mount and in each
  * click of the switch, at once, where cuelume itself is turned off only
- * once the toggle cue has played. On a page with no sound control, such as
- * the error page loaded directly, the attribute is unset, and the switch
- * reads as a sound control would when it mounts (soundPreference in
- * use-sound.tsx).
+ * once the toggle cue has played. On a page with no sound control the
+ * attribute is unset, and the switch reads as a sound control would when it
+ * mounts (soundPreference in use-sound.tsx).
  */
 export function soundSwitchOn(): boolean {
   if (typeof document === 'undefined') return false;

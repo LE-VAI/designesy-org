@@ -2,6 +2,9 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
+import './waveb.css';
+import './recovery.css';
+import { Topbar } from './lib/topbar';
 
 export default function Error({
   error,
@@ -16,42 +19,45 @@ export default function Error({
   }, [error]);
 
   return (
-    <main
-      id="main-content"
-      className="surface-page"
-      style={{
-        minHeight: '70vh',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-      }}
-    >
-      <section className="surface-header">
-        <p className="surface-eyebrow">Error</p>
-        <h1 className="surface-title">Something went wrong</h1>
-        <p className="surface-lede">
-          The page hit an unexpected fault. Try again, or return home.
-        </p>
-        <div className="hero-actions" style={{ marginTop: '2rem' }}>
-          <button
-            type="button"
-            className="button primary"
-            onClick={() => reset()}
-            data-cuelume-hover="error"
-            data-cuelume-press="error"
-          >
-            Try again
-          </button>
-          <Link
-            className="button ghost"
-            href="/"
-            data-cuelume-hover="tick"
-            data-cuelume-press
-          >
-            Home
-          </Link>
-        </div>
-      </section>
-    </main>
+    <>
+      {/* A client file cannot export metadata; React lifts this into the head. */}
+      <title>This page did not render · Designesy</title>
+      {/* Keep the header so visitors retain navigation and theme, sound, and
+          motion controls. If the header itself failed, this throws again and
+          the global error boundary answers. */}
+      <Topbar />
+      <main id="main-content" className="wb-page rec-page">
+        <section className="wb-hero rec-hero">
+          <p className="rec-kicker">
+            <span className="wb-mono">Error</span>
+          </p>
+          <h1 className="wb-h1">This page did not render</h1>
+          <p className="wb-lede">
+            A fault stopped it part of the way. The address is unchanged, and your theme, sound and
+            motion settings are as you left them.
+          </p>
+          <p className="wb-note">Try again to load it once more, or return home.</p>
+          {error.digest ? (
+            <p className="wb-note rec-digest">
+              <span>Reference</span>
+              <code className="wb-mono">{error.digest}</code>
+            </p>
+          ) : null}
+          <div className="wb-actions rec-actions">
+            <button
+              type="button"
+              className="wb-btn wb-btn--primary"
+              onClick={() => reset()}
+              data-cuelume-press="press"
+            >
+              Try again
+            </button>
+            <Link className="wb-btn wb-btn--secondary" href="/" data-cuelume-press="tick">
+              Home
+            </Link>
+          </div>
+        </section>
+      </main>
+    </>
   );
 }
