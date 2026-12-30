@@ -5767,8 +5767,9 @@ TOOLS = [
         "description": (
             "Get the Designesy SKILL.md: the agent-skill-format export of "
             "the design-system contract, for a user to save into "
-            ".agents/skills/ or a system prompt so a coding agent builds UI "
-            "to the contract (tokens, anti-patterns, rules, verification). "
+            ".agents/skills/ or an agent instructions file so a coding agent "
+            "builds UI to the contract (tokens, anti-patterns, rules, "
+            "verification). "
             "Use this when the user wants the contract in that form. When "
             "NOT to use: for the raw contract JSON, use designesy_contract; "
             "for scoring, use designesy_score. Read-only: no side effects. "
@@ -5811,7 +5812,7 @@ TOOLS = [
             "Designesy is, canonical links, topics, the published package "
             "list, machine exports, standing rules, and contact. Use this "
             "first when you don't know what Designesy is; at a few thousand "
-            "characters it is the cheapest orientation path before pulling "
+            "characters it is the shortest orientation path before pulling "
             "heavier artifacts. When NOT to use: for the longer brief, use "
             "designesy_llms_full_txt; for the contract itself, use "
             "designesy_contract. Read-only: no side effects. Returns JSON: "
@@ -6019,7 +6020,9 @@ TOOLS = [
         "name": "designesy_a11y_score",
         "description": (
             "Get the Designesy WCAG 2.2 AA accessibility verification "
-            "framework: 11 conformance checks (a01-a11) plus a "
+            "framework from the published contract at "
+            "https://www.designesy.org/contracts/a11y.json: 11 conformance "
+            "checks (a01-a11) plus a "
             "ready-to-run Playwright + axe-core 4.13.0 script template "
             "targeting your URL. Use this to audit a site for "
             "accessibility violations. When NOT to use: for a full "
@@ -6057,7 +6060,8 @@ TOOLS = [
         "name": "designesy_motion_score",
         "description": (
             "Validate one Lottie animation file against the Designesy motion "
-            "contract: its ten checks (m01-m10), drawn from the Lottie spec "
+            "contract at https://www.designesy.org/contracts/motion.json: "
+            "its ten checks (m01-m10), drawn from the Lottie spec "
             "v1.0.1 and the Designesy §16 Ten Non-Negotiable Motion Standards. "
             "Each check returns PASS, FAIL, WARN or SKIP under the contract's "
             "own name for its id: m01 the schema's top-level animation object "
