@@ -60,6 +60,7 @@ const steps = [
   s('check-cross-engine-agreement.js'),
   s('check-engine-registry.js'),
   s('check-data-surfaces.js'),
+  s('check-methodology-engine.mjs'),
   s('check-voice.js'),
   s('check-jsx-glue.js'),
   s('check-link-targets.js'),
