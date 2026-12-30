@@ -1,0 +1,128 @@
+/* ==========================================================================
+   /privacy on the Wave B system (waveb.css). Only what wb-* does not cover:
+   the collected-item rows on the four rails and the "do not" list.
+   Every rule is scoped to a privacy-* class (Next.js may ship this sheet with
+   other routes' CSS). One border colour (--line), radii 0, zero gradients.
+   ========================================================================== */
+
+.privacy-facts dd,
+.privacy-row-facts dd {
+  margin: 0;
+}
+
+.privacy-principles,
+.privacy-rows,
+.privacy-donot-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.privacy-principles .wb-mono,
+.privacy-row-head .wb-mono {
+  margin: 0;
+}
+
+.privacy-stance > :last-child {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* Collected items: number and title on rail 1, the description across
+   rails 2 and 3, who holds it and its limit on rail 4. Unboxed rows, one
+   hairline above each. */
+.privacy-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: var(--space-16);
+  padding-block: var(--space-24);
+  border-top: 1px solid var(--line);
+}
+
+.privacy-row-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-right: var(--wb-gutter);
+}
+
+.privacy-row-body {
+  grid-column: 2 / span 2;
+  padding-inline: var(--wb-gutter);
+}
+
+.privacy-row-facts {
+  margin: 0;
+  padding-left: var(--wb-gutter);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+/* "Do not" list: beside its heading, one statement per line. */
+.privacy-donot {
+  align-items: start;
+}
+
+.privacy-donot-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.privacy-donot-list > li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-16);
+  padding-block: var(--space-12);
+  border-top: 1px solid var(--line);
+}
+
+.privacy-donot-list > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.privacy-donot-list .wb-note {
+  color: var(--ink);
+}
+
+.privacy-route {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .privacy-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .privacy-row-head {
+    grid-column: 1 / -1;
+    padding-right: 0;
+  }
+  .privacy-row-body {
+    grid-column: 1 / -1;
+    padding-inline: 0;
+  }
+  .privacy-row-facts {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-12) var(--space-32);
+  }
+}
+
+/* The exports table reuses the page's existing type tuples: cells on the
+   body leading (16/400/1.55), every header at 16/600/1.55. Wave B's table
+   leading (1.5) and 500-weight first column would add three more. */
+.privacy-page .wb-table {
+  line-height: var(--leading-body);
+}
+
+.privacy-page .wb-table th,
+.privacy-page .wb-table th:first-child {
+  font-weight: 600;
+}
