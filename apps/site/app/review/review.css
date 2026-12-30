@@ -6,6 +6,38 @@
    blur, zero pills, sentence case, no text under --text-label. The field
    check ledger is an unboxed table: row rules only, no card grid. */
 
+.rv-index .wb-btn,
+.rv-index .wb-table th,
+.rv-index .wb-table th:first-child {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.rv-index .wb-table td,
+.rv-index .wb-table td:first-child,
+.rv-index .rv-list > li {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.rv-index .wb-table tbody tr {
+  border-bottom: 0;
+}
+
+@media (min-width: 721px) {
+  .rv-index .wb-sec-head > :last-child:not(:first-child),
+  .rv-index .wb-closing > :last-child:not(:first-child) {
+    padding-left: 0;
+    margin-left: var(--wb-gutter);
+  }
+}
+
 .rv-index .wb-table {
   line-height: var(--leading-body);
 }
@@ -56,16 +88,9 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-16);
-  padding-bottom: var(--space-12);
-  border-bottom: 1px solid var(--line);
   font-family: var(--sans);
   font-size: var(--text-body);
   line-height: var(--leading-body);
-}
-
-.rv-facts > div:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
 }
 
 .rv-facts dt {
@@ -95,6 +120,7 @@
   .rv-index .wb-sec-head > :last-child,
   .rv-index .wb-closing > :first-child,
   .rv-index .wb-closing > :last-child {
+    margin-left: 0;
     padding-inline: 0;
   }
 
