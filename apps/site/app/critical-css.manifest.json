@@ -380,6 +380,7 @@
   "@media (prefers-contrast:more)|html .demo-grid>.demo-cell:nth-child(n)",
   "@media (prefers-contrast:more)|html :is(.definition,.principle,.text-cell,.lab-card,.token-table,.status-note):before",
   "@media (prefers-reduced-motion:no-preference)|#changelog-log.doctrine-section.fade-up,#summary.doctrine-section.fade-up,.surface-header.fade-up",
+  "@media (prefers-reduced-motion:no-preference)|.surface-header .fade-up",
   "@media (prefers-reduced-motion:reduce) and (max-width:720px)|.back-button.is-leaving,.back-button:active",
   "@media (prefers-reduced-motion:reduce) and (max-width:720px)|.director-dock,.director-dock[data-shown]",
   "@media (prefers-reduced-motion:reduce) and (max-width:720px)|.director-dock:active",

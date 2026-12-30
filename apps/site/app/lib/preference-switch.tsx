@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useSoundPreference } from './use-sound';
 import { useHapticsPreference } from './use-haptics';
 import './preference-switch.css';
@@ -18,19 +18,48 @@ import './preference-switch.css';
  * The state word is hidden from the accessible name (aria-pressed already
  * says it), so the name stays "Sound" while the word beside it changes.
  * Until the preference resolves on the client the switch reads Off, never a
- * state it has not checked.
+ * state it has not checked. When that read turns it On, nobody pressed
+ * anything, so the switch lands on the stored state without moving
+ * (useSettled, below).
  */
+
+/**
+ * True two animation frames after `ready` first turns true, and from then
+ * on. The switch's transitions are off until it is (preference-switch.css,
+ * [data-settled]), so a preference read from storage is painted in place
+ * and only a press moves the thumb. Two frames, not one: the frame that
+ * paints the stored state has to end before the transitions come on,
+ * whenever React commits this update.
+ */
+function useSettled(ready: boolean): boolean {
+  const [settled, setSettled] = useState(false);
+
+  useEffect(() => {
+    if (!ready) return;
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setSettled(true));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [ready]);
+
+  return settled;
+}
 
 type SwitchProps = {
   name: string;
   on: boolean;
+  settled: boolean;
   disabled?: boolean;
   describedBy?: string;
   onToggle?: () => void;
   sound?: boolean;
 };
 
-function Switch({ name, on, disabled, describedBy, onToggle, sound }: SwitchProps) {
+function Switch({ name, on, settled, disabled, describedBy, onToggle, sound }: SwitchProps) {
   return (
     <button
       type="button"
@@ -40,6 +69,7 @@ function Switch({ name, on, disabled, describedBy, onToggle, sound }: SwitchProp
       disabled={disabled}
       onClick={onToggle}
       data-sound-toggle={sound ? '' : undefined}
+      data-settled={settled ? '' : undefined}
     >
       <span className="pref-switch-track" aria-hidden="true">
         <span className="pref-switch-thumb" />
@@ -66,12 +96,14 @@ export function SoundSwitch({ readout = false }: { readout?: boolean }) {
   const { enabled, toggle, ready } = useSoundPreference();
   const id = useId();
   const on = ready && enabled;
+  const settled = useSettled(ready);
 
   return (
     <div className="pref">
       <Switch
         name="Sound"
         on={on}
+        settled={settled}
         sound
         onToggle={toggle}
         describedBy={readout ? id : undefined}
@@ -95,6 +127,7 @@ export function HapticsSwitch() {
   const id = useId();
   const usable = ready && supported;
   const on = usable && enabled;
+  const settled = useSettled(ready);
 
   let line = 'Checking this device';
   if (ready) line = !supported ? 'Not available on this device' : on ? 'A light tap on press' : 'Off';
@@ -104,6 +137,7 @@ export function HapticsSwitch() {
       <Switch
         name="Haptics"
         on={on}
+        settled={settled}
         disabled={!usable}
         onToggle={toggle}
         describedBy={id}
