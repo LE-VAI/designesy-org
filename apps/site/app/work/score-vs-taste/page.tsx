@@ -161,7 +161,7 @@ export default function ScoreVsTasteCaseStudy() {
     <>
       <Topbar />
 
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page svt-page">
         <section className="wb-hero">
           <div className="wb-label">
             <Link href="/work" className="wb-link">Work</Link>
