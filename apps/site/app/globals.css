@@ -1491,9 +1491,11 @@ html[data-motion="paused"] :is(
   pointer-events: none;
 }
 
-/* Open: the panel scales .98 -> 1 with its opacity, 150 ms; the scrim fades
-   in on the same beat. Close: 120 ms out (lib/command-palette CLOSE_MS), the
-   panel kept mounted and inert until it ends. Transform and opacity only. */
+/* Open from a pointer: the panel scales .98 -> 1 with its opacity, 150 ms,
+   and the scrim fades in on the same beat. Open from the keyboard: no
+   entrance (data-instant, set by lib/command-palette). Close from a pointer:
+   the layer fades out in 150 ms (CLOSE_MS), mounted and inert until it ends.
+   Close from the keyboard: gone in the same frame. */
 @keyframes cmdk-in {
   from {
     opacity: 0;
@@ -1513,13 +1515,6 @@ html[data-motion="paused"] :is(
   }
 }
 
-@keyframes cmdk-panel-out {
-  to {
-    opacity: 0;
-    transform: scale(0.98);
-  }
-}
-
 .cmdk-overlay[data-state="open"] {
   animation: cmdk-in var(--duration-quick) var(--ease-out);
 }
@@ -1530,11 +1525,13 @@ html[data-motion="paused"] :is(
 
 .cmdk-overlay[data-state="closing"] {
   pointer-events: none;
-  animation: cmdk-out 120ms var(--ease-out) forwards;
+  animation: cmdk-out var(--duration-quick) var(--ease-out) forwards;
 }
 
-.cmdk-overlay[data-state="closing"] .cmdk-panel {
-  animation: cmdk-panel-out 120ms var(--ease-out) forwards;
+/* A keyboard open is still: the panel is simply there. */
+.cmdk-overlay[data-instant],
+.cmdk-overlay[data-instant] .cmdk-panel {
+  animation: none;
 }
 
 /* Instant under reduced motion (it is travel, not a state fade), and under
@@ -1620,10 +1617,6 @@ html[data-motion="paused"] .cmdk-overlay[data-state] .cmdk-panel {
   scrollbar-color: var(--line-strong) transparent;
 }
 
-.cmdk-list[data-sized] {
-  transition: height 120ms var(--ease-out);
-}
-
 .cmdk-list-inner {
   padding: var(--space-6) var(--space-8) var(--space-8);
 }
@@ -1669,7 +1662,7 @@ html[data-motion="paused"] .cmdk-overlay[data-state] .cmdk-panel {
   font: inherit;
   font-size: var(--text-body);
   cursor: pointer;
-  transition: background 120ms var(--ease), color 120ms var(--ease);
+  transition: background var(--duration-quick) var(--ease), color var(--duration-quick) var(--ease);
 }
 
 .cmdk-item::before {
@@ -1682,7 +1675,6 @@ html[data-motion="paused"] .cmdk-overlay[data-state] .cmdk-panel {
   height: 60%;
   background: var(--signal);
   border-radius: 1px;
-  transition: transform 150ms var(--ease);
 }
 
 .cmdk-item-title {
@@ -1793,7 +1785,7 @@ html[data-motion="paused"] .cmdk-overlay[data-state] .cmdk-panel {
   /* --accent is not a contract token; it fell back to currentColor. */
   background: var(--signal-access);
   flex-shrink: 0;
-  animation: cmdk-pulse 1s ease-in-out infinite;
+  animation: cmdk-pulse 1s var(--ease-in-out) infinite;
 }
 
 @keyframes cmdk-pulse {
@@ -1979,16 +1971,13 @@ html[data-motion="paused"] .cmdk-overlay[data-state] .cmdk-panel {
   }
 }
 
-/* Reduced motion — no pop/fade animation, instant appear. Signal-bar,
-   background, and arrow micro-transitions that respond to pointer/keyboard
-   position remain valid under WCAG since they are functional, not decorative;
-   only animation-timing keyframes are gated. */
+/* Reduced motion: no pop or fade animation, instant appear. The row's
+   background, icon and arrow fades answer pointer and keyboard position;
+   they stay as state changes and collapse to near zero here. */
 @media (prefers-reduced-motion: reduce) {
-  .cmdk-list[data-sized],
   .cmdk-item,
   .cmdk-item-icon,
-  .cmdk-item-enter,
-  .cmdk-item::before {
+  .cmdk-item-enter {
     transition-duration: 0.01ms;
   }
 }
@@ -6024,7 +6013,7 @@ button.check-cell {
     --muted-dim: var(--muted);
     transform: translate3d(calc(100% + 0.5rem), 0, 0);
     will-change: transform;
-    transition: transform var(--duration-slow) var(--ease-drawer);
+    transition: transform var(--duration-medium) var(--ease-drawer);
     padding: var(--space-20) var(--space-20) var(--space-32);
     overflow-y: auto;
   }
@@ -6139,12 +6128,12 @@ button.check-cell {
     bottom: max(0.5rem, env(safe-area-inset-bottom));
     visibility: hidden;
     overscroll-behavior: contain;
-    transition: transform var(--duration-slow) var(--ease-drawer),
-      visibility 0s linear var(--duration-slow);
+    transition: transform var(--duration-medium) var(--ease-drawer),
+      visibility 0s linear var(--duration-medium);
   }
   .nav-drawer.open {
     visibility: visible;
-    transition: transform var(--duration-slow) var(--ease-drawer), visibility 0s;
+    transition: transform var(--duration-medium) var(--ease-drawer), visibility 0s;
   }
   .nav-drawer-links {
     display: flex;
@@ -7873,7 +7862,6 @@ a.lab-card:focus-visible .lab-card-arrow {
   letter-spacing: 0;
   text-decoration: none;
   transform: translateY(-160%);
-  transition: transform 0.15s var(--ease-out);
   /* 44px minimum at every width. A 2.75rem rule already existed inside a
      media query, so desktop measured below target while mobile passed. */
   min-height: 2.75rem;
@@ -13983,20 +13971,11 @@ html[data-motion="paused"] .topbar .topbar-right::before {
   height: 0.375rem;
   border-radius: 50%;
   background: currentColor;
-  transition: transform var(--duration-fast) var(--ease-out);
 }
 
 .senses-glyph i:nth-child(1),
 .senses-glyph i:nth-child(4) {
   background: var(--signal-access);
-}
-
-.senses.is-open .senses-glyph i:nth-child(1) {
-  transform: translate(var(--space-1), var(--space-1));
-}
-
-.senses.is-open .senses-glyph i:nth-child(4) {
-  transform: translate(calc(-1 * var(--space-1)), calc(-1 * var(--space-1)));
 }
 
 .senses-panel[hidden] {
@@ -14035,6 +14014,12 @@ html[data-motion="paused"] .topbar .topbar-right::before {
   backdrop-filter: var(--glass-filter-regular);
   box-shadow: var(--elev-3), var(--specular);
   animation: senses-in var(--duration-quick) var(--ease-out);
+}
+
+/* Opened from the keyboard (Enter or Space on the trigger): no entrance. Kept
+   before ::before so cssnano keeps html[data-motion="paused"] .senses-panel separate. */
+.senses-panel[data-instant] {
+  animation: none;
 }
 
 .senses-panel::before {
@@ -14327,9 +14312,6 @@ html[data-motion="paused"] .senses-panel {
   }
   .senses-row[aria-pressed="true"] .sg-wave {
     animation: none;
-  }
-  .senses.is-open .senses-glyph i {
-    transform: none;
   }
 
 }
