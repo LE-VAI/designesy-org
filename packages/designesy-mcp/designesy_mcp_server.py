@@ -71,6 +71,12 @@ from typing import Any, Callable
 
 SERVER_NAME = "designesy-mcp-server"
 SERVER_VERSION = "1.15.0"
+SERVER_INSTRUCTIONS = (
+    "Start with designesy_score to check a URL against its design contract. "
+    "Use designesy_report for the full picture: score, drift, and AI readiness "
+    "in one result. Call designesy_contract when you need the canonical "
+    "design-system rules or tokens."
+)
 
 # ── Configuration ────────────────────────────────────────────────────────────
 
@@ -5850,7 +5856,8 @@ TOOLS = [
             "re-runnable receipt, and a grade only when a contract is "
             "present. Without a contract it returns the 18 baseline "
             "checks as findings, with score and grade null. designesy.org "
-            "is held to its own contract automatically. "
+            "is held to its own contract automatically and returns its "
+            "full Strict score from the 45-check registry. "
             "Use this to check whether a website or AI-generated UI "
             "conforms to a real design contract (tokens, motion, "
             "accessibility, cadence, takt, typography, copywriting). When "
@@ -5858,8 +5865,10 @@ TOOLS = [
             "designesy_tokens_score; for a Lottie file, use "
             "designesy_motion_score; for a qualitative critique, use "
             "designesy_design_review. The engine fetches the URL "
-            "server-side, extracts its CSS, and runs the registry's 45 "
-            "checks (42 scored, 3 that need a browser). Results "
+            "server-side, extracts its CSS, and runs the checks for the "
+            "request: 14 fidelity plus 18 baseline in contract mode, the "
+            "18 baseline with no contract, and the full 45-check registry "
+            "(42 scored and 3 that need a browser) on designesy.org. Results "
             "are cached ~24h server-side per URL and scope. Checks that "
             "need a live browser (Core Web Vitals, sound toggle, overflow) "
             "return MANUAL; the full audit (/api/score/audit) resolves "
@@ -6102,7 +6111,7 @@ TOOLS = [
             "alias chains that end in an undeclared property). Use this when "
             "you need to verify whether a site (especially an AI-generated one) "
             "is drifting off its own declared token system. When NOT to use: "
-            "for a full 45-check design-contract score, use designesy_score; "
+            "for a full design-contract score, use designesy_score; "
             "for token-file format validation, use designesy_tokens_score. "
             "Executable: fetches the URL server-side, extracts all CSS (inline "
             "+ linked stylesheets), parses custom property declarations "
@@ -6466,7 +6475,9 @@ TOOLS = [
         "name": "designesy_report",
         "description": (
             "Generate a unified design-intelligence report for a single URL, "
-            "the synthesis capstone. Fires /score (45-check audit), /drift "
+            "the synthesis capstone. Fires /score (the full 45-check Strict "
+            "score on designesy.org, the 18 baseline checks when no contract "
+            "is sent), /drift "
             "(12-check drift radar), and /readiness (10-check AI readiness) in "
             "parallel, then computes a weighted composite: score × 0.5 + drift "
             "× 0.3 + readiness × 0.2. One input, one output. No grade without a "
@@ -8105,6 +8116,7 @@ def _handle(msg: Any) -> dict[str, Any] | None:
             "protocolVersion": "2024-11-05",
             "capabilities": {"tools": {}, "resources": {}},
             "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
+            "instructions": SERVER_INSTRUCTIONS,
         })
     elif method == "notifications/initialized":
         return None
