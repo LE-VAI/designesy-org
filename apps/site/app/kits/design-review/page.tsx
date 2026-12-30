@@ -11,6 +11,8 @@ import { JsonLd, creativeWorkJsonLd } from '../../lib/json-ld';
 import { AgentActions } from '../../lib/agent-actions';
 import { openIndex } from '../../lib/open-index';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
+import '../../waveb.css';
+import './design-review.css';
 
 const ANATOMY_HREFS: Record<string, string> = {
   Purpose: '#purpose',
@@ -26,10 +28,10 @@ const ANATOMY_HREFS: Record<string, string> = {
   'Related contracts and surfaces': '#related',
 };
 
-// The side pane of each related surface: what it is and the version or
-// outcome it carries. A field check's outcome is a state, so it reads as a
-// chip; everything else is a plain datum. The face keeps the line the kit
-// record carries, less the part the side now says.
+// Each related surface's row: what it is and the version or outcome it
+// carries. A field check's outcome is a state (kept here), and the table
+// prints it as words in the Standing column, so no colour carries it. The
+// face keeps the line the kit record carries, less the part the side says.
 const RELATED_SIDE: Record<
   string,
   { meta: string; datum: string; state?: 'pass' | 'warn' | 'fail' }
@@ -74,6 +76,15 @@ export const metadata: Metadata = pageMeta({
 const PERMISSION =
   'Agents report and recommend. The kit grants no edit rights, no deployment rights, and no secret access. Edit scope exists only when an operator grants it explicitly.';
 
+// The permission line's facts beside it: what the default grants, as
+// key/value rows (the same four the split card's side pane carried).
+const PERMISSION_FACTS: [string, string][] = [
+  ['Default', 'Read-only'],
+  ['Edits', 'Operator grant only'],
+  ['Deploys', 'Not granted'],
+  ['Secrets', 'Not granted'],
+];
+
 export default function DesignReviewKitPage() {
   return (
     <>
@@ -88,89 +99,109 @@ export default function DesignReviewKitPage() {
       />
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow">
-            <Link className="lab-crumb" href="/kits">
-              Kits
-            </Link>
-            <span aria-hidden="true"> · </span>
-            Kit One
-          </p>
-          <h1 className="surface-title" data-scramble>{k.title}</h1>
-          <p className="surface-lede">{k.lede}</p>
-          <p className="surface-note">
+      <main id="main-content" data-pagefind-body className="wb-page kr-page">
+        <section className="wb-hero">
+          <h1 className="wb-h1">{k.title}</h1>
+          <p className="wb-lede">{k.lede}</p>
+          <p className="wb-note">
             This kit packages the live Review surface into a runnable handoff:
             purpose, inputs, eight dimensions, agent prompt, output format,
             verification, and anti-patterns. Share the path. Agents and people
             open the same rules.
           </p>
-          <div className="lab-meta fade-up fade-up-delay-1">
-            <span className="status-badge status-badge--kit">Kit One</span>
-            <span className="lab-meta-item">Status · {k.status}</span>
-            <span className="lab-meta-item">Version · {k.version}</span>
-            <span className="lab-meta-item">Permission · {k.permission}</span>
-          </div>
-          <AgentActions mdPath="/kits/design-review.md" label="the design review kit" />
+          <dl className="wb-grid-4 kr-facts">
+            <div className="wb-cell">
+              <dt className="wb-label">Kit</dt>
+              <dd className="wb-note">
+                <Link href="/kits" className="wb-link" data-cuelume-hover="tick">
+                  {`Kit ${k.number}`}
+                </Link>
+              </dd>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dt className="wb-label">Status</dt>
+              <dd className="wb-note">{k.status}</dd>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dt className="wb-label">Version</dt>
+              <dd className="wb-note">{k.version}</dd>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dt className="wb-label">Permission</dt>
+              <dd className="wb-note">{k.permission}</dd>
+            </div>
+          </dl>
         </section>
 
-        <section className="doctrine-section fade-up" id="handoff">
-          <h2 className="doctrine-heading">Handoff</h2>
-          <div
-            className="definition"
-            data-copy={k.agent_prompt}
-            data-copy-label="agent prompt"
-          >
-            <p className="definition-label">Share line</p>
-            <p>{k.handoff_line}</p>
-          </div>
-          <p className="surface-note">
-            Shows a human share line. Click copies the full agent prompt:
-            paste it into your AI tool, replace the placeholders, run the review.
-            Human face: this page. Machine face:{' '}
-            <a href="/kits/design-review.json" data-cuelume-hover="tick">
-              /kits/design-review.json
-            </a>
-            . Catalog:{' '}
-            <Link href="/open" data-cuelume-hover="tick">
-              /open
-            </Link>
-            .
-          </p>
-        </section>
-
-        <section className="doctrine-section fade-up" id="purpose">
-          <h2 className="doctrine-heading">Purpose</h2>
-          <div className="definition">
-            <p className="definition-label">Job of this kit</p>
-            <p>{k.purpose}</p>
-          </div>
-          <div className="definition" style={{ marginTop: '1.25rem' }}>
-            <p className="definition-label">Quality bar</p>
-            <p>{k.quality_bar}</p>
+        <section className="wb-section" id="handoff" aria-labelledby="kr-handoff-h">
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <h2 className="wb-h2" id="kr-handoff-h">Handoff</h2>
+              <div
+                className="definition kr-copy"
+                data-copy={k.agent_prompt}
+                data-copy-label="agent prompt"
+              >
+                <p className="definition-label">Share line</p>
+                <p>{k.handoff_line}</p>
+              </div>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-note">
+                Shows a human share line. Click copies the full agent prompt:
+                paste it into your AI tool, replace the placeholders, run the review.
+                Human face: this page. Machine face:{' '}
+                <a href="/kits/design-review.json" className="wb-link" data-cuelume-hover="tick">
+                  /kits/design-review.json
+                </a>
+                . Catalog:{' '}
+                <Link href="/open" className="wb-link" data-cuelume-hover="tick">
+                  /open
+                </Link>
+                .
+              </p>
+            </div>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="anatomy">
-          <h2 className="doctrine-heading">Kit anatomy</h2>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Package map first: jump cells land on sections, so the rest of the
-            kit reads in any order.
-          </p>
+        <section className="wb-section" id="purpose" aria-labelledby="kr-purpose-h">
+          <h2 className="wb-h2" id="kr-purpose-h">Purpose</h2>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <p className="wb-label">Job of this kit</p>
+              <p className="wb-note kr-ink">{k.purpose}</p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-label">Quality bar</p>
+              <p className="wb-note kr-ink">{k.quality_bar}</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="wb-section" id="anatomy" aria-labelledby="kr-anatomy-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="kr-anatomy-h">Kit anatomy</h2>
+            <p className="wb-note">
+              Package map first: jump cells land on sections, so the rest of the
+              kit reads in any order.
+            </p>
+          </div>
           <CheckGrid
             dense
+            labelledBy="kr-anatomy-h"
             items={checkItemsFromStrings(k.anatomy, { hrefs: ANATOMY_HREFS })}
           />
         </section>
 
-        <section className="doctrine-section fade-up" id="when">
-          <h2 className="doctrine-heading">When to use</h2>
-          <CheckGrid items={checkItemsFromStrings(k.when_to_use)} />
+        <section className="wb-section" id="when" aria-labelledby="kr-when-h">
+          <h2 className="wb-h2" id="kr-when-h">When to use</h2>
+          <CheckGrid labelledBy="kr-when-h" items={checkItemsFromStrings(k.when_to_use)} />
         </section>
 
-        <section className="doctrine-section fade-up" id="inputs">
-          <h2 className="doctrine-heading">Required inputs</h2>
+        <section className="wb-section" id="inputs" aria-labelledby="kr-inputs-h">
+          <h2 className="wb-h2" id="kr-inputs-h">Required inputs</h2>
           <CheckGrid
+            labelledBy="kr-inputs-h"
             items={k.required_inputs.map((item) => ({
               title: item.title,
               meta: item.meta,
@@ -178,154 +209,181 @@ export default function DesignReviewKitPage() {
           />
         </section>
 
-        <section className="doctrine-section fade-up" id="permission">
-          <h2 className="doctrine-heading">Permission level</h2>
-          <div className="definition definition-split" data-copy={PERMISSION} data-copy-label="permission level">
-            <div className="definition-face">
-              <p className="definition-label">Read-only by default</p>
-              <p>{PERMISSION}</p>
+        <section className="wb-section" id="permission" aria-labelledby="kr-permission-h">
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <h2 className="wb-h2" id="kr-permission-h">Permission level</h2>
+              <div className="definition kr-copy" data-copy={PERMISSION} data-copy-label="permission level">
+                <p className="definition-label">Read-only by default</p>
+                <p>{PERMISSION}</p>
+              </div>
             </div>
-            <dl className="definition-side">
-              <div>
-                <dt>Default</dt>
-                <dd>Read-only</dd>
-              </div>
-              <div>
-                <dt>Edits</dt>
-                <dd>Operator grant only</dd>
-              </div>
-              <div>
-                <dt>Deploys</dt>
-                <dd>Not granted</dd>
-              </div>
-              <div>
-                <dt>Secrets</dt>
-                <dd>Not granted</dd>
-              </div>
+            <dl className="wb-cell wb-wall kr-dl">
+              {PERMISSION_FACTS.map(([term, value]) => (
+                <div key={term}>
+                  <dt className="wb-label">{term}</dt>
+                  <dd className="wb-note">{value}</dd>
+                </div>
+              ))}
             </dl>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="dimensions">
-          <h2 className="doctrine-heading">Eight review dimensions</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            For each dimension: observation, judgment, action. Lead with
-            consequence to the user or system.
-          </p>
-          <div className="principle-list">
-            {k.dimensions.map((d) => (
-              <div
-                className="principle"
-                key={d.num}
-                data-cuelume-hover="bloom"
-              >
-                <span className="principle-num">{d.num}</span>
-                <div className="principle-body">
-                  <h3>{d.title}</h3>
-                  <p>{d.desc}</p>
-                </div>
+        <section className="wb-section" id="dimensions" aria-labelledby="kr-dimensions-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="kr-dimensions-h">Eight review dimensions</h2>
+            <p className="wb-note">
+              For each dimension: observation, judgment, action. Lead with
+              consequence to the user or system.
+            </p>
+          </div>
+          <div className="wb-grid-4 kr-dims">
+            {k.dimensions.map((d, idx) => (
+              <div className={`wb-cell${idx % 4 === 0 ? '' : ' wb-wall'}`} key={d.num}>
+                <p className="wb-label">{d.num}</p>
+                <h3 className="wb-h3">{d.title}</h3>
+                <p className="wb-note">{d.desc}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="prompt">
-          <h2 className="doctrine-heading">Agent prompt</h2>
-          <p className="surface-note" style={{ marginBottom: '1.25rem' }}>
-            Copy the block. Paste into your AI tool. Replace the placeholders
-            with your artifact, purpose, audience, and governing rules.
-            The agent returns a structured review across all eight dimensions.
-            Permission stays read-only unless the operator grants edit scope.
-          </p>
-          <CopyPrompt label="agent prompt">
-            {k.agent_prompt}
-          </CopyPrompt>
+        <section className="wb-section" id="prompt" aria-labelledby="kr-prompt-h">
+          <div className="wb-grid-2">
+            <div className="wb-cell kr-sticky">
+              <h2 className="wb-h2" id="kr-prompt-h">Agent prompt</h2>
+              <p className="wb-note">
+                Copy the block. Paste into your AI tool. Replace the placeholders
+                with your artifact, purpose, audience, and governing rules.
+                The agent returns a structured review across all eight dimensions.
+                Permission stays read-only unless the operator grants edit scope.
+              </p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <CopyPrompt label="agent prompt">
+                {k.agent_prompt}
+              </CopyPrompt>
+            </div>
+          </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="output">
-          <h2 className="doctrine-heading">Output format</h2>
+        <section className="wb-section" id="output" aria-labelledby="kr-output-h">
+          <h2 className="wb-h2" id="kr-output-h">Output format</h2>
+          <div className="wb-table-wrap" data-scroll-region="Output format table">
+            <table className="wb-table kr-table">
+              <caption className="sr-only">The parts of a Design Review report, in order</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Part</th>
+                  <th scope="col">What it holds</th>
+                </tr>
+              </thead>
+              <tbody>
+                {k.output_format.map((item) => (
+                  <tr key={item.title}>
+                    <th scope="row">{item.title}</th>
+                    <td>{item.meta}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="wb-section" id="verification" aria-labelledby="kr-verification-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="kr-verification-h">Verification checklist</h2>
+            <p className="wb-note">
+              Work the grid; leave no cell unexamined when the artifact is
+              UI-bearing.
+            </p>
+          </div>
+          <CheckGrid labelledBy="kr-verification-h" items={checkItemsFromStrings(k.verification)} />
+        </section>
+
+        <section className="wb-section" id="anti-rationalizations" aria-labelledby="kr-rationalizations-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="kr-rationalizations-h">Anti-rationalizations</h2>
+            <p className="wb-note">
+              The reasons a review gets skipped, and what each one misses.
+            </p>
+          </div>
+          <div className="wb-table-wrap" data-scroll-region="Anti-rationalizations table">
+            <table className="wb-table kr-table">
+              <caption className="sr-only">Reasons a review gets skipped, and what each one misses</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Excuse</th>
+                  <th scope="col">What it misses</th>
+                </tr>
+              </thead>
+              <tbody>
+                {k.rationalizations.map((item) => (
+                  <tr key={item.excuse}>
+                    <th scope="row">{`\u201c${item.excuse}\u201d`}</th>
+                    <td>{item.reality}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="wb-section" id="anti-patterns" aria-labelledby="kr-anti-patterns-h">
+          <h2 className="wb-h2" id="kr-anti-patterns-h">Anti-patterns</h2>
           <CheckGrid
-            items={k.output_format.map((item) => ({
-              title: item.title,
-              meta: item.meta,
-            }))}
-          />
-        </section>
-
-        <section className="doctrine-section fade-up" id="verification">
-          <h2 className="doctrine-heading">Verification checklist</h2>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Work the grid; leave no cell unexamined when the artifact is
-            UI-bearing.
-          </p>
-          <CheckGrid items={checkItemsFromStrings(k.verification)} />
-        </section>
-
-        <section className="doctrine-section fade-up" id="anti-rationalizations">
-          <h2 className="doctrine-heading">Anti-rationalizations</h2>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            The reasons a review gets skipped, and what each one misses.
-          </p>
-          <CheckGrid
-            items={k.rationalizations.map((item) => ({
-              title: `\u201c${item.excuse}\u201d`,
-              meta: item.reality,
-            }))}
-          />
-        </section>
-
-        <section className="doctrine-section fade-up" id="anti-patterns">
-          <h2 className="doctrine-heading">Anti-patterns</h2>
-          <CheckGrid
+            labelledBy="kr-anti-patterns-h"
             items={checkItemsFromStrings(k.anti_patterns, { avoid: true })}
           />
         </section>
 
-        <section className="doctrine-section fade-up" id="related">
-          <h2 className="doctrine-heading">Related surfaces</h2>
-          <div className="row-stack" role="list">
-            {k.related.map((item, i) => {
-              const side = RELATED_SIDE[item.href];
-              return (
-                <div role="listitem" key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="row"
-                    data-cuelume-hover="bloom"
-                    data-cuelume-press
-                  >
-                    <span className="row-index">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span className="row-body">
-                      <span className="row-title">{item.title}</span>
-                      <span className="row-meta">{side?.meta ?? item.meta}</span>
-                    </span>
-                    <span className="row-side">
-                      <span className="row-side-line">
-                        {side?.state ? (
-                          <span className="row-side-chip" data-state={side.state}>
-                            {side.datum}
-                          </span>
-                        ) : (
-                          (side?.datum ?? item.href)
-                        )}
-                      </span>
-                      <span className="row-side-arrow" aria-hidden="true" />
-                    </span>
-                  </Link>
-                </div>
-              );
-            })}
+        <section className="wb-section" id="related" aria-labelledby="kr-related-h">
+          <h2 className="wb-h2" id="kr-related-h">Related surfaces</h2>
+          <div className="wb-table-wrap" data-scroll-region="Related surfaces table">
+            <table className="wb-table kr-table">
+              <caption className="sr-only">Related surfaces for Kit One, with what each holds, its standing, and its path</caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="kr-num">No.</th>
+                  <th scope="col">Surface</th>
+                  <th scope="col">What it holds</th>
+                  <th scope="col">Standing</th>
+                  <th scope="col">Path</th>
+                </tr>
+              </thead>
+              <tbody>
+                {k.related.map((item, i) => {
+                  const side = RELATED_SIDE[item.href];
+                  return (
+                    <tr key={item.href}>
+                      <td className="kr-num" data-tabular>{String(i + 1).padStart(2, '0')}</td>
+                      <th scope="row">
+                        <Link href={item.href} className="wb-link" data-cuelume-hover="tick">
+                          {item.title}
+                        </Link>
+                      </th>
+                      <td>{side?.meta ?? item.meta}</td>
+                      <td>{side?.datum ?? item.href}</td>
+                      <td><code className="kr-code">{item.href}</code></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </section>
 
-        <div className="status-note">
-          Use Kit One · Design Review is a public package with a machine export
-          at /kits/design-review.json. It does not grant edit rights, deployment
-          rights, or secret access. Agents report and recommend unless an
-          operator expands scope. Catalog entry: /open.
-        </div>
+        <section className="wb-section" aria-label="Kit status and markdown export">
+          <div className="wb-closing">
+            <p className="wb-note">
+              Use Kit One · Design Review is a public package with a machine export
+              at /kits/design-review.json. It does not grant edit rights, deployment
+              rights, or secret access. Agents report and recommend unless an
+              operator expands scope. Catalog entry: /open.
+            </p>
+            <AgentActions mdPath="/kits/design-review.md" label="the design review kit" />
+          </div>
+        </section>
       </main>
 
       <Footer />
