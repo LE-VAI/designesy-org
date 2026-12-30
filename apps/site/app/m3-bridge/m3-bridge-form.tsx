@@ -471,17 +471,24 @@ export function M3BridgeTool() {
   const [validation, setValidation] = useState<{ valid: boolean; checks: { name: string; pass: boolean; detail: string }[] } | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const handleConvert = useCallback(() => {
-    if (!input.trim()) return;
-    const res = inputFormat === 'css' ? parseM3Css(input) : parseM3Json(input);
+  const convert = useCallback((text: string, format: 'css' | 'json') => {
+    if (!text.trim()) return;
+    const res = format === 'css' ? parseM3Css(text) : parseM3Json(text);
     setResult(res);
     setValidation(res.count > 0 ? validateDtcg(res.tokens) : null);
-  }, [input, inputFormat]);
+    setCopied(false);
+  }, []);
 
+  const handleConvert = useCallback(() => convert(input, inputFormat), [convert, input, inputFormat]);
+
+  // The sample is converted from the constant, never from state: the input
+  // state has not updated yet when this runs, and converting immediately
+  // clears any stale result, validation, or copied state from a prior run.
   const handleLoadSample = useCallback(() => {
     setInput(SAMPLE_M3_CSS);
     setInputFormat('css');
-  }, []);
+    convert(SAMPLE_M3_CSS, 'css');
+  }, [convert]);
 
   const handleDownload = useCallback(() => {
     if (!result || result.count === 0) return;
@@ -646,7 +653,7 @@ export function M3BridgeTool() {
         restSide={
           <>
             <span className="eg-label">Output</span>
-            <p className="eg-side-note">Paste Material 3 tokens, or load the sample, and convert. The converted file lands here.</p>
+            <p className="eg-side-note">Paste Material 3 tokens and convert, or load the sample. The converted file lands here.</p>
             <div className="m3-preview is-empty" aria-hidden="true">{'{ }'}</div>
             <div className="eg-ref">
               <p className="eg-ref-note">Paths follow the names: --md-sys-color-primary becomes color.primary.</p>
@@ -663,7 +670,7 @@ export function M3BridgeTool() {
         }
         errorText={(result?.errors ?? []).slice(0, 3).join(' ')}
         scoring="valid when all five checks pass"
-        restNote="Paste Material 3 tokens, or load the sample, and convert. Each stage of the conversion counts what it found."
+        restNote="Paste Material 3 tokens and convert, or load the sample. Each stage of the conversion counts what it found."
       />
 
       {result && result.warnings.length > 0 && (
