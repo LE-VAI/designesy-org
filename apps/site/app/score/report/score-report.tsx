@@ -8,6 +8,8 @@ import { EngineBar } from '../../lib/engine/command-bar';
 import { ShareButton } from '../../lib/share-button';
 import { ReviewPrompt } from '../../lib/review-prompt';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
+import { BASELINE_IDS } from '../../lib/own-contract/baseline';
+import { FIDELITY_DEFS } from '../../lib/own-contract/formula';
 import {
   isEmptyRun,
   emptyRunReason,
@@ -24,7 +26,7 @@ import {
   isNoContract,
   noContractAnnouncement,
 } from '../verdict';
-import { ResultReadout, ResultScale, CategoryList } from '../result-parts';
+import { ResultReadout, ResultReadoutRest, ResultScale, CategoryList, CategoryListRest } from '../result-parts';
 import { ScoreEmptyRun } from '../score-empty-run';
 import { NoContractResult } from '../no-contract-result';
 type CheckResult = {
@@ -278,41 +280,30 @@ export function ScoreReport({ initialUrl = '' }: { initialUrl?: string } = {}) {
   }
 
   if (status === 'loading') {
+    const normalized = normalizeInput(initialUrl);
+    const hostLabel = normalized.replace(/^https?:\/\//i, '').replace(/\/$/, '');
     return (
       <>
       {live}
-      <div key="loading" className="report-loading">
-        {/* Hero skeleton: grade circle + score number + meta lines */}
-        <div className="report-skel-hero">
-          <div className="report-skel-circle" aria-hidden="true" />
-          <div className="report-skel-hero-meta">
-            <div className="report-skel-line report-skel-line--lg" aria-hidden="true" />
-            <div className="report-skel-line report-skel-line--md" aria-hidden="true" />
-            <div className="report-skel-line report-skel-line--sm" aria-hidden="true" />
+      <div key="loading" className="report-rest" aria-hidden="true">
+        <section className="report-result-rest rs">
+          <div className="rs-layout">
+            <div className="rs-side">
+              <div className="rs-head">
+                <ResultReadoutRest />
+                <ResultScale />
+              </div>
+              <p className="score-verdict-line">
+                Checking {hostLabel}: {BASELINE_IDS.length} baseline checks and {FIDELITY_DEFS.length} contract checks
+              </p>
+              <div className="score-site-url">
+                <span className="score-url-text">{normalized}</span>
+              </div>
+              <p className="score-scored-line">design system contract {CONTRACT_VERSION}</p>
+            </div>
+            <CategoryListRest />
           </div>
-        </div>
-        {/* Category nav skeleton: row of chips */}
-        <div className="report-skel-nav" aria-hidden="true">
-          <div className="report-skel-chip" />
-          <div className="report-skel-chip" />
-          <div className="report-skel-chip" />
-          <div className="report-skel-chip" />
-          <div className="report-skel-chip" />
-        </div>
-        {/* Section skeleton: header bar + check rows */}
-        <div className="report-skel-section" aria-hidden="true">
-          <div className="report-skel-section-header" />
-          <div className="report-skel-row" />
-          <div className="report-skel-row" />
-          <div className="report-skel-row" />
-          <div className="report-skel-row" />
-        </div>
-        <div className="report-skel-section" aria-hidden="true">
-          <div className="report-skel-section-header" />
-          <div className="report-skel-row" />
-          <div className="report-skel-row" />
-          <div className="report-skel-row" />
-        </div>
+        </section>
       </div>
       </>
     );

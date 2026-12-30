@@ -3,11 +3,13 @@ import {
   GRADE_BANDS,
   attentionLine,
   categoryLabel,
+  categoryOrder,
   categoryTone,
   fmtCategory,
   fmtScore,
   scalePosition,
 } from './verdict';
+import { CATEGORY_WEIGHTS } from '../lib/check-definitions';
 
 // The result's readout and its category list, one design for every surface
 // that shows a contract score: the score form (/ and /score/{lovable,v0,bolt})
@@ -53,16 +55,18 @@ export function ResultReadout({ grade, score, display }: { grade: string; score:
 
 /** The grade scale: F (under 60) takes a third, D to A a sixth each; the
     marker sits where the score falls; the band the score is in is lit and its
-    label set in ink. Drawn for the eye; the readout says the grade in words. */
-export function ResultScale({ score }: { score: number }) {
-  const here = (from: number, to: number) => score >= from && (score < to || (to === 100 && score <= 100));
+    label set in ink. Drawn for the eye; the readout says the grade in words.
+    With no score it is the scale alone: no band lit, no marker. */
+export function ResultScale({ score }: { score?: number }) {
+  const here = (from: number, to: number) =>
+    score !== undefined && score >= from && (score < to || (to === 100 && score <= 100));
   return (
     <div className="rs-scale" aria-hidden="true">
       <div className="rs-track">
         {GRADE_BANDS.map((b) => (
           <span key={b.grade} data-grade={b.grade.toLowerCase()} className={here(b.from, b.to) ? 'is-here' : undefined} />
         ))}
-        <i className="rs-marker" style={{ '--at': scalePosition(score) } as CSSProperties} />
+        {score !== undefined && <i className="rs-marker" style={{ '--at': scalePosition(score) } as CSSProperties} />}
       </div>
       <div className="rs-ticks">
         {GRADE_BANDS.map((b) => (
@@ -94,7 +98,7 @@ export function CategoryList({
   drawn?: Record<string, number>;
   listRef?: Ref<HTMLUListElement>;
 }) {
-  const keys = Object.keys(scores).sort((a, b) => (scores[b].weight || 0) - (scores[a].weight || 0));
+  const keys = categoryOrder(scores);
   return (
     <div className="rs-listwrap">
       <div className="rs-legend" aria-hidden="true">
@@ -147,6 +151,50 @@ export function CategoryList({
             </li>
           );
         })}
+      </ul>
+    </div>
+  );
+}
+
+/** The readout before a result exists: a mark where the grade will be and one
+    where the number will be, on the readout's own line. Not .rs-readout: that
+    class means a result, and the gates that wait for one wait for it. */
+export function ResultReadoutRest() {
+  return (
+    <div className="rs-readout-rest">
+      <span className="rs-grade" />
+      <span className="rs-num">
+        <i />
+        <small>/100</small>
+      </span>
+    </div>
+  );
+}
+
+const REST_ORDER = categoryOrder(
+  Object.fromEntries(Object.entries(CATEGORY_WEIGHTS).map(([k, weight]) => [k, { weight }])),
+);
+
+/** The category list before a result exists: every category the engine
+    weighs, in the order a result lists them, each with an empty bar and a
+    mark for its score. No legend and no count lines, since nothing is
+    measured yet; their lines are held open so a result lands in place. The
+    caller hides the block from assistive technology. */
+export function CategoryListRest() {
+  return (
+    <div className="rs-listwrap">
+      <div className="rs-legend" />
+      <ul className="rs-list">
+        {REST_ORDER.map((k) => (
+          <li key={k}>
+            <div className="rs-row-rest">
+              <span className="rs-name">{categoryLabel(k)}</span>
+              <span className="rs-bar" />
+              <span className="rs-val"><i /></span>
+              <span className="rs-detail" />
+            </div>
+          </li>
+        ))}
       </ul>
     </div>
   );

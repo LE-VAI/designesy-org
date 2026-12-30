@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
+import '../../instrument.css';
+import '../../engine.css';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
+import { EngineHead } from '../../lib/engine/engine-page';
 import { pageMeta, SITE_BASE } from '../../lib/site-meta';
 import { ScoreReport } from './score-report';
 import { BASELINE_IDS } from '../../lib/own-contract/baseline';
@@ -49,6 +52,19 @@ export async function generateMetadata({
   return base;
 }
 
+/** The host a report is for, as the page's title. Parsed, so the title is
+    never the raw query value; a value that does not parse leaves the page
+    its own name. */
+function reportHost(raw: string): string | null {
+  const clean = raw.trim();
+  if (!clean) return null;
+  try {
+    return new URL(/^https?:\/\//i.test(clean) ? clean : `https://${clean}`).hostname || null;
+  } catch {
+    return null;
+  }
+}
+
 export default async function ScoreReportPage({
   searchParams,
 }: {
@@ -59,23 +75,20 @@ export default async function ScoreReportPage({
 
   return (
     <>
-      <Topbar scrolled />
-      <main id="main-content" data-pagefind-body className="site-shell">
-        <section className="section report-page-hero">
-          <p className="eyebrow">Verification Report</p>
-          <h1
-            className=" doctrine-heading"
-            data-scramble
-          >
-            {initialUrl ? `Report: ${initialUrl}` : 'Score Report'}
-          </h1>
-          <p className="lede">
-            {FIDELITY_DEFS.length} fidelity checks against your own DESIGN.md or DTCG tokens, and{' '}
-            {BASELINE_IDS.length} baseline checks every page is held to under the {CONTRACT_VERSION}{' '}
-            design system contract. A site with no contract gets its baseline findings and no grade.
-          </p>
-        </section>
-        <section className="section report-page-body">
+      <Topbar />
+      <main id="main-content" data-pagefind-body className="eg score-report">
+        <EngineHead
+          route="/score/report"
+          name={reportHost(initialUrl) ?? 'Score report'}
+          thesis={`${FIDELITY_DEFS.length} fidelity checks against your own DESIGN.md or DTCG tokens, and ${BASELINE_IDS.length} baseline checks every page is held to under the ${CONTRACT_VERSION} design system contract. A site with no contract gets its baseline findings and no grade.`}
+          facts={[
+            `${FIDELITY_DEFS.length} fidelity checks`,
+            `${BASELINE_IDS.length} baseline checks`,
+            'no login',
+          ]}
+          contract={{ href: '/contracts/design-system', label: `contract ${CONTRACT_VERSION}` }}
+        />
+        <section className="report-body" aria-label="Score report">
           <ScoreReport initialUrl={initialUrl} />
         </section>
       </main>
