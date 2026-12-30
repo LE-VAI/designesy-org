@@ -12,7 +12,7 @@
 
    Motion law, as on the console: claims hold still, proof moves. The moving
    parts are the after-run's cells resolving, the bars filling and the
-   numerals rolling to their value, all on the panel's scroll timeline,
+   numerals rolling to their value, each on its own row's scroll timeline,
    transform and opacity only. Every one of them is DRAWN AT ITS VALUE by
    default; only browsers with scroll timelines, with motion allowed and the
    motion switch on, run them. Nothing loops.
@@ -178,13 +178,11 @@
    The instrument
    ========================================================================== */
 
-/* The bench: the figure is the query container and the scroll timeline, so
-   the panel inside stays out of containment (not a stacking context): its
-   floor sits at z -1 in the figure's context, under the panel, never over
-   its face. */
+/* The bench: the figure is the query container, so the panel inside stays
+   out of containment (not a stacking context): its floor sits at z -1 in
+   the figure's context, under the panel, never over its face. */
 .cs-bench {
   container: cs-bench / inline-size;
-  view-timeline: --cs-bench block;
   margin: 0;
 }
 
@@ -1209,36 +1207,66 @@
 }
 
 /* ==========================================================================
-   Motion: on the panel's own scroll timeline (--cs-bench), so the proof
-   moves while the panel enters the viewport and is settled once it is in.
+   Motion: each moving part runs on the scroll timeline of the row a reader
+   reads it in. The verdict and the readout roll while their own row enters
+   the viewport (--cs-read), the measured run resolves while that run enters
+   (--cs-run), and a post's bar grows while its post enters (--cs-post).
+   Every range ends inside the row's own entry, so a row that is fully in
+   view is at its value. On the whole panel's timeline it was not: the
+   verdict could sit fully on screen reading "A 90.0" beside a summary that
+   said 96.3, and a run could show none of its cells lit.
+
+   The inset is 0. The default, auto, takes the page's scroll-padding (the
+   topbar above, the dock's clearance below) off the viewport, and a row
+   inside that band is still in view.
+
    Scroll-bound, so nothing runs off screen and nothing loops. Without
    timeline support, with reduced motion, or with the motion switch off,
    none of this applies and every part is drawn at its value.
    ========================================================================== */
+.cs-roll {
+  view-timeline: --cs-read block;
+  view-timeline-inset: 0;
+}
+
+.cs-run[data-resolve] {
+  view-timeline: --cs-run block;
+  view-timeline-inset: 0;
+}
+
+.cs-post {
+  view-timeline: --cs-post block;
+  view-timeline-inset: 0;
+}
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     /* The measured run resolves cell by cell, left to right (the console's
-       resolve): each cell's lit layer fades in over its own slice of the
-       entry, 1.6% of it later than the cell before. */
+       resolve). Each cell's lit layer fades in over a quarter of the run's
+       entry. The starts are spread over 65% of it by the cell's place in
+       the run (--i of --cs-n), so the last cell is lit by 90% whatever the
+       run's length. */
     html:not([data-motion="paused"]) .cs-run[data-resolve] .cs-cell[class*="is-"]::before {
       animation: cs-resolve linear both;
-      animation-timeline: --cs-bench;
-      animation-range: entry calc(20% + var(--i) * 1.6%) entry calc(32% + var(--i) * 1.6%);
+      animation-timeline: --cs-run;
+      animation-range: entry calc(var(--i) / var(--cs-n) * 65%) entry calc(var(--i) / var(--cs-n) * 65% + 25%);
     }
 
     /* The numerals roll to their value in steps, one row per grade line
-       crossed, so the letter and the number change together. */
+       crossed, so the letter and the number change together. The last step
+       lands before the row is fully in: at 80% of its entry with five
+       steps. */
     html:not([data-motion="paused"]) .cs-roll .digit-strip-rows {
       animation: cs-roll steps(var(--cs-steps), jump-none) both;
-      animation-timeline: --cs-bench;
-      animation-range: entry 25% entry 80%;
+      animation-timeline: --cs-read;
+      animation-range: entry 0% entry 100%;
     }
 
-    /* A post's bar grows to its value. */
+    /* A post's bar grows to its value, full by 90% of its post's entry. */
     html:not([data-motion="paused"]) .cs-post-fill {
       animation: cs-fill linear both;
-      animation-timeline: --cs-bench;
-      animation-range: entry 20% entry 75%;
+      animation-timeline: --cs-post;
+      animation-range: entry 0% entry 90%;
     }
   }
 }
