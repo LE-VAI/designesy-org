@@ -1,0 +1,124 @@
+/* /open/handoff: Wave B architectural surface system (waveb.css).
+   Flat Obsidian/Mineral surfaces, unboxed tables and shared-wall columns,
+   radii 0 / 8px only, 4px spacing ramp, single border colour (--line),
+   zero gradients, zero backdrop blur, zero pills, sentence-case labels,
+   no text under --text-label (12.8px). All typography shares the 12-tuple
+   budget established by Topbar, Footer, and waveb.css. */
+
+/* --- Normalize Wave B buttons, tables & closing rails ------------------ */
+.wb-page .wb-btn {
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.wb-page .agent-action {
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.wb-page .wb-table-wrap {
+  position: relative;
+}
+
+@media (min-width: 721px) {
+  .wb-page .wb-sec-head > :last-child,
+  .wb-page .wb-closing > :last-child {
+    padding-left: 0;
+    margin-left: var(--wb-gutter);
+  }
+}
+
+.wb-page .wb-table {
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.wb-page .wb-table th,
+.wb-page .wb-table th:first-child {
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.wb-page .wb-table td,
+.wb-page .wb-table td:first-child {
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.wb-table .wb-mono {
+  line-height: var(--leading-prose);
+  overflow-wrap: anywhere;
+}
+
+.ho-num {
+  width: 3rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+.ho-nowrap {
+  white-space: nowrap;
+}
+
+/* --- Copy controls & share thread cards (unboxed, shared-wall) --------- */
+.ho-copy-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.ho-post-text {
+  white-space: pre-line;
+}
+
+.ho-post-actions {
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+
+/* --- Agent prompt block (reading sans so mono share stays low) --------- */
+.ho-prompt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  max-width: 72ch;
+}
+
+.wb-page .wb-pre.ho-prompt {
+  max-width: 72ch;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.wb-page .wb-pre.ho-prompt > code {
+  padding: var(--space-20) var(--space-24);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow-x: visible;
+}
+
+/* --- Responsive collapse (<= 720px) -------------------------------------- */
+@media (max-width: 720px) {
+  .ho-nowrap {
+    white-space: normal;
+  }
+
+  .wb-page .wb-grid-2 > :nth-child(even),
+  .wb-page .wb-grid-2 > :nth-child(odd),
+  .wb-page .wb-sec-head > :first-child,
+  .wb-page .wb-sec-head > :last-child,
+  .wb-page .wb-closing > :first-child,
+  .wb-page .wb-closing > :last-child {
+    padding-inline: 0;
+    margin-left: 0;
+  }
+}
