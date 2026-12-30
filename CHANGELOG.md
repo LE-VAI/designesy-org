@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+**v38 reads "Switch ..." as a verb phrase.** The copywriting check flagged
+labelled controls like the theme button's aria-label "Switch to light theme"
+because `switch` sat outside the recognized command set (the bare word is a
+toggle's name). v38 now reads `switch` as a verb when it leads a multi-word
+label, in both `engine.ts` and `route.ts`, while the single word "Switch"
+still reads as a noun (WARN). Pinned in
+`packages/score/test/engine-2-0-1.test.mjs`.
+
 **Admin purge covers guardrails.** `/api/admin/purge` now clears the
 `guardrails` Data Cache tag as well as `score`, so after a token or contract
 change deploys, `/api/guardrails` and `/DESIGN.md` re-extract on the next
