@@ -95,7 +95,7 @@ export default function MonitorContractPage() {
         />
 
         <WbSection id="monitor-model-h" title="Monitoring model" note={c.conformance.monitoring_model}>
-          <h3 className="wb-h3">Snapshot structure</h3>
+          <h3 className="wb-h3 wbc-h3">Snapshot structure</h3>
           <WbTable
             label="Snapshot structure"
             caption="The snapshot fields: what each holds and its JSON type."
