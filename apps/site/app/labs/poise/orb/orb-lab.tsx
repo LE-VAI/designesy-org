@@ -6,8 +6,8 @@
  * to copy; the loop stops for reduced motion and for the site's Pause.
  */
 
-import { useEffect, useRef, useState, useCallback, type CSSProperties } from 'react';
-import { ORB_PARAMS, type OrbParamKey } from './orb-params';
+import { useEffect, useRef, useState, useCallback, type PointerEvent as ReactPointerEvent } from 'react';
+import { ORB_PARAMS, ORB_PARAM_COUNT, ORB_PRESET_COLORS, type OrbParamKey } from './orb-params';
 
 // ── Orb factory (Martin Štrba's exact shader + JS, ported to Designesy blue) ──
 //
@@ -48,14 +48,23 @@ type OrbState = {
   grain: number;
 };
 
+function presetValue(key: OrbParamKey): number {
+  const entry = ORB_PARAMS.find((p) => p.key === key);
+  return entry ? entry.preset : 0;
+}
+
 const DESIGNESY_PRESET: OrbState = {
-  colors: ['#0A94FF', '#36A7FF', '#7CC4FF', '#f5f5f7'],
-  colorShift: 0.18,
-  flow: 0.55,
-  turbulence: 0.35,
-  light: 0.18, // lightX = -0.64 (up-and-left)
-  grain: 0.45,
+  colors: [...ORB_PRESET_COLORS],
+  colorShift: presetValue('colorShift'),
+  flow: presetValue('flow'),
+  turbulence: presetValue('turbulence'),
+  light: presetValue('light'), // lightX = -0.73 (upper-left)
+  grain: presetValue('grain'),
 };
+
+function clampUnit(value: number): number {
+  return Math.max(0, Math.min(1, Math.round(value * 100) / 100));
+}
 
 type OrbInstance = {
   update: (state: OrbState) => void;
@@ -509,7 +518,15 @@ function buildEmbed(state: OrbState): string {
 export function OrbLab() {
   const containerRef = useRef<HTMLDivElement>(null);
   const orbRef = useRef<OrbInstance | null>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startLight: number;
+    startShift: number;
+  } | null>(null);
   const [state, setState] = useState<OrbState>(DESIGNESY_PRESET);
+  const [dragging, setDragging] = useState(false);
   const [copied, setCopied] = useState(false);
   const [supported, setSupported] = useState(true);
 
@@ -540,6 +557,44 @@ export function OrbLab() {
     setState(DESIGNESY_PRESET);
   }, []);
 
+  const onPointerDown = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      dragRef.current = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        startLight: state.light,
+        startShift: state.colorShift,
+      };
+      setDragging(true);
+    },
+    [state.colorShift, state.light],
+  );
+
+  const onPointerMove = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const dx = (e.clientX - drag.startX) / Math.max(1, rect.width);
+    const dy = (e.clientY - drag.startY) / Math.max(1, rect.height);
+    const nextLight = clampUnit(drag.startLight + dx);
+    const nextShift = clampUnit(drag.startShift - dy);
+    setState((s) =>
+      s.light === nextLight && s.colorShift === nextShift
+        ? s
+        : { ...s, light: nextLight, colorShift: nextShift },
+    );
+  }, []);
+
+  const endDrag = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    dragRef.current = null;
+    setDragging(false);
+  }, []);
+
   const copy = useCallback(async () => {
     const text = buildEmbed(state);
     try {
@@ -562,56 +617,86 @@ export function OrbLab() {
   }, [state]);
 
   return (
-    <div className="orb-lab">
-      <div className="orb-canvas-wrap">
-        <div ref={containerRef} className="orb-canvas" />
-        {!supported && (
-          <p className="orb-fallback">
-            WebGL2 is unavailable in this browser. The embed snippet still
-            works on devices that support it.
-          </p>
-        )}
+    <div className="wb-grid-2 orb-stage">
+      <div className="wb-cell">
+        <div
+          className="orb-canvas-wrap"
+          data-dragging={dragging ? 'true' : undefined}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onLostPointerCapture={endDrag}
+        >
+          <div ref={containerRef} className="orb-canvas" />
+          {!supported && (
+            <p className="wb-note orb-fallback">
+              WebGL2 is unavailable in this browser. Adjust the parameters and
+              copy the embed snippet for browsers with WebGL2 support.
+            </p>
+          )}
+        </div>
       </div>
 
-      <div className="orb-controls">
-        {ORB_PARAMS.map((p) => (
-          <label key={p.key} className="orb-param">
-            <span className="orb-param-label">
-              <span>{p.label}</span>
-              <output className="orb-param-value">
-                {state[p.key].toFixed(2)}
-              </output>
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={state[p.key]}
-              onChange={(e) => updateParam(p.key, parseFloat(e.target.value))}
-              aria-label={p.label}
-              aria-valuetext={`${state[p.key].toFixed(2)}, ${p.hint}`}
-              style={{ '--v': state[p.key] * 100 } as CSSProperties}
-            />
-            <span className="orb-param-hint" aria-hidden="true">
-              {p.hint}
-            </span>
-          </label>
-        ))}
+      <div className="wb-cell wb-wall orb-panel">
+        <p className="wb-prose">
+          Drag across the orb to steer light horizontally and color shift
+          vertically, or open the parameter controls below. The loop stops
+          automatically under reduced motion and the site Pause toggle.
+        </p>
 
-        <div className="orb-actions">
+        <div className="wb-actions">
           <button
             type="button"
-            className="orb-button-primary"
+            className="wb-btn wb-btn--primary orb-button-primary"
             onClick={copy}
             aria-live="polite"
           >
-            {copied ? 'Copied ✓' : 'Copy embed'}
+            {copied ? 'Copied embed' : 'Copy embed'}
           </button>
-          <button type="button" className="orb-button-ghost" onClick={reset}>
+          <button
+            type="button"
+            className="wb-btn wb-btn--secondary orb-button-ghost"
+            onClick={reset}
+          >
             Reset to Designesy preset
           </button>
         </div>
+
+        <details className="wb-details orb-details">
+          <summary className="wb-summary">{`Adjust the ${ORB_PARAM_COUNT} parameters`}</summary>
+          <div className="wb-details-body orb-controls">
+            {ORB_PARAMS.map((p) => (
+              <div key={p.key} className="orb-param">
+                <div className="orb-param-head">
+                  <label htmlFor={`orb-param-${p.key}`} className="orb-param-name">
+                    {p.label}
+                  </label>
+                  <output
+                    htmlFor={`orb-param-${p.key}`}
+                    className="wb-mono orb-param-value"
+                  >
+                    {state[p.key].toFixed(2)}
+                  </output>
+                </div>
+                <input
+                  id={`orb-param-${p.key}`}
+                  className="orb-range"
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={state[p.key]}
+                  onChange={(e) => updateParam(p.key, parseFloat(e.target.value))}
+                  aria-valuetext={`${state[p.key].toFixed(2)}, ${p.hint}`}
+                />
+                <p className="wb-note orb-param-hint">{p.hint}</p>
+              </div>
+            ))}
+          </div>
+        </details>
+
+        <p className="wb-note orb-readout">{`Active state: color shift ${state.colorShift.toFixed(2)} · flow ${state.flow.toFixed(2)} · turbulence ${state.turbulence.toFixed(2)} · light ${state.light.toFixed(2)} · grain ${state.grain.toFixed(2)}`}</p>
       </div>
     </div>
   );
