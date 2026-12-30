@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import '../../waveb.css';
+import './slop-off.css';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { pageMeta } from '../../lib/site-meta';
@@ -79,11 +80,11 @@ export default function SlopOffAuditPage() {
   return (
     <>
       <Topbar />
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page slop-off-page">
         <section className="wb-hero">
-          <p className="wb-label">
+          <div className="wb-label">
             Benchmarks · dated {SLOP_OFF_AUDIT_DATE} · historical audit contract v0.4.8 (live site {CONTRACT_VERSION})
-          </p>
+          </div>
           <h1 className="wb-h1">Slop Off 115-page audit</h1>
           <p className="wb-lede">
             All 115 public one-shot HTML pages from MagicPath&rsquo;s Slop Off

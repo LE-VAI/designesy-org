@@ -38,7 +38,7 @@ export default function SpringValidatorPage() {
       <Topbar />
       <main id="main-content" data-pagefind-body className="surface-page sv-page" data-pagefind-meta="priority:high">
         <section className="surface-header">
-          <p className="surface-eyebrow">Motion frontier</p>
+          <div className="surface-eyebrow">Motion frontier</div>
           <h1 className="surface-title">Spring Physics Validator</h1>
           <p className="surface-lede">
             Spring-based motion ships in M3 Expressive, iOS, Motion and React

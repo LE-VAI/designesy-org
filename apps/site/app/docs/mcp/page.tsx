@@ -13,6 +13,7 @@ import { CURSOR_MCP_DEEPLINK } from '../../lib/agent-plugin';
 import selfReportRaw from '../self-report.json';
 import { McpClientConfigs, McpToolsExplorer } from './mcp-tools-explorer';
 import '../../waveb.css';
+import './mcp.css';
 
 export const metadata: Metadata = pageMeta({
   title: 'MCP server',
@@ -262,7 +263,7 @@ export default function McpDocsPage() {
     <>
       <Topbar />
 
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page mcp-page">
         <section className="wb-hero">
           <h1 className="wb-h1">MCP server</h1>
           <p className="wb-lede">
@@ -423,7 +424,7 @@ export default function McpDocsPage() {
                 verification skill into your workspace, or connect REST clients
                 via OpenAPI 3.1.
               </p>
-              <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--space-12)' }}>
+              <ul className="mcp-manifest-list">
                 <li>
                   <a href="/plugins/designesy/plugin.json" className="wb-link">
                     /plugins/designesy/plugin.json
@@ -459,7 +460,7 @@ export default function McpDocsPage() {
           <div className="wb-grid-4">
             {RELATED.map((item, idx) => (
               <div key={item.href} className={`wb-cell${idx > 0 ? ' wb-wall' : ''}`}>
-                <p className="wb-mono" style={{ margin: 0 }}>{item.href}</p>
+                <p className="mcp-meta">{item.href}</p>
                 <h3 className="wb-h3">
                   <RouteLink href={item.href} className="wb-link">
                     {item.title}

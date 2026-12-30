@@ -6,6 +6,10 @@
 
 /* --- Page shell & typography overrides --- */
 
+.sv-page * {
+  border-color: var(--line);
+}
+
 .sv-page .surface-header {
   padding-block: var(--space-56) var(--space-48);
 }
@@ -14,15 +18,29 @@
   font-family: var(--sans);
   font-size: var(--text-label);
   font-weight: 400;
+  line-height: var(--leading-prose);
   letter-spacing: 0;
   text-transform: none;
   color: var(--muted);
+}
+
+.sv-page .surface-lede {
+  font: 400 var(--text-body)/var(--leading-body) var(--sans);
+  letter-spacing: 0;
+  color: var(--muted);
+  max-width: 58ch;
 }
 
 .sv-page .surface-title,
 .sv-page .doctrine-heading {
   font-optical-sizing: auto;
   font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-synthesis: none;
+}
+
+.sv-page .doctrine-heading {
+  font: 700 var(--text-h2)/var(--leading-heading) var(--display);
+  letter-spacing: -0.02em;
 }
 
 .sv-page .doctrine-section {
@@ -30,12 +48,16 @@
   border-top: 1px solid var(--line);
 }
 
+.sv-page .doctrine-section:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
 .sv-page .sv-prose {
   max-width: 62ch;
   margin-bottom: var(--space-16);
-  font-size: var(--text-body);
-  font-weight: 400;
-  line-height: 1.6;
+  font: 400 var(--text-body)/var(--leading-body) var(--sans);
+  letter-spacing: 0;
 }
 
 .sv-page .sv-prose:last-of-type {
@@ -46,10 +68,22 @@
   margin-top: var(--space-24);
 }
 
+.sv-page .agent-action {
+  min-height: 44px;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+  font: 600 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
+}
+
 .sv-page .sv-inline-code {
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  font-weight: 400;
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 720px) {
@@ -89,10 +123,7 @@
 
 .sv-eyebrow {
   margin: 0;
-  font-family: var(--sans);
-  font-size: var(--text-label);
-  font-weight: 400;
-  line-height: 1.5;
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
   letter-spacing: 0;
   text-transform: none;
   color: var(--muted);
@@ -145,14 +176,15 @@
 .sv-bar-state {
   flex-wrap: wrap;
   border-top: 1px solid var(--line);
-  font: 400 var(--text-label)/1.5 var(--sans);
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
   color: var(--muted);
 }
 
 .sv-title {
   margin: 0;
   margin-inline-end: auto;
-  font: 600 var(--text-label)/1.5 var(--sans);
+  font: 600 var(--text-body)/var(--leading-body) var(--sans);
   letter-spacing: 0;
   color: var(--ink);
   white-space: nowrap;
@@ -166,11 +198,12 @@
 .sv-select {
   min-height: 44px;
   padding: var(--space-8) var(--space-12);
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--ink);
-  font: 400 var(--text-label)/1.5 var(--sans);
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
   cursor: pointer;
 }
 
@@ -180,7 +213,8 @@
 }
 
 .sv-verdict {
-  font-weight: 600;
+  font: 600 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
   color: var(--sv-hue-ink);
 }
 
@@ -207,16 +241,15 @@
 }
 
 .sv-answer-word {
-  font: 600 var(--text-lead)/1.3 var(--sans);
-  letter-spacing: -0.01em;
+  font: 600 var(--text-body)/var(--leading-body) var(--sans);
+  letter-spacing: 0;
   color: var(--sv-hue-ink);
 }
 
 .sv-answer-reason {
   margin: 0;
-  font-size: var(--text-body);
-  font-weight: 400;
-  line-height: 1.6;
+  font: 400 var(--text-body)/var(--leading-body) var(--sans);
+  letter-spacing: 0;
   color: var(--muted);
   text-wrap: pretty;
 }
@@ -280,11 +313,12 @@
   min-height: 44px;
   margin: 0;
   padding: var(--space-8) var(--space-12);
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--ink);
-  font: 600 var(--text-label)/1.5 var(--sans);
+  font: 600 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
   cursor: pointer;
 }
 
@@ -312,9 +346,8 @@
 
 .sv-transport-note {
   margin: 0;
-  font-size: var(--text-label);
-  font-weight: 400;
-  line-height: 1.5;
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -323,8 +356,8 @@
   align-items: center;
   gap: var(--space-8);
   min-height: 44px;
-  font-size: var(--text-label);
-  font-weight: 400;
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
   color: var(--muted);
   cursor: pointer;
 }
@@ -391,7 +424,9 @@
 }
 
 .sv-chart-label {
-  font: 400 var(--text-label)/1 var(--mono);
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
   fill: var(--muted);
   paint-order: stroke;
   stroke: var(--surface-raised);
@@ -531,31 +566,29 @@
 }
 
 .sv-scrub-label {
-  font-size: var(--text-label);
-  font-weight: 400;
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
   color: var(--muted);
 }
 
 .sv-scrub-value {
-  font-family: var(--sans);
-  font-size: var(--text-label);
-  font-weight: 400;
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 
 .sv-note {
   max-width: 62ch;
-  font-size: var(--text-body);
-  font-weight: 400;
-  line-height: 1.6;
+  font: 400 var(--text-body)/var(--leading-body) var(--sans);
+  letter-spacing: 0;
   color: var(--muted);
 }
 
 .sv-note code {
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  font-weight: 400;
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 /* --- Side: readouts over parameters --- */
@@ -605,22 +638,22 @@
 }
 
 .sv-param-label {
-  font-size: var(--text-label);
-  font-weight: 400;
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
   color: var(--muted);
 }
 
 .sv-param-value {
-  font-size: var(--text-body);
-  font-weight: 600;
+  font: 600 var(--text-body)/var(--leading-body) var(--sans);
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
   white-space: nowrap;
 }
 
 .sv-param-unit {
-  font-size: var(--text-label);
-  font-weight: 400;
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -629,17 +662,14 @@
   display: grid;
   align-content: start;
   gap: var(--space-4);
-  padding: var(--space-8) 0 0;
-  border-top: 1px solid var(--line);
+  padding: 0;
+  border-top: 0;
   border-radius: 0;
   background: transparent;
 }
 
 .sv-metric-label {
-  font-family: var(--sans);
-  font-size: var(--text-label);
-  font-weight: 400;
-  line-height: 1.5;
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
   letter-spacing: 0;
   text-transform: none;
   color: var(--muted);
@@ -647,16 +677,16 @@
 
 .sv-metric-value {
   margin: 0;
-  font-size: var(--text-body);
-  font-weight: 600;
+  font: 600 var(--text-body)/var(--leading-body) var(--sans);
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 
 .sv-metric-hint {
   margin: 0;
-  font-size: var(--text-label);
-  font-weight: 400;
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -689,21 +719,21 @@
 
 .sv-checklist-title {
   margin: 0 0 var(--space-12);
-  font: 600 var(--text-body)/1.3 var(--sans);
+  font: 600 var(--text-body)/var(--leading-body) var(--sans);
   letter-spacing: 0;
   color: var(--ink);
 }
 
 .sv-checks-head {
   margin: 0 0 var(--space-8);
-  font: 600 var(--text-label)/1.5 var(--sans);
+  font: 600 var(--text-label)/var(--leading-prose) var(--sans);
   letter-spacing: 0;
   text-transform: none;
   color: var(--muted);
 }
 
 .sv-checks-scope {
-  font-weight: 400;
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -734,8 +764,8 @@
   flex: 0 0 auto;
   width: var(--space-20);
   height: var(--space-20);
-  font-size: var(--text-label);
-  font-weight: 600;
+  font: 600 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
   color: var(--warn-chip);
 }
 
@@ -754,15 +784,15 @@
 
 .sv-check-label {
   margin: 0;
-  font-size: var(--text-label);
-  font-weight: 600;
+  font: 600 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
   color: var(--ink);
 }
 
 .sv-check-detail {
   margin: var(--space-4) 0 0;
-  font-size: var(--text-label);
-  font-weight: 400;
+  font: 400 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -787,7 +817,8 @@
   min-height: 2.5rem;
   padding: var(--space-8) var(--space-24);
   border-bottom: 1px solid var(--line);
-  font: 600 var(--text-label)/1.5 var(--sans);
+  font: 600 var(--text-label)/var(--leading-prose) var(--sans);
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -798,7 +829,8 @@
   border: 0;
   background: none;
   color: var(--ink);
-  font: 400 var(--text-label)/1.6 var(--mono);
+  font: 400 var(--text-label)/var(--leading-prose) var(--mono);
+  letter-spacing: 0;
   tab-size: 2;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -813,15 +845,35 @@
   gap: var(--space-12) var(--space-16);
 }
 
-.sv-cta .button {
+.sv-page .sv-cta .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-16);
   border-radius: var(--radius-md);
-  font-size: var(--text-body);
+  box-shadow: none;
+  font: 600 var(--text-body)/1 var(--sans);
+  letter-spacing: 0;
+  text-decoration: none;
+}
+
+.sv-page .sv-cta .button.primary {
+  border: 0;
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+}
+
+.sv-page .sv-cta .button.ghost {
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  color: var(--ink);
 }
 
 .sv-cta-note {
   margin-inline-start: auto;
-  font-size: var(--text-body);
-  font-weight: 400;
+  font: 400 var(--text-body)/var(--leading-body) var(--sans);
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -839,7 +891,10 @@ html[data-motion="paused"] .spring-validator .sv-range::-webkit-slider-thumb {
 
 @media (forced-colors: active) {
   .sv-inst,
-  .sv-snippet {
+  .sv-snippet,
+  .sv-select,
+  .sv-btn {
+    border: 1px solid CanvasText;
     outline: 1px solid CanvasText;
     background: Canvas;
     box-shadow: none;
