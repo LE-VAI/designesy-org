@@ -1,0 +1,421 @@
+/* /methodology on the Wave B surface system (waveb.css). Plain .css imported
+   by methodology/page.tsx, so Next.js splits it to this route.
+
+   Lookdev Contract v0.5: radii 0 / 8px / 16px only, the 4px spacing ramp,
+   one border colour (--line), flat fills with zero gradients, zero backdrop
+   blur, zero pills, sentence-case labels, no text under --text-label.
+
+   data.css is shared with /benchmarks and /specs, so its figure, table and
+   disclosure surfaces are reset here under .wb-page only: the box loses its
+   --mat-reading fill, rim and lift; hairlines move from --line-faint to
+   --line; the source line and the head row leave the mono face. */
+
+/* --- Disclosures ---------------------------------------------------------- */
+/* Chrome keeps laying out the content of a closed <details> (its children
+   report real boxes), so a closed contents list read as fourteen fold-one
+   links and the closed check catalog as hundreds of hairlines. Closed
+   means not drawn. */
+.wb-page details:not([open]) > :not(summary) {
+  display: none;
+}
+
+/* --- Type: one tuple per role --------------------------------------------- */
+/* The page holds to a short list of type tuples: body (16/400), strong body
+   (16/600), label (12.8/400), code (mono 12.8), and the display faces. Tables,
+   sub-heads, step titles and the shared agent actions take those. */
+.wb-page .wb-table {
+  line-height: var(--leading-body);
+}
+
+.wb-page .wb-table th:first-child,
+.wb-page .wb-table td:first-child {
+  font-weight: 600;
+}
+
+.wb-page .wb-h3 {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+.wb-page code {
+  line-height: var(--leading-prose);
+}
+
+.wb-page .agent-action {
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+/* --- Hero ----------------------------------------------------------------- */
+.mc-toc {
+  max-width: 36rem;
+}
+
+.mc-toc-list {
+  margin: 0;
+  padding: 0 0 var(--space-16);
+  list-style: none;
+  columns: 2;
+  column-gap: var(--space-24);
+}
+
+.mc-toc-list li {
+  break-inside: avoid;
+  padding-block: var(--space-4);
+}
+
+/* --- Flat lists ----------------------------------------------------------- */
+.mc-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: mc-step;
+}
+
+/* The step number sits inline in the title, so the steps keep the cell's
+   own left edge and add no rail; a 20px gap parts them, with no hairline. */
+.mc-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+
+.mc-steps > li {
+  counter-increment: mc-step;
+}
+
+.mc-steps .wb-label {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--ink);
+}
+
+.mc-steps .wb-label::before {
+  content: counter(mc-step) ". ";
+  color: var(--signal-text);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.mc-steps .wb-prose {
+  margin-top: var(--space-4);
+}
+
+.mc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.mc-defs {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+
+.mc-defs dd {
+  margin: var(--space-4) 0 0;
+}
+
+.mc-defs dt {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  color: var(--ink);
+}
+
+/* An id, a code token, a formula: sans with tabular figures, so the page's
+   mono share stays with the blocks that are code. */
+.mc-id {
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ink);
+}
+
+.wb-page .wb-prose code,
+.wb-page .wb-note code,
+.wb-page .wb-table code {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  color: var(--ink);
+}
+
+.mc-formula code {
+  line-height: var(--leading-prose);
+}
+
+.mc-formula .mc-c {
+  color: var(--muted);
+}
+
+/* --- Figures (figures.tsx) ------------------------------------------------ */
+.mc-plot {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) 4rem;
+  column-gap: var(--space-16);
+  align-items: start;
+}
+
+.mc-labels,
+.mc-values {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mc-labels li,
+.mc-values li {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  color: var(--muted);
+}
+
+.mc-labels .mc-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.mc-labels .mc-meta {
+  flex: none;
+  color: var(--muted);
+}
+
+.mc-values li {
+  justify-content: flex-end;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.mc-svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.mc-track {
+  fill: var(--surface-lifted);
+}
+
+.mc-fill {
+  fill: var(--muted);
+}
+
+.mc-tick {
+  fill: var(--signal-text);
+}
+
+.mc-edge {
+  stroke: var(--line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.mc-scale {
+  min-width: 0;
+}
+
+/* The two strips under the scale: the grade letters across their bands, and
+   the band edges' numbers. Each is the 16px label height. */
+.mc-axis {
+  position: relative;
+  height: var(--space-16);
+  margin-top: var(--space-8);
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.mc-axis > span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+
+.mc-band {
+  text-align: center;
+  color: var(--ink);
+}
+
+.mc-tick-label {
+  transform: translateX(-50%);
+}
+
+.mc-tick-label[data-edge="start"] {
+  transform: none;
+}
+
+.mc-tick-label[data-edge="end"] {
+  transform: translateX(-100%);
+}
+
+@media (max-width: 720px) {
+  .mc-plot {
+    grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) 3rem;
+    column-gap: var(--space-8);
+  }
+  .mc-labels .mc-meta {
+    display: none;
+  }
+  /* Band edges ten points apart are 20px apart here: the letters mark
+     them, and only the scale's ends keep a number. */
+  .mc-tick-label:not([data-edge]) {
+    display: none;
+  }
+  .mc-toc-list {
+    columns: 1;
+  }
+}
+
+/* --- data.css surfaces, reset for this route ----------------------------- */
+.wb-page .dx-fig {
+  gap: var(--space-16);
+}
+
+.wb-page .dx-fig-title {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+}
+
+.wb-page .dx-fig-note {
+  max-width: 62ch;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+}
+
+.wb-page .dx-src {
+  max-width: 62ch;
+  padding-block: var(--space-8);
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  color: var(--muted);
+  /* data.css sets tabular figures on every .dx-src; in this face that
+     widens the period and comma too, so a file name read "engine-v05. ts". */
+  font-variant-numeric: normal;
+}
+
+.wb-page .dx-src a {
+  color: var(--ink);
+  border-bottom-color: var(--line);
+}
+
+.wb-page .dx-table-box {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.wb-page .dx-data > summary {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  color: var(--ink);
+}
+
+.wb-page .dx-data > summary:focus-visible {
+  border-radius: var(--radius-md);
+}
+
+/* --- The check catalog ---------------------------------------------------- */
+.wb-page .dx-checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-page .dx-checks > li {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-16);
+  border-bottom: 1px solid var(--line);
+}
+
+.wb-page .dx-checks > li:last-child {
+  border-bottom: 0;
+}
+
+.mc-check-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4) var(--space-12);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  color: var(--ink);
+}
+
+.wb-page .dx-check-item {
+  font: inherit;
+  color: inherit;
+}
+
+.wb-page .dx-check-how {
+  max-width: 62ch;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  color: var(--muted);
+}
+
+.mc-kind {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.mc-group-meta {
+  font-weight: 400;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* --- Mobile: the shared heads and two-column grids collapse flush -------- */
+/* waveb.css resets padding on `.wb-grid-2 > *` at 720px, but its desktop
+   `.wb-grid-2 > :nth-child(even)` rule is more specific and keeps a 24px
+   indent on every second cell. Same for the section head's last child. */
+@media (max-width: 720px) {
+  .wb-page .wb-grid-2 > :nth-child(even),
+  .wb-page .wb-grid-2 > :nth-child(odd),
+  .wb-page .wb-sec-head > :first-child,
+  .wb-page .wb-sec-head > :last-child,
+  .wb-page .wb-closing > :first-child,
+  .wb-page .wb-closing > :last-child {
+    padding-inline: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .mc-track {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+  .mc-fill,
+  .mc-tick {
+    fill: CanvasText;
+  }
+  .mc-edge {
+    stroke: CanvasText;
+  }
+}

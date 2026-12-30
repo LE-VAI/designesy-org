@@ -1,29 +1,31 @@
-// /methodology: how the engine turns checks into a score, and how that method
-// is tested. A reference page, so it reads as one: an index beside the text,
-// the depth (every check, every validation study) behind disclosures, and
-// motion only where it carries meaning (the pipeline's rule drawing in order,
-// weights growing to their size). The formula is plain text from the first
-// paint.
+// /methodology: how the engine turns a page into a verdict, and how that
+// method is tested. Two axes: the hygiene axis, the checks the static engine
+// runs on the HTML and CSS a site serves, and the craft axis, the twelve
+// compositional checks t01 to t12 read from a rendered page. The composite
+// joins them under caps that neither axis can buy past.
 //
-// Sources: the check registry and weights (lib/check-definitions, which the
-// engine route mirrors), the category order and grade bands (lib/data/cohort),
-// and three validation reports in scripts/, each shown with the date it was
-// generated. With the public leaderboard withdrawn (decided 2026-10-23) the page
-// names no scored site: the studies show aggregate figures only. The CHECKS
-// prose below documents the registry's checks and is held to it: a check
-// added, removed or moved to another category without the prose following
-// stops the build.
+// Every number is read from the code, never retyped:
+//   - the hygiene checks, weights and counts come from lib/check-definitions,
+//     and the CHECKS prose below is held to it (drift stops the build);
+//   - the hygiene caps (the hard-fail ceilings, the any-FAIL cap, the
+//     accessibility floor) and the retired originality lift are read by
+//     running the engine's own scoreArithmetic at build time (ceilings.ts);
+//   - the craft axis and the composite are stated in engine-v05.ts, which
+//     scripts/check-methodology-engine.mjs holds to packages/score's craft
+//     evaluator in the build.
+// The three validation reports in scripts/ are shown with the date each was
+// generated. With the public leaderboard withdrawn (decided 2026-10-23) the
+// page names no scored site: the studies show aggregate figures only.
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
-import '../instrument.css';
-import '../engine.css';
+import type { ReactNode } from 'react';
+import '../waveb.css';
 import '../data.css';
+import './methodology.css';
 import { Topbar } from '../lib/topbar';
 import { ReadAlong } from '../lib/read-along';
 import { Footer } from '../lib/footer';
-import { ReadingProgress } from '../lib/reading-progress';
 import { pageMeta } from '../lib/site-meta';
 import { AgentActions } from '../lib/agent-actions';
 import { CONTRACT_VERSION } from '../lib/design-system-contract';
@@ -35,27 +37,39 @@ import {
   CATEGORY_WEIGHTS,
   CHECKS as REGISTRY,
 } from '../lib/check-definitions';
-import { EngineHead } from '../lib/engine/engine-page';
-import { GradeScale } from '../lib/engine/instrument';
 import { display } from '../lib/engine/types';
 import { GRADES, CATEGORY_LABELS, CATEGORY_ORDER, WEIGHT_TOTAL, fmt } from '../lib/data/cohort';
-import { DataFigure, DataTable } from '../lib/data/figure';
+import { DataFigure } from '../lib/data/figure';
 import { unbroken } from '../lib/data/unbroken';
-import { BarList } from '../lib/data/bars';
-import { OnThisPage } from '../lib/data/on-this-page';
+import { BASELINE_IDS } from '../lib/own-contract/baseline';
+import { SELF_HOSTS, UNIVERSAL_RETIREMENT } from '../lib/own-contract/no-contract';
 import SENSITIVITY from '../../scripts/sensitivity-report.json';
 import SCORE_DIFF from '../../scripts/score-diff-report.json';
 import BLIND from '../../scripts/blind-comparison-report.json';
+import {
+  ALIGNMENT_GATES,
+  COMPOSITE,
+  CRAFT_BANDS,
+  CRAFT_CAP_RULES,
+  CRAFT_CATEGORIES,
+  CRAFT_CHECKS,
+  GRADE_FLOORS,
+  HYGIENE_CAP_RULES,
+  SHIP_GATE,
+  statedComposite,
+  type CraftVerdict,
+} from './engine-v05';
+import { A11Y_FLOOR, ANY_FAIL_CAP, CAP_ROWS, CEILINGS } from './ceilings';
+import { CapScale, RowBars } from './figures';
+
+const CRAFT_COUNT = Object.keys(CRAFT_CHECKS).length;
 
 export const metadata: Metadata = pageMeta({
   title: 'Methodology',
-  description:
-    `How the Designesy ${ENGINE_CHECK_COUNT}-check engine scores a URL. The full methodology: checks, categories, weights, scoring math, grade bands, and the accessibility floor. Deterministic, no LLM.`,
+  description: `How Designesy grades a page on two axes: ${ENGINE_CHECK_COUNT} hygiene checks on the HTML and CSS a site serves, ${CRAFT_COUNT} craft checks on the rendered page, and a composite capped so neither axis can buy past the other. Deterministic, no LLM.`,
   path: '/methodology',
-  ogDescription:
-    `The ${ENGINE_CHECK_COUNT}-check Designesy scoring methodology: weights, math, grade bands, and the a11y floor. Fully transparent, deterministic, no LLM.`,
-  twitterDescription:
-    `Designesy scoring methodology: ${ENGINE_CHECK_COUNT} checks, 14 categories, deterministic · designesy.org/methodology`,
+  ogDescription: `The Designesy dual-axis method: ${ENGINE_CHECK_COUNT} hygiene checks, ${CRAFT_COUNT} craft checks, the composite and its caps, contract-first grading. Fully transparent, deterministic, no LLM.`,
+  twitterDescription: `Designesy scoring methodology: ${ENGINE_CHECK_COUNT} hygiene checks, ${CRAFT_COUNT} craft checks, one capped composite · designesy.org/methodology`,
 });
 
 // ── Check definitions (mirror apps/site/app/api/score/route.ts) ──
@@ -390,6 +404,7 @@ const MANUAL_CHECKS = ENGINE_MANUAL_CHECK_COUNT;
 const SKIP_CHECKS = CHECKS.filter((c) => c.skipReason).length;
 const scoredIn = (k: string) => REGISTRY.filter((r) => r.category === k && r.type === 'auto').length;
 const checksIn = (k: string) => CHECKS.filter((c) => c.category === k);
+const CATEGORY_COUNT = Object.keys(CATEGORY_WEIGHTS).length;
 
 const CATEGORY_NOTES: Record<string, string> = {
   cadence:
@@ -420,50 +435,60 @@ const BAND_NOTES: Record<string, string> = {
   D: 'Gaps across several categories.',
   F: 'Missing the primitives the contract reads: token systems, reduced-motion blocks, font-synthesis rules.',
 };
-const BAND_RANGE: Record<string, string> = { A: '90 and up', B: '80 to 89.9', C: '70 to 79.9', D: '60 to 69.9', F: 'under 60' };
+
+// The grade bands, from the engine's own floors (engine-v05.ts, held to
+// gradeForCraftScore). The site's grade list must name the same letters in
+// the same order, or the build stops here.
+if (GRADES.join('') !== GRADE_FLOORS.map((g) => g.grade).join('')) {
+  throw new Error(`methodology: lib/data/cohort GRADES (${GRADES.join('')}) and the engine's grade floors (${GRADE_FLOORS.map((g) => g.grade).join('')}) disagree`);
+}
+const BANDS = GRADE_FLOORS.map((g, i) => {
+  const above = GRADE_FLOORS[i - 1];
+  const range = !above ? `${g.from} and up` : g.from === 0 ? `under ${above.from}` : `${g.from} to ${fmt(above.from - 0.1)}`;
+  return { ...g, range };
+});
+const gradeAt = (score: number) => GRADE_FLOORS.find((g) => score >= g.from)?.grade ?? 'F';
+
+// The hard-fail ceilings, grouped by the cap they set, for the formula.
+const CAP_GROUPS = [...new Set(CEILINGS.map((c) => c.cap))].map((cap) => ({
+  cap,
+  ids: CEILINGS.filter((c) => c.cap === cap).map((c) => c.id),
+}));
+
+// A worked composite: strong hygiene, middling craft.
+const EX = { hygiene: 98, craft: 60 };
+const EX_BLEND = fmt(Math.round((COMPOSITE.hygieneWeight * EX.hygiene + COMPOSITE.craftWeight * EX.craft) * 10) / 10);
+const EX_COMP = statedComposite(EX.hygiene, EX.craft, 100, 0);
 
 // The scoring formula, line by line: a comment line starts with '#'.
 const FORMULA: string[] = [
-  '# Per-check weight: the category weight, split across its scored checks',
+  '# Hygiene axis (S_hygiene): the static engine, on the HTML and CSS served',
   'checkWeight = CATEGORY_WEIGHTS[category] / count(scored checks in category)',
+  'PASS → 1.0 × checkWeight    WARN → 0.5 × checkWeight    FAIL → 0',
+  'MANUAL, N/A → left out of the total',
+  'weighted = round( Σ points / Σ weights × 1000 ) / 10',
+  'score = max( 0, weighted − min( Σ slop deductions, 20 ) )',
+  '# Originality O1 to O7: reported with the result, adds 0',
+  `if (a11yPct < ${A11Y_FLOOR.under}) score = min( score, ${fmt(A11Y_FLOOR.cap)} )`,
+  `if (any check FAILs) score = min( score, ${fmt(ANY_FAIL_CAP)} )`,
+  ...CAP_GROUPS.map((g) => `if (${g.ids.join(' | ')} FAIL) score = min( score, ${fmt(g.cap)} )`),
   '',
-  '# Status scoring',
-  'PASS    → 1.0 × checkWeight',
-  'WARN    → 0.5 × checkWeight',
-  'FAIL    → 0',
-  'MANUAL  → excluded (not counted in the total)',
-  'N/A     → excluded (not counted in the total)',
+  '# Craft axis (S_craft): twelve checks on the rendered page',
+  'categoryPct = mean( subscores of the category’s three checks )',
+  `S_craft = Σ categoryWeight × categoryPct / 100    # weights ${CRAFT_CATEGORIES.map((c) => c.weight).join(' + ')} = 100`,
   '',
-  '# Step 1: weighted compliance',
-  'weightedScore = round( Σ(weightedPoints) / Σ(weightedTotal) × 1000 ) / 10',
-  '',
-  '# Step 2: anti-slop deduction, 12 rules, up to 20 points',
-  'slopTotal = min( Σ(per-rule deductions), 20 )',
-  'score = max( 0, weightedScore − slopTotal )',
-  '',
-  '# Step 3: originality lift, up to 8 points (halved when slop ≥ 12)',
-  'originalityPoints = min( rawOriginality, 8 )',
-  'score = min( 100, score + originalityPoints )',
-  '',
-  '# Step 4: accessibility floor',
-  'if (a11yPct < 60) score = min( score, 70 )',
-  '',
-  '# Step 5: hard-fail ceilings, after the lift (it never carries a score past one)',
-  'if (any check FAILs) score = min( score, 89.9 )     # no A beside a FAIL',
-  'if (v06 | v44 FAIL) score = min( score, 65 )        # contrast, status text',
-  'if (v22 | v02 | v16 FAIL) score = min( score, 70 )  # CTA contrast, overflow, rem',
-  'if (v24 | v25 FAIL) score = min( score, 75 )        # touch targets, headings',
-  '',
-  '# Per-category sub-score: step 1, scoped to one category',
-  'categoryScore = round( Σ(catPoints) / Σ(catWeight) × 1000 ) / 10',
+  '# The composite (S_comp): non-compensatory',
+  `S_comp = round1( min( ${COMPOSITE.hygieneWeight} × S_hygiene + ${COMPOSITE.craftWeight} × S_craft,`,
+  `                      Cap_hygiene, S_craft + ${fmt(COMPOSITE.craftLead)}, Cap_craft ) )`,
 ];
 
 const STEPS = [
-  { title: 'Weigh the checks', text: 'Each scored check carries its category’s weight, split across that category’s scored checks. Pass counts 1, warn 0.5, fail 0.' },
+  { title: 'Weigh the checks', text: 'Each scored hygiene check carries its category’s weight, split across that category’s scored checks. Pass counts 1, warn 0.5, fail 0.' },
   { title: 'Subtract slop', text: 'Twelve anti-slop rules take up to 20 points off for recognisable template patterns.' },
-  { title: 'Add originality', text: 'Seven kinds of craft add up to 8 points, halved when the slop is heavy.' },
-  { title: 'Apply the floor', text: 'Accessibility under 60 caps the score at 70, a C.' },
-  { title: 'Apply the ceilings', text: 'Any failing check caps the score at 89.9, a B. Seven severe failures cap it at 65, 70 or 75.' },
+  { title: 'Apply the floor', text: `Accessibility under ${A11Y_FLOOR.under}% caps the hygiene score at ${fmt(A11Y_FLOOR.cap)}, a ${gradeAt(A11Y_FLOOR.cap)}.` },
+  { title: 'Apply the ceilings', text: `Any failing check caps the hygiene score at ${fmt(ANY_FAIL_CAP)}, a ${gradeAt(ANY_FAIL_CAP)}. ${CEILINGS.length} severe failures cap it at ${CAP_GROUPS.map((g) => fmt(g.cap)).join(', ')}.` },
+  { title: 'Measure the craft', text: `${CRAFT_COUNT} compositional checks read the rendered page. Each gives a verdict and a subscore inside that verdict’s band, and the weighted subscores make S_craft.` },
+  { title: 'Compose the verdict', text: `The two axes blend ${COMPOSITE.hygieneWeight} to ${COMPOSITE.craftWeight}, then the lowest of three caps binds: the hygiene cap, S_craft plus ${fmt(COMPOSITE.craftLead)}, and the craft cap.` },
 ];
 
 // Validation reports (scripts/*.json), with their own dates.
@@ -546,24 +571,17 @@ const ORIGINALITY = [
   { id: 'O7', name: 'Semantic tokens', detection: <>Role-named custom properties such as <code className="dx-nowrap">--surface</code>, <code className="dx-nowrap">--ink</code>, <code className="dx-nowrap">--paper</code>, over hue names like <code className="dx-nowrap">--color-blue-500</code>. The shadcn fingerprint (6+ of its default names) scores zero.</>, points: '2 for 4+ · 4 for 8+ · +2 layering · +2 theming · at most 6' },
 ];
 
-const CEILINGS = [
-  { id: 'any', name: 'Any failing check', cap: 89.9, why: 'A check the page fails cannot stand beside an A, so the grade is a B at most (engine 1.3.0).' },
-  { id: 'v06', name: 'Contrast readable', cap: 65, why: 'Text many readers cannot read: a failure of basic legibility.' },
-  { id: 'v44', name: 'Status text contrast', cap: 65, why: 'The words that report errors, warnings and success fall below WCAG contrast (engine 1.3.0).' },
-  { id: 'v22', name: 'CTA contrast', cap: 70, why: 'The primary call to action is hard to read.' },
-  { id: 'v02', name: 'Horizontal overflow', cap: 70, why: 'Content is cut off or scrolls sideways on small viewports.' },
-  { id: 'v16', name: 'Rem scale', cap: 70, why: 'A root font size under 16px sets off iOS Safari’s auto-zoom.' },
-  { id: 'v24', name: 'Touch targets', cap: 75, why: 'Controls under 44px are hard to use on touch screens.' },
-  { id: 'v25', name: 'Heading hierarchy', cap: 75, why: 'More than one h1, or skipped levels: the outline is broken.' },
-];
 
 const TOC = [
   { id: 'scoring-math', label: 'How a score is made' },
+  { id: 'contract-first', label: 'Contract-first grading' },
+  { id: 'craft-axis', label: 'The craft axis' },
+  { id: 'composite', label: 'The composite' },
   { id: 'category-weights', label: 'Category weights' },
   { id: 'grade-bands', label: 'Grade bands' },
   { id: 'a11y-floor', label: 'Accessibility floor' },
   { id: 'anti-slop', label: 'Anti-slop deduction' },
-  { id: 'originality-lift', label: 'Originality lift' },
+  { id: 'originality-lift', label: 'Originality, reported' },
   { id: 'hard-fail-ceilings', label: 'Hard-fail ceilings' },
   { id: 'what-engine-measures', label: 'What it measures' },
   { id: 'what-engine-skips', label: 'What it skips' },
@@ -571,546 +589,769 @@ const TOC = [
   { id: 'checks', label: 'Every check' },
 ];
 
+const VERDICTS: CraftVerdict[] = ['PASS', 'WARN', 'FAIL'];
+
+function SecHead({ id, title, children }: { id: string; title: string; children?: ReactNode }) {
+  return (
+    <div className="wb-sec-head">
+      <h2 className="wb-h2" id={id}>
+        {title}
+      </h2>
+      {children ?? <div />}
+    </div>
+  );
+}
+
+/** A plain table on the Wave B surface: the first column a row header. */
+function Table({ caption, head, rows, num = [] }: { caption: string; head: ReactNode[]; rows: ReactNode[][]; num?: number[] }) {
+  return (
+    <div className="wb-table-wrap" data-scroll-region={caption}>
+      <table className="wb-table">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr>
+            {head.map((h, i) => (
+              <th key={i} scope="col" className={num.includes(i) ? 'is-num' : undefined}>
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              {r.map((c, j) =>
+                j === 0 ? (
+                  <th key={j} scope="row">
+                    {c}
+                  </th>
+                ) : (
+                  <td key={j} className={num.includes(j) ? 'is-num' : undefined}>
+                    {c}
+                  </td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Formula({ lines, label: name }: { lines: string[]; label: string }) {
+  return (
+    <pre className="wb-pre mc-formula">
+      <code tabIndex={0} aria-label={name}>
+        {lines.map((line, i) => {
+          const at = line.indexOf('    # ');
+          if (line.startsWith('#'))
+            return (
+              <span className="mc-c" key={i}>
+                {line}
+                {'\n'}
+              </span>
+            );
+          return (
+            <span key={i}>
+              {at > 0 ? line.slice(0, at) : line}
+              {at > 0 && <span className="mc-c">{line.slice(at)}</span>}
+              {'\n'}
+            </span>
+          );
+        })}
+      </code>
+    </pre>
+  );
+}
+
 export default function MethodologyPage() {
   return (
     <>
-      <ReadingProgress />
       <Topbar scrolled />
-      <main id="main-content" data-pagefind-body className="eg dx" data-pagefind-meta="priority:high">
-        <EngineHead
-          route="/methodology"
-          name="Methodology"
-          thesis={`How the ${ENGINE_CHECK_COUNT}-check engine turns a URL into a score, and how that method is tested. Deterministic: no language model and no human judgment, only regex, token-resolution and spec tests against the HTML and CSS a site serves.`}
-          facts={[`${ENGINE_CHECK_COUNT} checks`, `${Object.keys(CATEGORY_WEIGHTS).length} categories`, `engine ${ENGINE_VERSION}`, `contract ${CONTRACT_VERSION}`]}
-          contract={{ href: '/contracts/design-system.json', label: 'contract JSON' }}
-        >
-          <div className="dx-actions">
-            <Link className="button primary" href="/score" data-cuelume-press>
+      <main id="main-content" data-pagefind-body className="wb-page" data-pagefind-meta="priority:high">
+        <section className="wb-hero">
+          <h1 className="wb-h1">Methodology</h1>
+          <p className="wb-lede">Two axes, one verdict, and caps that neither axis can buy past.</p>
+          <p className="wb-note">
+            The hygiene axis asks whether a site ships the contract’s primitives: {ENGINE_CHECK_COUNT} deterministic
+            checks on the HTML and CSS it serves. The craft axis asks whether the page is composed: {CRAFT_COUNT} checks on
+            the rendered page. No language model and no human judgment, only measurements anyone can re-run.
+          </p>
+          <p className="wb-note">
+            {ENGINE_CHECK_COUNT} hygiene checks · {ENGINE_SCORED_CHECK_COUNT} scored · {MANUAL_CHECKS} manual · {SKIP_CHECKS}{' '}
+            conditional · {CATEGORY_COUNT} categories · {CRAFT_COUNT} craft checks · engine {ENGINE_VERSION} · contract{' '}
+            {CONTRACT_VERSION}
+          </p>
+          <div className="wb-actions">
+            <Link className="wb-btn wb-btn--primary" href="/score" data-cuelume-press>
               Score a site
             </Link>
           </div>
-          <AgentActions mdPath="/methodology.md" label="the methodology page" />
-        </EngineHead>
+          <details className="wb-details mc-toc">
+            <summary className="wb-summary">On this page</summary>
+            <ol className="mc-toc-list">
+              {TOC.map((t) => (
+                <li key={t.id}>
+                  <a className="wb-link" href={`#${t.id}`}>
+                    {t.label}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </section>
 
-        <dl className="dx-stats dx-stats-rail">
-          <div>
-            <dt>Checks</dt>
-            <dd>{ENGINE_CHECK_COUNT}</dd>
-          </div>
-          <div>
-            <dt>Scored</dt>
-            <dd>{ENGINE_SCORED_CHECK_COUNT}</dd>
-          </div>
-          <div>
-            <dt>Manual</dt>
-            <dd>{MANUAL_CHECKS}</dd>
-          </div>
-          <div>
-            <dt>Conditional</dt>
-            <dd>{SKIP_CHECKS}</dd>
-          </div>
-          <div>
-            <dt>Categories</dt>
-            <dd>{Object.keys(CATEGORY_WEIGHTS).length}</dd>
-          </div>
-        </dl>
-
-        <div className="dx-page">
-          <div className="dx-with-toc">
-            <OnThisPage items={TOC} />
-            <div className="dx-flow">
-              <section className="dx-sec" id="scoring-math" aria-labelledby="m-math-h">
-                <h2 className="eg-h2" id="m-math-h">
-                  How a score is made
-                </h2>
-                <ReadAlong lang="en">
-                  <div className="dx-prose">
-                    <p>
-                      The engine fetches the page&apos;s HTML and every stylesheet it links, parses the <code>:root</code> custom
-                      properties, and runs <strong>{ENGINE_CHECK_COUNT} deterministic checks</strong> across{' '}
-                      <strong>{Object.keys(CATEGORY_WEIGHTS).length} weighted categories</strong>. Each check returns{' '}
-                      <code>PASS</code>, <code>WARN</code>, <code>FAIL</code>, <code>MANUAL</code> or <code>N/A</code>. The score is a
-                      weighted average, then adjusted by an anti-slop deduction, an originality lift and two caps.
-                    </p>
-                    <p>
-                      <strong>It reads the delivered response.</strong> The engine reads the HTML the server sends and the
-                      stylesheets it links. It runs no JavaScript and waits for no hydration, so on a site that renders in the
-                      browser every check reads the markup that arrives over the wire: a heading injected by script is absent to it,
-                      and a token set at runtime is not in the CSS it fetched.
-                    </p>
-                    <p>
-                      That is a deliberate trade. The score stays deterministic, reproducible and cheap, free of headless
-                      rendering&apos;s timing flakiness: the same input yields the same output, which is what makes a score comparable
-                      week to week. It also bounds the claim: a low score on a client-rendered site describes its delivered HTML.
-                      Every result carries a <code>receipt</code> with <code>retrieved_at</code>, <code>engine_version</code> and a{' '}
-                      <code>digest</code> of the verdicts, so anyone can re-run the URL and confirm the answer.
-                    </p>
-                    <p>
-                      <strong>MANUAL</strong> and <strong>N/A</strong> checks are left out of both numerator and denominator, as
-                      Lighthouse does with manual audits, so no site is penalised for what the static engine cannot run or what does
-                      not apply. The {MANUAL_CHECKS} manual checks need a browser viewport, a performance trace or live interaction;
-                      the {SKIP_CHECKS === 1 ? 'conditional check applies' : `${SKIP_CHECKS} conditional checks apply`} only when a
-                      site serves what it reads.
-                    </p>
-                  </div>
-                </ReadAlong>
-
-                <div className="eg-method dx-pipeline">
-                  <h3 className="dx-h3">The pipeline, in order</h3>
-                  <div className="eg-steps-box" style={{ '--steps': STEPS.length } as CSSProperties}>
-                    <i className="eg-rule" aria-hidden="true" />
-                    <ol className="eg-steps">
-                      {STEPS.map((s) => (
-                        <li className="eg-step" key={s.title}>
-                          <h4 className="eg-step-title">{s.title}</h4>
-                          <p>{s.text}</p>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                </div>
-
-                <figure className="dx-formula-fig">
-                  <figcaption className="dx-h3">The formula</figcaption>
-                  <div className="dx-formula-box">
-                    <pre className="dx-formula">
-                      {FORMULA.map((line, i) =>
-                        line.startsWith('#') ? (
-                          <span className="dx-f-c" key={i}>
-                            {line}
-                            {'\n'}
-                          </span>
-                        ) : line.includes('  # ') ? (
-                          <span className="dx-f-l" key={i}>
-                            {line.slice(0, line.indexOf('  # '))}
-                            <span className="dx-f-c">{line.slice(line.indexOf('  # '))}</span>
-                            {'\n'}
-                          </span>
-                        ) : (
-                          <span className="dx-f-l" key={i}>
-                            {line}
-                            {'\n'}
-                          </span>
-                        ),
-                      )}
-                    </pre>
-                  </div>
-                  <p className="dx-src">
-                    round(… × 1000) / 10 keeps one decimal place: 95.2, never 95.2347. The per-category sub-scores use step 1
-                    only.
+        <section className="wb-section" id="scoring-math" aria-labelledby="m-math-h">
+          <SecHead id="m-math-h" title="How a score is made">
+            <p className="wb-note">Six steps: four on the hygiene axis, one on the craft axis, one to compose them.</p>
+          </SecHead>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <ReadAlong lang="en">
+                <div className="mc-stack">
+                  <p className="wb-prose">
+                    The engine fetches the page’s HTML and every stylesheet it links, parses the :root custom properties, and
+                    runs <strong>{ENGINE_CHECK_COUNT} deterministic checks</strong> across{' '}
+                    <strong>{CATEGORY_COUNT} weighted categories</strong>. Each check returns PASS, WARN, FAIL, MANUAL or N/A.
+                    Their weighted average, less an anti-slop deduction and under two caps, is the hygiene score.
                   </p>
-                </figure>
-              </section>
+                  <p className="wb-prose">
+                    <strong>It reads the delivered response.</strong> The engine reads the HTML the server sends and the
+                    stylesheets it links. It runs no JavaScript and waits for no hydration, so on a site that renders in the
+                    browser every hygiene check reads the markup that arrives over the wire: a heading injected by script is
+                    absent to it, and a token set at runtime is missing from the CSS it fetched.
+                  </p>
+                  <p className="wb-prose">
+                    That is a deliberate trade. The score stays deterministic, reproducible and cheap: the same input yields
+                    the same output, which is what makes a score comparable week to week. Every result carries a receipt with
+                    retrieved_at, engine_version and a digest of the verdicts, so anyone can re-run the URL and confirm the
+                    answer.
+                  </p>
+                  <p className="wb-prose">
+                    MANUAL and N/A checks are left out of both numerator and denominator, as Lighthouse does with manual
+                    audits, so no site is penalised for what the static engine cannot run or what does not apply. The{' '}
+                    {MANUAL_CHECKS} manual checks need a browser viewport, a performance trace or live interaction; the{' '}
+                    {SKIP_CHECKS === 1 ? 'conditional check applies' : `${SKIP_CHECKS} conditional checks apply`} only when a
+                    site serves what it reads.
+                  </p>
+                </div>
+              </ReadAlong>
+            </div>
+            <div className="wb-cell wb-wall">
+              <h3 className="wb-h3">The pipeline, in order</h3>
+              <ol className="mc-steps">
+                {STEPS.map((s) => (
+                  <li key={s.title}>
+                    <h4 className="wb-label">{s.title}</h4>
+                    <p className="wb-prose">{s.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+          <div className="wb-cell">
+            <h3 className="wb-h3">The formula</h3>
+            <Formula lines={FORMULA} label="The scoring formula" />
+            <p className="wb-note">
+              round(… × 1000) / 10 and round1 keep one decimal place: 95.2, never 95.2347. Each ceiling’s value is read from
+              the engine at build time.
+            </p>
+          </div>
+        </section>
 
-              <section className="dx-sec" id="category-weights" aria-labelledby="m-weights-h">
-                <h2 className="eg-h2" id="m-weights-h">
-                  Category weights
-                </h2>
-                <p className="dx-lead">
-                  Weights follow the contract&apos;s own emphasis. They are relative and sum to <b>{WEIGHT_TOTAL}</b>; the formula
-                  normalises them, so a category&apos;s real share of the score is its weight over {WEIGHT_TOTAL}, and only over the
-                  categories a site can be scored in. Performance and responsive have no scored checks in the static engine, so
-                  their weight is held in reserve.
+        <section className="wb-section" id="contract-first" aria-labelledby="m-contract-h">
+          <SecHead id="m-contract-h" title="Contract-first grading">
+            <p className="wb-note">Engine {ENGINE_VERSION} grades a page against a design contract, or gives no grade.</p>
+          </SecHead>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <p className="wb-prose">
+                A score says how closely a page keeps a contract, so it needs one. A team sends its own contract with the
+                request and is scored against it. {[...SELF_HOSTS][0]} is held to Designesy’s own contract, under Strict rules.
+              </p>
+              <p className="wb-prose">
+                Any other site that sends no contract gets the <strong>{BASELINE_IDS.length} baseline checks</strong> as
+                findings, with no score and no grade, and its own /DESIGN.md when it publishes one, so a client can offer to
+                score the page against it.
+              </p>
+            </div>
+            <dl className="wb-cell wb-wall mc-defs">
+              <div>
+                <dt>With a contract</dt>
+                <dd className="wb-prose">Every check, a hygiene score and a grade, against the contract sent.</dd>
+              </div>
+              <div>
+                <dt>Without one</dt>
+                <dd className="wb-prose">{BASELINE_IDS.length} baseline findings. No score, no grade.</dd>
+              </div>
+              <div>
+                <dt>The universal scope</dt>
+                <dd className="wb-prose">
+                  Retired. Deprecated since {UNIVERSAL_RETIREMENT.since}, refused from {UNIVERSAL_RETIREMENT.sunset}.
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <section className="wb-section" id="craft-axis" aria-labelledby="m-craft-h">
+          <SecHead id="m-craft-h" title="The craft axis">
+            <p className="wb-note">
+              {CRAFT_COUNT} checks in {CRAFT_CATEGORIES.length} categories, read from the rendered page in a browser.
+            </p>
+          </SecHead>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <p className="wb-prose">
+                A site can ship every primitive and still be a wall of boxes. The craft axis measures the composition: how many
+                boxes the page draws and how deep they nest, whether its content keeps to a few shared rails, how many colours
+                its borders use, how much of its text is mono, and what the first viewport holds.
+              </p>
+              <p className="wb-prose">
+                Each check gives a verdict and a continuous subscore that must sit inside that verdict’s band. A category’s
+                score is the mean of its three subscores, and S_craft is their weighted sum. A discrete S_craft from the
+                verdict points is reported beside it; the ship gate reads the continuous one.
+              </p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-prose">
+                The evaluator ships in the score package (@designesy/score, evaluateCraftV05) and reads a browser’s
+                measurements of the page. The static engine behind Score a site runs no browser, so its answer carries the
+                hygiene axis.
+              </p>
+            </div>
+          </div>
+
+          <DataFigure
+            id="m-craft"
+            title="The weight each craft category carries"
+            note="Out of 100. Each category holds three checks."
+            source="Weights from engine-v05.ts, held to packages/score’s CRAFT_CATEGORY_WEIGHTS by the build."
+            table={
+              <Table
+                caption="Craft categories, their checks and weights."
+                head={['Category', 'Checks', 'Weight']}
+                num={[2]}
+                rows={CRAFT_CATEGORIES.map((c) => [c.name, c.checks.join(', '), c.weight])}
+              />
+            }
+          >
+            <RowBars
+              max={Math.max(...CRAFT_CATEGORIES.map((c) => c.weight))}
+              label={`Craft category weights out of 100: ${CRAFT_CATEGORIES.map((c) => `${c.name} ${c.weight}`).join(', ')}.`}
+              rows={CRAFT_CATEGORIES.map((c) => ({
+                key: c.id,
+                label: c.name,
+                meta: `${c.checks[0]} to ${c.checks[c.checks.length - 1]}`,
+                value: c.weight,
+                display: String(c.weight),
+              }))}
+            />
+          </DataFigure>
+
+          <Table
+            caption="The twelve craft checks: what each reads from the rendered page."
+            head={['Check', 'Category', 'What it reads']}
+            rows={CRAFT_CATEGORIES.flatMap((cat) =>
+              cat.checks.map((id) => [
+                <span key="c">
+                  <span className="mc-id">{id}</span>{` ${CRAFT_CHECKS[id].name}`}
+                </span>,
+                cat.name,
+                CRAFT_CHECKS[id].reads,
+              ]),
+            )}
+          />
+
+          <div className="wb-cell">
+            <h3 className="wb-h3">Verdict bands</h3>
+            <Table
+              caption="Craft verdicts: the subscore band each must sit in, and its points."
+              head={['Verdict', 'Subscore band', 'Points']}
+              num={[1, 2]}
+              rows={VERDICTS.map((v) => [v, `${fmt(CRAFT_BANDS[v].from)} to ${fmt(CRAFT_BANDS[v].to)}`, fmt(CRAFT_BANDS[v].points)])}
+            />
+          </div>
+        </section>
+
+        <section className="wb-section" id="composite" aria-labelledby="m-comp-h">
+          <SecHead id="m-comp-h" title="The composite">
+            <p className="wb-note">Non-compensatory: a strong axis cannot buy back a weak one.</p>
+          </SecHead>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <Formula
+                label="The composite formula"
+                lines={[
+                  `S_comp = round1( min(`,
+                  `  ${COMPOSITE.hygieneWeight} × S_hygiene + ${COMPOSITE.craftWeight} × S_craft,`,
+                  `  Cap_hygiene,`,
+                  `  S_craft + ${fmt(COMPOSITE.craftLead)},`,
+                  `  Cap_craft`,
+                  `) )`,
+                ]}
+              />
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-prose">
+                The blend weighs hygiene a little over craft, then the lowest of three caps binds. A page at {EX.hygiene}{' '}
+                hygiene and {EX.craft} craft blends to {EX_BLEND} and is held to <strong>{fmt(EX_COMP)}</strong>, its craft
+                score plus {fmt(COMPOSITE.craftLead)}: clean code cannot carry a crowded page to an A.
+              </p>
+            </div>
+          </div>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <h3 className="wb-h3">Cap_craft</h3>
+              <Table
+                caption="The craft cap, by the craft score and its failing checks."
+                head={['When', 'Cap']}
+                num={[1]}
+                rows={CRAFT_CAP_RULES.map((r) => [r.when, fmt(r.cap)])}
+              />
+            </div>
+            <div className="wb-cell">
+              <h3 className="wb-h3">Cap_hygiene</h3>
+              <Table
+                caption="The hygiene cap on the composite."
+                head={['When', 'Cap']}
+                num={[1]}
+                rows={HYGIENE_CAP_RULES.map((r) => [r.when, fmt(r.cap)])}
+              />
+            </div>
+          </div>
+          <div className="wb-cell">
+            <h3 className="wb-h3">The ship gate</h3>
+            <p className="wb-prose">
+              A page ships when its continuous S_craft is {fmt(SHIP_GATE.minCraft)} or more, with{' '}
+              {SHIP_GATE.maxCraftFails === 0 ? 'no craft check failing' : `at most ${SHIP_GATE.maxCraftFails} craft FAILs`}, and
+              every alignment gate holds.
+            </p>
+            <Table
+              caption="The alignment, collision and hero-parity gates, each with its limit."
+              head={['Alignment gate', 'Limit']}
+              num={[1]}
+              rows={ALIGNMENT_GATES.map((g) => [g.reads, g.limit])}
+            />
+          </div>
+        </section>
+
+        <section className="wb-section" id="category-weights" aria-labelledby="m-weights-h">
+          <SecHead id="m-weights-h" title="Category weights">
+            <p className="wb-note">
+              The hygiene axis. Weights are relative and sum to {WEIGHT_TOTAL}; a category’s share is its weight over{' '}
+              {WEIGHT_TOTAL}, counted only over the categories a site can be scored in. Performance and responsive have no
+              scored checks in the static engine, so their weight is held in reserve.
+            </p>
+          </SecHead>
+          <DataFigure
+            id="m-weights"
+            title="The weight each hygiene category carries"
+            note={`Heaviest first, to scale, with each category’s share of the ${WEIGHT_TOTAL} total.`}
+            source="Weights from lib/check-definitions, which mirrors the engine route."
+            table={
+              <Table
+                caption={`Category weights, their share of ${WEIGHT_TOTAL}, and check counts.`}
+                head={['Category', 'Weight', 'Share', 'Checks', 'Scored']}
+                num={[1, 2, 3, 4]}
+                rows={[
+                  ...CATEGORY_ORDER.map((k) => [label(k), CATEGORY_WEIGHTS[k], share(CATEGORY_WEIGHTS[k]), checksIn(k).length, scoredIn(k)]),
+                  ['Total', WEIGHT_TOTAL, '100%', ENGINE_CHECK_COUNT, ENGINE_SCORED_CHECK_COUNT],
+                ]}
+              />
+            }
+          >
+            <RowBars
+              max={Math.max(...Object.values(CATEGORY_WEIGHTS))}
+              label={`Category weights, heaviest first: ${CATEGORY_ORDER.map((k) => `${label(k)} ${CATEGORY_WEIGHTS[k]}`).join(', ')}; ${WEIGHT_TOTAL} in all.`}
+              rows={CATEGORY_ORDER.map((k) => ({
+                key: k,
+                label: label(k),
+                meta: share(CATEGORY_WEIGHTS[k]),
+                value: CATEGORY_WEIGHTS[k],
+                display: String(CATEGORY_WEIGHTS[k]),
+              }))}
+            />
+          </DataFigure>
+        </section>
+
+        <section className="wb-section" id="grade-bands" aria-labelledby="m-bands-h">
+          <SecHead id="m-bands-h" title="Grade bands">
+            <p className="wb-note">
+              The letter is a threshold on the number, the same on either axis and on the composite: F under{' '}
+              {BANDS[BANDS.length - 2].from}, then a grade every ten points. An A needs {BANDS[0].from} and no failing check.
+            </p>
+          </SecHead>
+          <Table
+            caption="The grade bands: each letter's range and what it says."
+            head={['Grade', 'Range', 'What it says']}
+            rows={BANDS.map((b) => [b.grade, b.range, BAND_NOTES[b.grade]])}
+          />
+        </section>
+
+        <section className="wb-section" id="a11y-floor" aria-labelledby="m-floor-h">
+          <SecHead id="m-floor-h" title="Accessibility floor" />
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <p className="wb-prose">
+                <strong>
+                  If the accessibility category scores under {A11Y_FLOOR.under}%, the hygiene score is capped at{' '}
+                  {fmt(A11Y_FLOOR.cap)}, a {gradeAt(A11Y_FLOOR.cap)}, however high the weighted score.
+                </strong>{' '}
+                Perfect tokens and no accessibility cannot make an A, and the same floor holds the composite through
+                Cap_hygiene.
+              </p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-prose">
+                The floor is a softer form of the DSAF enterprise-grade rule, which requires 75 in accessibility. Sixty is
+                strict enough to stop the all-tokens, no-access failure and lenient enough that a site passing three of six
+                accessibility checks keeps its score. The cap binds only above {fmt(A11Y_FLOOR.cap)}: a score already under it
+                is left as it is.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="wb-section" id="anti-slop" aria-labelledby="m-slop-h">
+          <SecHead id="m-slop-h" title="Anti-slop deduction">
+            <p className="wb-note">
+              Per rule, at most 5 points; in all, at most 20. A rule deducts min(severity × min(instances, 3), 5): three
+              sightings are enough to flag a pattern.
+            </p>
+          </SecHead>
+          <p className="wb-prose">
+            A site can meet every contract rule and still look generic. A second pass runs <strong>12 anti-slop rules</strong>{' '}
+            (S1 to S12) against the most recognisable template patterns, and each one found takes points off the weighted score
+            directly. The deduction is flat, so a sparser site cannot game it.
+          </p>
+          <Table
+            caption="The twelve anti-slop rules: pattern, severity and trigger."
+            head={['Rule', 'Pattern', 'Severity', 'Trigger']}
+            num={[2]}
+            rows={SLOP_RULES.map((r) => [
+              <span key="r">
+                <span className="mc-id">{r.id}</span>{` ${r.name}`}
+              </span>,
+              r.pattern,
+              r.sev,
+              r.trigger,
+            ])}
+          />
+        </section>
+
+        <section className="wb-section" id="originality-lift" aria-labelledby="m-orig-h">
+          <SecHead id="m-orig-h" title="Originality, reported and unscored">
+            <p className="wb-note">The lift is retired: it added up to 8 points through contract v0.4, and adds none now.</p>
+          </SecHead>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <p className="wb-prose">
+                Seven kinds of craft (O1 to O7), each detectable from CSS and HTML alone, are still detected and reported with
+                every result. They used to lift the score by up to 8 points, which let a page with live warnings round up to
+                100. Composition is now measured where it shows, on the craft axis, so the signals stay as diagnostics.
+              </p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-prose">
+                The build holds the page to this: it runs the engine with an 8-point lift passed in, and stops if the score
+                moves.
+              </p>
+            </div>
+          </div>
+          <Table
+            caption="The seven originality signals: what is detected and the points it once earned."
+            head={['Signal', 'Detection', 'Points it earned']}
+            rows={ORIGINALITY.map((o) => [
+              <span key="o">
+                <span className="mc-id">{o.id}</span>{` ${o.name}`}
+              </span>,
+              o.detection,
+              o.points,
+            ])}
+          />
+        </section>
+
+        <section className="wb-section" id="hard-fail-ceilings" aria-labelledby="m-ceil-h">
+          <SecHead id="m-ceil-h" title="Hard-fail ceilings">
+            <p className="wb-note">
+              A page with a failing check is never an A: any FAIL caps the hygiene score at {fmt(ANY_FAIL_CAP)}, a{' '}
+              {gradeAt(ANY_FAIL_CAP)}. Some failures cap it lower, whatever else is strong. The caps apply last, after the
+              slop deduction and the floor.
+            </p>
+          </SecHead>
+          <DataFigure
+            id="m-caps"
+            title="How far a score can climb under each cap"
+            note="The grade scale from 0 to 100, its band edges drawn through every row. Each bar runs to its cap, and the tick marks it."
+            source="Read at build time by running the engine’s scoreArithmetic with each check failing alone."
+            table={
+              <Table
+                caption="Each cap on the hygiene score, highest first, and what sets it."
+                head={['Set by', 'Cap', 'Best grade']}
+                num={[1]}
+                rows={CAP_ROWS.map((r) => [r.label, fmt(r.cap), gradeAt(r.cap)])}
+              />
+            }
+          >
+            <CapScale
+              rows={CAP_ROWS.map((r) => ({ key: `${r.cap}-${r.label}`, label: r.label, cap: r.cap }))}
+              bands={GRADE_FLOORS.map((g) => ({ grade: g.grade, from: g.from }))}
+              label={`Caps on the grade scale, highest first: ${CAP_ROWS.map((r) => `${r.label} ${fmt(r.cap)}, a ${gradeAt(r.cap)}`).join('; ')}. Grade edges at ${GRADE_FLOORS.filter((g) => g.from > 0).map((g) => g.from).reverse().join(', ')}.`}
+            />
+          </DataFigure>
+          <Table
+            caption="The hard-fail ceilings: the failing check, its cap, and the engine's reason."
+            head={['Check', 'Cap', 'The engine’s reason']}
+            num={[1]}
+            rows={CEILINGS.map((c) => [
+              <span key="c">
+                <span className="mc-id">{c.id}</span>{` ${itemOf(c.id)}`}
+              </span>,
+              fmt(c.cap),
+              c.reason,
+            ])}
+          />
+        </section>
+
+        <section className="wb-section" id="what-engine-measures" aria-labelledby="m-meas-h">
+          <SecHead id="m-meas-h" title="What it measures" />
+          <dl className="wb-grid-2 mc-defs">
+            <div className="wb-cell">
+              <dt>What a site ships</dt>
+              <dd className="wb-prose">
+                Inline style blocks and linked stylesheets, the :root custom properties, and the served HTML. A design system
+                can document a rich token taxonomy in Storybook and still score low if its public surface exposes none of it
+                at :root; that gap is what the score shows.
+              </dd>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dt>Deterministically</dt>
+              <dd className="wb-prose">
+                The same URL gives the same score within the 24-hour cache window. When a site changes its CSS, the score
+                changes on the next run.
+              </dd>
+            </div>
+            <div className="wb-cell">
+              <dt>Conformance and composition</dt>
+              <dd className="wb-prose">
+                A high hygiene score means the site ships the primitives the engine can detect. The craft axis then asks
+                whether the page is composed. Neither is taste: read the category profile before the letter, because it says
+                where a score comes from.
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="wb-section" id="what-engine-skips" aria-labelledby="m-skip-h">
+          <SecHead id="m-skip-h" title="What it skips">
+            <p className="wb-note">
+              {MANUAL_CHECKS + SKIP_CHECKS} hygiene checks sit outside the score. {MANUAL_CHECKS} need a capability the static
+              engine lacks (a rendered browser, a performance trace, live interaction) and are resolved by the full audit;{' '}
+              {SKIP_CHECKS === 1 ? 'one applies' : `${SKIP_CHECKS} apply`} only when a site serves what it reads.
+            </p>
+          </SecHead>
+          <ul className="dx-checks">
+            {CHECKS.filter((c) => c.manualReason || c.skipReason).map((c) => (
+              <li key={c.id}>
+                <span className="mc-check-head">
+                  <span className="mc-id">{c.id}</span>
+                  <span className="mc-kind">{c.manualReason ? 'manual' : 'conditional'}</span>
+                  <span className="dx-check-item">{unbroken(itemOf(c.id))}</span>
+                </span>
+                <span className="dx-check-how">{unbroken(display(c.manualReason ?? c.skipReason ?? ''))}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="wb-section" id="validation" aria-labelledby="m-val-h">
+          <SecHead id="m-val-h" title="How the method is tested">
+            <p className="wb-note">
+              Three studies test the method against itself and against an outside instrument. Each figure is read from the
+              study’s own report file, with the date it was generated.
+            </p>
+          </SecHead>
+          <div>
+            <details className="wb-details" id="sensitivity">
+              <summary className="wb-summary">
+                <span>
+                  {'Sensitivity '}
+                  <span className="mc-group-meta">
+                    · {KNOBS.length} perturbations; {TOP_CALL?.name} moves the most grades ({`${TOP_CALL?.flips} of ${SENSITIVITY.sites}`})
+                  </span>
+                </span>
+              </summary>
+              <div className="wb-details-body">
+                <p className="wb-prose">
+                  The real check statuses of the {SENSITIVITY.sites} sites in the study are recomputed under {KNOBS.length}{' '}
+                  changes to the method: weight scaling, the WARN credit, the slop and originality layers, the bands, the floor
+                  and ceilings, and each category favoured one at a time. The study predates the dual-axis engine: it was
+                  generated for contract {SENSITIVITY.contractVersion}, while the originality lift was still scored.
+                </p>
+                <p className="wb-prose">
+                  <strong>Uniform weight changes do nothing.</strong> Scaling every weight by 10 or 20 per cent in either
+                  direction moves no score by more than {fmt(Math.max(...UNIFORM.map((k) => k.maxScoreDelta)))} points: the
+                  ratio cancels uniform scaling. <strong>The judgment calls carry the sensitivity:</strong> {TOP_CALL?.name} (
+                  {TOP_CALL?.flips} grades), then {NEXT_CALLS.slice(0, 2).map((c) => `${c.name} (${c.flips})`).join(' and ')}.
+                  Favouring any single category by half again moves at most {OAT_MAX_FLIPS} grades and {fmt(OAT_MAX_DELTA)}{' '}
+                  points.
                 </p>
                 <DataFigure
-                  id="m-weights"
-                  title="The weight each category carries"
-                  note={`Heaviest first. Bars are to scale; the figure under each name is its share of the ${WEIGHT_TOTAL} total.`}
-                  source="Weights from lib/check-definitions, which mirrors the engine route."
+                  id="m-sens"
+                  title="Grades that change under each perturbation"
+                  note={`The ${MOVING.length} perturbations that change any grade, most first; the other ${STILL} change none.`}
+                  source={`sensitivity-report.json, generated ${day(SENSITIVITY.generatedAt)} for contract ${SENSITIVITY.contractVersion}.${unread(SENSITIVITY.excluded)}`}
                   table={
-                    <DataTable
-                      caption={`Category weights, their share of ${WEIGHT_TOTAL}, and check counts.`}
-                      head={['Category', 'Weight', 'Share', 'Checks', 'Scored']}
-                      numeric={[1, 2, 3, 4]}
-                      opt={[3]}
-                      rows={[
-                        ...CATEGORY_ORDER.map((k) => [label(k), CATEGORY_WEIGHTS[k], share(CATEGORY_WEIGHTS[k]), checksIn(k).length, scoredIn(k)]),
-                        ['Total', WEIGHT_TOTAL, '100%', ENGINE_CHECK_COUNT, ENGINE_SCORED_CHECK_COUNT],
-                      ]}
+                    <Table
+                      caption={`All ${KNOBS.length} perturbations: grades changed and largest score change.`}
+                      head={['Perturbation', 'Grades changed', 'Largest change']}
+                      num={[1, 2]}
+                      rows={KNOBS.map((k) => [k.label, k.gradeChanges, fmt(k.maxScoreDelta)])}
                     />
                   }
                 >
-                  <BarList
-                    max={Math.max(...Object.values(CATEGORY_WEIGHTS))}
-                    label={`Category weights, heaviest first: ${CATEGORY_ORDER.map((k) => `${label(k)} ${CATEGORY_WEIGHTS[k]}`).join(', ')}; ${WEIGHT_TOTAL} in all.`}
-                    bars={CATEGORY_ORDER.map((k) => ({
-                      key: k,
-                      label: label(k),
-                      meta: `${share(CATEGORY_WEIGHTS[k])} · ${scoredIn(k)} scored`,
-                      value: CATEGORY_WEIGHTS[k],
-                      display: String(CATEGORY_WEIGHTS[k]),
-                      tone: 'plain' as const,
+                  <RowBars
+                    max={SENSITIVITY.sites}
+                    label={`Grades changed per perturbation, of ${SENSITIVITY.sites} sites: ${MOVING.map((k) => `${k.label} ${k.gradeChanges}`).join(', ')}.`}
+                    rows={MOVING.map((k) => ({
+                      key: k.key,
+                      label: k.label,
+                      value: k.gradeChanges,
+                      display: `${k.gradeChanges} of ${SENSITIVITY.sites}`,
                     }))}
                   />
                 </DataFigure>
-              </section>
+              </div>
+            </details>
 
-              <section className="dx-sec" id="grade-bands" aria-labelledby="m-bands-h">
-                <h2 className="eg-h2" id="m-bands-h">
-                  Grade bands
-                </h2>
-                <p className="dx-lead">
-                  The letter is a threshold on the number: F under 60, then a grade every ten points. An A needs 90 and no failing
-                  check: any FAIL caps the score at 89.9.
+            <details className="wb-details" id="score-diff">
+              <summary className="wb-summary">
+                <span>
+                  {'Version diff '}
+                  <span className="mc-group-meta">
+                    · v0.3.0 to v0.4.0: {SCORE_DIFF.summary.gradeFlips} of {SCORE_DIFF.summary.sites} grades moved, mean
+                    change {fmt(SCORE_DIFF.summary.meanDelta)}
+                  </span>
+                </span>
+              </summary>
+              <div className="wb-details-body">
+                <p className="wb-prose">
+                  A method release should never be a silent regression. Each contract version is diffed: the same check
+                  statuses scored under the previous version’s profile, rebuilt from the changelog. From v0.3.0 to v0.4.0,
+                  across {DIFF_ROWS.length} sites, {SCORE_DIFF.summary.gradeFlips} grades moved ({DIFF_UP} up, {DIFF_DOWN}{' '}
+                  down). The largest rise was +{fmt(DIFF_MAX_UP)} points, the largest fall {fmt(DIFF_MAX_DOWN)}.
                 </p>
-                <div className="dx-scale" aria-hidden="true">
-                  <GradeScale />
-                </div>
-                <dl className="dx-bands">
-                  {[...GRADES].map((g) => (
-                    <div key={g}>
-                      <dt>
-                        <span className="dx-grade" data-grade={g.toLowerCase()}>
-                          {g}
-                        </span>
-                        <span className="dx-band-range">{BAND_RANGE[g]}</span>
-                      </dt>
-                      <dd>{BAND_NOTES[g]}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-
-              <section className="dx-sec" id="a11y-floor" aria-labelledby="m-floor-h">
-                <h2 className="eg-h2" id="m-floor-h">
-                  Accessibility floor
-                </h2>
-                <div className="dx-callout">
-                  <p>
-                    If the accessibility category scores under 60, the score is capped at 70, a C, however high the weighted score.
-                    Perfect tokens and no accessibility cannot make an A.
-                  </p>
-                </div>
-                <div className="dx-prose">
-                  <p>
-                    The floor is a softer form of the DSAF enterprise-grade rule, which requires 75 in accessibility. Sixty is strict
-                    enough to stop the all-tokens, no-access failure and lenient enough that a site passing three of six accessibility
-                    checks is not capped. The cap binds only above 70: a score already under 70 is left as it is.
-                  </p>
-                </div>
-              </section>
-
-              <section className="dx-sec" id="anti-slop" aria-labelledby="m-slop-h">
-                <h2 className="eg-h2" id="m-slop-h">
-                  Anti-slop deduction
-                </h2>
-                <div className="dx-prose">
-                  <p>
-                    A site can meet every contract rule and still look generic. A second pass runs <strong>12 anti-slop rules</strong>{' '}
-                    (S1 to S12) against the most recognisable template patterns, and each one found takes points off the weighted
-                    score directly. The deduction is flat, so a sparser site cannot game it.
-                  </p>
-                  <p>
-                    <strong>Per rule, at most 5 points; in all, at most 20.</strong> A rule deducts{' '}
-                    <code>min(severity × min(instances, 3), 5)</code>: the fourth sighting of the same pattern adds nothing, three is
-                    enough to flag it.
-                  </p>
-                </div>
-                <div className="dx-table-box">
-                  <DataTable
-                    caption="The twelve anti-slop rules: pattern, severity and trigger."
-                    head={['Rule', 'Pattern', 'Severity', 'Trigger']}
-                    numeric={[2]}
-                    stack="rows"
-                    rows={SLOP_RULES.map((r) => [
-                      <span key="r">
-                        <code>{r.id}</code>{` ${r.name}`}
-                      </span>,
-                      r.pattern,
-                      r.sev,
-                      r.trigger,
-                    ])}
-                  />
-                </div>
-              </section>
-
-              <section className="dx-sec" id="originality-lift" aria-labelledby="m-orig-h">
-                <h2 className="eg-h2" id="m-orig-h">
-                  Originality lift
-                </h2>
-                <div className="dx-prose">
-                  <p>
-                    The counterweight to slop: <strong>seven kinds of craft</strong> (O1 to O7), each detectable from CSS and HTML
-                    alone, add points. A compliant but generic site earns none; a bespoke one is credited. The lift is capped at{' '}
-                    <strong>8 points</strong>, so it nudges the score rather than steering it, and the score is clamped to 100.
-                  </p>
-                  <p>
-                    <strong>The slop gate.</strong> With heavy slop (12 points or more), the lift is halved: craft on a heavily
-                    templated site is usually the framework&apos;s, and the lift is meant for the author&apos;s.
-                  </p>
-                </div>
-                <div className="dx-table-box">
-                  <DataTable
-                    caption="The seven originality credits: what is detected and the points it earns."
-                    head={['Credit', 'Detection', 'Points']}
-                    stack="rows"
-                    rows={ORIGINALITY.map((o) => [
-                      <span key="o">
-                        <code>{o.id}</code>{` ${o.name}`}
-                      </span>,
-                      o.detection,
-                      o.points,
-                    ])}
-                  />
-                </div>
-              </section>
-
-              <section className="dx-sec" id="hard-fail-ceilings" aria-labelledby="m-ceil-h">
-                <h2 className="eg-h2" id="m-ceil-h">
-                  Hard-fail ceilings
-                </h2>
-                <p className="dx-lead">
-                  A page with a failing check is never an A: any FAIL caps the score at 89.9, a B. Some failures cap it lower,
-                  whatever else is strong: a site that fails on contrast or overflows its viewport is held to a C or a D. Every cap
-                  applies after the originality lift and the accessibility floor, so the lift can carry a score up to a cap but
-                  never past it.
+                <p className="wb-prose">
+                  Every score response pins its contractVersion. Before adopting a new version in CI, run the diff: if a grade
+                  moves, it says why.
                 </p>
-                <div className="dx-table-box">
-                  <DataTable
-                    caption="The hard-fail ceilings: the failing check, the cap, and why."
-                    head={['Check', 'Cap', 'Why']}
-                    numeric={[1]}
-                    rows={CEILINGS.map((c) => [
-                      <span key="c">
-                        <code>{c.id}</code>{` ${c.name}`}
-                      </span>,
-                      c.cap,
-                      c.why,
-                    ])}
-                  />
-                </div>
-              </section>
-
-              <section className="dx-sec" id="what-engine-measures" aria-labelledby="m-meas-h">
-                <h2 className="eg-h2" id="m-meas-h">
-                  What it measures
-                </h2>
-                <dl className="dx-defs">
-                  <div>
-                    <dt>What a site ships</dt>
-                    <dd>
-                      Inline style blocks and linked stylesheets, the <code>:root</code> custom properties, and the served HTML. A
-                      design system can document a rich token taxonomy in Storybook and still score low if its public surface
-                      exposes none of it at <code>:root</code>; that gap is what the score shows.
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Deterministically</dt>
-                    <dd>
-                      The same URL gives the same score within the 24-hour cache window. When a site changes its CSS, the score
-                      changes on the next run.
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Conformance, which is narrower than quality</dt>
-                    <dd>
-                      A high score means the site ships the primitives the engine can detect. A site can pass every check and still be
-                      ordinary, or fail many and still be excellent. Read the category profile before the letter: it says where a
-                      score comes from.
-                    </dd>
-                  </div>
-                </dl>
-              </section>
-
-              <section className="dx-sec" id="what-engine-skips" aria-labelledby="m-skip-h">
-                <h2 className="eg-h2" id="m-skip-h">
-                  What it skips
-                </h2>
-                <p className="dx-lead">
-                  {MANUAL_CHECKS + SKIP_CHECKS} checks sit outside the score. {MANUAL_CHECKS} need a capability the static engine
-                  lacks (a rendered browser, a performance trace, live interaction) and are resolved by the full audit;{' '}
-                  {SKIP_CHECKS === 1 ? 'one applies' : `${SKIP_CHECKS} apply`} only when a site serves what it reads.
-                </p>
-                <ul className="dx-checks">
-                  {CHECKS.filter((c) => c.manualReason || c.skipReason).map((c) => (
-                    <li key={c.id}>
-                      <span className="dx-check-head">
-                        <code>{c.id}</code>
-                        <span className="dx-tag">{c.manualReason ? 'manual' : 'conditional'}</span>
-                        <span className="dx-check-item">{unbroken(itemOf(c.id))}</span>
-                      </span>
-                      <span className="dx-check-how">{unbroken(display(c.manualReason ?? c.skipReason ?? ''))}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-
-              <section className="dx-sec" id="validation" aria-labelledby="m-val-h">
-                <h2 className="eg-h2" id="m-val-h">
-                  How the method is tested
-                </h2>
-                <p className="dx-lead">
-                  Three studies test the method against itself and against an outside instrument. Each figure below is read from
-                  the study&apos;s own report file, with the date it was generated.
-                </p>
-
-                <details className="dx-study" id="sensitivity">
-                  <summary>
-                    <span className="dx-study-title">Sensitivity</span>
-                    <span className="dx-study-line">
-                      {KNOBS.length} perturbations; {TOP_CALL?.name} moves the most grades
-                      ({TOP_CALL?.flips} of {SENSITIVITY.sites})
-                    </span>
-                  </summary>
-                  <div className="dx-study-body">
-                    <div className="dx-prose">
-                      <p>
-                        The real check statuses of the {SENSITIVITY.sites} sites in the study are recomputed under {KNOBS.length}{' '}
-                        changes to the method: weight scaling, the WARN credit, the slop and originality layers, the bands, the floor
-                        and ceilings, and each category favoured one at a time.
-                      </p>
-                      <p>
-                        <strong>Uniform weight changes do nothing.</strong> Scaling every weight by 10 or 20 per cent in either
-                        direction moves no score by more than {fmt(Math.max(...UNIFORM.map((k) => k.maxScoreDelta)))} points:
-                        the ratio cancels uniform scaling. <strong>The judgment calls carry the sensitivity:</strong> {TOP_CALL?.name}{' '}
-                        ({TOP_CALL?.flips} grades), then {NEXT_CALLS.slice(0, 2).map((c) => `${c.name} (${c.flips})`).join(' and ')}. Favouring any single category by half again moves at most {OAT_MAX_FLIPS} grades
-                        and {fmt(OAT_MAX_DELTA)} points.
-                      </p>
-                    </div>
-                    <DataFigure
-                      id="m-sens"
-                      title="Grades that change under each perturbation"
-                      note={`The ${MOVING.length} perturbations that change any grade, most first; the other ${STILL} change none.`}
-                      source={`sensitivity-report.json, generated ${day(SENSITIVITY.generatedAt)} for contract ${SENSITIVITY.contractVersion}.${unread(SENSITIVITY.excluded)}`}
-                      table={
-                        <DataTable
-                          caption={`All ${KNOBS.length} perturbations: grades changed and largest score change.`}
-                          head={['Perturbation', 'Grades changed', 'Largest change']}
-                          numeric={[1, 2]}
-                          opt={[2]}
-                          rows={KNOBS.map((k) => [k.label, k.gradeChanges, fmt(k.maxScoreDelta)])}
-                        />
-                      }
-                    >
-                      <BarList
-                        max={SENSITIVITY.sites}
-                        label={`Grades changed per perturbation, of ${SENSITIVITY.sites} sites: ${MOVING.map((k) => `${k.label} ${k.gradeChanges}`).join(', ')}.`}
-                        bars={MOVING.map((k) => ({
-                          key: k.key,
-                          label: k.label,
-                          value: k.gradeChanges,
-                          display: `${k.gradeChanges} of ${SENSITIVITY.sites}`,
-                          tone: 'plain' as const,
-                        }))}
-                      />
-                    </DataFigure>
-                  </div>
-                </details>
-
-                <details className="dx-study" id="score-diff">
-                  <summary>
-                    <span className="dx-study-title">Version diff</span>
-                    <span className="dx-study-line">
-                      v0.3.0 to v0.4.0: {SCORE_DIFF.summary.gradeFlips} of {SCORE_DIFF.summary.sites} grades moved, mean
-                      change {fmt(SCORE_DIFF.summary.meanDelta)}
-                    </span>
-                  </summary>
-                  <div className="dx-study-body">
-                    <div className="dx-prose">
-                      <p>
-                        A method release should never be a silent regression. Each contract version is diffed: the same check
-                        statuses scored under the previous version&apos;s profile, rebuilt from the changelog. From v0.3.0 to v0.4.0,
-                        across {DIFF_ROWS.length} sites, {SCORE_DIFF.summary.gradeFlips} grades moved ({DIFF_UP} up, {DIFF_DOWN}{' '}
-                        down). The largest rise was +{fmt(DIFF_MAX_UP)} points, the largest fall {fmt(DIFF_MAX_DOWN)}.
-                      </p>
-                      <p>
-                        Every score response pins its <code>contractVersion</code>. Before adopting a new version in CI, run the diff:
-                        if a grade moves, it says why.
-                      </p>
-                    </div>
-                    <p className="dx-src">
-                      score-diff-report.json, generated {day(SCORE_DIFF.generatedAt)}.{unread(DIFF_UNREAD)}
-                    </p>
-                  </div>
-                </details>
-
-                <details className="dx-study" id="blind-comparison">
-                  <summary>
-                    <span className="dx-study-title">Blind comparison</span>
-                    <span className="dx-study-line">
-                      against {AXE}: κ = {K.kappa.toFixed(3)}, {K.label}
-                    </span>
-                  </summary>
-                  <div className="dx-study-body">
-                    <div className="dx-prose">
-                      <p>
-                        Each site is rated by two instruments that never see each other&apos;s results: the engine (accessibility
-                        category at {BLIND.a11yPassThreshold} or more passes) and {AXE}, the WCAG engine, run in a real browser (no
-                        serious or critical violation passes). Across {K.n} sites, κ = {K.kappa.toFixed(3)} (95% interval{' '}
-                        {K.kappaCI95[0].toFixed(2)} to {K.kappaCI95[1].toFixed(2)}): {K.label}.
-                      </p>
-                      <p>
-                        The two measure different layers. The engine reads what shipped CSS declares (tokens, focus-visible, reduced
-                        motion); axe reads what renders (computed contrast, ARIA, button names, alt text). Neither contains the other,
-                        which is why the full audit at <code>/api/score/audit</code> runs a real browser.
-                      </p>
-                    </div>
-                    <div className="dx-table-box">
-                      <DataTable
-                        caption={`Engine verdict against ${AXE} verdict, ${K.n} sites.`}
-                        head={[<span key="h" className="sr-only">Engine verdict</span>, `${AXE} passes`, `${AXE} fails`]}
-                        numeric={[1, 2]}
-                        rows={[
-                          ['Engine passes', K.bothPass, K.aPassBFail],
-                          ['Engine fails', K.aFailBPass, K.bothFail],
-                        ]}
-                      />
-                    </div>
-                    <p className="dx-src">
-                      blind-comparison-report.json, generated {day(BLIND.generatedAt)}.{unread(BLIND.excluded)}
-                    </p>
-                  </div>
-                </details>
-              </section>
-
-              <section className="dx-sec" id="checks" aria-labelledby="m-checks-h">
-                <h2 className="eg-h2" id="m-checks-h">
-                  Every check
-                </h2>
-                <p className="dx-lead">
-                  All {ENGINE_CHECK_COUNT}, by category, heaviest first. Open a category to read how each of its checks is decided.
-                </p>
-                {CATEGORY_ORDER.map((k) => (
-                  <details className="dx-group" id={k} key={k}>
-                    <summary>
-                      <span className="dx-group-name">{label(k)}</span>
-                      <span className="dx-group-meta">
-                        weight {CATEGORY_WEIGHTS[k]} · {checksIn(k).length}
-                        {checksIn(k).length === 1 ? ' check' : ' checks'} · {scoredIn(k)} scored
-                      </span>
-                    </summary>
-                    <div className="dx-group-body">
-                      <p className="dx-group-note">{CATEGORY_NOTES[k]}</p>
-                      {checksIn(k).length === 0 ? (
-                        <p className="dx-group-note">No checks in this category in the current engine.</p>
-                      ) : (
-                        <ul className="dx-checks">
-                          {checksIn(k).map((c) => (
-                            <li key={c.id}>
-                              <span className="dx-check-head">
-                                <code>{c.id}</code>
-                                {c.manualReason && <span className="dx-tag">manual</span>}
-                                {c.skipReason && <span className="dx-tag">conditional</span>}
-                                <span className="dx-check-item">{unbroken(itemOf(c.id))}</span>
-                              </span>{' '}
-                              <span className="dx-check-how">{unbroken(display(c.how))}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </details>
-                ))}
                 <p className="dx-src">
-                  Contract {CONTRACT_VERSION} · engine {ENGINE_VERSION} · {ENGINE_CHECK_COUNT} checks in{' '}
-                  {Object.keys(CATEGORY_WEIGHTS).length} categories · 12 slop rules, up to −20 · originality, up to +8 · {CEILINGS.length} hard-fail
-                  ceilings · engine at <a href="/api/score">/api/score</a> · contract at{' '}
-                  <a href="/contracts/design-system.json">/contracts/design-system.json</a>
+                  score-diff-report.json, generated {day(SCORE_DIFF.generatedAt)}.{unread(DIFF_UNREAD)}
                 </p>
-              </section>
-            </div>
+              </div>
+            </details>
+
+            <details className="wb-details" id="blind-comparison">
+              <summary className="wb-summary">
+                <span>
+                  {'Blind comparison '}
+                  <span className="mc-group-meta">
+                    · against {AXE}: κ = {K.kappa.toFixed(3)}, {K.label}
+                  </span>
+                </span>
+              </summary>
+              <div className="wb-details-body">
+                <p className="wb-prose">
+                  Each site is rated by two instruments that never see each other’s results: the engine (accessibility
+                  category at {BLIND.a11yPassThreshold} or more passes) and {AXE}, the WCAG engine, run in a real browser (no
+                  serious or critical violation passes). Across {K.n} sites, κ = {K.kappa.toFixed(3)} (95% interval{' '}
+                  {K.kappaCI95[0].toFixed(2)} to {K.kappaCI95[1].toFixed(2)}): {K.label}.
+                </p>
+                <p className="wb-prose">
+                  The two measure different layers. The engine reads what shipped CSS declares (tokens, focus-visible, reduced
+                  motion); axe reads what renders (computed contrast, ARIA, button names, alt text). Neither contains the
+                  other, which is why the full audit at /api/score/audit runs a real browser.
+                </p>
+                <Table
+                  caption={`Engine verdict against ${AXE} verdict, ${K.n} sites.`}
+                  head={[<span key="h" className="sr-only">Engine verdict</span>, `${AXE} passes`, `${AXE} fails`]}
+                  num={[1, 2]}
+                  rows={[
+                    ['Engine passes', K.bothPass, K.aPassBFail],
+                    ['Engine fails', K.aFailBPass, K.bothFail],
+                  ]}
+                />
+                <p className="dx-src">
+                  blind-comparison-report.json, generated {day(BLIND.generatedAt)}.{unread(BLIND.excluded)}
+                </p>
+              </div>
+            </details>
           </div>
-        </div>
+        </section>
+
+        <section className="wb-section" id="checks" aria-labelledby="m-checks-h">
+          <SecHead id="m-checks-h" title="Every check">
+            <p className="wb-note">
+              All {ENGINE_CHECK_COUNT} hygiene checks, by category, heaviest first. Open a category to read how each of its
+              checks is decided.
+            </p>
+          </SecHead>
+          <div>
+            {CATEGORY_ORDER.map((k) => (
+              <details className="wb-details" id={k} key={k}>
+                <summary className="wb-summary">
+                  <span>
+                    {`${label(k)} `}
+                    <span className="mc-group-meta">
+                      · weight {CATEGORY_WEIGHTS[k]} · {checksIn(k).length}
+                      {checksIn(k).length === 1 ? ' check' : ' checks'} · {scoredIn(k)} scored
+                    </span>
+                  </span>
+                </summary>
+                <div className="wb-details-body">
+                  <p className="wb-prose">{CATEGORY_NOTES[k]}</p>
+                  {checksIn(k).length === 0 ? (
+                    <p className="wb-prose">No checks in this category in the current engine.</p>
+                  ) : (
+                    <ul className="dx-checks">
+                      {checksIn(k).map((c) => (
+                        <li key={c.id}>
+                          <span className="mc-check-head">
+                            <span className="mc-id">{c.id}</span>
+                            {c.manualReason && <span className="mc-kind">manual</span>}
+                            {c.skipReason && <span className="mc-kind">conditional</span>}
+                            <span className="dx-check-item">{unbroken(itemOf(c.id))}</span>
+                          </span>{' '}
+                          <span className="dx-check-how">{unbroken(display(c.how))}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="wb-section" aria-label="About this method">
+          <div className="wb-closing">
+            <p className="wb-note">
+              Contract {CONTRACT_VERSION} · engine {ENGINE_VERSION} · {ENGINE_CHECK_COUNT} hygiene checks in {CATEGORY_COUNT}{' '}
+              categories · {CRAFT_COUNT} craft checks in {CRAFT_CATEGORIES.length} · 12 slop rules, up to −20 · originality
+              reported, unscored · {CEILINGS.length} hard-fail ceilings · engine at{' '}
+              <a className="wb-link" href="/api/score">
+                /api/score
+              </a>{' '}
+              · contract at{' '}
+              <a className="wb-link" href="/contracts/design-system.json">
+                /contracts/design-system.json
+              </a>
+            </p>
+            <AgentActions mdPath="/methodology.md" label="the methodology page" />
+          </div>
+        </section>
       </main>
       <Footer />
     </>
