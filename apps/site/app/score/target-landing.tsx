@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import '../waveb.css';
+import './target-landing.css';
 import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
 import { ScoreForm } from './score-form';
@@ -56,90 +58,117 @@ export function TargetLanding({
 }: TargetLandingProps) {
   return (
     <>
-      <Topbar scrolled />
-      <main id="main-content" data-pagefind-body className="surface-page">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>{eyebrow}</p>
-          <h1 className="surface-title" data-scramble>{headline}</h1>
-          <p className="surface-lede">{lede}</p>
-          <p className="surface-note">{body}</p>
-          {/* One insertion here covers every platform landing that uses
-              TargetLanding (currently /score/bolt, /score/lovable, /score/v0).
-              The AgentActions migration script could not place these itself --
-              it looks for a surface-header section in each PAGE file, and these
-              pages are thin wrappers around this shared component. */}
-          <AgentActions mdPath={`/score/${slug}.md`} label={`the ${platform} score page`} />
+      <Topbar />
+      <main id="main-content" data-pagefind-body className="wb-page wb-target">
+        <section className="wb-hero">
+          <span className="wb-label">{eyebrow}</span>
+          <h1 className="wb-h1">{headline}</h1>
+          <p className="wb-lede">{lede}</p>
+          <p className="wb-note">{body}</p>
+          <div className="wb-actions">
+            <a href="#score-bench" className="wb-btn wb-btn--primary">
+              {`Check your ${platform} site`}
+            </a>
+            <Link href="/score/contract" className="wb-btn wb-btn--secondary">
+              Open contract bench
+            </Link>
+          </div>
         </section>
 
-        <section className="doctrine-section fade-up fade-up-delay-1">
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Check your <strong>{platform}</strong> site below against your own contract: the
-            engine runs {FIDELITY_DEFS.length} fidelity checks against the DESIGN.md or DTCG
-            tokens you add, and {BASELINE_IDS.length} baseline checks that read no contract.
-            A site without a contract gets the baseline findings and no grade.
-          </p>
+        <section className="wb-section" aria-label="Contract verification summary">
+          <div className="wb-grid-4">
+            <div className="wb-cell">
+              <p className="wb-label">Contract fidelity</p>
+              <p className="wb-figure">{`${FIDELITY_DEFS.length}`}</p>
+              <p className="wb-note">Checks that read your own DESIGN.md or DTCG design tokens.</p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-label">Web baseline</p>
+              <p className="wb-figure">{`${BASELINE_IDS.length}`}</p>
+              <p className="wb-note">Checks on the live page that read no contract.</p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-label">Grading</p>
+              <p className="wb-figure">A to F</p>
+              <p className="wb-note">Two unblended scores out of 100; findings only with no contract.</p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <p className="wb-label">Baseline contract</p>
+              <p className="wb-figure">{CONTRACT_VERSION}</p>
+              <p className="wb-note">Contract discarded after the run; no login required.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="wb-section" id="score-bench" aria-labelledby="score-bench-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="score-bench-h">{`Check your ${platform} site`}</h2>
+            <div className="wb-cell">
+              <p className="wb-note">
+                Check your <strong>{platform}</strong> site below against your own contract: the engine runs {FIDELITY_DEFS.length} fidelity checks against the DESIGN.md or DTCG tokens you add, and {BASELINE_IDS.length} baseline checks that read no contract. A site without a contract gets the baseline findings and no grade.
+              </p>
+            </div>
+          </div>
           <ScoreForm />
         </section>
 
-        <section className="doctrine-section fade-up fade-up-delay-2">
-          <h2 className="doctrine-heading">What you get</h2>
-          {/* Face and side pane (globals.css .score-output): the paragraph in
-              the 7-column face, under the result column above, and its key in
-              the side pane. data-copy keeps the copy payload to the sentence. */}
-          <div className="definition score-output" data-copy={OUTPUT_TEXT} data-copy-label="output summary">
-            <div className="score-output-face">
-              <p className="definition-label">The output</p>
-              <p>
-                Two numbers from one run: contract fidelity, from the checks that read your own
-                DESIGN.md or DTCG tokens, and baseline, from the web checks that read no contract.
-                Each check is pass, fail, needs work or does not apply, and a copyable receipt
-                cites the contract digest. A site with no contract gets the baseline findings and
-                no grade. No login. Contract runs are not cached and the contract is discarded
-                after the run; the server counts calls per day, with no URL or address, keeping
-                those counts for 400 days. The score is the artifact.
+        <section className="wb-section" aria-labelledby="score-output-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="score-output-h">What you get</h2>
+            <div className="wb-cell">
+              <p className="wb-note">
+                The baseline runs the {CONTRACT_VERSION} design system contract, public at <Link href="/contracts/design-system" className="wb-link">/contracts/design-system</Link>. The full contract bench is at <Link href="/score/contract" className="wb-link">/score/contract</Link>. The category it defines is explained at <Link href="/learn/what-is-design-verification" className="wb-link">/learn/what-is-design-verification</Link>.
               </p>
             </div>
-            <dl className="score-output-side">
-              <div>
-                <dt>Grade</dt>
-                <dd>Contract fidelity and baseline, each A to F out of 100</dd>
-              </div>
-              <div>
-                <dt>Checks</dt>
-                <dd>
-                  {FIDELITY_DEFS.length} fidelity against your contract, {BASELINE_IDS.length} baseline on the web
-                </dd>
-              </div>
-              <div>
-                <dt>Receipt</dt>
-                <dd>Cites the contract digest</dd>
-              </div>
-              <div>
-                <dt>Kept</dt>
-                <dd>
-                  The contract is discarded after the run · daily call counts, 400 days ·{' '}
-                  <Link href="/privacy" className="text-link">
-                    Privacy
-                  </Link>
-                </dd>
-              </div>
-            </dl>
           </div>
-          <p className="surface-note">
-            The baseline runs the {CONTRACT_VERSION} design system contract, public at{' '}
-            <Link href="/contracts/design-system" className="text-link">
-              /contracts/design-system
-            </Link>
-            . The full contract bench is at{' '}
-            <Link href="/score/contract" className="text-link">
-              /score/contract
-            </Link>
-            . The category it defines is explained at{' '}
-            <Link href="/learn/what-is-design-verification" className="text-link">
-              /learn/what-is-design-verification
-            </Link>
-            .
-          </p>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <div className="definition wb-target-output" data-copy={OUTPUT_TEXT} data-copy-label="output summary">
+                <p className="definition-label">The output</p>
+                <p className="wb-prose">{OUTPUT_TEXT}</p>
+              </div>
+            </div>
+            <div className="wb-cell wb-wall">
+              <div className="wb-table-wrap" data-scroll-region="Output summary specifications">
+                <table className="wb-table">
+                  <caption className="sr-only">Output summary specifications</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Field</th>
+                      <th scope="col">Specification</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Grade</th>
+                      <td>Contract fidelity and baseline, each A to F out of 100</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Checks</th>
+                      <td>{`${FIDELITY_DEFS.length} fidelity against your contract, ${BASELINE_IDS.length} baseline on the web`}</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Receipt</th>
+                      <td>Cites the contract digest</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Kept</th>
+                      <td>The contract is discarded after the run · daily call counts, 400 days · <Link href="/privacy" className="wb-link">Privacy</Link></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="wb-section" aria-label="Page summary and markdown exports">
+          <div className="wb-closing">
+            <p className="wb-note">
+              {`Every ${platform} verification run checks your live URL against your supplied DESIGN.md or DTCG tokens and discards the contract after the run.`}
+            </p>
+            <AgentActions mdPath={`/score/${slug}.md`} label={`the ${platform} score page`} />
+          </div>
         </section>
       </main>
       <Footer />
