@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import '../instrument.css';
+import '../waveb.css';
 import './continuity.css';
 import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
@@ -44,231 +44,247 @@ const CARDS = [
   },
 ];
 
-// Each tier's availability is its row's state, in the words /pricing uses
-// ("Open features are live today. Continuity features are in early access.
-// Enterprise features are available by conversation"), with the one action
-// that state allows. Only Live is a pass; the other two are held.
-const LADDER: {
-  name: string;
-  title: string;
-  body: string;
-  status: string;
-  state: 'pass' | 'hold';
-  action: { label: string; href: string };
-}[] = [
+// Each tier's availability matches /pricing ("Open features are live today.
+// Continuity features are in early access. Enterprise features are available
+// by conversation"), paired with the one action that state allows.
+const LADDER = [
   {
     name: 'Open',
-    title: 'Free forever',
+    price: 'Free forever',
     body: `${ENGINE_CHECK_COUNT}-check score, drift radar, AI readiness, DTCG validation, CI gate. No credit card. 5 local score history.`,
-    status: 'Live',
-    state: 'pass',
+    availability: 'Live today',
     action: { label: 'Start scoring', href: '/score' },
   },
   {
     name: 'Continuity',
-    title: '$29 / month',
+    price: '$29 / month',
     body: 'Scheduled scans (daily/weekly), email drift alerts, 30-day score history + trend charts, baseline snapshots, multi-site dashboard (5 sites).',
-    status: 'Early access',
-    state: 'hold',
+    availability: 'Early access, waitlist',
     action: { label: 'Join the waitlist', href: '#waitlist-title' },
   },
   {
     name: 'Enterprise',
-    title: 'Custom',
+    price: 'Custom',
     body: 'Private contract instance, private and staging URLs scored on your infrastructure, unlimited sites, on-prem scoring, dedicated CSM + SLA.',
-    status: 'By conversation',
-    state: 'hold',
+    availability: 'By conversation',
     action: { label: 'Contact us', href: 'mailto:hello@designesy.org' },
+  },
+];
+
+const LIVE_FREE = [
+  {
+    title: 'Open index',
+    summary: 'Portable design intelligence catalog',
+    path: '/open',
+    href: '/open',
+    external: false,
+  },
+  {
+    title: 'Kit One · Design Review',
+    summary: 'Eight-dimension inspection method',
+    path: '/kits/design-review',
+    href: '/kits/design-review',
+    external: false,
+  },
+  {
+    title: 'Score a site',
+    summary: 'Director + portable score export on designesy.ai.studio',
+    path: 'designesy.ai.studio',
+    href: 'https://designesy.ai.studio/',
+    external: true,
   },
 ];
 
 export default function ContinuityPage() {
   return (
     <>
-      <Topbar scrolled />
+      <Topbar />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>
-            Early access
-          </p>
-          <h1 className="surface-title" data-scramble>
-            Design judgment that stays current.
-          </h1>
-          <p className="surface-lede">
+      <main id="main-content" data-pagefind-body className="wb-page ct-page">
+        <section className="wb-hero">
+          <span className="wb-label">Early access · on a waitlist today · no charge to join · Designesy LLC</span>
+          <h1 className="wb-h1">Design judgment that stays current.</h1>
+          <p className="wb-lede">
             Continuity keeps score, contract, and verification on the work you
             ship, so taste does not reset every sprint or every agent run.
           </p>
-          <p className="surface-note">
-            Open core stays free: {ENGINE_CHECK_COUNT}-check scoring, drift radar, AI readiness,
-            DTCG validation. Continuity is the layer that remembers: scheduled
-            scans, drift alerts, and score history at $29 a month for 5 sites.
+          <p className="wb-note">
+            {`Open core stays free: ${ENGINE_CHECK_COUNT}-check scoring, drift radar, AI readiness, DTCG validation. Continuity is the layer that remembers: scheduled scans, drift alerts, and score history at $29 a month for 5 sites.`}
           </p>
-          <div className="lab-meta fade-up fade-up-delay-1">
-            <span className="status-badge">Waitlist</span>
-            <span className="lab-meta-item">No charge to join</span>
-            <span className="lab-meta-item">Designesy LLC</span>
-          </div>
-          <AgentActions mdPath="/continuity.md" label="the continuity page" />
-        </section>
-
-        <section className="doctrine-section fade-up" aria-label="What Continuity is for">
-          <div className="continuity-card-grid">
-            {CARDS.map((card) => (
-              <article className="continuity-card" key={card.tag}>
-                <p className="continuity-card-tag">{card.tag}</p>
-                <h2 className="continuity-card-title">{card.title}</h2>
-                <p className="continuity-card-body">{card.body}</p>
-              </article>
-            ))}
+          <div className="wb-actions">
+            <a href="#waitlist-title" className="wb-btn wb-btn--primary">
+              Join the waitlist
+            </a>
+            <Link href="/pricing" className="wb-btn wb-btn--secondary">
+              Compare plans
+            </Link>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Offer ladder</h2>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Nothing on this page charges you yet: the prices below apply when
-            founding access opens, after early conversations. Open tools stay
-            free either way.
-          </p>
-          {/* Each row: the tier, its price and what it includes in the face
-              (ending on the 7-line), and its state and action in the side
-              pane (continuity.css). */}
-          <div className="continuity-ladder" role="list">
-            {LADDER.map((row) => (
-              <div className="continuity-ladder-row" role="listitem" key={row.name}>
-                <div className="continuity-ladder-face">
-                  <div className="continuity-ladder-name">{row.name}</div>
-                  <div className="continuity-ladder-body">
-                    <strong>{row.title}</strong>
-                    <span>{row.body}</span>
-                  </div>
-                </div>
-                <div className="continuity-ladder-side">
-                  <span className="row-side-chip" data-state={row.state}>
-                    {row.status}
-                  </span>
-                  {row.action.href.startsWith('/') ? (
-                    <Link
-                      href={row.action.href}
-                      className="continuity-ladder-action"
-                      data-cuelume-hover="tick"
-                      data-cuelume-press="tick"
-                    >
-                      {row.action.label}
-                    </Link>
-                  ) : (
-                    <a
-                      href={row.action.href}
-                      className="continuity-ladder-action"
-                      data-cuelume-press="tick"
-                    >
-                      {row.action.label}
-                    </a>
-                  )}
-                </div>
+        <section className="wb-section" aria-labelledby="ct-why-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="ct-why-h">What Continuity is for</h2>
+            <p className="wb-note">
+              Portable verification that holds design judgment across sprints,
+              handoffs, and agent runs.
+            </p>
+          </div>
+          <div className="wb-grid-4">
+            {CARDS.map((card, idx) => (
+              <div key={card.tag} className={`wb-cell${idx > 0 ? ' wb-wall' : ''}`}>
+                <p className="wb-label">{card.tag}</p>
+                <h3 className="wb-h3">{card.title}</h3>
+                <p className="wb-note">{card.body}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* The waitlist card has a face and a side pane (continuity.css): the
-            fields end on the 7-line like the hero form, and what happens after
-            you join sits behind the divider. */}
-        <section className="doctrine-section fade-up" aria-labelledby="waitlist-title">
-          <div className="continuity-panel">
-            <div className="continuity-panel-face">
-              <h2 className="doctrine-heading" id="waitlist-title">
+        <section className="wb-section" aria-labelledby="ct-ladder-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="ct-ladder-h">Offer ladder</h2>
+            <p className="wb-note">
+              Nothing on this page charges you yet: the prices below apply when
+              founding access opens, after early conversations. Open tools stay
+              free either way.
+            </p>
+          </div>
+          <div className="wb-table-wrap" data-scroll-region="Continuity offer tiers">
+            <table className="wb-table ct-table ct-ladder-table">
+              <caption className="sr-only">
+                Offer ladder across Open, Continuity, and Enterprise tiers.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Tier</th>
+                  <th scope="col">Price</th>
+                  <th scope="col">Included</th>
+                  <th scope="col">Availability</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {LADDER.map((row) => (
+                  <tr key={row.name}>
+                    <th scope="row" className="ct-nowrap">{row.name}</th>
+                    <td className="ct-nowrap">{row.price}</td>
+                    <td className="ct-included">{row.body}</td>
+                    <td className="ct-nowrap">{row.availability}</td>
+                    <td className="ct-nowrap">
+                      {row.action.href.startsWith('/') ? (
+                        <Link href={row.action.href} className="wb-link">
+                          {row.action.label}
+                        </Link>
+                      ) : (
+                        <a href={row.action.href} className="wb-link">
+                          {row.action.label}
+                        </a>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="wb-section" aria-labelledby="waitlist-title">
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <h2 className="wb-h2 ct-anchor" id="waitlist-title">
                 Join the Continuity waitlist
               </h2>
+              <p className="wb-note">
+                Continuity is on a waitlist today. Leave your work email and we
+                will reach out when founding access opens.
+              </p>
               <ContinuityWaitlistForm />
             </div>
-            <aside className="continuity-panel-side" aria-labelledby="waitlist-next">
-              <p className="continuity-panel-side-title" id="waitlist-next">
+            <aside className="wb-cell wb-wall" aria-labelledby="waitlist-next">
+              <h3 className="wb-h3" id="waitlist-next">
                 What happens next
-              </p>
-              <ol className="continuity-next">
+              </h3>
+              <ol className="ct-steps">
                 <li>
-                  <strong>You join.</strong> No charge and no spam.
+                  <span>
+                    <strong>You join.</strong> No charge and no spam.
+                  </span>
                 </li>
                 <li>
-                  <strong>Early conversations.</strong> We talk with builders
-                  to shape the monitoring features before billing starts.
+                  <span>
+                    <strong>Early conversations.</strong> We talk with builders
+                    to shape the monitoring features before billing starts.
+                  </span>
                 </li>
                 <li>
-                  <strong>Founding access.</strong> We write when it opens, and
-                  only about Continuity.
+                  <span>
+                    <strong>Founding access.</strong> We write when it opens,
+                    and only about Continuity.
+                  </span>
                 </li>
               </ol>
-              <p className="continuity-panel-side-note">
-                Open tools stay free either way.
-              </p>
+              <p className="wb-note">Open tools stay free either way.</p>
             </aside>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Already live free</h2>
-          <div className="row-stack" role="list">
-            <div role="listitem">
-              <Link
-                href="/open"
-                className="row"
-                data-cuelume-hover="bloom"
-                data-cuelume-press
-              >
-                <span className="row-index">01</span>
-                <span className="row-body">
-                  <span className="row-title">Open index</span>
-                  <span className="row-meta">Portable design intelligence catalog</span>
-                </span>
-                <span className="row-side">
-                  <span className="row-side-line">/open</span>
-                  <span className="row-side-arrow" aria-hidden="true" />
-                </span>
-              </Link>
-            </div>
-            <div role="listitem">
-              <Link
-                href="/kits/design-review"
-                className="row"
-                data-cuelume-hover="bloom"
-                data-cuelume-press
-              >
-                <span className="row-index">02</span>
-                <span className="row-body">
-                  <span className="row-title">Kit One · Design Review</span>
-                  <span className="row-meta">Eight-dimension inspection method</span>
-                </span>
-                <span className="row-side">
-                  <span className="row-side-line">/kits/design-review</span>
-                  <span className="row-side-arrow" aria-hidden="true" />
-                </span>
-              </Link>
-            </div>
-            <div role="listitem">
-              <a
-                href="https://designesy.ai.studio/"
-                className="row"
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cuelume-hover="bloom"
-                data-cuelume-press
-              >
-                <span className="row-index">03</span>
-                <span className="row-body">
-                  <span className="row-title">Score a site</span>
-                  <span className="row-meta">
-                    Director + portable score export on designesy.ai.studio
-                  </span>
-                </span>
-                {/* Another site: its domain stands where a route would. */}
-                <span className="row-side">
-                  <span className="row-side-line">designesy.ai.studio</span>
-                  <span className="row-side-arrow" aria-hidden="true" />
-                </span>
-              </a>
-            </div>
+        <section className="wb-section" aria-labelledby="ct-live-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="ct-live-h">Already live free</h2>
+            <p className="wb-note">
+              Open tools and portable packages you can use today without an
+              account.
+            </p>
+          </div>
+          <div className="wb-table-wrap" data-scroll-region="Free live surfaces">
+            <table className="wb-table ct-table ct-live-table">
+              <caption className="sr-only">
+                Designesy surfaces already live and free today.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Surface</th>
+                  <th scope="col">What it covers</th>
+                  <th scope="col">Path</th>
+                </tr>
+              </thead>
+              <tbody>
+                {LIVE_FREE.map((item) => (
+                  <tr key={item.href}>
+                    <th scope="row" className="ct-nowrap">
+                      {item.external ? (
+                        <a
+                          href={item.href}
+                          className="wb-link"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {item.title}
+                        </a>
+                      ) : (
+                        <Link href={item.href} className="wb-link">
+                          {item.title}
+                        </Link>
+                      )}
+                    </th>
+                    <td>{item.summary}</td>
+                    <td className="ct-nowrap">
+                      <span className="wb-mono">{item.path}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="wb-section" aria-label="Page summary and markdown export">
+          <div className="wb-closing">
+            <p className="wb-note">
+              Open core stays free forever. Continuity is on a waitlist today at
+              $29 a month for 5 sites; see <Link href="/pricing" className="wb-link">Pricing</Link> for the full tier comparison.
+            </p>
+            <AgentActions mdPath="/continuity.md" label="the continuity page" />
           </div>
         </section>
       </main>
