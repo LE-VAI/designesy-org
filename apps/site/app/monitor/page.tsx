@@ -58,9 +58,9 @@ export default async function MonitorPage({ searchParams }: { searchParams?: Pro
         className="wb-page mon-page"
       >
         <section className="wb-hero">
-          <p className="wb-label">
+          <div className="wb-label">
             {`/monitor · ${reg.count} governance checks · ${drift.count} drift checks a run · history in your browser`}
-          </p>
+          </div>
           <h1 className="wb-h1">Drift monitor</h1>
           <p className="wb-lede">
             Track a URL for drift over time. Each run you start is kept as a snapshot in your browser and sent with the next run, which is compared with your first run and your last, so a regression shows up on the run it lands.
