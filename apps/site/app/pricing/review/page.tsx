@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import '../pricing.css';
+import '../../waveb.css';
 import './review.css';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
+import { RouteLink } from '../../lib/route-link';
 import { pageMeta } from '../../lib/site-meta';
 import { AgentActions } from '../../lib/agent-actions';
 import { ENGINE_CHECK_COUNT } from '../../lib/check-definitions';
@@ -52,143 +53,130 @@ const AUDIENCE = [
 export default function ReviewOfferPage() {
   return (
     <>
-      <Topbar scrolled />
-      <main id="main-content" data-pagefind-body className="surface-page">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow">Designesy Review</p>
-          <h1 className="surface-title" data-scramble>
-            Find the barriers your shoppers hit.
-          </h1>
-          <p className="surface-lede">
+      <Topbar />
+      <main id="main-content" data-pagefind-body className="wb-page">
+        <section className="wb-hero">
+          <span className="wb-label">Designesy Review</span>
+          <h1 className="wb-h1">Find the barriers your shoppers hit.</h1>
+          <p className="wb-lede">
             A person reviews your store or app flow: the automated contract
             score, the eight review dimensions, and a manual accessibility
             spot-check, written up as a prioritized fix list.
           </p>
-          <p className="surface-note">
-            {REVIEW_PRICE} one-time for one website or one app flow. Delivered
-            in 5 business days, with one re-score within 30 days after you ship
-            fixes.
+          <p className="wb-note">
+            {`${REVIEW_PRICE} one-time for one website or one app flow. Delivered in 5 business days, with one re-score within 30 days after you ship fixes.`}
           </p>
-          <div className="hero-actions review-offer-actions">
-            <a
-              href={REVIEW_CHECKOUT_URL}
-              className="button primary"
-              data-cuelume-press="tick"
-            >
+          <div className="wb-actions">
+            <a href={REVIEW_CHECKOUT_URL} className="wb-btn wb-btn--primary">
               {REVIEW_CTA_LABEL}
             </a>
-            <a
-              href={REVIEW_QUESTION_URL}
-              className="button ghost"
-              data-cuelume-press="tick"
-            >
+            <a href={REVIEW_QUESTION_URL} className="wb-btn wb-btn--secondary">
               Ask a question first
             </a>
           </div>
-          <AgentActions mdPath="/pricing/review.md" label="the Designesy Review offer" />
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Who it is for</h2>
-          <div className="principle-list">
-            {AUDIENCE.map((a) => (
-              <div className="principle" key={a.title}>
-                <span className="principle-num">{a.scope}</span>
-                <div className="principle-body">
-                  <h3>{a.title}</h3>
-                  <p>{a.body}</p>
-                </div>
+        <section className="wb-section" aria-labelledby="review-who-h">
+          <h2 className="wb-h2" id="review-who-h">
+            Who it is for
+          </h2>
+          <div className="wb-grid-2">
+            {AUDIENCE.map((a, idx) => (
+              <div
+                className={`wb-cell${idx > 0 ? ' wb-wall' : ''}`}
+                key={a.title}
+              >
+                <p className="wb-label">{a.scope}</p>
+                <h3 className="wb-h3">{a.title}</h3>
+                <p className="wb-prose">{a.body}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">What you receive</h2>
-          <div className="principle-list">
-            <div className="principle">
-              <span className="principle-num">01</span>
-              <div className="principle-body">
-                <h3>Contract score</h3>
-                <p>
-                  The automated Designesy score: {ENGINE_CHECK_COUNT} checks
-                  across typography, accessibility, color, motion, tokens and
-                  copy, with every failing check named.
-                </p>
-              </div>
-            </div>
-            <div className="principle">
-              <span className="principle-num">02</span>
-              <div className="principle-body">
-                <h3>Human design review</h3>
-                <p>
-                  The eight dimensions of the Designesy{' '}
-                  <Link href="/review" className="text-link">
-                    review method
-                  </Link>
-                  , from purpose to responsibility, each with a verdict and the
-                  evidence behind it.
-                </p>
-              </div>
-            </div>
-            <div className="principle">
-              <span className="principle-num">03</span>
-              <div className="principle-body">
-                <h3>Manual WCAG 2.2 AA spot-check</h3>
-                <p>
-                  On your stated page sample: keyboard-only navigation, visible
-                  focus, color contrast, form labels and error messages,
-                  headings and landmarks, image alternatives, reflow at 320 px,
-                  and motion with reduced motion.
-                </p>
-              </div>
-            </div>
-            <div className="principle">
-              <span className="principle-num">04</span>
-              <div className="principle-body">
-                <h3>Written verdict</h3>
-                <p>
-                  A prioritized fix list in three tiers, P0, P1 and P2. Each
-                  item names the element, the criterion it fails, why it
-                  matters to a shopper, and the fix.
-                </p>
-              </div>
-            </div>
-            <div className="principle">
-              <span className="principle-num">05</span>
-              <div className="principle-body">
-                <h3>Re-score</h3>
-                <p>
-                  One re-score within 30 days, after you ship fixes, so you can
-                  see what moved.
-                </p>
-              </div>
-            </div>
+        <section className="wb-section" aria-labelledby="review-receive-h">
+          <h2 className="wb-h2" id="review-receive-h">
+            What you receive
+          </h2>
+          <div className="wb-table-wrap" data-scroll-region="Review deliverables">
+            <table className="wb-table review-table">
+              <caption className="sr-only">
+                Deliverables included in a Designesy Review.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="review-num-col">No.</th>
+                  <th scope="col" className="review-term-col">Deliverable</th>
+                  <th scope="col">What it covers</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="review-num-col">01</td>
+                  <th scope="row">Contract score</th>
+                  <td>
+                    {`The automated Designesy score: ${ENGINE_CHECK_COUNT} checks across typography, accessibility, color, motion, tokens and copy, with every failing check named.`}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="review-num-col">02</td>
+                  <th scope="row">Human design review</th>
+                  <td>
+                    {'The eight dimensions of the Designesy '}
+                    <Link href="/review" className="wb-link">review method</Link>
+                    {', from purpose to responsibility, each with a verdict and the evidence behind it.'}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="review-num-col">03</td>
+                  <th scope="row">Manual WCAG 2.2 AA spot-check</th>
+                  <td>
+                    On your stated page sample: keyboard-only navigation,
+                    visible focus, color contrast, form labels and error
+                    messages, headings and landmarks, image alternatives,
+                    reflow at 320 px, and motion with reduced motion.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="review-num-col">04</td>
+                  <th scope="row">Written verdict</th>
+                  <td>
+                    A prioritized fix list in three tiers, P0, P1 and P2. Each
+                    item names the element, the criterion it fails, why it
+                    matters to a shopper, and the fix.
+                  </td>
+                </tr>
+                <tr>
+                  <td className="review-num-col">05</td>
+                  <th scope="row">Re-score</th>
+                  <td>
+                    One re-score within 30 days, after you ship fixes, so you
+                    can see what moved.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          {/* The sample slot renders only once a sample Review is published
-              (REVIEW_SAMPLE_URL in lib/review-offer.ts). Until then there is
-              nothing to show and no link that leads nowhere. */}
           {REVIEW_SAMPLE_URL && (
-            <p className="review-offer-sample">
-              <a href={REVIEW_SAMPLE_URL} className="text-link">
+            <p className="wb-note">
+              <RouteLink href={REVIEW_SAMPLE_URL} className="wb-link">
                 See a sample Review
-              </a>
+              </RouteLink>
             </p>
           )}
         </section>
 
-        {/* The terms card is the /pricing Review card's recipe (pricing.css,
-            imported above): how a Review runs in the face, ending on the
-            7-line; the terms as key rows behind the divider. */}
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Terms</h2>
-          <div className="pricing-review definition-split">
-            <div className="definition-face">
-              <p className="definition-label">How a Review runs</p>
+        <section className="wb-section" aria-labelledby="review-terms-h">
+          <h2 className="wb-h2" id="review-terms-h">
+            Terms
+          </h2>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <h3 className="wb-h3">How a Review runs</h3>
               <ol className="review-steps" role="list">
                 <li>
                   <span>
-                    <strong>You order.</strong> One payment of {REVIEW_PRICE}.
+                    <strong>You order.</strong>{` One payment of ${REVIEW_PRICE}.`}
                   </span>
                 </li>
                 <li>
@@ -211,94 +199,135 @@ export default function ReviewOfferPage() {
                 </li>
               </ol>
             </div>
-            <dl className="definition-side">
-              <div>
-                <dt>Price</dt>
-                <dd>{REVIEW_PRICE} one-time, USD</dd>
+            <div className="wb-cell wb-wall">
+              <div className="wb-table-wrap" data-scroll-region="Review terms">
+                <table className="wb-table review-kv-table">
+                  <caption className="sr-only">
+                    Designesy Review scope, turnaround, refund policy, and seller terms.
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Term</th>
+                      <th scope="col">Detail</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Price</th>
+                      <td>{`${REVIEW_PRICE} one-time, USD`}</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Scope</th>
+                      <td>
+                        Home page and up to 4 key pages, or 1 app flow of up to
+                        5 screens
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Turnaround</th>
+                      <td>5 business days</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Re-score</th>
+                      <td>1, within 30 days</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Refunds</th>
+                      <td>{REVIEW_REFUND_POLICY}</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Contact</th>
+                      <td>
+                        <a
+                          href={`mailto:${REVIEW_CONTACT_EMAIL}`}
+                          className="wb-link"
+                        >
+                          {REVIEW_CONTACT_EMAIL}
+                        </a>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Seller</th>
+                      <td>Designesy LLC, Florida</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
-              <div>
-                <dt>Scope</dt>
-                <dd>Home page and up to 4 key pages, or 1 app flow of up to 5 screens</dd>
-              </div>
-              <div>
-                <dt>Turnaround</dt>
-                <dd>5 business days</dd>
-              </div>
-              <div>
-                <dt>Re-score</dt>
-                <dd>1, within 30 days</dd>
-              </div>
-              <div>
-                <dt>Refunds</dt>
-                <dd>{REVIEW_REFUND_POLICY}</dd>
-              </div>
-              <div>
-                <dt>Contact</dt>
-                <dd>
-                  <a href={`mailto:${REVIEW_CONTACT_EMAIL}`} className="review-offer-mail">
-                    {REVIEW_CONTACT_EMAIL}
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt>Seller</dt>
-                <dd>Designesy LLC, Florida</dd>
-              </div>
-            </dl>
-          </div>
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">What a Review is</h2>
-          <div className="pricing-review definition-split">
-            <div className="definition-face">
-              <p className="definition-label">Findings, as of the review date</p>
-              <p className="review-disclosure">{REVIEW_DISCLOSURE}</p>
             </div>
-            <dl className="definition-side">
-              <div>
-                <dt>Method</dt>
-                <dd>Automated and manual checks</dd>
-              </div>
-              <div>
-                <dt>Score engine</dt>
-                <dd>The same as every free score</dd>
-              </div>
-              <div>
-                <dt>Public score</dt>
-                <dd>Not for sale</dd>
-              </div>
-            </dl>
           </div>
-          <p className="surface-note review-offer-note">
-            The contract score in a Review comes from the engine and published
-            contract that score every site for free. Designesy does not accept
-            payment for scores; the{' '}
-            <Link href="/pricing#independence-firewall" className="text-link">
-              independence firewall
-            </Link>{' '}
-            covers the Review too.
-          </p>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Start a Review</h2>
-          <p className="surface-note">
-            Order below, then confirm your URLs by email. Questions first?
-            Write to{' '}
-            <a href={REVIEW_QUESTION_URL} className="text-link">
-              {REVIEW_CONTACT_EMAIL}
-            </a>
-            .
-          </p>
-          <div className="hero-actions review-offer-actions">
-            <a
-              href={REVIEW_CHECKOUT_URL}
-              className="button primary"
-              data-cuelume-press="tick"
-            >
-              {REVIEW_CTA_LABEL}
-            </a>
+        <section className="wb-section" aria-labelledby="review-disclosure-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="review-disclosure-h">
+              What a Review is
+            </h2>
+            <p className="wb-note">Findings, as of the review date.</p>
+          </div>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <p className="wb-prose">{REVIEW_DISCLOSURE}</p>
+              <p className="wb-note">
+                {'The contract score in a Review comes from the engine and published contract that score every site for free. Designesy does not accept payment for scores; the '}
+                <Link href="/pricing#independence-firewall" className="wb-link">independence firewall</Link>
+                {' covers the Review too.'}
+              </p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <div className="wb-table-wrap" data-scroll-region="Review standing">
+                <table className="wb-table review-kv-table">
+                  <caption className="sr-only">
+                    Review method and score independence summary.
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Standard</th>
+                      <th scope="col">Standing</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Method</th>
+                      <td>Automated and manual checks</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Score engine</th>
+                      <td>The same as every free score</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Public score</th>
+                      <td>Not for sale</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="wb-section" aria-labelledby="review-start-h">
+          <div className="wb-closing">
+            <div className="wb-cell">
+              <h2 className="wb-h2" id="review-start-h">
+                Start a Review
+              </h2>
+              <p className="wb-note">
+                {'Order below, then confirm your URLs by email. Questions first? Write to '}
+                <a href={REVIEW_QUESTION_URL} className="wb-link">{REVIEW_CONTACT_EMAIL}</a>
+                {'.'}
+              </p>
+              <div className="wb-actions">
+                <a href={REVIEW_CHECKOUT_URL} className="wb-btn wb-btn--primary">
+                  {REVIEW_CTA_LABEL}
+                </a>
+              </div>
+            </div>
+            <div className="wb-cell wb-wall">
+              <AgentActions
+                mdPath="/pricing/review.md"
+                label="the Designesy Review offer"
+              />
+            </div>
           </div>
         </section>
       </main>
