@@ -570,10 +570,19 @@
   .wb-closing {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* Each desktop gutter rule (:first-child, :last-child, :nth-child) is more
+     specific than "> *", so the reset names them too; with "> *" alone the
+     second cell kept its 24px gutter on phones. */
   .wb-sec-head > *,
+  .wb-sec-head > :first-child,
+  .wb-sec-head > :last-child,
   .wb-grid-4 > *,
+  .wb-grid-4 > :nth-child(n),
   .wb-grid-2 > *,
-  .wb-closing > * {
+  .wb-grid-2 > :nth-child(n),
+  .wb-closing > *,
+  .wb-closing > :first-child,
+  .wb-closing > :last-child {
     padding-inline: 0;
   }
   .wb-wall::before {

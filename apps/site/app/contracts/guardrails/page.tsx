@@ -1,13 +1,24 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { guardrailsContract } from '../../lib/guardrails-contract';
 import { registry } from '../../lib/engine/registry';
 import { pageMeta } from '../../lib/site-meta';
-import { AgentActions } from '../../lib/agent-actions';
-import { CheckSide, KvFigures, KvValue } from '../contract-parts';
-import '../contracts.css';
+import {
+  ChecksSection,
+  ContractClosing,
+  ContractHero,
+  FactsSection,
+  Figures,
+  Ident,
+  OpenQuestions,
+  RunIt,
+  SourceValue,
+  WbSection,
+  WbTable,
+} from '../wb-contract-parts';
+import '../../waveb.css';
+import '../wb-contracts.css';
 
 export const metadata: Metadata = pageMeta({
   title: 'Guardrails contract',
@@ -58,36 +69,32 @@ const FORMAT: Record<string, string> = {
 const FILE = new Map(registry('guardrails').checks.map((k) => [k.id, k.file]));
 
 export default function GuardrailsContractPage() {
+  const checks = c.verification.checks.length;
   return (
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page" data-pagefind-meta="priority:high">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Sibling contract</p>
-          <h1 className="surface-title" data-scramble>Guardrails</h1>
-          <p className="surface-lede">{c.purpose}</p>
-          <p className="surface-note">
-            Version {c.version} · {c.status} · <a href={c.machine_url.replace('https://www.designesy.org', '')}>machine export</a>
-          </p>
-          <AgentActions mdPath="/contracts/guardrails.md" label="the guardrails contract" />
-        </section>
+      <main id="main-content" data-pagefind-body className="wb-page" data-pagefind-meta="priority:high">
+        <ContractHero
+          title="Guardrails contract"
+          purpose={c.purpose}
+          kind="Sibling contract"
+          version={c.version}
+          status={c.status}
+          machineHref={c.machine_url.replace('https://www.designesy.org', '')}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Source authority</h2>
-          <div className="kv-grid">
-            <dl className="kv-cell">
-              <dt>Contract shift</dt>
-              <KvValue text={c.source_authority.contract_shift} />
-            </dl>
-            <dl className="kv-cell">
-              <dt>Tokens as types</dt>
-              <KvValue text={c.source_authority.types_not_suggestions} />
-            </dl>
-            <dl className="kv-cell">
-              <dt>Adoption data</dt>
-              {ADOPTION ? (
-                <KvFigures
+        <FactsSection
+          id="guardrails-sources-h"
+          title="Source authority"
+          note={c.source_authority.primary}
+          facts={[
+            { term: 'Contract shift', value: <SourceValue text={c.source_authority.contract_shift} /> },
+            { term: 'Tokens as types', value: <SourceValue text={c.source_authority.types_not_suggestions} /> },
+            {
+              term: 'Adoption data',
+              value: ADOPTION ? (
+                <Figures
                   figures={[
                     { value: ADOPTION[3], caption: `${ADOPTION[2]}, ${ADOPTION[4]}` },
                     { value: ADOPTION[5], caption: ADOPTION[6] },
@@ -95,90 +102,52 @@ export default function GuardrailsContractPage() {
                   source={ADOPTION[1]}
                 />
               ) : (
-                <KvValue text={c.source_authority.adoption_signal} />
-              )}
-            </dl>
-            <dl className="kv-cell is-foot">
-              <dt>Primary source</dt>
-              <dd>{c.source_authority.primary}</dd>
-            </dl>
-          </div>
-        </section>
+                <SourceValue text={c.source_authority.adoption_signal} />
+              ),
+            },
+          ]}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Output bundle</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            {c.conformance.emission_method}
-          </p>
-          <div className="row-stack" role="list">
-            {c.conformance.output_bundle.map((item, i) => {
+        <WbSection id="guardrails-bundle-h" title="Output bundle" note={c.conformance.emission_method}>
+          <WbTable
+            label="Output bundle"
+            caption="The output bundle: each component, what it is, its format, and the file its check emits."
+            columns={['Component', 'What it is', 'Format', 'File']}
+            rows={c.conformance.output_bundle.map((item) => {
               const file = FILE.get(EMITTED_BY[item.component] ?? '');
-              return (
-                <div key={item.component} className="row" role="listitem">
-                  <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                  <span className="row-body">
-                    <span className="row-title contract-ident">{item.component}</span>{' '}
-                    <span className="row-meta">{item.description}</span>
-                  </span>{' '}
-                  <span className="row-side">
-                    <span className="row-side-line">
-                      <span className="contract-format">{FORMAT[item.component] ?? 'File'}</span>
-                      {file ? <>{' '}{file}</> : null}
-                    </span>
-                  </span>
-                </div>
-              );
+              return {
+                key: item.component,
+                cells: [
+                  <Ident key="c">{item.component}</Ident>,
+                  item.description,
+                  FORMAT[item.component] ?? 'File',
+                  file ? <Ident key="f">{file}</Ident> : '',
+                ],
+              };
             })}
-          </div>
-        </section>
+          />
+        </WbSection>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Verification</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            {c.verification.checks.length} checks. {c.verification.scoring.replace(/^\d+ (?:synthesis )?checks[^.]*\.\s*/, '')}
-          </p>
-          <div className="row-stack" role="list">
-            {c.verification.checks.map((check, i) => (
-              <div key={check.id} className="row" role="listitem">
-                <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                <span className="row-body">
-                  <span className="row-title">{check.id} · {check.item}</span>
-                </span>{' '}
-                <CheckSide check={check} />
-              </div>
-            ))}
-          </div>
-        </section>
+        <ChecksSection id="guardrails-verify-h" checks={c.verification.checks} scoring={c.verification.scoring} />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Open questions</h2>
-          <ul className="open-questions">
-            {c.open_questions.map((q, i) => (
-              <li key={i}>{q}</li>
-            ))}
-          </ul>
-        </section>
+        <OpenQuestions id="guardrails-open-h" questions={c.open_questions} />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Run it</h2>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Generate a guardrail bundle for a URL. A contract runs the six checks with a score and a grade; without one they come back as findings:
-          </p>
-          <div className="hero-actions">
-            <Link href="/guardrails" className="button primary" data-cuelume-hover="tick" data-cuelume-press="tick">
-              Generate guardrails →
-            </Link>
-            <a href="/api/guardrails" className="button ghost" data-cuelume-hover="tick" data-cuelume-press="tick">
-              API endpoint
-            </a>
-          </div>
-        </section>
+        <RunIt
+          id="guardrails-run-h"
+          note={`Generate a guardrail bundle for a URL. A contract runs the ${checks} checks with a score and a grade; without one they come back as findings.`}
+          href="/guardrails"
+          label="Generate guardrails"
+          api="/api/guardrails"
+        />
 
-        <div className="status-note">
-          The guardrails emitter is the product layer: it turns a design
-          system into the file AI agents read and the lint that enforces it.{' '}
-          <a href={c.machine_url}>Machine export</a>.
-        </div>
+        <ContractClosing mdPath="/contracts/guardrails.md" label="the guardrails contract">
+          The guardrails emitter is the product layer: it turns a design system into the file AI agents read and the
+          lint that enforces it.{' '}
+          <a className="wb-link" href={c.machine_url}>
+            Machine export
+          </a>
+          .
+        </ContractClosing>
       </main>
 
       <Footer />

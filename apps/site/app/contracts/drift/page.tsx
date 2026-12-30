@@ -1,12 +1,23 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { driftContract } from '../../lib/drift-contract';
 import { pageMeta } from '../../lib/site-meta';
-import { AgentActions } from '../../lib/agent-actions';
-import { CheckSide, KvFigures, KvValue } from '../contract-parts';
-import '../contracts.css';
+import {
+  ChecksSection,
+  ContractClosing,
+  ContractHero,
+  FactsSection,
+  Figures,
+  Ident,
+  OpenQuestions,
+  RunIt,
+  SourceValue,
+  WbSection,
+  WbTable,
+} from '../wb-contract-parts';
+import '../../waveb.css';
+import '../wb-contracts.css';
 
 export const metadata: Metadata = pageMeta({
   title: 'Drift contract',
@@ -39,127 +50,85 @@ const MODE_SIDE: Record<string, { checks?: string; gap?: string }> = {
 };
 
 export default function DriftContractPage() {
+  const checks = c.verification.checks.length;
   return (
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="surface-page" data-pagefind-meta="priority:high">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Sibling contract</p>
-          <h1 className="surface-title" data-scramble>Drift</h1>
-          <p className="surface-lede">{c.purpose}</p>
-          <p className="surface-note">
-            Version {c.version} · {c.status} · <a href={c.machine_url}>machine export</a>
-          </p>
-          <AgentActions mdPath="/contracts/drift.md" label="the drift contract" />
-        </section>
+      <main id="main-content" data-pagefind-body className="wb-page" data-pagefind-meta="priority:high">
+        <ContractHero
+          title="Drift contract"
+          purpose={c.purpose}
+          kind="Sibling contract"
+          version={c.version}
+          status={c.status}
+          machineHref={c.machine_url}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Source authority</h2>
-          <div className="kv-grid">
-            <dl className="kv-cell is-wide">
-              <dt>Scale of the problem</dt>
-              {SCALE ? (
-                <KvFigures figures={[{ value: SCALE[2], caption: SCALE[3] }]} source={`${SCALE[1]} · ${SCALE[4]}`} />
+        <FactsSection
+          id="drift-sources-h"
+          title="Source authority"
+          note={c.source_authority.primary}
+          facts={[
+            {
+              term: 'Scale of the problem',
+              value: SCALE ? (
+                <Figures figures={[{ value: SCALE[2], caption: SCALE[3] }]} source={`${SCALE[1]} · ${SCALE[4]}`} />
               ) : (
-                <KvValue text={c.source_authority.scale_signal} />
-              )}
-            </dl>
-            <dl className="kv-cell is-foot">
-              <dt>Primary source</dt>
-              <dd>{c.source_authority.primary}</dd>
-            </dl>
-          </div>
-        </section>
+                <SourceValue text={c.source_authority.scale_signal} />
+              ),
+            },
+          ]}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">The four drift modes</h2>
-          <div className="row-stack" role="list">
-            {c.conformance.four_drift_modes.map((mode, i) => {
+        <WbSection
+          id="drift-modes-h"
+          title="The four drift modes"
+          note="Which checks detect each mode, and the limit the contract names where none can yet."
+        >
+          <WbTable
+            label="Drift modes"
+            caption="The four drift modes: what each is, the checks that detect it, and its limit."
+            columns={['Mode', 'What it is', 'Detected by', 'Limit']}
+            rows={c.conformance.four_drift_modes.map((mode) => {
               const side = MODE_SIDE[mode.mode] ?? {};
-              return (
-                <div key={mode.mode} className="row" role="listitem">
-                  <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                  <span className="row-body">
-                    <span className="row-title">{mode.mode.replace(/_/g, ' ')}</span>{' '}
-                    <span className="row-meta">{mode.description}</span>
-                  </span>{' '}
-                  <span className="row-side">
-                    {side.checks ? (
-                      <span className="row-side-line">{side.checks}</span>
-                    ) : (
-                      <span className="row-side-line">
-                        <span className="row-side-chip" data-state="hold">No check</span>
-                      </span>
-                    )}
-                    {side.gap ? <>{' '}<span className="row-side-line">{side.gap}</span></> : null}
-                  </span>
-                </div>
-              );
+              return {
+                key: mode.mode,
+                cells: [
+                  mode.mode.replace(/_/g, ' '),
+                  mode.description,
+                  side.checks ? <Ident key="d">{side.checks}</Ident> : 'No check',
+                  side.gap ?? '',
+                ],
+              };
             })}
-          </div>
-        </section>
+          />
+        </WbSection>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Conformance</h2>
-          <div className="definition">
-            <p className="definition-label">Detection method</p>
-            <p>{c.conformance.detection_method}</p>
-          </div>
-        </section>
+        <FactsSection
+          id="drift-conformance-h"
+          title="Conformance"
+          facts={[{ term: 'Detection method', value: c.conformance.detection_method }]}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Verification</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            {c.verification.checks.length} checks. {c.verification.scoring.replace(/^\d+ (?:synthesis )?checks[^.]*\.\s*/, '')}
-          </p>
-          <div className="row-stack" role="list">
-            {c.verification.checks.map((check, i) => (
-              <div key={check.id} className="row" role="listitem">
-                <span className="row-index">{String(i + 1).padStart(2, '0')}</span>{' '}
-                <span className="row-body">
-                  <span className="row-title">{check.id} · {check.item}</span>
-                </span>{' '}
-                <CheckSide check={check} />
-              </div>
-            ))}
-          </div>
-          <div className="contract-validation">
-            <p className="contract-eyebrow">Validation</p>
-            <p className="surface-note">
-              {c.verification.validation_tools.primary}. Method: {c.verification.validation_tools.method}. Browser-only checks: {c.verification.validation_tools.browser_only}.
-            </p>
-          </div>
-        </section>
+        <ChecksSection
+          id="drift-verify-h"
+          checks={c.verification.checks}
+          scoring={c.verification.scoring}
+          validation={c.verification.validation_tools}
+        />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Open questions</h2>
-          <ul className="open-questions">
-            {c.open_questions.map((q, i) => (
-              <li key={i}>{q}</li>
-            ))}
-          </ul>
-        </section>
+        <OpenQuestions id="drift-open-h" questions={c.open_questions} />
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Run it</h2>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Scan a URL for drift:
-          </p>
-          <div className="hero-actions">
-            <Link href="/drift" className="button primary" data-cuelume-hover="tick" data-cuelume-press="tick">
-              Drift radar →
-            </Link>
-            <a href="/api/drift" className="button ghost" data-cuelume-hover="tick" data-cuelume-press="tick">
-              API endpoint
-            </a>
-          </div>
-        </section>
+        <RunIt id="drift-run-h" note="Scan a URL for drift." href="/drift" label="Drift radar" api="/api/drift" />
 
-        <div className="status-note">
-          The drift contract scores AI-generated UI drift deterministically:
-          12 checks against compiled CSS. <a href={c.machine_url}>Machine export</a>.
-        </div>
+        <ContractClosing mdPath="/contracts/drift.md" label="the drift contract">
+          {`The drift contract scores AI-generated UI drift deterministically: ${checks} checks against compiled CSS. `}
+          <a className="wb-link" href={c.machine_url}>
+            Machine export
+          </a>
+          .
+        </ContractClosing>
       </main>
 
       <Footer />
