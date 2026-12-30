@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
-import '../../pricing/pricing.css';
+import '../../waveb.css';
 import './sample.css';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
@@ -130,68 +131,146 @@ const LADDER = [
   { offer: 'Care Retainer', price: '$300 to $750 / month', scope: 'Monthly re-scan, short human note, and drift alert across 1 to 5 sites.' },
 ];
 
+type SnapshotRow = (typeof SNAPSHOT_ROWS)[number];
+type Fix = (typeof FIXES_A)[number];
+
+function snapshot(site: string): SnapshotRow {
+  const row = SNAPSHOT_ROWS.find((r) => r.site === site);
+  if (!row) throw new Error(`No snapshot row for ${site}`);
+  return row;
+}
+
+/** The measured layers for one specimen, read from its snapshot row. */
+function Measured({ row }: { row: SnapshotRow }) {
+  return (
+    <dl className="rs-facts">
+      <div className="rs-fact">
+        <dt className="wb-label">Designesy static</dt>
+        <dd className="wb-note">{row.staticScore}</dd>
+      </div>
+      <div className="rs-fact">
+        <dt className="wb-label">axe-core 4.14.1</dt>
+        <dd className="wb-note">{row.axeSummary}</dd>
+      </div>
+      <div className="rs-fact">
+        <dt className="wb-label">320 px overflow</dt>
+        <dd className="wb-note" data-tabular>{row.reflow}</dd>
+      </div>
+      <div className="rs-fact">
+        <dt className="wb-label">Additional live / human findings</dt>
+        <dd className="wb-note">{row.humanCatch}</dd>
+      </div>
+    </dl>
+  );
+}
+
+function Shot({ src, alt, children }: { src: string; alt: string; children: ReactNode }) {
+  return (
+    <figure className="rs-shot">
+      <img src={src} alt={alt} width={1200} height={750} loading="lazy" />
+      <figcaption className="wb-note">{children}</figcaption>
+    </figure>
+  );
+}
+
+function FixTable({ fixes, label }: { fixes: readonly Fix[]; label: string }) {
+  return (
+    <div className="wb-table-wrap" data-scroll-region={label}>
+      <table className="wb-table rs-table">
+        <caption className="sr-only">{label}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Priority</th>
+            <th scope="col">Element</th>
+            <th scope="col">Criterion</th>
+            <th scope="col">Remediation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {fixes.map((f) => (
+            <tr key={f.target}>
+              <td>{f.priority}</td>
+              <td><code className="rs-code">{f.target}</code></td>
+              <td>{f.criterion}</td>
+              <td>{f.fix}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Patch({ id, label, code }: { id: string; label: string; code: string }) {
+  return (
+    <div className="rs-block">
+      <h3 className="wb-h3" id={id}>{label}</h3>
+      <pre className="wb-pre">
+        <code data-scroll-region={label}>{code}</code>
+      </pre>
+    </div>
+  );
+}
+
 export default function SampleReviewPage() {
+  const specimenA = snapshot('marionschools.net');
+  const specimenB = snapshot('allbirds.com');
+
   return (
     <>
       <Topbar scrolled />
-      <main id="main-content" data-pagefind-body className="surface-page">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow">
-            <Link href="/review" className="lab-crumb">Review</Link>
-            <span aria-hidden="true"> · </span>
-            Sample deliverable
-          </p>
-          <h1 className="surface-title" data-scramble>
-            Static scores miss what real browsers catch.
-          </h1>
-          <p className="surface-lede">
+      <main id="main-content" data-pagefind-body className="wb-page rs-page">
+        <section className="wb-hero">
+          <h1 className="wb-h1">Static scores miss what real browsers catch.</h1>
+          <p className="wb-lede">
             An independent public-interest sample measured live on December 20, 2026
             across four public homepages using contract {CONTRACT_VERSION} ({ENGINE_CHECK_COUNT} checks,{' '}
             {ENGINE_SCORED_CHECK_COUNT} automated), live rendered-DOM checks via axe-core 4.14.1,
             the eight Review dimensions, and developer-ready patch diffs.
           </p>
-          <p className="surface-note">
+          <p className="wb-note">
+            A sample deliverable of a{' '}
+            <Link href="/review" className="wb-link">Designesy Review</Link>.
             Designesy is not affiliated with, endorsed by, or commissioned by Marion County
             Public Schools, College of Central Florida, City of Ocala, or Allbirds.
           </p>
-          <div className="hero-actions sample-actions">
-            <a href={REVIEW_CHECKOUT_URL} className="button primary" data-cuelume-press="tick">
+          <p className="wb-note">{REVIEW_DISCLOSURE}</p>
+          <div className="wb-actions">
+            <a href={REVIEW_CHECKOUT_URL} className="wb-btn wb-btn--primary" data-cuelume-press="tick">
               {REVIEW_CTA_LABEL}
             </a>
-            <Link href={REVIEW_OFFER_PATH} className="button ghost" data-cuelume-hover="tick">
+            <Link href={REVIEW_OFFER_PATH} className="wb-btn wb-btn--ghost" data-cuelume-hover="tick">
               See Review terms
             </Link>
           </div>
-          <AgentActions mdPath="/review/sample.md" label="the sample Designesy Review" />
         </section>
 
-        <section className="doctrine-section fade-up">
-          <p className="surface-note sample-disclosure">{REVIEW_DISCLOSURE}</p>
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Cross-specimen snapshot</h2>
-          <p className="sample-note-block">
-            Running static contract scoring, live rendered-DOM rules, and human visual inspection
-            together exposes failures that any single layer misses alone. Even sites scoring B
-            statically (83.6 and 87.4) shipped critical unlabeled controls and visual contrast barriers.
-          </p>
-          <div className="pricing-compare-wrap sample-table-wrap" data-scroll-region="Cross-specimen snapshot">
-            <table className="pricing-compare">
+        <section className="wb-section" aria-labelledby="rs-snapshot-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="rs-snapshot-h">Cross-specimen snapshot</h2>
+            <p className="wb-note">
+              Running static contract scoring, live rendered-DOM rules, and human visual inspection
+              together exposes failures that any single layer misses alone. Even sites scoring B
+              statically (83.6 and 87.4) shipped critical unlabeled controls and visual contrast barriers.
+            </p>
+          </div>
+          <div className="wb-table-wrap" data-scroll-region="Cross-specimen snapshot table">
+            <table className="wb-table rs-table rs-table--wide">
+              <caption className="sr-only">Cross-specimen snapshot of four public homepages</caption>
               <thead>
                 <tr>
-                  <th>Public homepage</th>
-                  <th>Role</th>
-                  <th>Designesy static</th>
-                  <th>axe-core 4.14.1</th>
-                  <th>320 px overflow</th>
-                  <th>Additional live / human findings</th>
+                  <th scope="col">Public homepage</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Designesy static</th>
+                  <th scope="col">axe-core 4.14.1</th>
+                  <th scope="col">320 px overflow</th>
+                  <th scope="col">Additional live / human findings</th>
                 </tr>
               </thead>
               <tbody>
                 {SNAPSHOT_ROWS.map((row) => (
                   <tr key={row.site}>
-                    <td className="sample-table-cell-code"><code>{row.site}</code></td>
+                    <th scope="row"><code className="rs-code">{row.site}</code></th>
                     <td>{row.role}</td>
                     <td>{row.staticScore}</td>
                     <td>{row.axeSummary}</td>
@@ -204,190 +283,154 @@ export default function SampleReviewPage() {
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Specimen A · Public-entity readiness (marionschools.net)</h2>
-          <p className="sample-note-block">
-            Homepage captured December 20, 2026 at 18:10 UTC (1440x900 and 320x568). Receipt digest:{' '}
-            <code>178e70927175b817cf7a5706b2f308373b4af2b9ae3393f8922c86bda9e1d331</code>.
-            Public entities serving 50,000 or more residents face the DOJ ADA Title II WCAG 2.1 AA
-            date of April 26, 2027 (smaller entities and special districts: April 26, 2028).
-          </p>
+        <section className="wb-section" aria-labelledby="rs-specimen-a-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="rs-specimen-a-h">Specimen A · Public-entity readiness (marionschools.net)</h2>
+            <p className="wb-note">
+              Homepage captured December 20, 2026 at 18:10 UTC (1440x900 and 320x568). Receipt digest:{' '}
+              <code className="rs-code">178e70927175b817cf7a5706b2f308373b4af2b9ae3393f8922c86bda9e1d331</code>.
+              Public entities serving 50,000 or more residents face the DOJ ADA Title II WCAG 2.1 AA
+              date of April 26, 2027 (smaller entities and special districts: April 26, 2028).
+            </p>
+          </div>
 
-          <div className="sample-shot-grid">
-            <figure className="sample-shot">
-              <img
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <Shot
                 src="/review/sample/marionschools-desktop-1440.webp"
                 alt="Marion County Public Schools homepage showing the holiday closure Alerts modal obscuring the header"
-                width={1200}
-                height={750}
-                loading="lazy"
-              />
-              <figcaption>
-                marionschools.net · 1440x900 capture. On-load Alerts modal opens with ReactModal__Body--open and <code>{'aria-hidden="true"'}</code> on body.
-              </figcaption>
-            </figure>
+              >
+                marionschools.net · 1440x900 capture. On-load Alerts modal opens with ReactModal__Body--open and{' '}
+                <code className="rs-code">{'aria-hidden="true"'}</code> on body.
+              </Shot>
+            </div>
+            <div className="wb-cell wb-wall">
+              <Measured row={specimenA} />
+            </div>
           </div>
 
-          <h3 className="sample-note-block">Eight-dimension human review</h3>
-          <div className="sample-dim-grid">
-            {DIMENSIONS_A.map((dim) => (
-              <div className="sample-dim-card" key={dim.num}>
-                <div className="sample-dim-head">
-                  <span className="sample-dim-num">{dim.num} {dim.name}</span>
-                  <span className="sample-dim-verdict">{dim.verdict}</span>
-                </div>
-                <p>{dim.body}</p>
-              </div>
-            ))}
-          </div>
-
-          <h3 className="sample-note-block">Prioritized fix list</h3>
-          <div className="pricing-compare-wrap sample-table-wrap" data-scroll-region="Specimen A fix list">
-            <table className="pricing-compare">
-              <thead>
-                <tr>
-                  <th>Priority</th>
-                  <th>Element</th>
-                  <th>Criterion</th>
-                  <th>Remediation</th>
-                </tr>
-              </thead>
-              <tbody>
-                {FIXES_A.map((f) => (
-                  <tr key={f.target}>
-                    <td><strong>{f.priority}</strong></td>
-                    <td className="sample-table-cell-code"><code>{f.target}</code></td>
-                    <td>{f.criterion}</td>
-                    <td>{f.fix}</td>
+          <div className="rs-block">
+            <h3 className="wb-h3">Eight-dimension human review</h3>
+            <div className="wb-table-wrap" data-scroll-region="Eight-dimension human review">
+              <table className="wb-table rs-table">
+                <caption className="sr-only">Specimen A eight-dimension human review</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Dimension</th>
+                    <th scope="col">Verdict</th>
+                    <th scope="col">Finding</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {DIMENSIONS_A.map((dim) => (
+                    <tr key={dim.num}>
+                      <th scope="row" className="rs-nowrap">{`${dim.num} ${dim.name}`}</th>
+                      <td className="rs-nowrap">{dim.verdict}</td>
+                      <td>{dim.body}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <div className="sample-code">
-            <div className="sample-code-label">Specimen A · Developer-ready patch diff</div>
-            <pre><code>{PATCH_A}</code></pre>
+          <div className="rs-block">
+            <h3 className="wb-h3">Prioritized fix list</h3>
+            <FixTable fixes={FIXES_A} label="Specimen A fix list" />
           </div>
+
+          <Patch id="rs-patch-a" label="Specimen A · Developer-ready patch diff" code={PATCH_A} />
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Specimen B · Consumer storefront hardening (allbirds.com)</h2>
-          <p className="sample-note-block">
-            Homepage captured December 20, 2026 at 18:11 UTC. Receipt digest:{' '}
-            <code>686dc395aebd7aad4fb87f70141db35befd9b6dff7d96ff67591aea6c6043ee2</code>.
-            A modern storefront scoring 87.4 B statically still shipped critical unlabeled controls,
-            30 undersized targets, 6 px horizontal overflow at 320 px, and white hero copy over a pale shoe.
-          </p>
+        <section className="wb-section" aria-labelledby="rs-specimen-b-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="rs-specimen-b-h">Specimen B · Consumer storefront hardening (allbirds.com)</h2>
+            <p className="wb-note">
+              Homepage captured December 20, 2026 at 18:11 UTC. Receipt digest:{' '}
+              <code className="rs-code">686dc395aebd7aad4fb87f70141db35befd9b6dff7d96ff67591aea6c6043ee2</code>.
+              A modern storefront scoring 87.4 B statically still shipped critical unlabeled controls,
+              30 undersized targets, 6 px horizontal overflow at 320 px, and white hero copy over a pale shoe.
+            </p>
+          </div>
 
-          <div className="sample-shot-grid">
-            <figure className="sample-shot">
-              <img
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <Shot
                 src="/review/sample/allbirds-desktop-1440.webp"
                 alt="Allbirds homepage showing white hero copy over a pale sneaker and a cookie banner centered over the bottom band"
-                width={1200}
-                height={750}
-                loading="lazy"
-              />
-              <figcaption>
+              >
                 allbirds.com · 1440x900 capture. Human visual review caught low-contrast white hero copy over bright product imagery.
-              </figcaption>
-            </figure>
+              </Shot>
+            </div>
+            <div className="wb-cell wb-wall">
+              <Measured row={specimenB} />
+            </div>
           </div>
 
-          <div className="pricing-compare-wrap sample-table-wrap" data-scroll-region="Specimen B fix list">
-            <table className="pricing-compare">
-              <thead>
-                <tr>
-                  <th>Priority</th>
-                  <th>Element</th>
-                  <th>Criterion</th>
-                  <th>Remediation</th>
-                </tr>
-              </thead>
-              <tbody>
-                {FIXES_B.map((f) => (
-                  <tr key={f.target}>
-                    <td><strong>{f.priority}</strong></td>
-                    <td className="sample-table-cell-code"><code>{f.target}</code></td>
-                    <td>{f.criterion}</td>
-                    <td>{f.fix}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="rs-block">
+            <h3 className="wb-h3">Prioritized fix list</h3>
+            <FixTable fixes={FIXES_B} label="Specimen B fix list" />
           </div>
 
-          <div className="sample-code">
-            <div className="sample-code-label">Specimen B · Developer-ready patch diff</div>
-            <pre><code>{PATCH_B}</code></pre>
-          </div>
+          <Patch id="rs-patch-b" label="Specimen B · Developer-ready patch diff" code={PATCH_B} />
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Calibration homepages (cf.edu and ocalafl.gov/Home)</h2>
-          <p className="sample-note-block">
-            Two additional public Florida homepages show both sides of live-browser auditing:
-            catching hidden failures behind a B score, and clearing an HTTP 403 block that stops
-            plain static fetchers.
-          </p>
-          <div className="sample-shot-grid">
-            <figure className="sample-shot">
-              <img
-                src="/review/sample/cf-edu-desktop-1440.webp"
-                alt="College of Central Florida homepage"
-                width={1200}
-                height={750}
-                loading="lazy"
-              />
-              <figcaption>
+        <section className="wb-section" aria-labelledby="rs-calibration-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="rs-calibration-h">Calibration homepages (cf.edu and ocalafl.gov/Home)</h2>
+            <p className="wb-note">
+              Two additional public Florida homepages show both sides of live-browser auditing:
+              catching hidden failures behind a B score, and clearing an HTTP 403 block that stops
+              plain static fetchers.
+            </p>
+          </div>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <Shot src="/review/sample/cf-edu-desktop-1440.webp" alt="College of Central Florida homepage">
                 cf.edu · Designesy 83.6 B. axe-core caught #searchsubmit (input-button-name) and 5 empty icon links; DOM check found 10 targets under 24 px.
-              </figcaption>
-            </figure>
-            <figure className="sample-shot">
-              <img
-                src="/review/sample/ocalafl-gov-desktop-1440.webp"
-                alt="City of Ocala official homepage"
-                width={1200}
-                height={750}
-                loading="lazy"
-              />
-              <figcaption>
+              </Shot>
+            </div>
+            <div className="wb-cell wb-wall">
+              <Shot src="/review/sample/ocalafl-gov-desktop-1440.webp" alt="City of Ocala official homepage">
                 ocalafl.gov/Home · static HTTP 403, Playwright 200 OK. Zero axe-core violations (34 passed), 7 h1 elements, 28 targets under 44 px, rasterized event banner text.
-              </figcaption>
-            </figure>
+              </Shot>
+            </div>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Engagement options</h2>
-          <div className="pricing-compare-wrap sample-table-wrap" data-scroll-region="Engagement options">
-            <table className="pricing-compare">
+        <section className="wb-section" aria-labelledby="rs-ladder-h">
+          <h2 className="wb-h2" id="rs-ladder-h">Engagement options</h2>
+          <div className="wb-table-wrap" data-scroll-region="Engagement options table">
+            <table className="wb-table rs-table">
+              <caption className="sr-only">Engagement options and prices</caption>
               <thead>
                 <tr>
-                  <th>Offer</th>
-                  <th>Price</th>
-                  <th>Scope and delivery</th>
+                  <th scope="col">Offer</th>
+                  <th scope="col">Price</th>
+                  <th scope="col">Scope and delivery</th>
                 </tr>
               </thead>
               <tbody>
                 {LADDER.map((item) => (
                   <tr key={item.offer}>
-                    <td><strong>{item.offer}</strong></td>
-                    <td data-tabular>{item.price}</td>
+                    <th scope="row">{item.offer}</th>
+                    <td data-tabular className="rs-nowrap">{item.price}</td>
                     <td>{item.scope}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <div className="hero-actions sample-actions">
-            <a href={REVIEW_CHECKOUT_URL} className="button primary" data-cuelume-press="tick">
-              {REVIEW_CTA_LABEL}
-            </a>
-            <a href={REVIEW_QUESTION_URL} className="button ghost" data-cuelume-press="tick">
-              Ask about {REVIEW_CONTACT_EMAIL}
-            </a>
+          <div className="wb-closing">
+            <div className="wb-actions">
+              <a href={REVIEW_CHECKOUT_URL} className="wb-btn wb-btn--primary" data-cuelume-press="tick">
+                {REVIEW_CTA_LABEL}
+              </a>
+              <a href={REVIEW_QUESTION_URL} className="wb-btn wb-btn--ghost" data-cuelume-press="tick">
+                Ask about {REVIEW_CONTACT_EMAIL}
+              </a>
+            </div>
+            <AgentActions mdPath="/review/sample.md" label="the sample Designesy Review" />
           </div>
         </section>
       </main>

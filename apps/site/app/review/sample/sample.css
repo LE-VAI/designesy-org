@@ -1,152 +1,126 @@
-/* /review/sample route-only styles. Reuses existing Designesy tokens and
-   shared card/table primitives from globals.css and pricing.css. */
+/* /review/sample on Wave B (waveb.css wb-* utilities). Every rule is scoped
+   to an rs-* class (Next.js may ship this sheet with other routes' CSS).
+   One border colour (--line), radii 0 for cells and 8px for the framed
+   screenshots, zero gradients, no pills. Type reuses the wb-* tuples. */
 
-.sample-shot-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+.rs-block {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-16);
-  margin-top: var(--space-24);
-}
-
-.sample-shot {
-  margin: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card, 0.5rem);
-  overflow: hidden;
-  background: var(--surface);
   min-width: 0;
 }
 
-.sample-shot img {
+/* Screenshot: framed capture, caption beneath on the note tuple. */
+.rs-shot {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.rs-shot img {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
   object-position: top center;
-}
-
-.sample-shot figcaption {
-  padding: var(--space-12) var(--space-16);
-  border-top: 1px solid var(--line);
-  font-size: var(--text-label);
-  line-height: var(--leading-note);
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.sample-code {
-  margin-top: var(--space-16);
   border: 1px solid var(--line);
-  border-radius: var(--radius-card, 0.5rem);
-  overflow: hidden;
+  border-radius: var(--radius-md);
   background: var(--surface);
-  min-width: 0;
 }
 
-.sample-code-label {
-  padding: var(--space-8) var(--space-16);
-  border-bottom: 1px solid var(--line);
+/* Inline code on the wb-mono tuple, in ink, wrapping long digests. */
+.rs-code {
+  font-family: var(--mono);
   font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-
-.sample-code pre {
-  margin: 0;
-  padding: var(--space-16);
-  overflow-x: auto;
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  line-height: var(--leading-body);
+  font-weight: 400;
+  line-height: var(--leading-prose);
   color: var(--ink);
-}
-
-.sample-code code {
-  font-family: var(--font-mono);
-}
-
-.sample-disclosure {
-  margin-top: var(--space-24);
-  max-width: 66ch;
-}
-
-.sample-actions {
-  margin-top: var(--space-24);
-}
-
-.sample-note-block {
-  max-width: 66ch;
-  margin-top: var(--space-16);
-}
-
-.sample-table-cell-code {
+  font-variant-numeric: tabular-nums lining-nums;
   overflow-wrap: anywhere;
 }
 
-.sample-table-wrap {
-  margin-top: var(--space-16);
-  min-width: 0;
-  max-width: 100%;
-}
-
-.sample-dim-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: var(--space-12);
-  margin-top: var(--space-16);
-}
-
-.sample-dim-card {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card, 0.5rem);
-  padding: var(--space-16);
-  background: var(--surface);
-  min-width: 0;
-}
-
-.sample-dim-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-8);
-  margin-bottom: var(--space-8);
-}
-
-.sample-dim-num {
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  font-weight: 600;
-  color: var(--signal-text);
-  font-variant-numeric: tabular-nums;
-}
-
-.sample-dim-verdict {
-  font-family: var(--font-mono);
-  font-size: var(--text-label);
-  color: var(--muted);
-}
-
-.sample-dim-card p {
+/* Measured layers: term over value, rows split by the one hairline. */
+.rs-facts {
   margin: 0;
-  font-size: var(--text-body);
-  line-height: var(--leading-note);
-  color: var(--muted);
-  text-wrap: pretty;
+  display: flex;
+  flex-direction: column;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sample-shot,
-  .sample-dim-card {
-    transition: none;
+.rs-fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-block: var(--space-16);
+  border-top: 1px solid var(--line);
+}
+
+.rs-fact:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.rs-fact > dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+/* Tables reuse the page's type tuples: cells on the note tuple
+   (16/400/body leading), every header, row headers included, at 600. */
+.rs-table {
+  line-height: var(--leading-body);
+}
+
+.rs-table th,
+.rs-table th:first-child {
+  font-weight: 600;
+}
+
+.rs-table td:first-child {
+  font-weight: 400;
+}
+
+/* Patch diffs and the agent actions share the inline-code and label
+   leading, so they add no type tuple of their own. */
+.rs-page .wb-pre {
+  line-height: var(--leading-prose);
+}
+
+.rs-page .agent-action {
+  line-height: var(--leading-prose);
+}
+
+.rs-nowrap {
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  /* Single column: the second cell of a two-up row drops its desktop
+     gutter so every block starts on the one left rail. */
+  .rs-page .wb-sec-head > :last-child,
+  .rs-page .wb-grid-2 > :nth-child(even),
+  .rs-page .wb-closing > :last-child {
+    padding-left: 0;
+  }
+  .rs-page .wb-sec-head > :first-child,
+  .rs-page .wb-grid-2 > :nth-child(odd),
+  .rs-page .wb-closing > :first-child {
+    padding-right: 0;
+  }
+  /* Tables keep readable columns and scroll inside their labelled scroll
+     region; the page itself never scrolls sideways. */
+  .rs-table {
+    min-width: 40rem;
+  }
+  .rs-table--wide {
+    min-width: 56rem;
   }
 }
 
 @media (forced-colors: active) {
-  .sample-shot,
-  .sample-code,
-  .sample-dim-card {
+  .rs-shot img {
     border-color: CanvasText;
   }
 }
