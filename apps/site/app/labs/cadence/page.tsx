@@ -16,6 +16,7 @@ import { labs } from '../../lib/labs';
 import { AdoptedTally } from '../adopted-tally';
 import { parseClamp, type LadderRow } from './ladder-data';
 import { MeasureRig, TypeLadder } from './type-ladder';
+import { MeasuredChecks } from './measured-checks';
 
 export const metadata: Metadata = pageMeta({
   title: 'Cadence',
@@ -319,8 +320,8 @@ export default function CadenceLabPage() {
             Lab Three studies the typographic decisions that make text feel
             composed rather than placed. Rules are compiled from external
             typography intelligence and cross-referenced against the Designesy
-            contract. The Verification section below lists the rules checked
-            on designesy.org and marks the ones the site does not meet. You
+            contract. The Verification section below measures the rules on
+            this page in your browser and marks the ones the site does not meet. You
             are reading the live artifact right now.
           </p>
           <div className="lab-meta fade-up fade-up-delay-1">
@@ -348,10 +349,10 @@ export default function CadenceLabPage() {
               Grotesk for interface and reading, Atkinson Hyperlegible Mono
               for data. Font smoothing is set on body. The scale is rem-based,
               with body text at 16px. Leading comes from tokens: 1.55 on body
-              text, 1.5 in this paragraph, 1.08 on section headings and 1.02
+              text, this paragraph included, 1.08 on section headings and 1.02
               on the page title. Tracking is set in em: -0.025em on the page
-              title, -0.02em on section headings and 0.18em on the eyebrow
-              above the title. Headings use text-wrap: balance and paragraphs
+              title and -0.02em on section headings, while labels such as the
+              eyebrow above the title sit at 0. Headings use text-wrap: balance and paragraphs
               use text-wrap: pretty. Principle numbers, check indexes and the
               status strip use tabular-nums, and ::selection is styled with
               --signal. Select any text on this page to see it.
@@ -510,20 +511,22 @@ export default function CadenceLabPage() {
 
         <section className="doctrine-section fade-up">
           <h2 className="doctrine-heading">Verification</h2>
+          <p className="surface-note">
+            The table reads this page in your browser once it is idle: computed
+            styles, every drawn element, and the site&apos;s own stylesheets.
+            Nothing in it is written by hand, so a rule the site stops meeting
+            shows up here as a warn or a fail. Press Measure again after you
+            resize the window or change a browser setting.
+          </p>
+          <MeasuredChecks />
+          <p className="surface-note">
+            Dated findings that a browser reading cannot settle, kept from the
+            lab record and the field check:
+          </p>
           <CheckGrid
             items={[
-              { title: 'Font smoothing: antialiased + grayscale, set on body', meta: 'The rule names the root element. The site sets both properties on body, one level down.', status: 'pass with notes' },
-              { title: 'Rem-based scale: all sizes in rem, root at 16px', status: 'pass' },
-              { title: 'Line-height: section headings 1.08, body 1.55, page title 1.02', meta: 'The rule asks 1.05 to 1.1 for headings and 1 for display. The page title sits between the two.', status: 'pass with notes' },
               { title: 'Letter-spacing: negative headings (-0.02 to -0.04em), positive labels (0.03 to 0.18em), zero for body', meta: 'Body text is at zero. Counted by value, eight of the 204 letter-spacing values in the site stylesheets sit outside those ranges: input fields and action buttons on the home and tool pages (-0.005em), the home page step titles (-0.015em) and sample logo (-0.01em), the contract readout labels where the readout is narrow (0.02em), and three that never apply. Eleven subheads on the contracts page carry -0.005em inline. The Studio and Back pill labels sit at zero to match each other. Ten heading styles sit at zero, nine of them at 16px or smaller.', status: 'pass with notes' },
-              { title: 'Measure: notes cap at 66ch (660px), page shell at 1180px to 1560px', meta: 'The rule asks 520 to 580px for body text and a 1080px shell. A full line of a note is 660px wide and holds about 90 characters. Principle text has no cap of its own and reaches 100 characters on a 2560px screen. The shell grows with the screen.', status: 'fail' },
-              { title: 'text-wrap: balance + pretty, both present', status: 'pass' },
-              { title: 'tabular-nums: set per component (principle numbers, check indexes, status strips)', status: 'pass' },
-              { title: '::selection styled with var(--signal) instead of the browser default', status: 'pass' },
               { title: 'user-select: none, present on UI chrome', status: 'pass' },
-              { title: 'font-synthesis: none, set on body', status: 'pass' },
-              { title: 'text-underline-position: from-font, set on body', status: 'pass' },
-              { title: 'text-decoration-skip-ink: auto, set on body', status: 'pass' },
               { title: 'Logical inline properties: margin-inline and padding-inline applied', status: 'pass' },
               { title: 'Block-axis logical properties: partly migrated (open tension)', status: 'fail' },
               { title: 'border-inline-start used once; border-left accents remain (open tension)', status: 'fail' },
