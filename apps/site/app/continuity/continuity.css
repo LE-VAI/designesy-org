@@ -1,351 +1,108 @@
-/* continuity route-only styles — extracted from globals.css.
-   Plain .css imported in continuity/page.tsx — Next.js code-splits
-   this to the /continuity route only. */
+/* /continuity: Wave B architectural surface system (waveb.css).
+   Flat Obsidian/Mineral surfaces, unboxed tables and shared-wall columns,
+   radii 0 / 8px only, 4px spacing ramp, single border colour (--line),
+   zero gradients, zero backdrop blur, zero pills, sentence-case labels,
+   no text under --text-label (12.8px). Listed in check-type-scale.js COVERED. */
 
-/* One gutter: the 2x2 sits on the shell's 16px, so its seam is the 6|6 line. */
-.continuity-card-grid {
-  display: grid;
-  gap: var(--grid-gutter);
-}
-
-@media (min-width: 720px) {
-  .continuity-card-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-/* Reading material (spec 3.2): --mat-reading, --elev-1 and the top-lit rim
-   on a masked layer, in place of the flat line border. The ladder and the
-   cards share the recipe; the waitlist panel below is the instrument. */
-.continuity-card,
-.continuity-ladder {
-  position: relative;
-  border-radius: var(--radius);
-  background: var(--mat-reading);
-  box-shadow: var(--elev-1);
-}
-
-.continuity-card::before,
-.continuity-ladder::before,
-.continuity-panel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  padding: 1px;
-  border-radius: inherit;
-  background: var(--rim);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  pointer-events: none;
-}
-
-@media (forced-colors: active) {
-  .continuity-card,
-  .continuity-ladder,
-  .continuity-panel {
-    outline: 1px solid CanvasText;
-    outline-offset: -1px;
-  }
-}
-
-.continuity-card {
-  padding: var(--space-fine-110) var(--space-fine-115);
-  min-height: 100%;
-}
-
-.continuity-card-tag {
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--signal-text);
-  margin-bottom: var(--space-fine-55);
-}
-
-.continuity-card-title {
-  font-size: var(--text-body);
+/* --- Normalize Wave B buttons, tables & closing rails ------------------ */
+.ct-page .wb-btn {
+  line-height: var(--leading-body);
   letter-spacing: 0;
-  margin-bottom: var(--space-fine-40);
-  font-weight: 650;
 }
 
-.continuity-card-body {
-  color: var(--muted);
-  font-size: var(--text-body);
-  text-wrap: pretty;
+.ct-page .agent-action {
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
 }
 
-.continuity-ladder {
-  overflow: hidden;
+.ct-page .wb-table-wrap {
+  position: relative;
 }
 
-/* A ladder row is a face and a side pane. The face holds the tier, its price
-   and what it includes (the price over its description); the side holds the
-   row's state, as a chip (Live, Early access, By conversation), and the one
-   action that state allows. Under 64rem of section the side follows the
-   face as a line under the description, the chip at its start and the
-   action at its end. */
-.continuity-ladder-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  border-top: 1px solid var(--line-faint);
-  background: var(--surface);
-}
-
-.continuity-ladder-row:first-child {
-  border-top: 0;
-}
-
-.continuity-ladder-face {
-  display: grid;
-  gap: var(--space-fine-35) var(--space-16);
-  min-width: 0;
-  padding: var(--space-16) var(--space-fine-110) var(--space-8);
-}
-
-.continuity-ladder-side {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4) var(--space-16);
-  min-width: 0;
-  padding: 0 var(--space-fine-110) var(--space-8);
-}
-
-@media (min-width: 640px) {
-  .continuity-ladder-face {
-    grid-template-columns: 7.5rem minmax(0, 1fr);
-    align-items: baseline;
-  }
-
-  /* The side line starts under the description, on the body column. */
-  .continuity-ladder-side {
-    padding-inline-start: calc(var(--space-fine-110) + 7.5rem + var(--space-16));
+@media (min-width: 721px) {
+  .ct-page .wb-sec-head > :last-child,
+  .ct-page .wb-closing > :last-child {
+    padding-left: 0;
+    margin-left: var(--wb-gutter);
   }
 }
 
-/* The action: a 44px text link with an arrow, the row's only control. */
-.continuity-ladder-action {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  min-height: 2.75rem;
-  color: var(--ink);
-  font-size: var(--text-body);
+.ct-page .wb-table {
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.ct-page .wb-table th,
+.ct-page .wb-table th:first-child {
   font-weight: 600;
-  text-decoration: none;
-  transition: color var(--duration-fast) var(--ease-out);
-}
-
-.continuity-ladder-action::after {
-  content: "\2192" / "";
-  color: var(--signal-text);
-  transition: transform var(--duration-quick) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .continuity-ladder-action:hover {
-    color: var(--signal-text);
-  }
-
-  .continuity-ladder-action:hover::after {
-    transform: translateX(3px);
-  }
-}
-
-.continuity-ladder-action:focus-visible {
-  outline: 2px solid var(--signal-access);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .continuity-ladder-action::after {
-    transition: none;
-  }
-
-  @media (hover: hover) {
-    .continuity-ladder-action:hover::after {
-      transform: none;
-    }
-  }
-}
-
-html[data-motion="paused"] .continuity-ladder-action:hover::after {
-  transform: none;
-}
-
-.continuity-ladder-name {
-  font-family: var(--mono);
-  font-size: var(--text-label);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--signal-text);
-}
-
-.continuity-ladder-body strong {
-  display: block;
-  font-size: var(--text-body);
+  line-height: var(--leading-body);
   letter-spacing: 0;
-  margin-bottom: var(--space-fine-20);
-  font-weight: 650;
+  color: var(--ink);
 }
 
-/* The prose measure: the Continuity line ran x277 to x1225, about 140
-   characters at 14px. A block, so the cap applies. */
-.continuity-ladder-body span {
-  display: block;
-  max-inline-size: 66ch;
+.ct-page .wb-table td,
+.ct-page .wb-table td:first-child {
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
   color: var(--muted);
-  font-size: var(--text-body);
+}
+
+.ct-nowrap {
+  white-space: nowrap;
+}
+
+.ct-included {
+  max-width: 56ch;
   text-wrap: pretty;
 }
 
-/* At 64rem of section the face is the first seven tracks and the side pane
-   starts on the 7-line, behind a 1px divider at 804.17px (1440): the face
-   carries the tier, the price and the description under it (the body
-   column runs about 510px, the measure, so the description ends near the
-   7-line), and the side carries the state chip over the action. The face
-   used to hold only the tier and a price 80 to 130px long, a 450px dead
-   band mid-row, while the descriptions wrapped in the 482px side. The
-   panes carry the row's padding, so each divider meets the hairlines
-   between rows. The chip sits on the tier label's line. */
-.doctrine-section:has(> .continuity-ladder) {
-  container: continuity-ladder / inline-size;
+.ct-anchor {
+  scroll-margin-top: var(--space-80, 5rem);
 }
 
-@container continuity-ladder (width >= 64rem) {
-  .continuity-ladder-row {
-    grid-template-columns: var(--track-split) minmax(0, 1fr);
-  }
-
-  .continuity-ladder-face {
-    padding: var(--space-16) var(--space-24) var(--space-16) var(--space-fine-110);
-  }
-
-  .continuity-ladder-side {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: flex-start;
-    justify-content: flex-start;
-    gap: var(--space-8);
-    padding: var(--space-16) var(--space-24);
-    border-left: 1px solid var(--line-faint);
-  }
-
-  .continuity-ladder-side > .row-side-chip {
-    align-self: flex-start;
-  }
-
-  .continuity-ladder-action {
-    margin-block: calc(-1 * var(--space-8));
-  }
-}
-
-/* The waitlist card: an opaque instrument (the fields are wells set into it)
-   with a face and a side pane. At 64rem of section the face takes the first
-   seven tracks, so the fields end on the 7-line like the hero form instead of
-   running 1138px, and the side pane says what happens after you join, behind
-   a 1px divider at 804.17px (1440). --track-split resolves against the card's
-   content box, so the card has no inline padding and no border; the panes
-   carry the padding. Under 64rem the side pane follows the form. */
-.doctrine-section:has(> .continuity-panel) {
-  container: continuity-waitlist / inline-size;
-}
-
-.continuity-panel {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  border-radius: var(--radius-lg);
-  background: var(--mat-instrument);
-  box-shadow: var(--specular), var(--elev-2);
-}
-
-.continuity-panel-face {
-  min-width: 0;
-  padding: var(--space-fine-135) var(--space-20) var(--space-24);
-}
-
-.continuity-panel-side {
-  min-width: 0;
-  padding: var(--space-20) var(--space-20) var(--space-24);
-  border-top: 1px solid var(--line-faint);
-}
-
-@container continuity-waitlist (width >= 64rem) {
-  .continuity-panel {
-    grid-template-columns: var(--track-split) minmax(0, 1fr);
-  }
-
-  .continuity-panel-side {
-    padding: var(--space-fine-135) var(--space-24) var(--space-24);
-    border-top: 0;
-    border-left: 1px solid var(--line-faint);
-  }
-}
-
-.continuity-panel-side-title {
-  margin: 0 0 var(--space-16);
-  font: 500 var(--text-label)/1rem var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.continuity-next {
+/* --- Ordered steps (What happens next) --------------------------------- */
+.ct-steps {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-16);
-  counter-reset: continuity-next;
+  counter-reset: ct-step;
 }
 
-.continuity-next li {
-  position: relative;
-  padding-inline-start: var(--space-32);
+.ct-steps li {
+  display: grid;
+  grid-template-columns: var(--space-32) minmax(0, 1fr);
+  align-items: baseline;
+  font-family: var(--sans);
   font-size: var(--text-body);
+  font-weight: 400;
   line-height: var(--leading-body);
+  letter-spacing: 0;
   color: var(--muted);
   text-wrap: pretty;
-  counter-increment: continuity-next;
+  counter-increment: ct-step;
 }
 
-.continuity-next li::before {
-  content: counter(continuity-next, decimal-leading-zero);
-  position: absolute;
-  inset-inline-start: 0;
-  top: 0.1rem;
-  font: 600 var(--text-label)/1.4 var(--mono);
-  color: var(--signal-text);
-  font-variant-numeric: tabular-nums;
+.ct-steps li::before {
+  content: counter(ct-step, decimal-leading-zero);
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-.continuity-next strong {
-  display: block;
+.ct-steps strong {
   color: var(--ink);
   font-weight: 600;
 }
 
-.continuity-panel-side-note {
-  margin: var(--space-20) 0 0;
-  padding-top: var(--space-16);
-  border-top: 1px solid var(--line-faint);
-  font-size: var(--text-label);
-  color: var(--muted);
-}
-
-/* One rhythm for the whole form: 20 px between fields, on the 4 px grid. */
-.waitlist-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-20);
-}
-
+/* --- Waitlist form ----------------------------------------------------- */
 .waitlist-hp {
   position: absolute;
   left: -10000px;
@@ -355,157 +112,177 @@ html[data-motion="paused"] .continuity-ladder-action:hover::after {
   overflow: hidden;
 }
 
-.waitlist-field {
-  margin: 0;
+.ct-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin-top: var(--space-8);
 }
 
-/* Labels in the instrument's label voice: mono, small caps, one step of
-   tracking. The optional marker is a quieter tag on the same line. */
-.waitlist-field label {
+.ct-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.ct-label {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
   gap: var(--space-8);
-  margin-bottom: var(--space-8);
-  font: 500 var(--text-label)/1rem var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.waitlist-optional {
-  color: var(--muted);
-}
-
-/* The fields are wells, the same material as the site's URL bars
-   (lib/engine/command-bar.css): set into the panel, a hairline at rest, the
-   signal ring when in use. */
-.waitlist-field input,
-.waitlist-field select,
-.waitlist-field textarea {
-  width: 100%;
-  min-height: var(--space-48);
-  padding: var(--space-12) var(--space-16);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--lv-well);
-  box-shadow:
-    inset 0 0 0 1px var(--lv-well-line),
-    inset 0 1px 2px color-mix(in srgb, var(--paper) 30%, transparent);
   color: var(--ink);
-  font: 400 var(--text-body)/1.5 var(--sans);
-  caret-color: var(--signal-access);
-  transition: box-shadow var(--duration-fast) var(--ease-out);
 }
 
-.waitlist-field input::placeholder,
-.waitlist-field textarea::placeholder {
+.ct-optional {
+  color: var(--muted);
+}
+
+.ct-control {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  box-shadow: none;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.ct-control::placeholder {
   color: var(--muted);
   opacity: 1;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .waitlist-field input:hover,
-  .waitlist-field select:hover,
-  .waitlist-field textarea:hover {
-    box-shadow:
-      inset 0 0 0 1px var(--line-strong),
-      inset 0 1px 2px color-mix(in srgb, var(--paper) 30%, transparent);
-  }
+.ct-control:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
 }
 
-.waitlist-field input:focus-visible,
-.waitlist-field select:focus-visible,
-.waitlist-field textarea:focus-visible {
-  outline: none;
-  border-radius: var(--radius-md);
-  box-shadow:
-    inset 0 0 0 1px var(--signal-access),
-    0 0 0 3px color-mix(in srgb, var(--signal-access) 22%, transparent);
-}
-
-.waitlist-field input:disabled,
-.waitlist-field select:disabled,
-.waitlist-field textarea:disabled {
+.ct-control:disabled,
+.ct-form .wb-btn:disabled {
   opacity: 0.65;
   cursor: not-allowed;
 }
 
-.waitlist-field textarea {
-  min-height: 6.5rem;
+.ct-textarea {
+  min-height: 112px;
   resize: vertical;
 }
 
-/* A drawn chevron in place of the platform's: the select keeps its native
-   list, only the closed face is ours. */
-.waitlist-select {
+.ct-select {
   position: relative;
   display: block;
 }
 
-.waitlist-select select {
+.ct-select select {
   appearance: none;
   padding-right: var(--space-40);
   cursor: pointer;
 }
 
-.waitlist-select::after {
-  content: "";
+.ct-select-chevron {
   position: absolute;
+  right: var(--space-12);
   top: 50%;
-  right: var(--space-16);
-  width: var(--space-8);
-  height: var(--space-8);
-  border-right: 1.5px solid var(--muted);
-  border-bottom: 1.5px solid var(--muted);
-  transform: translateY(-70%) rotate(45deg);
+  transform: translateY(-50%);
+  color: var(--muted);
   pointer-events: none;
 }
 
-@media (forced-colors: active) {
-  .waitlist-field input,
-  .waitlist-field select,
-  .waitlist-field textarea {
-    border: 1px solid CanvasText;
-  }
-  .waitlist-select::after {
-    border-color: CanvasText;
-  }
-}
-
-.waitlist-row {
-  display: grid;
-  gap: var(--space-16);
-}
-
-@media (min-width: 640px) {
-  .waitlist-row {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.waitlist-actions {
+.ct-form-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-12) var(--space-16);
   align-items: center;
+  gap: var(--space-12) var(--space-16);
   margin-top: var(--space-4);
 }
 
-.waitlist-trust {
-  color: var(--muted-dim);
-  font-size: var(--text-label);
-  max-width: 28rem;
-  text-wrap: pretty;
+.ct-trust {
+  max-width: 36ch;
 }
 
-.waitlist-trust a {
-  color: var(--muted);
-  border-bottom: 1px solid var(--line);
+.ct-feedback {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
 }
 
-@media (hover: hover) {
-  .waitlist-trust a:hover {
-    color: var(--ink);
-    border-color: var(--signal);
+.ct-feedback.is-ok,
+.ct-feedback.is-error {
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.ct-feedback.is-ok {
+  color: var(--ink);
+}
+
+.ct-feedback.is-error {
+  color: var(--error-ink);
+}
+
+@media (forced-colors: active) {
+  .ct-control {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* --- Responsive collapse (<= 720px) ------------------------------------ */
+@media (max-width: 720px) {
+  .ct-page .wb-grid-2 > :nth-child(even),
+  .ct-page .wb-grid-2 > :nth-child(odd),
+  .ct-page .wb-sec-head > :first-child,
+  .ct-page .wb-sec-head > :last-child,
+  .ct-page .wb-closing > :first-child,
+  .ct-page .wb-closing > :last-child {
+    padding-inline: 0;
+    margin-left: 0;
+  }
+
+  .ct-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ct-table,
+  .ct-table tbody,
+  .ct-table tr,
+  .ct-table th,
+  .ct-table td {
+    display: block;
+    width: auto;
+  }
+
+  .ct-table tbody tr {
+    padding-block: var(--space-16);
+  }
+
+  .ct-page .wb-table th,
+  .ct-page .wb-table th:first-child,
+  .ct-page .wb-table td,
+  .ct-page .wb-table td:first-child {
+    padding: 0;
+    white-space: normal;
+  }
+
+  .ct-table td {
+    margin-top: var(--space-4);
   }
 }
