@@ -279,7 +279,7 @@ export default function DocsPage() {
     <>
       <Topbar />
 
-      <main id="main-content" data-pagefind-body className="wb-page" data-pagefind-meta="priority:high">
+      <main id="main-content" data-pagefind-body className="wb-page docs-page" data-pagefind-meta="priority:high">
         <section className="wb-hero">
           <h1 className="wb-h1">Docs</h1>
           <p className="wb-lede">{LISTING_LINE}</p>

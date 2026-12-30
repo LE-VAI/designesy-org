@@ -22,3 +22,61 @@
   line-height: var(--leading-prose);
   color: var(--ink);
 }
+
+/* --- 4-rail X-axis lock (t04), hairline trim, and tuple consolidation (<= 12) --- */
+.learn-compare .dx-table,
+.learn-compare .dx-table tbody td {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.learn-compare .dx-table tbody th {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.learn-compare .dx-table thead th,
+.learn-compare .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.learn-compare .learn-compare-fails-title,
+.learn-compare .learn-index-title {
+  letter-spacing: 0;
+}
+
+.learn-compare .learn-index-detail {
+  letter-spacing: 0;
+}
+
+@media (min-width: 721px) {
+  .learn-compare .wb-sec-head > :last-child:not(:first-child),
+  .learn-compare .wb-closing > :last-child:not(:first-child) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+
+  .learn-compare .dx-table tbody tr {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .learn-compare .wb-sec-head > :first-child,
+  .learn-compare .wb-sec-head > :last-child:not(:first-child),
+  .learn-compare .wb-closing > :first-child,
+  .learn-compare .wb-closing > :last-child:not(:first-child) {
+    margin-left: 0;
+    padding-inline: 0;
+  }
+}

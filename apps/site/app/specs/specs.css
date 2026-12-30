@@ -19,11 +19,15 @@
 }
 
 @media (min-width: 721px) {
-  .sp-page .wb-sec-head > :last-child,
-  .sp-page .wb-closing > :last-child {
+  .sp-page .wb-sec-head > :last-child:not(:first-child),
+  .sp-page .wb-closing > :last-child:not(:first-child) {
     padding-left: 0;
     margin-left: var(--wb-gutter);
   }
+}
+
+.sp-page .wb-table tbody tr {
+  border-bottom: 0;
 }
 
 .sp-page .wb-table {
