@@ -243,7 +243,7 @@ export default function DesignSystemContractPage() {
       />
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="wb-page" data-pagefind-meta="priority:high">
+      <main id="main-content" data-pagefind-body className="wb-page ds-page" data-pagefind-meta="priority:high">
         <section className="wb-hero">
           <h1 className="wb-h1">Design system contract</h1>
           <p className="wb-lede">A reference format for AI-readable design contracts, version {c.version}.</p>

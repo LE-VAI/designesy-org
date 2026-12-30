@@ -33,7 +33,8 @@
   font-family: var(--sans);
   font-size: var(--text-body);
   font-weight: 600;
-  line-height: var(--leading-prose);
+  line-height: var(--leading-body);
+  letter-spacing: 0;
   color: var(--ink);
 }
 
@@ -201,12 +202,20 @@
   white-space: nowrap;
 }
 
+/* Establish a positioned containing block on the bench scroll wrappers and
+   matrix cells so .sr-only captions/labels (position: absolute) stay inside
+   the overflow-x: auto scroll region instead of stretching the document at 390px. */
+.ds-bench .wb-table-wrap {
+  position: relative;
+}
+
 /* Contrast matrix: each cell is a full-width button on the row. */
 .ds-matrix .ds-matrix-cell {
   padding: var(--space-4);
 }
 
 .ds-cell {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -306,9 +315,72 @@
   margin-top: var(--space-12);
 }
 
+/* --- Hairline trim, inactive tab fill, and tuple consolidation (<= 12) --- */
+.ds-page .wb-table tbody tr {
+  border-bottom: 0;
+}
+
+.ds-page .wb-tab:not([aria-pressed="true"]):not([aria-selected="true"]) {
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .ds-page .wb-tab:not([aria-pressed="true"]):not([aria-selected="true"]):hover {
+    background: var(--surface-raised);
+    color: var(--ink);
+  }
+}
+
+.ds-page .wb-btn,
+.ds-page .wb-summary,
+.ds-page .wb-table th,
+.ds-page .wb-table th:first-child,
+.ds-legend,
+.ds-sample-line,
+.ds-read dt {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.ds-page .wb-table td,
+.ds-page .wb-table td:first-child,
+.ds-bound-tag,
+.ds-out {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.ds-page .wb-tab,
+.ds-page .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+/* --- 4-rail X-axis lock (t04) -------------------------------------------- */
+@media (min-width: 721px) {
+  .ds-page .wb-sec-head > :last-child:not(:first-child),
+  .ds-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+}
+
 @media (max-width: 720px) {
   .ds-bench .wb-grid-2 > :nth-child(even) {
     padding-left: 0;
+  }
+  .ds-page .wb-sec-head > :last-child:not(:first-child),
+  .ds-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: 0;
   }
 }
 

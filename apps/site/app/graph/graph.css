@@ -173,7 +173,8 @@
 
 .graph-examples {
   margin: 0;
-  padding-inline-start: var(--space-20);
+  padding-inline-start: 0;
+  list-style: none;
   max-width: 62ch;
   display: flex;
   flex-direction: column;
@@ -264,6 +265,58 @@ html[data-motion="paused"] .graph-edge-fill {
   .graph-steps,
   .graph-pane {
     padding-inline: 0;
+  }
+  .graph-page .wb-sec-head > :last-child:not(:first-child),
+  .graph-page .wb-closing > :last-child:not(:first-child),
+  .graph-page :is(.graph-bounds, .graph-related) > * {
+    margin-left: 0;
+  }
+}
+
+/* --- 4-rail X-axis lock (t04) and tuple consolidation (<= 12) ------------ */
+.graph-page .wb-btn {
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.graph-page .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.graph-node-num,
+.graph-route {
+  letter-spacing: 0;
+}
+
+@media (min-width: 721px) {
+  .graph-page .wb-sec-head > :last-child:not(:first-child),
+  .graph-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+}
+
+@media (min-width: 961px) {
+  .graph-page :is(.graph-bounds, .graph-related) > :not(:nth-child(4n + 1)) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+  .graph-page :is(.graph-bounds, .graph-related) > .wb-wall:not(:nth-child(4n + 1))::before {
+    left: calc(-1 * var(--wb-gutter));
+  }
+}
+
+@media (min-width: 721px) and (max-width: 960px) {
+  .graph-page :is(.graph-bounds, .graph-related) > :nth-child(even) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+  .graph-page :is(.graph-bounds, .graph-related) > .wb-wall:nth-child(even)::before {
+    left: calc(-1 * var(--wb-gutter));
   }
 }
 

@@ -58,7 +58,7 @@ export default function MotionContractPage() {
   return (
     <>
       <Topbar scrolled />
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page mb-page">
         <section className="wb-hero">
           <h1 className="wb-h1">Motion contract</h1>
           <p className="wb-lede">{c.purpose}</p>
@@ -180,7 +180,7 @@ export default function MotionContractPage() {
                 Open questions
               </h2>
             </div>
-            <ul className="wb-cell wb-wall wb-prose">
+            <ul className="wb-cell wb-wall wb-prose mb-open-list">
               {c.open_questions.map((q, i) => (
                 <li key={i}>{q}</li>
               ))}
