@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import '../../waveb.css';
+import './handoff.css';
 import { RouteLink } from '../../lib/route-link';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { openIndex } from '../../lib/open-index';
-import { CheckGrid } from '../../lib/check-grid';
-import { CopyPrompt } from '../../lib/copy-prompt';
-import { CopyRow } from '../../lib/copy-row';
 import { pageMeta } from '../../lib/site-meta';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { AgentActions } from '../../lib/agent-actions';
+import { HandoffCopyButton } from './handoff-copy';
 
 export const metadata: Metadata = pageMeta({
   title: 'Open handoff',
@@ -21,6 +21,14 @@ export const metadata: Metadata = pageMeta({
   twitterDescription: 'Share open design intelligence · designesy.org/open/handoff',
 });
 
+const KIND_LABEL: Record<string, string> = {
+  contract: 'Contract',
+  kit: 'Kit',
+  lab: 'Lab',
+  review: 'Review',
+  tool: 'Tool',
+};
+
 const SHARE_POSTS = [
   {
     role: 'Root',
@@ -28,7 +36,10 @@ const SHARE_POSTS = [
   },
   {
     role: 'Reply 1',
-    text: 'What ships in the catalog:\n\n• Design system contract ' + CONTRACT_VERSION + '\n• Use Kit One · Design Review\n• Lab One · Poise, Lab Two · Takt, Lab Three · Cadence, and Lab Four · Acoustics\n• Field checks, site review, and keyboard path\n\nHuman page and machine export stay synchronized.',
+    text:
+      'What ships in the catalog:\n\n• Design system contract ' +
+      CONTRACT_VERSION +
+      '\n• Use Kit One · Design Review\n• Lab One · Poise, Lab Two · Takt, Lab Three · Cadence, and Lab Four · Acoustics\n• Field checks, site review, and keyboard path\n\nHuman page and machine export stay synchronized.',
   },
   {
     role: 'Reply 2',
@@ -91,173 +102,327 @@ const VERIFY = [
   },
 ];
 
+const RELATED = [
+  {
+    href: '/open',
+    title: 'Open index',
+    meta: 'Human catalog and machine exports',
+  },
+  {
+    href: '/privacy',
+    title: 'Privacy',
+    meta: 'Plain-language collection and open export scope',
+  },
+  {
+    href: '/review/keyboard',
+    title: 'Keyboard path',
+    meta: 'Site-wide skip link, tab order, and focus proof',
+  },
+  {
+    href: '/docs',
+    title: 'Docs',
+    meta: 'Mission, principles, and system architecture',
+  },
+];
+
 export default function OpenHandoffPage() {
   const o = openIndex;
 
   return (
     <>
-      <Topbar scrolled />
+      <Topbar />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow">
-            <Link href="/open" className="lab-crumb">
-              Open
-            </Link>
-            <span aria-hidden="true"> · </span>
-            Handoff
-          </p>
-          <h1 className="surface-title" data-scramble>Open handoff</h1>
-          <p className="surface-lede">
+      <main id="main-content" data-pagefind-body className="wb-page">
+        <section className="wb-hero">
+          <div className="wb-label">{`Open · Handoff · catalog v${o.version} · updated ${o.updated}`}</div>
+          <h1 className="wb-h1">Open handoff</h1>
+          <p className="wb-lede">
             First public share pack for open design intelligence.
           </p>
-          <p className="surface-note">
+          <p className="wb-note">
             Use this when posting, briefing an agent, or pointing a collaborator
-            at portable Designesy packages. The destination is always{' '}
-            <Link href="/open" data-cuelume-hover="tick">
-              /open
-            </Link>{' '}
-            and{' '}
-            <a href="/open.json" data-cuelume-hover="tick">
-              /open.json
+            at portable Designesy packages. The destination is always /open and
+            /open.json. Public and read-only by default.
+          </p>
+          <div className="wb-actions">
+            <Link
+              href="/open"
+              className="wb-btn wb-btn--primary"
+              data-cuelume-hover="tick"
+              data-cuelume-press
+            >
+              Open human index
+            </Link>
+            <a
+              href="/open.json"
+              className="wb-btn wb-btn--secondary"
+              data-cuelume-hover="tick"
+              data-cuelume-press
+            >
+              Open machine feed
             </a>
-            .
-          </p>
-          <div className="lab-meta fade-up fade-up-delay-1">
-            <span className="status-badge">Public</span>
-            <span className="lab-meta-item">Catalog · v{o.version}</span>
-            <span className="lab-meta-item">Updated {o.updated}</span>
           </div>
-          <AgentActions mdPath="/open/handoff.md" label="the open handoff" />
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">One-line handoff</h2>
-          <div
-            className="definition"
-            data-copy={o.agent_prompt}
-            data-copy-label="agent prompt"
-          >
-            <p className="definition-label">Share this</p>
-            <p>{o.handoff_line}</p>
+        <section className="wb-section" aria-labelledby="ho-line-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="ho-line-h">
+              One-line handoff
+            </h2>
+            <p className="wb-note">
+              Shows a short human line. Copy grabs the full agent brief: paste
+              it into your AI tool so it can fetch open.json and apply packages.
+            </p>
           </div>
-          <p className="surface-note" style={{ marginTop: '0.75rem' }}>
-            Shows a short human line. Click copies the full agent brief:
-            paste it into your AI tool so it can fetch open.json and apply packages.
-          </p>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <div className="wb-label">Share this</div>
+              <p className="wb-lede">{o.handoff_line}</p>
+              <div className="wb-actions">
+                <HandoffCopyButton
+                  text={o.agent_prompt}
+                  label="Copy agent brief"
+                  copiedLabel="Copied agent brief"
+                />
+              </div>
+            </div>
+            <div className="wb-cell wb-wall">
+              <div className="wb-label">Packet scope</div>
+              <p className="wb-prose">
+                <strong>Human and machine parity.</strong>
+                {` Points collaborators to /open across ${o.packages.length} published packages and agents to /open.json across ${o.machine_exports.length} CORS-open exports.`}
+              </p>
+            </div>
+          </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Primary paths</h2>
-          <div className="row-stack" role="list">
+        <section className="wb-section" aria-labelledby="ho-paths-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="ho-paths-h">
+              Primary paths
+            </h2>
+            <p className="wb-note">
+              Canonical entry points for human readers, agents, and builders.
+            </p>
+          </div>
+          <div className="wb-grid-4">
             {PRIMARY_PATHS.map((item, i) => (
-              <div role="listitem" key={item.href}>
-                <RouteLink
-                  href={item.href}
-                  className="row"
-                  data-cuelume-hover="bloom"
-                  data-cuelume-press
-                >
-                  <span className="row-index">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <span className="row-body">
-                    <span className="row-title">{item.title}</span>
-                    <span className="row-meta">{item.meta}</span>
-                  </span>
-                  <span className="row-side">
-                    <span className="row-side-line">{item.format}</span>
-                    <span className="row-side-arrow" aria-hidden="true" />
-                  </span>
-                </RouteLink>
+              <div
+                key={item.href}
+                className={`wb-cell${i > 0 ? ' wb-wall' : ''}`}
+              >
+                <div className="wb-label">
+                  {`${String(i + 1).padStart(2, '0')} · ${item.format}`}
+                </div>
+                <h3 className="wb-h3">
+                  <RouteLink
+                    href={item.href}
+                    className="wb-link"
+                    data-cuelume-hover="bloom"
+                    data-cuelume-press
+                  >
+                    {item.title}
+                  </RouteLink>
+                </h3>
+                <p className="wb-note">{item.meta}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Suggested public thread</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            Draft copy for sharing @designesy updates. Click any post
-            to copy it before publishing.
-          </p>
-          <div className="row-stack" role="list">
+        <section className="wb-section" aria-labelledby="ho-thread-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="ho-thread-h">
+              Suggested public thread
+            </h2>
+            <p className="wb-note">
+              Draft copy for sharing @designesy updates. Use any post copy
+              button before publishing.
+            </p>
+          </div>
+          <div className="wb-grid-2">
             {SHARE_POSTS.map((post, i) => (
-              <CopyRow
+              <div
                 key={post.role}
-                text={post.text}
-                index={String(i + 1).padStart(2, '0')}
-                label={post.role}
+                className={`wb-cell${i % 2 === 1 ? ' wb-wall' : ''}`}
               >
-                <span className="row-body">
-                  <span className="row-title">{post.role}</span>
-                  <span
-                    className="row-meta row-meta--prose"
-                    style={{ whiteSpace: 'pre-wrap' }}
-                  >
-                    {post.text}
-                  </span>
-                </span>
-                <span className="row-side">
-                  <span className="row-side-line">
-                    {Array.from(post.text).length} characters
-                  </span>
-                </span>
-              </CopyRow>
+                <div className="wb-label">
+                  {`${String(i + 1).padStart(2, '0')} · ${Array.from(post.text).length} characters`}
+                </div>
+                <h3 className="wb-h3">{post.role}</h3>
+                <p className="wb-prose ho-post-text">{post.text}</p>
+                <div className="wb-actions ho-post-actions">
+                  <HandoffCopyButton
+                    text={post.text}
+                    label={`Copy ${post.role}`}
+                    copiedLabel={`Copied ${post.role}`}
+                  />
+                </div>
+              </div>
             ))}
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Agent prompt</h2>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
-            Copy the block. Paste into an AI tool that can fetch URLs.
-            The agent will fetch the open index, choose the right package,
-            and apply the rules. Read-only by default.
-          </p>
-          <CopyPrompt label="agent prompt">
-            {o.agent_prompt}
-          </CopyPrompt>
+        <section className="wb-section" aria-labelledby="ho-prompt-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="ho-prompt-h">
+              Agent prompt
+            </h2>
+            <p className="wb-note">
+              Copy the block. Paste into an AI tool that can fetch URLs. The
+              agent will fetch the open index, choose the right package, and
+              apply the rules. Read-only by default.
+            </p>
+          </div>
+          <div className="ho-prompt-head">
+            <div className="wb-label">Paste-ready agent brief</div>
+            <HandoffCopyButton
+              text={o.agent_prompt}
+              label="Copy agent prompt"
+              copiedLabel="Copied agent prompt"
+            />
+          </div>
+          <pre className="wb-pre ho-prompt">
+            <code>{o.agent_prompt}</code>
+          </pre>
         </section>
 
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Catalog snapshot</h2>
-          <CheckGrid
-            dense
-            items={o.packages.map((pkg) => ({
-              title: `${pkg.title}${pkg.version ? ` · v${pkg.version}` : ''}`,
-              meta: pkg.machine_path ?? 'Human surface',
-              href: pkg.path,
-            }))}
-          />
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Verification</h2>
-          <CheckGrid items={VERIFY} />
-        </section>
-
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Related</h2>
-          <div className="lab-meta">
-            <Link href="/open" data-cuelume-hover="tick">
-              Open index →
-            </Link>
-            <Link href="/privacy" data-cuelume-hover="tick">
-              Privacy →
-            </Link>
-            <Link href="/review/keyboard" data-cuelume-hover="tick">
-              Keyboard path →
-            </Link>
-            <Link href="/docs" data-cuelume-hover="tick">
-              Docs →
-            </Link>
+        <section className="wb-section" aria-labelledby="ho-catalog-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="ho-catalog-h">
+              Catalog snapshot
+            </h2>
+            <p className="wb-note">
+              {`${o.packages.length} portable packages currently indexed in open.json, with human routes and machine exports.`}
+            </p>
+          </div>
+          <div className="wb-table-wrap" data-scroll-region="Catalog snapshot table">
+            <table className="wb-table">
+              <caption className="sr-only">
+                Portable packages in the Designesy open catalog.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="ho-num">No.</th>
+                  <th scope="col">Package</th>
+                  <th scope="col">Kind</th>
+                  <th scope="col">Version</th>
+                  <th scope="col">Machine export</th>
+                </tr>
+              </thead>
+              <tbody>
+                {o.packages.map((pkg, i) => (
+                  <tr key={pkg.id}>
+                    <td className="ho-num">{String(i + 1).padStart(2, '0')}</td>
+                    <th scope="row">
+                      <RouteLink
+                        href={pkg.path}
+                        className="wb-link"
+                        data-cuelume-hover="tick"
+                      >
+                        {pkg.title}
+                      </RouteLink>
+                    </th>
+                    <td className="ho-nowrap">
+                      {pkg.number
+                        ? `${KIND_LABEL[pkg.kind]} ${pkg.number}`
+                        : KIND_LABEL[pkg.kind]}
+                    </td>
+                    <td className="ho-nowrap">
+                      {pkg.version ? `v${pkg.version}` : '–'}
+                    </td>
+                    <td>
+                      {pkg.machine_path ? (
+                        <RouteLink
+                          href={pkg.machine_path}
+                          className="wb-link wb-mono"
+                          data-cuelume-hover="chime"
+                        >
+                          {pkg.machine_path}
+                        </RouteLink>
+                      ) : (
+                        'Human surface'
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
 
-        <div className="status-note">
-          {o.handoff_line} All links resolve to public, read-only package surfaces.
-        </div>
+        <section className="wb-section" aria-labelledby="ho-verify-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="ho-verify-h">
+              Verification
+            </h2>
+            <p className="wb-note">
+              Checks confirming the handoff surface and its machine exports
+              resolve.
+            </p>
+          </div>
+          <div className="wb-table-wrap" data-scroll-region="Verification checks">
+            <table className="wb-table">
+              <caption className="sr-only">
+                Verification checks for the open handoff pack.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="ho-num">No.</th>
+                  <th scope="col">Check</th>
+                  <th scope="col">Expected behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                {VERIFY.map((item, i) => (
+                  <tr key={item.title}>
+                    <td className="ho-num">{String(i + 1).padStart(2, '0')}</td>
+                    <th scope="row">{item.title}</th>
+                    <td>{item.meta}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="wb-section" aria-labelledby="ho-related-h">
+          <h2 className="wb-h2" id="ho-related-h">
+            Related
+          </h2>
+          <div className="wb-grid-4">
+            {RELATED.map((item, i) => (
+              <div
+                key={item.href}
+                className={`wb-cell${i > 0 ? ' wb-wall' : ''}`}
+              >
+                <div className="wb-mono">{item.href}</div>
+                <h3 className="wb-h3">
+                  <Link
+                    href={item.href}
+                    className="wb-link"
+                    data-cuelume-hover="tick"
+                  >
+                    {item.title}
+                  </Link>
+                </h3>
+                <p className="wb-note">{item.meta}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section
+          className="wb-section"
+          aria-label="Handoff summary and markdown exports"
+        >
+          <div className="wb-closing">
+            <p className="wb-note">
+              {`${o.handoff_line} All links resolve to public, read-only package surfaces.`}
+            </p>
+            <AgentActions mdPath="/open/handoff.md" label="the open handoff" />
+          </div>
+        </section>
       </main>
 
       <Footer />
