@@ -511,6 +511,31 @@
   color: var(--ink);
 }
 
+/* --- Unboxed ledger tables inside a packet -------------------------------- */
+.rv-packet .wb-table-wrap {
+  position: relative;
+}
+
+.rv-packet .wb-table {
+  line-height: var(--leading-body);
+}
+
+.rv-packet .wb-table th,
+.rv-packet .wb-table th:first-child {
+  font-weight: 600;
+}
+
+.rv-packet .wb-table td:first-child {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.rv-packet .wb-table .rv-stop-num {
+  width: 3.5rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
 /* --- The closing note ------------------------------------------------------ */
 .rv-packet .status-note {
   margin: 0;

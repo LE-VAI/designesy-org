@@ -11,6 +11,7 @@ import { FIELD_CHECKS, sinceReview } from '../../lib/field-checks';
 import '../../waveb.css';
 import '../packet.css';
 import { withUrl } from '../url-break';
+import { FOCUS_RING, HEADER_STOPS, TOPBAR_CTA } from '../../lib/site-chrome';
 
 export const metadata: Metadata = pageMeta({
   title: 'Keyboard path',
@@ -320,6 +321,53 @@ export default function SiteKeyboardPage() {
               </ToggleRow>
             ))}
           </div>
+        </section>
+
+        <section className="doctrine-section fade-up" id="header-today">
+          <h2 className="doctrine-heading">Header today</h2>
+          <p className="surface-note">
+            The header has changed since {REVIEWED}. This table is generated from
+            the shared header route module for viewports above 920px. At 920px
+            and narrower, {TOPBAR_CTA.label} hides from the bar and remains inside
+            the phone menu. At 1024px and narrower, Find collapses to an icon
+            button with the same accessible name. At 760px and narrower, the
+            primary links give way to Open menu, leaving Skip to content,
+            Logotype, Find, Switch theme, Tune senses, and Open menu.
+          </p>
+          <div className="wb-table-wrap" data-scroll-region="Header today tab stops">
+            <table className="wb-table">
+              <caption className="sr-only">
+                Current desktop header tab stops in document order, generated from
+                shared header route data.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="rv-stop-num">
+                    Stop
+                  </th>
+                  <th scope="col">Control</th>
+                  <th scope="col">Role and target</th>
+                </tr>
+              </thead>
+              <tbody>
+                {HEADER_STOPS.map((stop, idx) => (
+                  <tr key={`${stop.title}-${idx}`}>
+                    <td className="rv-stop-num">
+                      {String(idx + 1).padStart(2, '0')}
+                    </td>
+                    <th scope="row">{stop.title}</th>
+                    <td>{stop.meta}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="surface-note">
+            After the header stops, Tab enters #main-content in document order
+            and then the static four-column footer (16 route links,
+            hello@designesy.org, and the Ctrl+I flame-flip control).{' '}
+            {`${FOCUS_RING.title}: ${FOCUS_RING.meta}.`}
+          </p>
         </section>
 
         <section className="doctrine-section fade-up" id="focus">

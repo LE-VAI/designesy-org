@@ -4,11 +4,14 @@
  * Docs table of contents — Wave B unboxed on-page disclosure with scroll-spy.
  *
  * Uses IntersectionObserver to track the active section below the sticky
- * topbar and degrades to a plain anchor list before hydration or without JS.
- * Native anchor jumps preserve browser focus and reduced-motion behavior.
+ * topbar (clearance from site-chrome) and degrades to a plain anchor list
+ * before hydration or without JS. The page scrolls natively (globals.css sets
+ * scroll-behavior: auto on html) and the links do not call scrollIntoView, so
+ * reduced-motion and keyboard users get native anchor behavior and focus.
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { TOPBAR_SCROLL_SPY_OFFSET_PX } from './site-chrome';
 
 export interface TocItem {
   id: string;
@@ -43,7 +46,7 @@ export function DocsToc({ items }: { items: TocItem[] }) {
         }
         if (best) setActive(best);
       },
-      { rootMargin: '-96px 0px -55% 0px', threshold: [0, 0.1, 0.25, 0.5, 1] },
+      { rootMargin: `-${TOPBAR_SCROLL_SPY_OFFSET_PX}px 0px -55% 0px`, threshold: [0, 0.1, 0.25, 0.5, 1] },
     );
 
     nodes.forEach((n) => observer.observe(n));

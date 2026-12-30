@@ -258,9 +258,13 @@ export default function PoiseKeyboardVerificationPage() {
             Public proof that Lab One controls are operable without a pointer.
           </p>
           <p className="surface-note">
-            This is a verification artifact. It records tab
-            order, focus-visible criteria, activation rules, reduced-motion
-            notes, and re-run method for /labs/poise.
+            {'This is a verification artifact. It records tab order, focus-visible criteria, activation rules, reduced-motion notes, and re-run method for /labs/poise. The site header has changed since '}
+            {REVIEWED}
+            {'; current shared-header stops live on the '}
+            <Link href="/review/keyboard#header-today" className="wb-link">
+              site-wide keyboard path
+            </Link>
+            .
           </p>
           <div className="lab-meta fade-up fade-up-delay-1">
             <span className="status-badge">Published</span>
