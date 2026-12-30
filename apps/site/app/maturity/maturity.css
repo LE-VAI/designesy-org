@@ -1,0 +1,447 @@
+/* /maturity: Wave B architectural surface system (waveb.css).
+   Flat Obsidian/Mineral surfaces, unboxed questionnaire and stage-matrix
+   instrument, radii 0 / 8px only, 4px spacing ramp, single border colour
+   (--line), zero gradients, zero backdrop blur, zero pills, sentence-case
+   labels, no text under --text-label (12.8px). Typography reuses the 12-tuple
+   budget established by Topbar, Footer, and waveb.css. */
+
+/* --- Normalize Wave B buttons, tables & closing rails ------------------ */
+.wb-page .wb-btn {
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.wb-page .wb-btn:disabled,
+.wb-page .wb-btn[aria-disabled="true"] {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  cursor: not-allowed;
+}
+
+.wb-page .agent-action {
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+@media (min-width: 721px) {
+  .wb-page .wb-sec-head > :last-child,
+  .wb-page .wb-closing > :last-child {
+    padding-left: 0;
+    margin-left: var(--wb-gutter);
+  }
+}
+
+.wb-page .wb-table {
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.wb-page .wb-table th,
+.wb-page .wb-table th:first-child {
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.wb-page .wb-table td,
+.wb-page .wb-table td:first-child {
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.mt-nowrap {
+  white-space: nowrap;
+}
+
+/* --- Assessment bench & column alignment ------------------------------- */
+.mt-bench {
+  scroll-margin-top: var(--topbar-h, 5rem);
+}
+
+.mt-grid {
+  align-items: start;
+}
+
+/* --- Questionnaire (reuses Body 400, Body 600, Label 600) -------------- */
+.mt-questions {
+  margin: var(--space-16) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-28);
+}
+
+.mt-q {
+  padding-top: var(--space-20);
+  border-top: 1px solid var(--line);
+}
+
+.mt-q:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.mt-q-group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.mt-q-legend {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 var(--space-12);
+}
+
+.mt-q-prompt {
+  display: grid;
+  grid-template-columns: var(--space-24) minmax(0, 1fr);
+  column-gap: var(--space-12);
+  align-items: baseline;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.mt-q-num {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.mt-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.mt-opt {
+  display: grid;
+  grid-template-columns: var(--space-20) minmax(0, 1fr) var(--space-16);
+  align-items: center;
+  column-gap: var(--space-12);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-8) var(--space-12);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .mt-opt:hover {
+    background: var(--surface);
+  }
+}
+
+.mt-opt[aria-checked="true"] {
+  background: var(--surface-raised);
+}
+
+.mt-opt:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+.mt-opt-mark {
+  display: grid;
+  place-items: center;
+  width: var(--space-20);
+  height: var(--space-20);
+  border-radius: 0;
+  background: var(--surface-lifted);
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.mt-opt[aria-checked="true"] .mt-opt-mark {
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+}
+
+.mt-opt-state {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--signal-access);
+  text-align: center;
+}
+
+.mt-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  margin-top: var(--space-24);
+  padding-top: var(--space-20);
+  border-top: 1px solid var(--line);
+}
+
+/* --- Stage matrix instrument (6 axes x 4 stages) ----------------------- */
+.mt-matrix-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.5rem 104px;
+  column-gap: var(--space-12);
+  align-items: baseline;
+  margin-top: var(--space-12);
+  padding: 0 var(--space-12) var(--space-8);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.mt-head-score {
+  text-align: right;
+}
+
+.mt-stage-cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--space-4);
+  text-align: center;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.mt-matrix {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.mt-matrix > li {
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.mt-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.5rem 104px;
+  column-gap: var(--space-12);
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-8) var(--space-12);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+button.mt-row {
+  cursor: pointer;
+  transition: background-color var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) {
+  button.mt-row:hover {
+    background: var(--surface);
+  }
+}
+
+button.mt-row[aria-current="step"] {
+  background: var(--surface-raised);
+}
+
+button.mt-row:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: -2px;
+}
+
+.mt-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.mt-row-title {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.mt-row-meta {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.mt-row-score {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--ink);
+  text-align: right;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.mt-bars {
+  display: block;
+  width: 104px;
+  height: 20px;
+  flex: none;
+}
+
+.mt-scale {
+  margin: var(--space-12) 0 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+/* --- Results summary ledger -------------------------------------------- */
+.mt-dl {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.mt-dl > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  column-gap: var(--space-16);
+  align-items: baseline;
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--line);
+}
+
+.mt-dl dt {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.mt-dl dd {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.mt-heading-focus:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+/* --- Responsive collapse & reduced motion ------------------------------ */
+@media (max-width: 720px) {
+  .wb-page .wb-sec-head > :first-child,
+  .wb-page .wb-sec-head > :last-child,
+  .wb-page .wb-closing > :first-child,
+  .wb-page .wb-closing > :last-child {
+    padding-inline: 0;
+  }
+
+  .wb-page .wb-grid-2 > :nth-child(odd) {
+    padding-right: 0;
+  }
+
+  .wb-page .wb-grid-2 > :nth-child(even) {
+    padding-left: 0;
+  }
+
+  .wb-page .wb-table {
+    min-width: 38rem;
+  }
+
+  .mt-dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-4);
+  }
+
+  .mt-matrix-head,
+  .mt-row {
+    grid-template-columns: minmax(0, 1fr) 2.25rem 88px;
+    column-gap: var(--space-8);
+    padding-inline: var(--space-8);
+  }
+
+  .mt-bars {
+    width: 88px;
+    height: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-opt,
+  button.mt-row {
+    transition: none;
+  }
+}
+
+html[data-motion="paused"] .mt-opt,
+html[data-motion="paused"] button.mt-row {
+  transition: none;
+}
+
+@media (forced-colors: active) {
+  .mt-opt,
+  button.mt-row {
+    border: 1px solid CanvasText;
+  }
+
+  .mt-opt[aria-checked="true"],
+  button.mt-row[aria-current="step"] {
+    outline: 2px solid Highlight;
+  }
+}

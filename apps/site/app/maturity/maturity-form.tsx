@@ -11,15 +11,11 @@
 
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import Link from 'next/link';
-// The step keys use the control surface's key (.eg-bar-go) on their own.
-import '../lib/engine/command-bar.css';
 import { bringIntoView, userJustActed } from '../lib/engine/bring-into-view';
 import { ENGINE_CHECK_COUNT } from '../lib/check-definitions';
 import { AXES, STAGE_LABELS } from './axes';
 
 // ── Types ───────────────────────────────────────────────────────────────────
-
-type Stage = 0 | 1 | 2 | 3 | 4; // 0 = unanswered
 
 interface Question {
   id: string;
@@ -325,9 +321,7 @@ function overallScore(answers: Record<string, number>): number {
 }
 
 // The stage is the average answer rounded to the nearest whole stage, as the
-// method on the page says. This used >= 25 / 50 / 75 bands, which sent every
-// tie up a stage: an axis answered 3, 3, 3, 3 (score 75) read as stage 4,
-// "Verified", and 2, 2, 2, 2 read as "Systematic".
+// method on the page says.
 function stageFromScore(score: number): 1 | 2 | 3 | 4 {
   return Math.min(4, Math.max(1, Math.round(score / 25))) as 1 | 2 | 3 | 4;
 }
@@ -343,20 +337,75 @@ function encodeAnswers(answers: Record<string, number>): string {
 function decodeAnswers(hash: string): Record<string, number> | null {
   try {
     const clean = hash.replace(/^#/, '').replace(/^r=/, '');
-    return JSON.parse(atob(clean));
+    const parsed = JSON.parse(atob(clean));
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const validIds = new Set(QUESTIONS.map((q) => q.id));
+    const cleanAnswers: Record<string, number> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (validIds.has(k) && typeof v === 'number' && v >= 1 && v <= 4 && Number.isInteger(v)) {
+        cleanAnswers[k] = v;
+      }
+    }
+    return Object.keys(cleanAnswers).length > 0 ? cleanAnswers : null;
   } catch {
     return null;
   }
 }
 
-// ── Stage matrix ────────────────────────────────────────────────────────────
-// Six axes, four stages each, drawn as one register per axis: the cells up to
-// the axis's stage light in that stage's tone. Six values compared side by
-// side, with one scale: the job a radar does badly (its area exaggerates the
-// larger values, and the eye reads shape before position).
+// ── Stage cells (shape + contrast, zero CSS boxes) ──────────────────────────
+// Hollow outline = unreached; horizontal bar = prior completed stage;
+// filled tile + inner diamond = current stage.
 
-type Tone = 'fail' | 'warn' | 'pass';
-const STAGE_TONE: Record<number, Tone> = { 1: 'fail', 2: 'warn', 3: 'pass', 4: 'pass' };
+function StageCells({ stage }: { stage: number }) {
+  return (
+    <svg className="mt-bars" width="104" height="20" viewBox="0 0 104 20" aria-hidden="true">
+      {[1, 2, 3, 4].map((s) => {
+        const x = (s - 1) * 27;
+        if (stage > 0 && s === stage) {
+          return (
+            <g key={s}>
+              <rect x={x} y={1} width={23} height={18} fill="var(--cta-bg)" />
+              <polygon
+                points={`${x + 11.5},5 ${x + 16.5},10 ${x + 11.5},15 ${x + 6.5},10`}
+                fill="var(--cta-ink)"
+              />
+            </g>
+          );
+        }
+        if (stage > 0 && s < stage) {
+          return (
+            <g key={s}>
+              <rect
+                x={x + 0.5}
+                y={1.5}
+                width={22}
+                height={17}
+                fill="var(--surface-lifted)"
+                stroke="var(--line-strong)"
+                strokeWidth="1"
+              />
+              <rect x={x + 5} y={9} width={13} height={2} fill="var(--signal-access)" />
+            </g>
+          );
+        }
+        return (
+          <rect
+            key={s}
+            x={x + 0.5}
+            y={1.5}
+            width={22}
+            height={17}
+            fill="none"
+            stroke="var(--line-strong)"
+            strokeWidth="1"
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+// ── Stage matrix ────────────────────────────────────────────────────────────
 
 function StageMatrix({
   answers,
@@ -368,60 +417,69 @@ function StageMatrix({
   onPick?: (axis: number) => void;
 }) {
   return (
-    <ol className="mt-matrix" aria-label="Stage per axis">
-      {AXES.map((axis, i) => {
-        const qs = QUESTIONS.filter((q) => q.axis === axis.id);
-        const answered = qs.filter((q) => answers[q.id] !== undefined).length;
-        const score = axisScore(answers, axis.id);
-        const stage = answered ? stageFromScore(score) : 0;
-        const detail = answered
-          ? `stage ${stage}, ${STAGE_LABELS[stage]}, ${score} of 100${answered < 4 ? `, ${answered} of 4 answered` : ''}`
-          : 'not answered';
-        const label = `${axis.label}: ${detail}`;
-        const meta = answered < 4 ? `${answered} of 4` : axis.contractWeight;
-        // The button's name opens with what the row shows, in order (WCAG
-        // 2.5.3, Label in Name): "Token discipline: not answered" left out the
-        // "0 of 4" under it, and axe-core 4.14 fails that. Each number is said
-        // once, the score as "of 100". The {' '} keep the words apart; the
-        // grid draws no whitespace between its items.
-        const name = answered
-          ? `${axis.label}, ${meta}, ${score} of 100: stage ${stage}, ${STAGE_LABELS[stage]}. Go to this axis.`
-          : `${axis.label}, ${meta}: not answered. Go to this axis.`;
-        const body = (
-          <>
-            <span className="mt-row-name">
-              {axis.label}{' '}
-              <small>{meta}</small>
-            </span>{' '}
-            <span className="mt-cells" aria-hidden="true">
-              {[1, 2, 3, 4].map((s) => (
-                <i key={s} className="mt-cell" data-tone={s <= stage ? STAGE_TONE[stage] : undefined} />
-              ))}
-            </span>{' '}
-            <span className="mt-row-score">{answered ? score : ''}</span>
-          </>
-        );
-        return (
-          <li key={axis.id}>
-            {onPick ? (
-              <button
-                type="button"
-                className="mt-row"
-                aria-current={current === i ? 'step' : undefined}
-                aria-label={name}
-                onClick={() => onPick(i)}
-              >
-                {body}
-              </button>
-            ) : (
-              <div className="mt-row" role="img" aria-label={label}>
-                {body}
-              </div>
-            )}
-          </li>
-        );
-      })}
-    </ol>
+    <div className="mt-matrix-wrap">
+      <div className="mt-matrix-head" aria-hidden="true">
+        <span>Axis</span>
+        <span className="mt-head-score">Score</span>
+        <span className="mt-stage-cols">
+          <span>01</span>
+          <span>02</span>
+          <span>03</span>
+          <span>04</span>
+        </span>
+      </div>
+      <ol className="mt-matrix" aria-label="Stage per axis">
+        {AXES.map((axis, i) => {
+          const qs = QUESTIONS.filter((q) => q.axis === axis.id);
+          const answered = qs.filter((q) => answers[q.id] !== undefined).length;
+          const score = axisScore(answers, axis.id);
+          const stage = answered ? stageFromScore(score) : 0;
+          const ord = String(i + 1).padStart(2, '0');
+          const activePrefix = current === i ? 'Active · ' : '';
+          const metaText = answered
+            ? `${activePrefix}Stage ${stage}, ${STAGE_LABELS[stage]}${answered < 4 ? ` (${answered} of 4)` : ` · ${axis.contractWeight}`}`
+            : `${activePrefix}Not answered (${answered} of 4) · ${axis.contractWeight}`;
+          const body = (
+            <>
+              <span className="mt-row-main">
+                <span className="mt-row-title">{`${ord} ${axis.label}`}</span>
+                <span className="sr-only">: </span>
+                <span className="mt-row-meta">{metaText}</span>
+              </span>
+              {answered ? (
+                <>
+                  <span className="sr-only">, score </span>
+                  <span className="mt-row-score">{`${score}`}</span>
+                  <span className="sr-only"> of 100</span>
+                </>
+              ) : (
+                <span className="mt-row-score" aria-hidden="true">–</span>
+              )}
+              <StageCells stage={stage} />
+            </>
+          );
+          return (
+            <li key={axis.id}>
+              {onPick ? (
+                <button
+                  type="button"
+                  className="mt-row"
+                  aria-current={current === i ? 'step' : undefined}
+                  onClick={() => onPick(i)}
+                >
+                  {body}
+                </button>
+              ) : (
+                <div className="mt-row">{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-scale">
+        {`01 ${STAGE_LABELS[1]} · 02 ${STAGE_LABELS[2]} · 03 ${STAGE_LABELS[3]} · 04 ${STAGE_LABELS[4]}`}
+      </p>
+    </div>
   );
 }
 
@@ -438,22 +496,47 @@ export function MaturityAssessment() {
   const [currentAxis, setCurrentAxis] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [liveAnnouncement, setLiveAnnouncement] = useState('');
 
-  // Load from URL hash on mount
+  const bench = useRef<HTMLDivElement | null>(null);
+  const stepHeading = useRef<HTMLHeadingElement | null>(null);
+  const shown = useRef({ axis: currentAxis, phase });
+
+  // Load from URL hash on mount (shared result link opens directly on the matrix)
   useEffect(() => {
     if (loaded) return;
     setLoaded(true);
-    if (typeof window !== 'undefined' && window.location.hash) {
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#r=')) {
       const decoded = decodeAnswers(window.location.hash);
       if (decoded && Object.keys(decoded).length > 0) {
         setAnswers(decoded);
         setPhase('results');
+        const ov = overallScore(decoded);
+        const st = stageFromScore(ov);
+        setLiveAnnouncement(`Loaded shared result: ${ov} of 100, stage ${st}, ${STAGE_LABELS[st]}.`);
+        requestAnimationFrame(() => {
+          bench.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+        });
       }
     }
   }, [loaded]);
 
   const handleAnswer = useCallback((questionId: string, stage: number) => {
-    setAnswers((prev) => ({ ...prev, [questionId]: stage }));
+    setAnswers((prev) => {
+      const next = { ...prev, [questionId]: stage };
+      const q = QUESTIONS.find((item) => item.id === questionId);
+      if (q) {
+        const ax = AXES.find((a) => a.id === q.axis);
+        const qs = QUESTIONS.filter((item) => item.axis === q.axis);
+        const done = qs.filter((item) => next[item.id] !== undefined).length;
+        if (ax && done === 4) {
+          const sc = axisScore(next, ax.id);
+          const st = stageFromScore(sc);
+          setLiveAnnouncement(`${ax.label} complete: ${sc} of 100, stage ${st}, ${STAGE_LABELS[st]}.`);
+        }
+      }
+      return next;
+    });
   }, []);
 
   const axisQuestions = useMemo(() => QUESTIONS.filter((q) => q.axis === AXES[currentAxis]?.id), [currentAxis]);
@@ -463,14 +546,7 @@ export function MaturityAssessment() {
   const scores = useMemo(() => AXES.map((a) => axisScore(answers, a.id)), [answers]);
   const overall = useMemo(() => overallScore(answers), [answers]);
 
-  // A step swaps its content in place, above wherever the visitor tapped:
-  // on a phone the next axis's first question landed 800px above the screen,
-  // and the result 400px above. Bring the new step's start into view and put
-  // focus on its heading (a screen reader starts reading there), but not on
-  // first load or when a shared result link opens on the result.
-  const bench = useRef<HTMLDivElement | null>(null);
-  const stepHeading = useRef<HTMLHeadingElement | null>(null);
-  const shown = useRef({ axis: currentAxis, phase });
+  // Move focus and scroll when the user switches axis or opens the results.
   useEffect(() => {
     const before = shown.current;
     shown.current = { axis: currentAxis, phase };
@@ -481,6 +557,9 @@ export function MaturityAssessment() {
 
   function showResults() {
     setPhase('results');
+    const ov = overallScore(answers);
+    const st = stageFromScore(ov);
+    setLiveAnnouncement(`Assessment complete. Overall self-assessed score ${ov} of 100, stage ${st}, ${STAGE_LABELS[st]}.`);
     const encoded = encodeAnswers(answers);
     if (encoded) window.history.replaceState(null, '', `#r=${encoded}`);
   }
@@ -489,6 +568,8 @@ export function MaturityAssessment() {
     setAnswers({});
     setPhase('quiz');
     setCurrentAxis(0);
+    setCopied(false);
+    setLiveAnnouncement('Assessment reset. Axis 1 of 6, Token discipline.');
     window.history.replaceState(null, '', window.location.pathname);
   }
 
@@ -518,111 +599,102 @@ export function MaturityAssessment() {
     (group?.children[next] as HTMLElement | undefined)?.focus();
   }
 
-  const matrixPanel = (interactive: boolean) => (
-    <section className="eg-inst mt-panel" aria-label="Maturity matrix">
-      <div className="eg-inst-bar">
-        <span className="eg-inst-app">
-          <i className="eg-mark" aria-hidden="true"><i /></i>
-          Maturity matrix
-        </span>
-        <span className="eg-inst-target" aria-hidden="true" />
-        <span className="eg-inst-state">
-          {totalAnswered} of {QUESTIONS.length} answered
-        </span>
-      </div>
-      <div className="mt-panel-body">
-        <StageMatrix answers={answers} current={interactive ? currentAxis : undefined} onPick={interactive ? setCurrentAxis : undefined} />
-      </div>
-      <div className="eg-legend">
-        <ul aria-label="Stages">
-          <li><i className="mt-cell" data-tone="fail" aria-hidden="true" />1 ad-hoc</li>
-          <li><i className="mt-cell" data-tone="warn" aria-hidden="true" />2 emerging</li>
-          <li><i className="mt-cell" data-tone="pass" aria-hidden="true" />3 systematic, 4 verified</li>
-        </ul>
-        <span>axis = average answer × 25</span>
-      </div>
-    </section>
-  );
-
   if (phase === 'quiz') {
     const axis = AXES[currentAxis];
     return (
-      <div className="eg-bench" ref={bench}>
-        <div className="mt-grid">
-          <section className="mt-quiz" aria-labelledby="mt-axis-h">
-            <p className="mt-axis-meta">
-              Axis {currentAxis + 1} of {AXES.length} · {axis.categories} · {axis.contractWeight}
+      <div className="mt-bench" ref={bench}>
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          {liveAnnouncement}
+        </div>
+        <div className="wb-grid-2 mt-grid">
+          <div className="wb-cell">
+            <p className="wb-label">
+              {`Axis ${currentAxis + 1} of ${AXES.length} · ${axis.categories} · ${axis.contractWeight}`}
             </p>
-            {/* h2: the one heading inside the tool, directly under the page h1. */}
-            <h2 className="eg-h2" id="mt-axis-h" tabIndex={-1} ref={stepHeading}>{axis.label}</h2>
-            <p className="mt-axis-desc">{axis.description}</p>
+            <h3 className="wb-h3 mt-heading-focus" id="mt-axis-h" tabIndex={-1} ref={stepHeading}>
+              {axis.label}
+            </h3>
+            <p className="wb-note">{axis.description}</p>
 
             <ol className="mt-questions">
               {axisQuestions.map((q, qi) => {
                 const selected = answers[q.id];
                 const at = Math.max(0, q.answers.findIndex((a) => a.stage === selected));
+                const num = String(currentAxis * 4 + qi + 1).padStart(2, '0');
                 return (
                   <li className="mt-q" key={q.id}>
-                    <p className="mt-q-prompt" id={`mt-q-${q.id}`}>
-                      <span className="mt-q-num">{String(currentAxis * 4 + qi + 1).padStart(2, '0')}</span>
-                      {q.prompt}
-                    </p>
-                    <div className="mt-options" role="radiogroup" aria-labelledby={`mt-q-${q.id}`}>
-                      {q.answers.map((a, ai) => {
-                        const on = selected === a.stage;
-                        return (
-                          <button
-                            key={a.stage}
-                            type="button"
-                            role="radio"
-                            aria-checked={on}
-                            tabIndex={ai === at ? 0 : -1}
-                            className="mt-opt"
-                            onClick={() => handleAnswer(q.id, a.stage)}
-                            onKeyDown={(e) => optionKeys(e, q, ai)}
-                          >
-                            {/* The stage digit is decoration: the radio group already says
-                                "option N of 4", and reading the digit made the name start "1 No". */}
-                            <span className="mt-opt-stage" aria-hidden="true">{a.stage}</span>
-                            <span>{a.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <fieldset className="mt-q-group">
+                      <legend className="mt-q-legend" id={`mt-q-${q.id}`}>
+                        <span className="mt-q-prompt">
+                          <span className="mt-q-num" aria-hidden="true">{num}</span>
+                          <span>{q.prompt}</span>
+                        </span>
+                      </legend>
+                      <div className="mt-options" role="radiogroup" aria-labelledby={`mt-q-${q.id}`}>
+                        {q.answers.map((a, ai) => {
+                          const on = selected === a.stage;
+                          return (
+                            <button
+                              key={a.stage}
+                              type="button"
+                              role="radio"
+                              aria-checked={on}
+                              tabIndex={ai === at ? 0 : -1}
+                              className="mt-opt"
+                              onClick={() => handleAnswer(q.id, a.stage)}
+                              onKeyDown={(e) => optionKeys(e, q, ai)}
+                            >
+                              <span className="mt-opt-mark" aria-hidden="true">{a.stage}</span>
+                              <span>{a.label}</span>
+                              <span className="mt-opt-state" aria-hidden="true">{on ? '✓' : ''}</span>
+                            </button>
+                          );
+        })}
+                      </div>
+                    </fieldset>
                   </li>
                 );
               })}
             </ol>
 
             <div className="mt-nav">
-              <button type="button" className="eg-share-btn" onClick={() => setCurrentAxis(currentAxis - 1)} disabled={currentAxis === 0}>
+              <button
+                type="button"
+                className="wb-btn wb-btn--secondary"
+                onClick={() => setCurrentAxis(currentAxis - 1)}
+                disabled={currentAxis === 0}
+              >
                 Previous axis
               </button>
               {currentAxis < AXES.length - 1 ? (
                 <button
                   type="button"
-                  className="eg-bar-go"
+                  className="wb-btn wb-btn--primary"
                   onClick={() => setCurrentAxis(currentAxis + 1)}
-                  aria-disabled={axisAnsweredCount < 4}
-                  data-cuelume-press="tick"
                 >
-                  {axisAnsweredCount < 4 ? `Answer ${4 - axisAnsweredCount} more` : 'Next axis'}
+                  {axisAnsweredCount < 4 ? `Next axis (${4 - axisAnsweredCount} unanswered)` : 'Next axis'}
                 </button>
               ) : (
                 <button
                   type="button"
-                  className="eg-bar-go"
+                  className="wb-btn wb-btn--primary"
                   onClick={() => allAnswered && showResults()}
                   aria-disabled={!allAnswered}
-                  data-cuelume-press="sparkle"
                 >
-                  {allAnswered ? 'See the matrix' : `${QUESTIONS.length - totalAnswered} questions left`}
+                  {allAnswered ? 'See the matrix' : `Choose ${QUESTIONS.length - totalAnswered} more`}
                 </button>
               )}
             </div>
-          </section>
+          </div>
 
-          <div className="mt-side">{matrixPanel(true)}</div>
+          <div className="wb-cell wb-wall">
+            <p className="wb-label">{`${totalAnswered} of ${QUESTIONS.length} answered · 6 axes × 4 stages`}</p>
+            <h3 className="wb-h3">Stage matrix</h3>
+            <p className="wb-note">
+              Select any axis to jump straight to its four questions. Diamond marks the current stage; bars mark prior stages.
+            </p>
+            <StageMatrix answers={answers} current={currentAxis} onPick={setCurrentAxis} />
+          </div>
         </div>
       </div>
     );
@@ -630,50 +702,56 @@ export function MaturityAssessment() {
 
   const overallStage = stageFromScore(overall);
   const answeredScores = scores.filter((s) => s > 0);
-  const weakest = scores.indexOf(Math.min(...answeredScores));
-  const strongest = scores.indexOf(Math.max(...scores));
+  const weakest = answeredScores.length > 0 ? scores.indexOf(Math.min(...answeredScores)) : 0;
+  const strongest = answeredScores.length > 0 ? scores.indexOf(Math.max(...answeredScores)) : 0;
 
   return (
-    <div className="eg-bench" ref={bench}>
-      <div className="mt-grid is-results">
-        <div className="mt-side">{matrixPanel(false)}</div>
-        <section className="mt-reading" aria-labelledby="mt-result-h">
-          <span className="eg-label">Overall, self-assessed</span>
-          <h2 className="mt-overall" id="mt-result-h" tabIndex={-1} ref={stepHeading}>
-            <span className="eg-grade">{overall > 0 ? overall : 0}</span>
-            <span className="mt-overall-stage">
-              Stage {overallStage}, {STAGE_LABELS[overallStage].toLowerCase()}
-            </span>
-          </h2>
-          <p className="eg-side-note">{STAGE_READING[overallStage](ENGINE_CHECK_COUNT)}</p>
+    <div className="mt-bench" ref={bench}>
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {liveAnnouncement}
+      </div>
+      <div className="wb-grid-2 mt-grid">
+        <div className="wb-cell">
+          <p className="wb-label">{`${totalAnswered} of ${QUESTIONS.length} answered · axis = average answer × 25`}</p>
+          <h3 className="wb-h3">Stage matrix</h3>
+          <StageMatrix answers={answers} />
+        </div>
+
+        <div className="wb-cell wb-wall">
+          <p className="wb-label">Overall, self-assessed</p>
+          <h3 className="wb-h3 mt-heading-focus" id="mt-result-h" tabIndex={-1} ref={stepHeading}>
+            {`Stage ${overallStage}, ${STAGE_LABELS[overallStage].toLowerCase()}`}
+          </h3>
+          <p className="wb-figure">{overall > 0 ? overall : 0}</p>
+          <p className="wb-prose">{STAGE_READING[overallStage](ENGINE_CHECK_COUNT)}</p>
           {answeredScores.length > 0 && (
-            <dl className="eg-figs">
+            <dl className="mt-dl">
               <div>
                 <dt>Strongest</dt>
-                <dd>{scores[strongest]}<small> {AXES[strongest]?.label}</small></dd>
+                <dd>{`${scores[strongest]} · ${AXES[strongest]?.label}`}</dd>
               </div>
               <div>
                 <dt>Weakest</dt>
-                <dd>{scores[weakest]}<small> {AXES[weakest]?.label}</small></dd>
+                <dd>{`${scores[weakest]} · ${AXES[weakest]?.label}`}</dd>
               </div>
             </dl>
           )}
-          <p className="eg-ref-note">
-            Self-reported, so unverified. The {ENGINE_CHECK_COUNT}-check engine measures the live site against the same contract.
+          <p className="wb-note">
+            {`Self-reported, so unverified. The ${ENGINE_CHECK_COUNT}-check engine measures the live site against the same contract.`}
           </p>
-          <div className="mt-actions">
-            <Link href="/score" className="eg-bar-go" data-cuelume-press="sparkle">
+          <div className="wb-actions">
+            <Link href="/score" className="wb-btn wb-btn--primary">
               Score the live site
             </Link>
-            <button type="button" className="eg-share-btn" onClick={copyLink} aria-live="polite">
+            <button type="button" className="wb-btn wb-btn--secondary" onClick={copyLink} aria-live="polite">
               {copied ? 'Link copied' : 'Copy the result link'}
             </button>
-            <button type="button" className="eg-share-btn" onClick={restart}>
+            <button type="button" className="wb-btn wb-btn--secondary" onClick={restart}>
               Start again
             </button>
           </div>
-          <p className="eg-quiet">Computed in your browser. Nothing is sent anywhere.</p>
-        </section>
+          <p className="wb-note">Computed in your browser. Nothing is sent anywhere.</p>
+        </div>
       </div>
     </div>
   );
