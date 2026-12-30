@@ -73,10 +73,17 @@
   gap: var(--space-32);
 }
 
-/* The first card follows the note with a full step: its label sat 0px under
-   the paragraph while the next two had 52px above them. */
-.surface-note + .badge-snippets {
-  margin-top: var(--space-24);
+/* A note sits 16px above the object it captions, the step a note keeps above
+   a demo rack (globals.css, "A rack stacked under other content"). Both pairs
+   met at 0px. The static cards follow the gallery with the full step the live
+   cards keep after the command bar. */
+#badge-live > .surface-note + .eg-bar,
+.surface-note + .badge-gallery {
+  margin-top: var(--space-16);
+}
+
+.badge-gallery + .badge-snippets {
+  margin-top: var(--space-32);
 }
 
 .badge-snippet {
