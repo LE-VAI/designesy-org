@@ -25,11 +25,16 @@
 }
 
 @media (min-width: 721px) {
-  .wb-page .wb-sec-head > :last-child,
-  .wb-page .wb-closing > :last-child {
+  .wb-page .wb-sec-head > :last-child:not(:first-child),
+  .wb-page .wb-closing > :last-child:not(:first-child) {
     padding-left: 0;
     margin-left: var(--wb-gutter);
   }
+}
+
+/* /maturity hairline trim (t01): spacing replaces table row rules. */
+.mt-page .wb-table tbody tr {
+  border-bottom: 0;
 }
 
 .wb-page .wb-table {
@@ -77,8 +82,8 @@
 }
 
 .mt-q {
-  padding-top: var(--space-20);
-  border-top: 1px solid var(--line);
+  padding-top: 0;
+  border-top: 0;
 }
 
 .mt-q:first-child {
@@ -248,7 +253,7 @@
 
 .mt-matrix > li {
   padding-block: var(--space-4);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 0;
 }
 
 .mt-row {

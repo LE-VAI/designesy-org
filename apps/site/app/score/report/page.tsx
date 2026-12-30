@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import '../../instrument.css';
 import '../../engine.css';
+import './score-report.css';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
-import { EngineHead } from '../../lib/engine/engine-page';
+import { RouteLink } from '../../lib/route-link';
 import { pageMeta, SITE_BASE } from '../../lib/site-meta';
 import { ScoreReport } from './score-report';
 import { BASELINE_IDS } from '../../lib/own-contract/baseline';
@@ -77,17 +78,23 @@ export default async function ScoreReportPage({
     <>
       <Topbar />
       <main id="main-content" data-pagefind-body className="eg score-report">
-        <EngineHead
-          route="/score/report"
-          name={reportHost(initialUrl) ?? 'Score report'}
-          thesis={`${FIDELITY_DEFS.length} fidelity checks against your own DESIGN.md or DTCG tokens, and ${BASELINE_IDS.length} baseline checks every page is held to under the ${CONTRACT_VERSION} design system contract. A site with no contract gets its baseline findings and no grade.`}
-          facts={[
-            `${FIDELITY_DEFS.length} fidelity checks`,
-            `${BASELINE_IDS.length} baseline checks`,
-            'no login',
-          ]}
-          contract={{ href: '/contracts/design-system', label: `contract ${CONTRACT_VERSION}` }}
-        />
+        <header className="eg-head">
+          <div className="eg-path">
+            <span>
+              designesy.org<b>/score/report</b>
+            </span>
+            <span>{`${FIDELITY_DEFS.length} fidelity checks`}</span>
+            <span>{`${BASELINE_IDS.length} baseline checks`}</span>
+            <span>no login</span>
+            <span>
+              <RouteLink href="/contracts/design-system">{`contract ${CONTRACT_VERSION}`}</RouteLink>
+            </span>
+          </div>
+          <h1 className="eg-title">{reportHost(initialUrl) ?? 'Score report'}</h1>
+          <p className="eg-thesis">
+            {`${FIDELITY_DEFS.length} fidelity checks against your own DESIGN.md or DTCG tokens, and ${BASELINE_IDS.length} baseline checks every page is held to under the ${CONTRACT_VERSION} design system contract. A site with no contract gets its baseline findings and no grade.`}
+          </p>
+        </header>
         <section className="report-body" aria-label="Score report">
           <ScoreReport initialUrl={initialUrl} />
         </section>
