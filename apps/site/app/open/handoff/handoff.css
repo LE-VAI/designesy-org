@@ -49,6 +49,10 @@
   color: var(--muted);
 }
 
+main.ho-page .wb-table tbody tr {
+  border-bottom: 0;
+}
+
 .wb-table .wb-mono {
   line-height: var(--leading-prose);
   overflow-wrap: anywhere;

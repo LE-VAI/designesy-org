@@ -33,6 +33,10 @@ main.at-page .at-table td:first-child {
   font-weight: 400;
 }
 
+main.at-page .at-table tbody tr {
+  border-bottom: 0;
+}
+
 .at-num {
   width: 3.5rem;
   white-space: nowrap;
