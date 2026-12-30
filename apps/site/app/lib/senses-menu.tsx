@@ -131,6 +131,7 @@ function ThemeGlyph() {
 
 export function SensesMenu() {
   const [open, setOpen] = useState(false);
+  const [instant, setInstant] = useState(false);
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -202,7 +203,11 @@ export function SensesMenu() {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label="Tune senses: motion, sound, haptics, and theme"
-        onClick={() => setOpen((o) => !o)}
+        onClick={(e) => {
+          // Enter or Space on the trigger arrives as a click with detail 0.
+          setInstant(e.detail === 0);
+          setOpen((o) => !o);
+        }}
         data-cuelume-press="tick"
       >
         <span className="senses-glyph" aria-hidden="true">
@@ -213,7 +218,7 @@ export function SensesMenu() {
         </span>
         <span className="senses-label">Tune senses</span>
       </button>
-      <div className="senses-panel" id={panelId} role="group" aria-label="Senses" hidden={!open}>
+      <div className="senses-panel" id={panelId} role="group" aria-label="Senses" data-instant={instant ? '' : undefined} hidden={!open}>
         <Row
           name="motion"
           label="Motion"

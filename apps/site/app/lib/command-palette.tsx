@@ -42,11 +42,13 @@ import { isNonPageHref } from './route-link';
  *   - Groups render once each, in the order of their best match, and arrow
  *     keys walk rows in exactly the visual order (the old list grouped only
  *     adjacent rows, so "Machine, Verify, Machine" repeated headings).
- *   - Open and close are a utility layer's state change, nothing more: the
- *     panel scales .98 -> 1 with its opacity in 150 ms and leaves in 120 ms;
- *     reduced motion (or the site's motion pause) makes both instant. The list
- *     height eases between result sets (120 ms) so the panel grows downward
- *     from a fixed top edge instead of jumping.
+ *   - Open and close are a utility layer's state change, nothing more. From
+ *     the keyboard (Ctrl or Cmd+K, "/", Enter or Space on Find, Escape, Enter
+ *     on a row) the panel is there or gone in one frame. From a pointer it
+ *     scales .98 -> 1 with its opacity in 150 ms and fades out in 150 ms;
+ *     reduced motion (or the site's motion pause) makes both instant. The
+ *     list takes its content's height at once: the panel grows downward from
+ *     a fixed top edge, and no height is animated.
  *   - Focus stays in the input while open (Tab is held, and a press anywhere
  *     else in the panel does not take focus), click-away closes, and the page
  *     behind is inert.
@@ -487,7 +489,7 @@ type Row = {
   meta?: string;
   metaHtml?: boolean;
   href?: string;
-  run?: () => void;
+  run?: (fromKeyboard: boolean) => void;
   icon: RowIcon;
   hint?: string;
 };
@@ -531,8 +533,8 @@ function marked(title: string, q: string): ReactNode {
   );
 }
 
-/** The panel's exit (globals.css cmdk-out runs the same 120 ms). */
-const CLOSE_MS = 120;
+/** The pointer exit (globals.css cmdk-out runs the same 150 ms, --duration-quick). */
+const CLOSE_MS = 150;
 
 /**
  * Open and close are instant under reduced motion and under the site's motion
@@ -558,13 +560,13 @@ export function CommandPalette() {
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const [mentions, setMentions] = useState<SearchItem[]>([]);
   const [searching, setSearching] = useState(false);
-  const [listH, setListH] = useState<number | null>(null);
-  // Closing: the panel stays mounted, inert, for its 120 ms exit.
+  // Opened from the keyboard: no entrance (data-instant, globals.css).
+  const [instant, setInstant] = useState(false);
+  // Closing: the panel stays mounted, inert, for its 150 ms pointer exit.
   const [closing, setClosing] = useState(false);
   // What the polite status region says (the settled result count).
   const [announce, setAnnounce] = useState('');
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const innerRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
@@ -655,25 +657,30 @@ export function CommandPalette() {
     setClosing(false);
     setQuery('');
     setMentions([]);
-    setListH(null);
   }, []);
 
   // Focus goes back through the overlay stack when the layer pops (below),
   // after the page behind is no longer inert.
-  const close = useCallback(() => {
-    setOpen(false);
-    setSearching(false);
-    searchSeq.current += 1;
-    window.clearTimeout(closeTimerRef.current);
-    if (exitIsInstant()) {
-      finishClose();
-      return;
-    }
-    setClosing(true);
-    closeTimerRef.current = window.setTimeout(finishClose, CLOSE_MS);
-  }, [finishClose]);
+  const close = useCallback(
+    (fromKeyboard = false) => {
+      setOpen(false);
+      setSearching(false);
+      searchSeq.current += 1;
+      window.clearTimeout(closeTimerRef.current);
+      // A keyboard close is gone in the same frame, as is any close under
+      // reduced motion or the motion pause. A pointer close fades.
+      if (fromKeyboard || exitIsInstant()) {
+        finishClose();
+        return;
+      }
+      setInstant(false);
+      setClosing(true);
+      closeTimerRef.current = window.setTimeout(finishClose, CLOSE_MS);
+    },
+    [finishClose]
+  );
 
-  const openPalette = useCallback(() => {
+  const openPalette = useCallback((fromKeyboard = false) => {
     // Body is not a place to return to (Safari does not focus a clicked
     // button); null falls through to the trigger.
     const a = document.activeElement;
@@ -684,13 +691,13 @@ export function CommandPalette() {
     setClosing(false);
     setQuery('');
     setMentions([]);
-    setListH(null);
+    setInstant(fromKeyboard);
     setOpen(true);
   }, []);
 
   const go = useCallback(
-    (href: string) => {
-      close();
+    (href: string, fromKeyboard = false) => {
+      close(fromKeyboard);
       // An endpoint or a file (MCP server, open.json, llms.txt) is loaded as
       // itself: the router would fetch it as a page first (a 405 on /api/mcp).
       if (isNonPageHref(href)) window.location.assign(href);
@@ -709,8 +716,8 @@ export function CommandPalette() {
         meta: 'Theme',
         icon: 'theme',
         words: 'theme dark light mode appearance colour color night day',
-        run: () => {
-          close();
+        run: (fromKeyboard) => {
+          close(fromKeyboard);
           theme.toggle();
         },
       },
@@ -720,8 +727,8 @@ export function CommandPalette() {
         meta: 'Every looping animation on the site',
         icon: 'motion',
         words: 'motion animation pause resume stop reduce loops',
-        run: () => {
-          close();
+        run: (fromKeyboard) => {
+          close(fromKeyboard);
           motion.toggle();
         },
       },
@@ -828,11 +835,21 @@ export function CommandPalette() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeKey]);
 
+  // The active row's page is fetched ahead, so Enter lands on a warm route.
+  // Pages only: never an endpoint or a file (isNonPageHref), and never an
+  // address with a query, which is the Score row, rewritten on each keystroke.
+  const activeHref = flat.find((r) => r.key === activeKey)?.href;
+  useEffect(() => {
+    if (!open || !activeHref || !activeHref.startsWith('/')) return;
+    if (isNonPageHref(activeHref) || activeHref.includes('?')) return;
+    router.prefetch(activeHref);
+  }, [open, activeHref, router]);
+
   const runRow = useCallback(
-    (row: Row | undefined) => {
+    (row: Row | undefined, fromKeyboard = false) => {
       if (!row) return;
-      if (row.run) row.run();
-      else if (row.href) go(row.href);
+      if (row.run) row.run(fromKeyboard);
+      else if (row.href) go(row.href, fromKeyboard);
     },
     [go]
   );
@@ -858,7 +875,7 @@ export function CommandPalette() {
       setActiveKey(flat[n - 1].key);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      runRow(flat[activeIndex] ?? flat[0]);
+      runRow(flat[activeIndex] ?? flat[0], true);
     } else if (e.key === 'Tab') {
       // The palette is modal: focus stays in its one field.
       e.preventDefault();
@@ -872,8 +889,8 @@ export function CommandPalette() {
       const isMod = e.metaKey || e.ctrlKey;
       if (isMod && (e.key === 'k' || e.key === 'K')) {
         e.preventDefault();
-        if (open) close();
-        else openPalette();
+        if (open) close(true);
+        else openPalette(true);
         return;
       }
       if (e.key === '/' && !open) {
@@ -881,7 +898,7 @@ export function CommandPalette() {
         const tag = t?.tagName?.toLowerCase();
         if (tag !== 'input' && tag !== 'textarea' && !t?.isContentEditable) {
           e.preventDefault();
-          openPalette();
+          openPalette(true);
         }
       }
     };
@@ -900,7 +917,7 @@ export function CommandPalette() {
     const layer = pushLayer({
       modal: true,
       element: () => overlayRef.current,
-      onEscape: close,
+      onEscape: () => close(true),
       returnFocus: () => [returnFocusRef.current, ...yieldedFocusRef.current(), triggerRef.current],
     });
     inputRef.current?.focus();
@@ -961,18 +978,6 @@ export function CommandPalette() {
     };
   }, [open]);
 
-  // The list's height follows its content, eased (CSS), so the panel grows
-  // downward from a fixed top edge instead of jumping.
-  useLayoutEffect(() => {
-    if (!open) return;
-    const inner = innerRef.current;
-    if (!inner || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => setListH(inner.offsetHeight));
-    ro.observe(inner);
-    setListH(inner.offsetHeight);
-    return () => ro.disconnect();
-  }, [open]);
-
   const empty = flat.length === 0;
 
   return (
@@ -991,7 +996,7 @@ export function CommandPalette() {
         // width; below 1024px the label is visually hidden, not removed
         // (globals.css). The shortcut lives in aria-keyshortcuts.
         aria-keyshortcuts="Control+K Meta+K"
-        onClick={openPalette}
+        onClick={(e) => openPalette(e.detail === 0)}
         data-cuelume-press="tick"
       >
         <BrandIcon name="search" size={15} className="cmdk-trigger-icon" />
@@ -1008,6 +1013,7 @@ export function CommandPalette() {
             className="cmdk-overlay"
             role="presentation"
             data-state={open ? 'open' : 'closing'}
+            data-instant={instant ? '' : undefined}
             // Leaving: still painted for its exit, out of reach of focus and
             // of a screen reader.
             inert={!open}
@@ -1068,7 +1074,7 @@ export function CommandPalette() {
                 {/* Touch screens have no Escape key and the scrim is a thin
                     strip around a tall panel: a real way out (CSS shows it on
                     coarse pointers, where the esc hint hides). */}
-                <button type="button" className="cmdk-cancel" onClick={close}>
+                <button type="button" className="cmdk-cancel" onClick={(e) => close(e.detail === 0)}>
                   Cancel
                 </button>
               </div>
@@ -1081,10 +1087,8 @@ export function CommandPalette() {
                 id={listId}
                 role={empty ? undefined : 'listbox'}
                 aria-label={empty ? undefined : 'Results'}
-                style={listH === null ? undefined : { height: listH }}
-                data-sized={listH === null ? undefined : ''}
               >
-                <div className="cmdk-list-inner" ref={innerRef}>
+                <div className="cmdk-list-inner">
                   {empty ? (
                     <div className="cmdk-empty">
                       {/* "Nothing matches" only once full text has answered:
