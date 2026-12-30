@@ -1,0 +1,91 @@
+/* /specs: Wave B architectural surface system (waveb.css).
+   Lookdev Contract v0.5: flat Obsidian/Mineral surfaces, unboxed wb-table,
+   radii 0 / 8px only, 4px spacing ramp, single border colour (--line),
+   zero gradients, zero backdrop blur, zero pills, sentence-case labels,
+   no text under --text-label (12.8px), <= 12 type tuples, mono <= 26%. */
+
+.sp-page .wb-btn {
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.sp-page .agent-action {
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.sp-page .wb-table-wrap {
+  position: relative;
+}
+
+@media (min-width: 721px) {
+  .sp-page .wb-sec-head > :last-child,
+  .sp-page .wb-closing > :last-child {
+    padding-left: 0;
+    margin-left: var(--wb-gutter);
+  }
+}
+
+.sp-page .wb-table {
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.sp-page .wb-table th,
+.sp-page .wb-table th:first-child {
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.sp-page .wb-table td,
+.sp-page .wb-table td:first-child {
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.sp-page code,
+.sp-page .wb-pre,
+.sp-page .wb-pre > code {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.sp-page .wb-prose code,
+.sp-page .wb-note code,
+.sp-page .wb-table code {
+  color: var(--ink);
+}
+
+.sp-page dd.wb-prose,
+.sp-page p.wb-mono {
+  margin: 0;
+}
+
+.sp-nowrap {
+  white-space: nowrap;
+}
+
+.sp-page .wb-table td.sp-token {
+  white-space: nowrap;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.sp-page .wb-table td.sp-req {
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .sp-page .wb-grid-2 > :nth-child(even) {
+    padding-left: 0;
+  }
+}
