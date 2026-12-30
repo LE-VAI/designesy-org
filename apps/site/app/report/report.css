@@ -1,0 +1,348 @@
+/* /report: Wave B architectural surface system (waveb.css).
+   Flat Obsidian/Mineral surfaces, shared-wall 4-rail layout, unboxed rows and
+   tables, radii 0 / 8px only, 4px spacing ramp, single border colour (--line),
+   zero gradients, zero backdrop blur, zero pills, sentence-case labels,
+   no text under --text-label (12.8px). Listed in check-type-scale.js COVERED. */
+
+/* --- Normalized Wave B typography tuples (<= 12 page-wide) --------------- */
+.rpt-page .wb-btn,
+.rpt-page .wb-table th,
+.rpt-page .wb-table th:first-child,
+.rpt-page strong,
+.rpt-page b {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.rpt-page .wb-note,
+.rpt-page .wb-prose,
+.rpt-page .wb-input,
+.rpt-page .wb-table td,
+.rpt-page .wb-table td:first-child,
+.rpt-page li {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.rpt-page .wb-h3,
+.rpt-page .wb-lede {
+  line-height: var(--leading-body);
+}
+
+.rpt-page .wb-label,
+.rpt-page .wb-tab {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.rpt-page .wb-mono,
+.rpt-page code {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.rpt-page code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.rpt-path {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.rpt-anchor {
+  scroll-margin-top: var(--space-80, 5rem);
+}
+
+/* --- X-rail alignment lock (t04) ----------------------------------------- */
+@media (min-width: 721px) {
+  .rpt-page .wb-sec-head > :last-child,
+  .rpt-page .wb-closing > :last-child {
+    padding-left: 0;
+    margin-left: var(--wb-gutter);
+  }
+}
+
+/* --- Report form (unboxed, flat controls, 4px ramp) ---------------------- */
+.rpt-bench {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+}
+
+.rpt-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.rpt-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.rpt-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.rpt-input {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.rpt-input[aria-invalid="true"] {
+  border-color: var(--line);
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
+}
+
+.rpt-error-text {
+  color: var(--error-ink);
+}
+
+/* --- Readout band (unboxed 2-col with shared vertical wall) -------------- */
+.rpt-readout {
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--line);
+}
+
+.rpt-grade-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-16);
+}
+
+.rpt-grade-letter {
+  font-family: var(--display);
+  font-size: var(--text-h1);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+}
+
+.rpt-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-20);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rpt-tally li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--muted);
+}
+
+.rpt-tally strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.rpt-start {
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+.rpt-ref-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin: 0;
+}
+
+.rpt-ref-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.rpt-ref-item dt {
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+}
+
+.rpt-ref-item dd {
+  margin: 0;
+}
+
+/* --- Engine weighting bars (flat 4px tracks, zero gradients) ------------- */
+.rpt-weights {
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+
+.rpt-meter {
+  width: 100%;
+  height: 4px;
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+
+.rpt-meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--surface-lifted);
+}
+
+.rpt-meter-fill[data-band="pass"] {
+  background: var(--ok);
+}
+
+.rpt-meter-fill[data-band="warn"] {
+  background: var(--warn);
+}
+
+.rpt-meter-fill[data-band="fail"] {
+  background: var(--error);
+}
+
+/* --- Unboxed check table section & cells --------------------------------- */
+.rpt-checks {
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+}
+
+.rpt-checks-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  scroll-margin-top: var(--space-80, 5rem);
+}
+
+.rpt-check-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.rpt-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.rpt-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.rpt-outcome[data-outcome="PASS"] {
+  color: var(--ok-ink);
+}
+
+.rpt-outcome[data-outcome="WARN"] {
+  color: var(--warn-ink);
+}
+
+.rpt-outcome[data-outcome="FAIL"] {
+  color: var(--error-ink);
+}
+
+.rpt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--surface-lifted);
+  flex: none;
+}
+
+.rpt-dot[data-outcome="PASS"] {
+  background: var(--ok);
+}
+
+.rpt-dot[data-outcome="WARN"] {
+  background: var(--warn);
+}
+
+.rpt-dot[data-outcome="FAIL"] {
+  background: var(--error);
+}
+
+.rpt-dot[data-outcome="SKIP"],
+.rpt-dot[data-outcome="MANUAL"] {
+  background: var(--muted-dim);
+}
+
+/* --- Method step list (4-rail ordered list) ------------------------------ */
+.rpt-step-num {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.rpt-formula-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 720px) {
+  .rpt-input {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .rpt-input-row .wb-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rpt-page .wb-btn,
+  .rpt-page .wb-tab {
+    transition: none;
+  }
+}
+
+html[data-motion="paused"] .rpt-page .wb-btn,
+html[data-motion="paused"] .rpt-page .wb-tab {
+  transition: none;
+}
