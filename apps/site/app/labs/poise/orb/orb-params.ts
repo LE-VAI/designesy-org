@@ -2,12 +2,44 @@
 // lab and the pages that describe it read one list and the count in the copy
 // is the count on the page.
 
+export const ORB_PRESET_COLORS = ['#0A94FF', '#36A7FF', '#7CC4FF', '#f5f5f7'] as const;
+
 export const ORB_PARAMS = [
-  { key: 'colorShift', label: 'Color shift', hint: 'Palette position: animates where the colors sit on the ramp' },
-  { key: 'flow', label: 'Flow', hint: 'Domain-warp magnitude: how far the noise field carries each pixel' },
-  { key: 'turbulence', label: 'Turbulence', hint: 'Nested warp: marbled ink-in-water vs a smooth blob' },
-  { key: 'light', label: 'Light', hint: 'Light direction: slides the highlight from the left toward the right' },
-  { key: 'grain', label: 'Grain', hint: 'Display-space noise, like film grain' },
+  {
+    key: 'colorShift',
+    label: 'Color shift',
+    uniform: 'uShift',
+    preset: 0.18,
+    hint: 'Palette position: shifts where the four colors sit along the OkLab ramp',
+  },
+  {
+    key: 'flow',
+    label: 'Flow',
+    uniform: 'uFlow',
+    preset: 0.55,
+    hint: 'Domain-warp magnitude: how far the noise field carries each pixel',
+  },
+  {
+    key: 'turbulence',
+    label: 'Turbulence',
+    uniform: 'uTurb',
+    preset: 0.35,
+    hint: 'Nested warp: marbled ink-in-water versus a smooth sphere',
+  },
+  {
+    key: 'light',
+    label: 'Light',
+    uniform: 'uLight',
+    preset: 0.18,
+    hint: 'Rim highlight direction: slides the light source from upper-left toward upper-right',
+  },
+  {
+    key: 'grain',
+    label: 'Grain',
+    uniform: 'uGrain',
+    preset: 0.45,
+    hint: 'Display-space dither noise that breaks 8-bit banding',
+  },
 ] as const;
 
 export type OrbParamKey = (typeof ORB_PARAMS)[number]['key'];
