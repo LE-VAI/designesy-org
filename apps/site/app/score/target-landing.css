@@ -1,0 +1,442 @@
+/* Wave B skin for TargetLanding (/score/bolt, /score/lovable, /score/v0).
+   Flattens ScoreForm (EngineBar + ContractAttach + idle note + landed cards)
+   and the copyable output block onto flat Obsidian/Mineral Wave B surfaces.
+   Radii: 0px / 8px / 16px only. Zero gradients, zero blur, zero pills.
+   Leaves .ig-dot/.ig-halo and .rs-* readout typography untouched. */
+
+.wb-target .score-form {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+/* Open-canvas command bar (eliminates glass slab, grain, rim, nesting) */
+.wb-target .eg-bar {
+  max-width: 45rem;
+  padding: 0;
+  gap: var(--space-12);
+  background: transparent;
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  isolation: auto;
+}
+
+.wb-target .eg-bar::before,
+.wb-target .eg-bar::after,
+.wb-target .eg-bar > :first-child::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.wb-target .eg-bar-line {
+  gap: var(--space-12);
+}
+
+.wb-target .eg-bar-field {
+  min-height: 48px;
+  padding-inline: var(--space-16);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  color: var(--muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wb-target .eg-bar-field:hover {
+    border-color: var(--line-strong);
+    box-shadow: none;
+    color: var(--ink);
+  }
+}
+
+.wb-target .eg-bar-field:focus-within {
+  border-color: var(--signal-access);
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+  box-shadow: none;
+  color: var(--signal-access);
+}
+
+.wb-target .eg-bar-field[data-invalid] {
+  border-color: var(--warn-ink);
+  box-shadow: none;
+  color: var(--warn-ink);
+}
+
+.wb-target .eg-bar-field[data-invalid]:focus-within {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.wb-target .eg-bar-input {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: normal;
+  color: var(--ink);
+}
+
+.wb-target .eg-bar-go {
+  min-height: 48px;
+  padding-inline: var(--space-20);
+  background: var(--cta-bg);
+  background-image: none;
+  color: var(--cta-ink);
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wb-target .eg-bar-go:hover:not([aria-busy="true"]) {
+    background: var(--cta-bg-hover);
+    filter: none;
+    box-shadow: none;
+  }
+}
+
+.wb-target .eg-bar-go:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* Contract attach row */
+.wb-target .eg-attach {
+  padding: 0;
+  gap: var(--space-12);
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  color: var(--muted);
+}
+
+.wb-target :is(.eg-attach-toggle, .eg-attach-link) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--signal-text);
+  text-underline-offset: 0.2em;
+}
+
+.wb-target :is(.eg-attach-toggle, .eg-attach-link):focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+.wb-target .eg-attach-text {
+  border-radius: var(--radius-md);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.wb-target .eg-attach-text:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+.wb-target .eg-seg.is-compact :is(.eg-seg-track, .eg-seg-thumb, .eg-seg-opt) {
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+.wb-target .eg-seg.is-compact .eg-seg-track {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.wb-target .eg-seg-label {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+/* Foot, starters (unboxed links: zero pill geometry) & status line */
+.wb-target .eg-bar-foot {
+  padding: 0;
+  gap: var(--space-8);
+}
+
+.wb-target .eg-bar-foot > * + .eg-bar-status {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.wb-target .eg-starters {
+  gap: var(--space-12);
+}
+
+.wb-target .eg-starters-label,
+.wb-target .eg-bar-status {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: normal;
+  color: var(--muted);
+}
+
+.wb-target .eg-starter-chip {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wb-target .eg-starter-chip:hover:not(:disabled) {
+    color: var(--signal-text);
+    text-decoration-color: var(--signal-text);
+    background: transparent;
+    border: 0;
+  }
+}
+
+.wb-target .eg-starter-chip[aria-pressed="true"] {
+  color: var(--signal-text);
+  text-decoration-color: var(--signal-text);
+  background: transparent;
+  border: 0;
+}
+
+.wb-target .eg-starter-chip:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+/* Idle welcome note flattened onto open canvas */
+.wb-target .score-welcome-card {
+  max-width: 45rem;
+  margin-top: var(--space-20);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.wb-target .score-welcome-title {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.wb-target .score-hint {
+  margin: 0;
+  max-width: 62ch;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  color: var(--muted);
+}
+
+/* Landed score result cards (flat Obsidian/Mineral surfaces) */
+.wb-target :is(.score-hero-card, .score-controls-card, .score-signals-card, .nc-card, .score-error-card, .score-history-panel) {
+  background: var(--surface);
+  background-image: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+}
+
+.wb-target .score-hero-card::before {
+  content: none;
+  display: none;
+}
+
+@media (min-width: 67rem) {
+  .wb-target .score-results:has(> .score-controls-card) {
+    display: grid;
+    grid-template-columns: var(--track-split) minmax(0, 1fr);
+    column-gap: var(--grid-gutter);
+    row-gap: 0;
+    align-items: start;
+  }
+
+  .wb-target .score-results:has(> .score-controls-card) > * {
+    grid-column: 1;
+  }
+
+  .wb-target .score-results:has(> .score-controls-card) > * + * {
+    margin-top: var(--space-20);
+  }
+
+  .wb-target .score-results > .score-controls-card {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    margin-top: 0;
+    position: sticky;
+    top: calc(var(--topbar-h, var(--space-72)) + var(--space-16));
+  }
+
+  .wb-target .score-results > .score-controls-card .score-filter-segmented {
+    flex-wrap: wrap;
+  }
+}
+
+/* Copyable output summary block (keeps .definition for DefinitionCopyEnhancer) */
+.wb-target .wb-target-output {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: var(--space-20) var(--space-24);
+  background: var(--surface);
+  background-image: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+.wb-target .wb-target-output::before,
+.wb-target .wb-target-output::after,
+.wb-target .wb-target-output > p:first-child:not(.definition-label)::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+}
+
+.wb-target .wb-target-output:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+.wb-target .wb-target-output .definition-label {
+  margin: 0 3.5rem 0 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.wb-target .wb-target-output .definition-copy-badge {
+  position: absolute;
+  top: var(--space-20);
+  right: var(--space-24);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+  opacity: 1;
+}
+
+.wb-target .wb-target-output.is-copied .definition-copy-badge {
+  color: var(--signal-text);
+}
+
+/* Consolidate AgentActions label tuple with .wb-label */
+.wb-target .agent-action {
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+/* Consolidate type tuples to <= 12 (merge 24px prose/table leading and w500 row headers) */
+.wb-target .wb-target-output p:not(.definition-label) {
+  line-height: var(--leading-body);
+}
+
+.wb-target .wb-table {
+  line-height: var(--leading-body);
+}
+
+.wb-target .wb-table th:first-child,
+.wb-target .wb-table td:first-child {
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .wb-target :is(.wb-sec-head, .wb-closing) > :is(:first-child, :last-child) {
+    padding-inline: 0;
+  }
+  .wb-target .eg-bar-line {
+    flex-direction: column;
+  }
+  .wb-target .eg-bar-go {
+    width: 100%;
+  }
+  .wb-target .wb-target-output {
+    padding: var(--space-16) var(--space-20);
+  }
+  .wb-target .wb-target-output .definition-copy-badge {
+    top: var(--space-16);
+    right: var(--space-20);
+  }
+}
+
+@media (forced-colors: active) {
+  .wb-target .eg-bar-field,
+  .wb-target .eg-bar-go,
+  .wb-target .wb-target-output {
+    border: 1px solid CanvasText;
+  }
+}
