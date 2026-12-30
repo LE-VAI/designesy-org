@@ -10876,138 +10876,8 @@ html[data-motion="paused"] .pricing-card::after {
 /* ==========================================================================
    Score Report (/score/report) — dedicated full-page verification report
    ==========================================================================
-   Adobe Stardust pattern: scorecard hero at top, sticky category navigation,
-   per-dimension sections with evidence pairs. Print-friendly. */
-
-/* ── Report loading skeleton ──────────────────────────────────────────────
-   Replaces the old border-circle spinner with a skeleton scaffold that
-   mimics the actual report layout: hero (grade circle + meta), category
-   nav chips, and per-category section rows. Each block has a shimmer
-   sweep animation — the premium pattern used by Linear, Vercel, Stripe.
-   role="status" + aria-live="polite" on the container; visual blocks are
-   aria-hidden so screen readers only hear the status text. */
-.report-loading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-28);
-  padding: var(--space-32) 0;
-}
-
-/* Shimmer base — all skeleton blocks share this */
-.report-skel-circle,
-.report-skel-line,
-.report-skel-chip,
-.report-skel-section-header,
-.report-skel-row {
-  background: linear-gradient(
-    90deg,
-    var(--surface-raised) 0%,
-    var(--surface-lifted) 50%,
-    var(--surface-raised) 100%
-  );
-  background-size: 200% 100%;
-  animation: reportSkelShimmer 1.8s var(--ease-in-out, ease-in-out) infinite;
-  border-radius: var(--radius-sm);
-}
-
-[data-theme="light"] .report-skel-circle,
-[data-theme="light"] .report-skel-line,
-[data-theme="light"] .report-skel-chip,
-[data-theme="light"] .report-skel-section-header,
-[data-theme="light"] .report-skel-row {
-  background: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.05) 0%,
-    rgba(0, 0, 0, 0.09) 50%,
-    rgba(0, 0, 0, 0.05) 100%
-  );
-  background-size: 200% 100%;
-}
-
-@keyframes reportSkelShimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-/* Hero skeleton: grade circle + meta lines */
-.report-skel-hero {
-  display: flex;
-  align-items: center;
-  gap: var(--space-24);
-  flex-wrap: wrap;
-}
-
-.report-skel-circle {
-  width: 4rem;
-  height: 4rem;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.report-skel-hero-meta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-fine-60);
-  flex: 1;
-  min-width: 200px;
-}
-
-.report-skel-line {
-  height: 0.85rem;
-}
-.report-skel-line--lg { width: 60%; height: 1.1rem; }
-.report-skel-line--md { width: 45%; }
-.report-skel-line--sm { width: 35%; }
-
-/* Category nav skeleton: row of chips */
-.report-skel-nav {
-  display: flex;
-  gap: var(--space-8);
-  flex-wrap: wrap;
-}
-
-.report-skel-chip {
-  width: 7rem;
-  height: 2.25rem;
-  border-radius: var(--radius);
-}
-
-/* Section skeleton: header bar + check rows */
-.report-skel-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.report-skel-section-header {
-  width: 12rem;
-  height: 1.5rem;
-  margin-bottom: var(--space-4);
-}
-
-.report-skel-row {
-  width: 100%;
-  height: 2.5rem;
-}
-
-/* Reduced-motion: static blocks, no shimmer */
-@media (prefers-reduced-motion: reduce) {
-  .report-skel-circle,
-  .report-skel-line,
-  .report-skel-chip,
-  .report-skel-section-header,
-  .report-skel-row {
-    animation: none;
-    background: var(--surface-raised);
-  }
-  [data-theme="light"] .report-skel-circle,
-  [data-theme="light"] .report-skel-line,
-  [data-theme="light"] .report-skel-chip,
-  [data-theme="light"] .report-skel-section-header,
-  [data-theme="light"] .report-skel-row {
-    background: rgba(0, 0, 0, 0.06);
-  }
-}
+   The result at the top, then one section per category with its checks.
+   Print-friendly. */
 
 .report-error {
   padding: var(--space-48) var(--space-24);
@@ -11032,7 +10902,8 @@ html[data-motion="paused"] .pricing-card::after {
 }
 
 /* The report's result: the shared readout and category list (B′). */
-.report-result {
+.report-result,
+.report-result-rest {
   padding: var(--space-32) 0;
   border-bottom: 1px solid var(--line-faint);
 }
@@ -11052,8 +10923,8 @@ html[data-motion="paused"] .pricing-card::after {
   padding: var(--space-32) 0;
 }
 
-/* Its title is a subhead in the body's size: the report page's own title above
-   it is a 1.25rem sans heading, and a display-face h2 drew larger than it. */
+/* Its title is a subhead in the body's size: the page's own title above it is
+   the display title, and a display-face h2 would compete with it. */
 .report-start h2 {
   font-family: var(--sans);
   font-size: inherit;
@@ -11068,92 +10939,10 @@ html[data-motion="paused"] .pricing-card::after {
 
 /* --- Report floor note --- */
 
-.report-page-hero {
-  padding-block: var(--space-40) var(--space-24);
-}
-
-.site-shell .report-page-hero::before {
-  display: none;
-}
-
-.report-page-body {
-  padding-top: var(--space-24);
-}
-
-.site-shell .report-page-body::before {
-  margin-bottom: var(--space-24);
-}
-
 .report-hero-floor {
   font-size: var(--text-label);
   color: var(--warn-ink);
   margin-top: var(--space-8);
-}
-
-/* --- Category navigation --- */
-
-.report-cat-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-  padding: var(--space-20) 0;
-  border-bottom: 1px solid var(--line-faint);
-  position: sticky;
-  top: var(--topbar-h, 4.75rem);
-  background: var(--paper);
-  z-index: 10;
-}
-
-.report-cat-chip {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  padding: var(--space-fine-40) var(--space-12);
-  background: var(--surface);
-  border: 1px solid var(--line-faint);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  font-size: var(--text-label);
-  color: var(--muted);
-  transition: border-color var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease),
-    background var(--duration-fast) var(--ease);
-}
-
-@media (hover: hover) {
-  .report-cat-chip:hover {
-    border-color: var(--line);
-    color: var(--ink);
-  }
-}
-
-.report-cat-chip.expanded {
-  border-color: var(--signal-light);
-  color: var(--ink);
-  background: var(--surface-raised);
-}
-
-.report-cat-label {
-  font-weight: 600;
-}
-
-.report-cat-weight {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
-}
-
-.report-cat-score {
-  font-weight: 700;
-  font-variant-numeric: proportional-nums;
-}
-
-.report-cat-score--null {
-  color: var(--muted-dim);
-}
-
-.report-cat-detail {
-  font-size: var(--text-label);
-  color: var(--muted-dim);
 }
 
 /* --- Not measured notice --- */
@@ -11440,10 +11229,6 @@ html[data-motion="paused"] .pricing-card::after {
 /* --- Report responsive --- */
 
 @media (max-width: 720px) {
-  .report-cat-nav {
-    top: 60px;
-  }
-
   .report-section-header {
     flex-direction: column;
     gap: var(--space-8);
@@ -11451,7 +11236,6 @@ html[data-motion="paused"] .pricing-card::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .report-cat-chip,
   .report-check-summary {
     transition: none;
   }
@@ -11905,7 +11689,8 @@ select {
    coloured by grade; no box around it. The size is fluid, from the h1 step
    (39px) on a phone to 52px from about 1120px wide. Its bounds are rem
    literals, not tokens, so a reader of the stylesheet sees the floor. */
-.rs-readout {
+.rs-readout,
+.rs-readout-rest {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -12022,7 +11807,7 @@ select {
   padding: 0;
   display: grid;
 }
-.rs-list > li + li .rs-row {
+.rs-list > li + li :is(.rs-row, .rs-row-rest) {
   border-top: 1px solid var(--line-faint);
 }
 
@@ -12049,7 +11834,8 @@ select {
 
 /* A row: name, bar, score; the count line under the name, never a narrow
    fourth column (7 of 14 wrapped there at 1440 in the first mock). */
-.rs-row {
+.rs-row,
+.rs-row-rest {
   display: grid;
   grid-template-columns: minmax(7.5rem, 11rem) 1fr 2.5rem;
   align-items: center;
@@ -12106,6 +11892,11 @@ button.rs-row:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .rs-bar > i { animation: none; }
 }
+/* Paused, a bar shows its final width: the site-wide hold would keep this
+   one-shot sweep on its first frame, an empty bar, on every result. */
+html[data-motion="paused"] .rs-bar > i {
+  animation: none;
+}
 .rs-val {
   text-align: right;
   font: 600 var(--text-body)/1 var(--mono);
@@ -12126,7 +11917,8 @@ button.rs-row:focus-visible {
    row's width; from 19.5rem the row keeps one line and the bar 64px or more.
    The list's own width decides, so the two-column layout is unchanged. */
 @container rslist (width < 19.5rem) {
-  .rs-row {
+  .rs-row,
+  .rs-row-rest {
     grid-template-columns: minmax(0, 1fr) 2.5rem;
   }
   .rs-bar {
@@ -12134,6 +11926,64 @@ button.rs-row:focus-visible {
     grid-row: 2;
     margin-block: var(--space-4) var(--space-2);
   }
+}
+
+/* The result at rest (the report, while its run is out): the same drawing
+   with marks where the values will be. Each line a result fills is held open,
+   so the result lands in place. */
+.rs-readout-rest .rs-grade::before,
+.rs-readout-rest .rs-num > i,
+.rs-row-rest .rs-val > i {
+  display: inline-block;
+  height: 2px;
+  border-radius: 0;
+  background: var(--line-strong);
+  vertical-align: middle;
+}
+.rs-readout-rest .rs-grade::before {
+  content: "";
+  width: 2.25rem;
+}
+.rs-readout-rest .rs-num > i {
+  width: 3.5rem;
+}
+.rs-row-rest .rs-val > i {
+  width: 1.25rem;
+}
+.rs-row-rest .rs-detail {
+  min-height: 1.35em;
+}
+.rs-legend:empty {
+  min-height: 1rem;
+}
+
+/* A report's title is a host name, which has no place to break. */
+.score-report .eg-title {
+  overflow-wrap: anywhere;
+}
+
+.score-report .report-body {
+  padding-block: var(--space-48) var(--space-64);
+  border-top: 1px solid var(--line);
+}
+
+.score-report .eg-bar {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+}
+
+.score-report .eg-bar::before {
+  display: none;
+}
+
+.score-report .eg-bar-go {
+  background: var(--signal);
+  border-radius: var(--radius-md);
+  box-shadow: none;
 }
 
 /* From 900px wide (the approved B′): readout left, list right, the readout
