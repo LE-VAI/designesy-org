@@ -2,12 +2,12 @@ import { NO_CONTRACT_EYEBROW, NO_CONTRACT_TITLE, noContractAction, noContractFou
 import { guardrailsNoContractReason } from '../lib/guardrails-copy';
 
 /**
- * The side column for a Guardrails run with no contract: no grade, no score,
+ * The readout column for a Guardrails run with no contract: no grade, no score,
  * no scale marker. It states the reason and the counts, names the site's own
  * DESIGN.md when the engine found one, and offers the contract run. The six
- * files and the six emission findings are listed below the instrument. Kept
- * free of hooks and client-only imports so the gates can render it on the
- * server and assert on the markup.
+ * files and the six emission findings are listed in the table below. Kept free
+ * of hooks and client-only imports so the gates can render it on the server
+ * and assert on the markup.
  */
 
 export type GuardrailsNoContractResult = {
@@ -31,18 +31,22 @@ export function GuardrailsNoContractSide({ url, result }: { url: string; result:
 
   return (
     <>
-      <span className="eg-label">{NO_CONTRACT_EYEBROW}</span>
-      <p className="eg-side-note"><b>{NO_CONTRACT_TITLE}</b></p>
-      <p className="eg-side-note">
+      <p className="wb-label">{NO_CONTRACT_EYEBROW}</p>
+      <h3 className="wb-h3">{NO_CONTRACT_TITLE}</h3>
+      <p className="wb-prose">
         {result.unreachable
           ? result.unreachableDetail || guardrailsNoContractReason(result.total ?? 0)
           : guardrailsNoContractReason(result.total ?? 0)}
       </p>
       {found && (
-        <p className="eg-side-note">{`${found} Add it above and emit again to run contract mode.`}</p>
+        <p className="wb-prose">{`${found} Add it above and emit again to run contract mode.`}</p>
       )}
-      <p className="eg-side-note">{counts}</p>
-      <a className="score-action-btn" href={action.href} data-cuelume-press="tick">{action.label}</a>
+      <p className="wb-note">{counts}</p>
+      <div className="wb-actions">
+        <a className="wb-btn wb-btn--secondary" href={action.href} data-cuelume-press="tick">
+          {action.label}
+        </a>
+      </div>
     </>
   );
 }
