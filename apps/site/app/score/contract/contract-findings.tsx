@@ -13,6 +13,7 @@
 import { forwardRef, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { BrandIcon } from '../../lib/brand-icons';
 import { Lamp } from '../../lib/engine/instrument';
+import { isCalm } from '../../lib/engine/ignition';
 import { Segmented } from '../../lib/engine/command-bar';
 import { display, type Status } from '../../lib/engine/types';
 import { STATUS_GROUP, STATUS_LABEL } from '../verdict';
@@ -263,7 +264,7 @@ const CheckList = forwardRef<
           const el = rows.current.get(id);
           if (!el) return;
           el.focus({ preventScroll: true });
-          el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          el.scrollIntoView({ block: 'start', behavior: isCalm() ? 'auto' : 'smooth' });
         });
       },
     }),

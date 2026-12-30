@@ -77,6 +77,13 @@ type CountUpProps = {
   decimals?: number;
 };
 
+function isCalm(): boolean {
+  return (
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    document.documentElement.dataset.motion === 'paused'
+  );
+}
+
 export function CountUp({ value, duration = 1200, suffix = '', prefix = '', className, decimals = 0 }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null);
   // SSR renders the final value for SEO/no-JS.
@@ -90,7 +97,7 @@ export function CountUp({ value, duration = 1200, suffix = '', prefix = '', clas
   useIsoLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (isCalm()) return;
     const rect = el.getBoundingClientRect();
     const inViewport = rect.top < window.innerHeight && rect.bottom > 0;
     if (inViewport) setDisplay(0);
@@ -100,8 +107,8 @@ export function CountUp({ value, duration = 1200, suffix = '', prefix = '', clas
     const el = ref.current;
     if (!el) return;
 
-    // Reduced-motion: jump to final value, no animation
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Reduced-motion or Pause: jump to final value, no animation
+    if (isCalm()) {
       setDisplay(value);
       return;
     }
@@ -157,6 +164,11 @@ export function CountUp({ value, duration = 1200, suffix = '', prefix = '', clas
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
+          if (isCalm()) {
+            setDisplay(value);
+            observer.disconnect();
+            return;
+          }
           // Zero it HERE, at the moment it begins to enter, not later. The
           // off-screen value is the real one (see the layout effect), so
           // without this the first tween frame would drop the number from its

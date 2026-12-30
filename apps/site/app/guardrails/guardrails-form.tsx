@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { isCalm } from '../lib/engine/ignition';
 import { EngineBar } from '../lib/engine/command-bar';
 import { Instrument } from '../lib/engine/instrument';
 import { Findings, type FindingsHandle } from '../lib/engine/findings';
@@ -141,7 +142,7 @@ export function GuardrailsForm({ initialUrl, registry }: { initialUrl: string; r
     setFile(id);
     setCopied(false);
     if (phase === 'done') {
-      viewer.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      viewer.current?.scrollIntoView({ block: 'start', behavior: isCalm() ? 'auto' : 'smooth' });
     }
   };
 

@@ -28,6 +28,7 @@ import { CopyPrompt } from '../lib/copy-prompt';
 import { EngineBar } from '../lib/engine/command-bar';
 import { useSegmentIndicator } from '../lib/engine/use-segment-indicator';
 import { Instrument, GradeScale, type EngineBlock } from '../lib/engine/instrument';
+import { isCalm } from '../lib/engine/ignition';
 import { toOutcomes, type Phase, type RegistryView } from '../lib/engine/types';
 import { CONTRACT_VERSION } from '../lib/design-system-contract';
 import { ENGINE_CHECK_COUNT } from '../lib/check-definitions';
@@ -772,7 +773,7 @@ export function VerifyForm({
     window.setTimeout(() => {
       document.getElementById(`vf-${id}`)?.scrollIntoView({
         block: 'center',
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        behavior: isCalm() ? 'auto' : 'smooth',
       });
     }, 80);
   }
