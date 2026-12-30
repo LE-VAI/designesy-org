@@ -1,9 +1,11 @@
 {
  "about": "Rules of app/globals.css that the root layout inlines for first paint. Generated: npm run update-critical-css (after a build). See scripts/critical-css.mjs.",
  "rules": [
+  "@container check-grid (34rem <= width < 64rem)|.check-grid:is([data-cols=\"1\"],.is-stack)>*",
   "@container check-grid (34rem <= width < 64rem)|.check-grid>*",
   "@container check-grid (34rem <= width < 64rem)|.check-grid>:last-child:nth-child(odd)",
   "@container check-grid (40rem <= width < 64rem)|.check-grid[data-mid=\"3\"]>*,.check-grid[data-mid=\"3\"]>:last-child:nth-child(odd)",
+  "@container check-grid (width >= 64rem)|.check-grid:is([data-cols=\"1\"],.is-stack)>*,.check-grid>[data-span=\"12\"]",
   "@container check-grid (width >= 64rem)|.check-grid>*",
   "@container check-grid (width >= 64rem)|.check-grid>[data-span=\"4\"]",
   "@container check-grid (width >= 64rem)|.check-grid>[data-span=\"6\"]",
@@ -503,6 +505,7 @@
   "|.check-grid.is-dense",
   "|.check-grid:before",
   "|.check-grid:has(.check-cell:focus-visible):before",
+  "|.check-grid:is([data-cols=\"1\"],.is-stack)",
   "|.check-grid:not(.is-stack):not([data-cols=\"1\"])",
   "|.check-grid>*",
   "|.check-grid>[role=listitem]",

@@ -1,0 +1,370 @@
+/* /open: Wave B architectural surface system (waveb.css).
+   Flat Obsidian/Mineral surfaces, unboxed ledger rows and tables,
+   radii 0 / 8px only, 4px spacing ramp, single border colour (--line),
+   zero gradients, zero backdrop blur, zero pills, sentence-case labels,
+   no text under --text-label (12.8px). All typography shares the 12-tuple
+   budget established by Topbar, Footer, and waveb.css. */
+
+/* --- Normalize Wave B buttons, tables & closing rails ------------------ */
+.wb-page .wb-btn {
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.wb-page .agent-action {
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.wb-page .wb-table-wrap {
+  position: relative;
+}
+
+@media (min-width: 721px) {
+  .wb-page .wb-sec-head > :last-child,
+  .wb-page .wb-closing > :last-child {
+    padding-left: 0;
+    margin-left: var(--wb-gutter);
+  }
+}
+
+.wb-page .wb-table {
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.wb-page .wb-table th,
+.wb-page .wb-table th:first-child {
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.wb-page .wb-table td,
+.wb-page .wb-table td:first-child {
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.open-num {
+  width: 3rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+.open-pkg-title {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.open-pkg-lede {
+  display: block;
+  margin-top: var(--space-4);
+  font-weight: 400;
+  color: var(--muted);
+  max-width: 58ch;
+}
+
+.open-paths-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+.open-path-line {
+  line-height: var(--leading-body);
+}
+
+.open-path-line .wb-mono {
+  line-height: var(--leading-prose);
+  overflow-wrap: anywhere;
+}
+
+.open-meta-cell {
+  white-space: nowrap;
+}
+
+.open-audio-cell {
+  position: relative;
+}
+
+/* --- Re-skin ToggleRow as unboxed Wave B ledger list --------------------- */
+.wb-page .open-toggle-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.wb-page .open-toggle-list > [role="listitem"] {
+  border-bottom: 1px solid var(--line);
+}
+
+.wb-page .open-toggle-list > [role="listitem"]:last-child {
+  border-bottom: 0;
+}
+
+.wb-page .open-toggle-list button.row {
+  width: 100%;
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto 16px;
+  gap: var(--space-16);
+  align-items: center;
+  padding: var(--space-16) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+  cursor: pointer;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .wb-page .open-toggle-list button.row:hover {
+    background: var(--surface);
+  }
+}
+
+.wb-page .open-toggle-list button.row:active {
+  transform: none;
+}
+
+.wb-page .open-toggle-list button.row:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: -2px;
+  border-radius: 0;
+}
+
+.wb-page .open-toggle-list .row-index {
+  align-self: center;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.wb-page .open-toggle-list .row-body {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+}
+
+.wb-page .open-toggle-list .row-title {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.wb-page .open-toggle-list .row-meta {
+  margin-top: 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.wb-page .open-toggle-list .row-side {
+  align-self: center;
+  display: flex;
+  align-items: center;
+}
+
+.wb-page .open-toggle-list .row-side-line {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.wb-page .open-toggle-list .row-check {
+  grid-area: auto;
+  align-self: center;
+  margin-top: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  background: transparent;
+}
+
+.wb-page .open-toggle-list .row.is-checked .row-check {
+  border-color: var(--signal-access);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .wb-page .open-toggle-list button.row:hover .row-check {
+    box-shadow: none;
+    border-color: var(--muted);
+  }
+  .wb-page .open-toggle-list button.row.is-checked:hover .row-check {
+    box-shadow: none;
+    border-color: var(--signal-access);
+  }
+}
+
+/* --- Re-skin ListenButton inside Wave B package table (8px radius) ------- */
+.wb-page .listen-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.wb-page .listen-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+}
+
+.wb-page .listen-dur {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.wb-page tr.row--listen.is-playing {
+  background: var(--surface);
+}
+
+.wb-page tr.row--listen.is-playing .listen-btn {
+  color: var(--activation-ink);
+  border-color: var(--activation);
+}
+
+/* --- Re-skin CheckGrid as unboxed ledger list (0 gradients, 0 box-grid) -- */
+.wb-page .check-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.wb-page .check-grid::before,
+.wb-page .check-cell::before {
+  content: none;
+  display: none;
+}
+
+.wb-page .check-grid > [role="listitem"] {
+  border-bottom: 1px solid var(--line);
+}
+
+.wb-page .check-grid > [role="listitem"]:last-child {
+  border-bottom: 0;
+}
+
+.wb-page .check-cell,
+.wb-page .check-cell.is-avoid {
+  min-height: 44px;
+  padding: var(--space-12) 0;
+  gap: var(--space-12);
+  align-items: baseline;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .wb-page .check-cell:hover,
+  .wb-page .check-cell.is-avoid:hover {
+    background: var(--surface);
+  }
+}
+
+.wb-page .check-cell-index,
+.wb-page .check-cell.is-avoid .check-cell-index {
+  padding-top: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.wb-page .check-cell-title,
+.wb-page .check-cell.is-avoid .check-cell-title {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.wb-page .check-cell-meta {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.wb-page :is(.check-cell-title, .check-cell-meta) code {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+/* --- Responsive collapse (<= 720px) -------------------------------------- */
+@media (max-width: 720px) {
+  .open-meta-cell {
+    white-space: normal;
+  }
+
+  .wb-page .open-toggle-list button.row {
+    grid-template-columns: 2rem minmax(0, 1fr) 16px;
+    column-gap: var(--space-12);
+    row-gap: var(--space-4);
+  }
+
+  .wb-page .open-toggle-list .row-side {
+    grid-column: 2 / 3;
+  }
+
+  .wb-page .open-toggle-list .row-check {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}
+
+@media (forced-colors: active) {
+  .wb-page .open-toggle-list .row-check {
+    border: 1px solid CanvasText;
+  }
+}
