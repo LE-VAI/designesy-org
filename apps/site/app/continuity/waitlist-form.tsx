@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 
 type Status = 'idle' | 'loading' | 'ok' | 'error';
@@ -65,7 +66,7 @@ export function ContinuityWaitlistForm() {
   }
 
   return (
-    <form className="waitlist-form" onSubmit={onSubmit} noValidate>
+    <form className="ct-form" onSubmit={onSubmit} noValidate>
       {/* Honeypot */}
       <div className="waitlist-hp" aria-hidden="true">
         <label htmlFor="website">Website</label>
@@ -78,106 +79,125 @@ export function ContinuityWaitlistForm() {
         />
       </div>
 
-      <div className="waitlist-field">
-        <label htmlFor="email">Work email</label>
+      <div className="ct-field">
+        <label htmlFor="email" className="wb-label ct-label">Work email</label>
         <input
           id="email"
           name="email"
           type="email"
           autoComplete="email"
           required
+          className="ct-control"
           placeholder="you@studio.com"
           disabled={status === 'loading'}
         />
       </div>
 
-      <div className="waitlist-row">
-        <div className="waitlist-field">
-          <label htmlFor="role">You are</label>
-          <span className="waitlist-select">
-            <select id="role" name="role" defaultValue="" disabled={status === 'loading'}>
-              <option value="">Choose one</option>
-              <option value="solo">Solo builder / founder</option>
-              <option value="designer">Product / brand designer</option>
-              <option value="engineer">Engineer / agent operator</option>
-              <option value="studio">Studio (2 to 10 people)</option>
-              <option value="other">Other</option>
-            </select>
-          </span>
-        </div>
-        <div className="waitlist-field">
-          <label htmlFor="interest">Most useful first</label>
-          <span className="waitlist-select">
-            <select
-              id="interest"
-              name="interest"
-              defaultValue=""
-              disabled={status === 'loading'}
-            >
-              <option value="">Choose one</option>
-              <option value="continuity">Continuity ($29/mo for 5 sites, scans and alerts)</option>
-              <option value="enterprise">Enterprise (private + on-prem)</option>
-              <option value="unsure">Not sure yet</option>
-            </select>
-          </span>
-        </div>
+      <div className="ct-field">
+        <label htmlFor="role" className="wb-label ct-label">You are</label>
+        <span className="ct-select">
+          <select id="role" name="role" defaultValue="" className="ct-control" disabled={status === 'loading'}>
+            <option value="">Choose one</option>
+            <option value="solo">Solo builder / founder</option>
+            <option value="designer">Product / brand designer</option>
+            <option value="engineer">Engineer / agent operator</option>
+            <option value="studio">Studio (2 to 10 people)</option>
+            <option value="other">Other</option>
+          </select>
+          <svg
+            className="ct-select-chevron"
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+        </span>
       </div>
 
-      <div className="waitlist-field">
-        <label htmlFor="site">
-          Site or product URL <span className="waitlist-optional">Optional</span>
-        </label>
+      <div className="ct-field">
+        <label htmlFor="interest" className="wb-label ct-label">Most useful first</label>
+        <span className="ct-select">
+          <select
+            id="interest"
+            name="interest"
+            defaultValue=""
+            className="ct-control"
+            disabled={status === 'loading'}
+          >
+            <option value="">Choose one</option>
+            <option value="continuity">Continuity ($29/mo for 5 sites, scans and alerts)</option>
+            <option value="enterprise">Enterprise (private + on-prem)</option>
+            <option value="unsure">Not sure yet</option>
+          </select>
+          <svg
+            className="ct-select-chevron"
+            viewBox="0 0 16 16"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+        </span>
+      </div>
+
+      <div className="ct-field">
+        <label htmlFor="site" className="wb-label ct-label">Site or product URL <span className="ct-optional">Optional</span></label>
         <input
           id="site"
           name="site"
           type="url"
           inputMode="url"
+          className="ct-control"
           placeholder="Like stripe.com"
           disabled={status === 'loading'}
         />
       </div>
 
-      <div className="waitlist-field">
-        <label htmlFor="note">
-          What should stay continuous? <span className="waitlist-optional">Optional</span>
-        </label>
+      <div className="ct-field">
+        <label htmlFor="note" className="wb-label ct-label">What should stay continuous? <span className="ct-optional">Optional</span></label>
         <textarea
           id="note"
           name="note"
           rows={4}
+          className="ct-control ct-textarea"
           placeholder="e.g. marketing site score history, agent design-review gate, private contract for a product surface…"
           disabled={status === 'loading'}
         />
       </div>
 
-      <div className="waitlist-actions">
+      <div className="ct-form-actions">
         <button
           type="submit"
-          className="button primary"
+          className="wb-btn wb-btn--primary"
           disabled={status === 'loading'}
-          data-cuelume-hover="tick"
-          data-cuelume-press
         >
           {status === 'loading' ? 'Sending…' : 'Request access'}
         </button>
-        <p className="waitlist-trust">
-          Your email is used only for Continuity access. See{' '}
-          <a href="/privacy" data-cuelume-hover="bloom">
-            Privacy
-          </a>
-          .
+        <p className="wb-note ct-trust">
+          Your email is used only for Continuity access. See <Link href="/privacy" className="wb-link">Privacy</Link>.
         </p>
       </div>
 
-      <div
-        className={`waitlist-status${status === 'ok' || status === 'error' ? ' is-visible' : ''}${
-          status === 'ok' ? ' is-ok' : status === 'error' ? ' is-error' : ''
-        }`}
+      <p
+        className={`ct-feedback${status === 'ok' ? ' is-ok' : status === 'error' ? ' is-error' : ''}`}
         role="status"
         aria-live="polite"
       >
         {message}
-      </div>
+      </p>
     </form>
   );
 }
