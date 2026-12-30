@@ -1,0 +1,452 @@
+/* /readiness: Wave B architectural surface system (waveb.css).
+   Flat Obsidian/Mineral surfaces, shared-wall 4-rail layout, unboxed rows and
+   tables, radii 0 / 8px only, 4px spacing ramp, single border colour (--line),
+   zero gradients, zero backdrop blur, zero pills, sentence-case labels,
+   no text under --text-label (12.8px). Listed in check-type-scale.js COVERED. */
+
+/* --- Normalized Wave B typography tuples (<= 12 page-wide) --------------- */
+.rdn-page .wb-btn,
+.rdn-page .wb-table th,
+.rdn-page .wb-table th:first-child,
+.rdn-page strong,
+.rdn-page b {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.rdn-page .wb-note,
+.rdn-page .wb-prose,
+.rdn-page .wb-input,
+.rdn-page .wb-table td,
+.rdn-page .wb-table td:first-child,
+.rdn-page li {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.rdn-page .wb-h3,
+.rdn-page .wb-lede {
+  line-height: var(--leading-body);
+}
+
+.rdn-page .wb-label,
+.rdn-page .wb-tab,
+.rdn-page .eg-attach-toggle,
+.rdn-page .eg-attach-link,
+.rdn-page .eg-attach-map summary,
+.rdn-page .eg-seg-label,
+.rdn-page .eg-seg-opt {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.rdn-page .wb-mono,
+.rdn-page code,
+.rdn-page .eg-attach-text {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.rdn-page code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.rdn-path {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.rdn-anchor {
+  scroll-margin-top: var(--space-80, 5rem);
+}
+
+/* --- X-rail alignment lock (t04) ----------------------------------------- */
+@media (min-width: 721px) {
+  .rdn-page .wb-sec-head > :last-child,
+  .rdn-page .wb-closing > :last-child {
+    padding-left: 0;
+    margin-left: var(--wb-gutter);
+  }
+}
+
+/* --- Prober form (unboxed, flat controls, 4px ramp) ---------------------- */
+.rdn-bench {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+}
+
+.rdn-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.rdn-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.rdn-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.rdn-input {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.rdn-input[aria-invalid="true"] {
+  border-color: var(--line);
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
+}
+
+.rdn-error-text {
+  color: var(--error-ink);
+}
+
+/* --- Flatten ContractAttach inside Wave B scope -------------------------- */
+.rdn-page .eg-attach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  padding: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  color: var(--muted);
+}
+
+.rdn-page .eg-attach.is-open {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-12);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--line);
+  background: transparent;
+}
+
+.rdn-page .eg-attach-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.rdn-page .eg-attach-toggle,
+.rdn-page .eg-attach-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--signal-text);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.rdn-page .eg-attach-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.rdn-page .eg-attach-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--signal);
+  flex: none;
+}
+
+.rdn-page .eg-attach-hint {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.rdn-page .eg-attach-text {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.rdn-page .eg-attach-error {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  color: var(--error-ink);
+}
+
+.rdn-page .eg-attach-map summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.rdn-page .eg-seg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.rdn-page .eg-seg-label {
+  color: var(--muted);
+}
+
+.rdn-page .eg-seg-track {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.rdn-page .eg-seg-thumb {
+  display: none;
+}
+
+.rdn-page .eg-seg-opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.rdn-page .eg-seg-opt[aria-checked="true"] {
+  background: var(--surface-lifted);
+  color: var(--ink);
+}
+
+.rdn-page .eg-attach-toggle:focus-visible,
+.rdn-page .eg-attach-link:focus-visible,
+.rdn-page .eg-attach-text:focus-visible,
+.rdn-page .eg-attach-map summary:focus-visible,
+.rdn-page .eg-seg-opt:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+/* --- Readout band (unboxed 2-col with shared vertical wall) -------------- */
+.rdn-readout {
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--line);
+}
+
+.rdn-grade-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-16);
+}
+
+.rdn-grade-letter {
+  font-family: var(--display);
+  font-size: var(--text-h1);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+}
+
+.rdn-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-20);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rdn-tally li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--muted);
+}
+
+.rdn-tally strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.rdn-ref-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin: 0;
+}
+
+.rdn-ref-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.rdn-ref-item dt {
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+}
+
+.rdn-ref-item dd {
+  margin: 0;
+}
+
+/* --- Unboxed check table cells ------------------------------------------- */
+.rdn-check-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.rdn-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.rdn-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.rdn-outcome[data-outcome="PASS"] {
+  color: var(--ok-ink);
+}
+
+.rdn-outcome[data-outcome="WARN"] {
+  color: var(--warn-ink);
+}
+
+.rdn-outcome[data-outcome="FAIL"] {
+  color: var(--error-ink);
+}
+
+.rdn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--surface-lifted);
+  flex: none;
+}
+
+.rdn-dot[data-outcome="PASS"] {
+  background: var(--ok);
+}
+
+.rdn-dot[data-outcome="WARN"] {
+  background: var(--warn);
+}
+
+.rdn-dot[data-outcome="FAIL"] {
+  background: var(--error);
+}
+
+.rdn-dot[data-outcome="SKIP"] {
+  background: var(--muted-dim);
+}
+
+/* --- Method step list (4-rail ordered list) ------------------------------ */
+.rdn-step-num {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.rdn-formula-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 720px) {
+  .rdn-input {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .rdn-input-row .wb-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rdn-page .eg-seg-opt,
+  .rdn-page .wb-btn,
+  .rdn-page .wb-tab {
+    transition: none;
+  }
+}
+
+html[data-motion="paused"] .rdn-page .eg-seg-opt,
+html[data-motion="paused"] .rdn-page .wb-btn,
+html[data-motion="paused"] .rdn-page .wb-tab {
+  transition: none;
+}
+
+@media (forced-colors: active) {
+  .rdn-page .eg-attach-text,
+  .rdn-page .eg-seg-opt {
+    border: 1px solid CanvasText;
+  }
+}
