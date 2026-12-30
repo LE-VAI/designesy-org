@@ -43,6 +43,10 @@
   .mb-pair .wb-grid-2 > :nth-child(even) {
     padding-left: 0;
   }
+  .mb-page .wb-sec-head > :last-child:not(:first-child),
+  .mb-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: 0;
+  }
 }
 
 .mb-lanes {
@@ -224,6 +228,54 @@
 
 .wb-table td.mb-num {
   font-weight: 400;
+}
+
+/* --- Hairline trim, rail lock (t04), and tuple consolidation (<= 12) ----- */
+.mb-open-list {
+  list-style: none;
+}
+
+.mb-page .wb-table tbody tr {
+  border-bottom: 0;
+}
+
+.mb-page .wb-btn,
+.mb-page .wb-table th,
+.mb-page .wb-table th:first-child,
+.mb-page .wb-table th.mb-num,
+.mb-tag,
+.mb-term {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.mb-page .wb-table td,
+.mb-page .wb-table td:first-child,
+.mb-page .wb-table td.mb-num {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.mb-page .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+@media (min-width: 721px) {
+  .mb-page .wb-sec-head > :last-child:not(:first-child),
+  .mb-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
 }
 
 

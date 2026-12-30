@@ -389,3 +389,96 @@
     background: CanvasText;
   }
 }
+
+/* --- /learn/what-is-design-verification 4-rail lock & tuple hygiene ------ */
+.learn-what-is .dx-table tbody tr {
+  border-bottom: 0;
+}
+
+.learn-what-is .dx-table tbody th {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.learn-what-is .dx-table tbody td {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.learn-what-is .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.learn-what-is .learn-trace-station > h3,
+.learn-what-is .learn-index-title {
+  letter-spacing: 0;
+}
+
+.learn-what-is .learn-trace-value code,
+.learn-what-is .learn-index-detail {
+  letter-spacing: 0;
+}
+
+@media (min-width: 721px) {
+  .learn-what-is .wb-sec-head > :last-child:not(:first-child),
+  .learn-what-is .wb-closing > :last-child:not(:first-child) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+
+  .learn-trace {
+    padding-left: 0;
+  }
+
+  .learn-trace-station {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 0;
+    align-items: start;
+  }
+
+  .learn-trace-station > h3 {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin: 0;
+    padding-right: var(--wb-gutter);
+  }
+
+  .learn-trace-station > p {
+    grid-column: 2 / -1;
+    margin-left: var(--wb-gutter);
+  }
+
+  .learn-trace-station:not(:last-child)::before {
+    left: 25%;
+    top: var(--space-12);
+  }
+
+  .learn-trace-node {
+    left: calc(25% - var(--space-4));
+    top: var(--space-8);
+  }
+}
+
+@media (max-width: 720px) {
+  .learn-what-is .wb-sec-head > :last-child:not(:first-child),
+  .learn-what-is .wb-closing > :last-child:not(:first-child) {
+    margin-left: 0;
+    padding-inline: 0;
+  }
+
+  .learn-what-is .wb-sec-head > :first-child,
+  .learn-what-is .wb-closing > :first-child {
+    padding-inline: 0;
+  }
+}
