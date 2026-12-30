@@ -1,14 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import '../../waveb.css';
+import '../work.css';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
-import { CheckGrid } from '../../lib/check-grid';
-import { checkItemsFromStrings } from '../../lib/check-items';
 import { pageMeta } from '../../lib/site-meta';
 import { CONTRACT_VERSION } from '../../lib/design-system-contract';
 import { AgentActions } from '../../lib/agent-actions';
-import '../../instrument.css';
-import '../work.css';
 import { InputList, SourceList, ViewsReadout, type Input, type Source } from '../case-instrument';
 
 export const metadata: Metadata = pageMeta({
@@ -110,8 +108,6 @@ const FINDINGS = [
   'Single engagement data point: 617 views is one post on one day',
 ];
 
-/* Each input's datum sits in its row's side pane: the host, the tool's
-   kind, the account it went out on, the contract version. */
 const INPUTS: Input[] = [
   {
     title: 'Artifact',
@@ -166,53 +162,76 @@ const SOURCES: Source[] = [
 export default function TileCaseStudyPage() {
   return (
     <>
-      <Topbar scrolled />
+      <Topbar />
 
-      <main id="main-content" data-pagefind-body className="surface-page">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow">
-            <Link href="/work" className="lab-crumb">
-              Work
-            </Link>
-            <span aria-hidden="true"> · </span>
-            Case study
-          </p>
-          <h1 className="surface-title">Tile</h1>
-          <p className="surface-lede">
+      <main id="main-content" data-pagefind-body className="wb-page">
+        <section className="wb-hero">
+          <div className="wb-label">
+            <Link href="/work" className="wb-link">Work</Link>
+            {' · Case study · Reviewed 2026-07-13'}
+          </div>
+          <h1 className="wb-h1">Tile</h1>
+          <p className="wb-lede">
             Interactive series composer: one story, many tiles, shared spine.
           </p>
-          <p className="surface-note">
+          <p className="wb-note">
             A self-contained tool for composing visual tile series from one
             spine. Published on X with a one-word root post and screen
             recording. Reviewed against the design system contract using Use
             Kit One.
           </p>
-          <div className="lab-meta fade-up fade-up-delay-1">
-            <span className="status-badge status-badge--warn">Pass with notes</span>
-            <span className="lab-meta-item">Kit · Design Review</span>
-            <span className="lab-meta-item">Artifact · le-vai.github.io/tile</span>
-            <span className="lab-meta-item">Reviewed · 2026-07-13</span>
-          </div>
-          <AgentActions mdPath="/work/tile.md" label="the tile case study" />
-        </section>
-
-        <section className="doctrine-section fade-up" id="summary">
-          <h2 className="doctrine-heading">Summary</h2>
-          <div className="definition">
-            <p className="definition-label">Outcome · pass with notes</p>
-            <p>
-              Tile is a considered tool. The live artifact proves a composition
-              model: one spine, many tiles, human-language roles, zero
-              dependencies. Published with a one-word root post and screen
-              recording, it earned 617 views on X, the only post in 24 hours
-              to break out of the 20 to 60 view noise floor. Remaining work:
-              Designesy graduation, machine export, and format re-testing.
-            </p>
+          <div className="wb-actions">
+            <a href="https://le-vai.github.io/tile/" className="wb-btn wb-btn--primary" data-cuelume-press>
+              Open live artifact
+            </a>
+            <Link href="/kits/design-review" className="wb-btn wb-btn--secondary" data-cuelume-press>
+              Use Kit One
+            </Link>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="engagement">
-          <h2 className="doctrine-heading">Engagement</h2>
+        <section className="wb-section" id="summary" aria-labelledby="summary-h">
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <h2 className="wb-h2" id="summary-h">Summary</h2>
+              <p className="wb-label">Outcome · pass with notes</p>
+              <p className="wb-prose">
+                Tile is a considered tool. The live artifact proves a composition
+                model: one spine, many tiles, human-language roles, zero
+                dependencies. Published with a one-word root post and screen
+                recording, it earned 617 views on X, the only post in 24 hours
+                to break out of the 20 to 60 view noise floor. Remaining work:
+                Designesy graduation, machine export, and format re-testing.
+              </p>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dl className="cs-meta-list">
+                <div className="cs-meta-pair">
+                  <dt className="wb-label">Verdict</dt>
+                  <dd className="cs-meta-val cs-meta-val--warn">Pass with notes</dd>
+                </div>
+                <div className="cs-meta-pair">
+                  <dt className="wb-label">Kit</dt>
+                  <dd className="cs-meta-val">Design Review</dd>
+                </div>
+                <div className="cs-meta-pair">
+                  <dt className="wb-label">Artifact</dt>
+                  <dd className="wb-mono">le-vai.github.io/tile</dd>
+                </div>
+                <div className="cs-meta-pair">
+                  <dt className="wb-label">Reviewed</dt>
+                  <dd className="cs-meta-val">2026-07-13</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <section className="wb-section" id="engagement" aria-labelledby="engagement-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="engagement-h">Engagement</h2>
+            <p className="wb-note">First 24 hours on X against the 20 to 60 view noise floor, 2026-07-13.</p>
+          </div>
           <ViewsReadout
             label="Engagement for Tile on X, 2026-07-13: views in the first 24 hours against the 20 to 60 view noise floor"
             date="2026-07-13"
@@ -225,69 +244,86 @@ export default function TileCaseStudyPage() {
             max={700}
             readout={{ label: 'Root post', views: 617, sub: '3 likes · 1 reply' }}
             note="The only post in 24 hours to break out of the 20 to 60 view noise floor."
-            caption={
-              <>
-                The root post outperformed every other post type in the same
-                period (quote-post, brand repost, founder narrative, text build
-                note). The try-it reply drew 61 views and 1 like.
-              </>
-            }
+            caption="The root post outperformed every other post type in the same period (quote-post, brand repost, founder narrative, text build note). The try-it reply drew 61 views and 1 like."
           />
         </section>
 
-        <section className="doctrine-section fade-up" id="inputs">
-          <h2 className="doctrine-heading">Inputs used</h2>
+        <section className="wb-section" id="inputs" aria-labelledby="inputs-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="inputs-h">Inputs used</h2>
+            <p className="wb-note">Artifact, purpose claim, audience, and governing rules.</p>
+          </div>
           <InputList items={INPUTS} />
         </section>
 
-        <section className="doctrine-section fade-up" id="dimensions">
-          <h2 className="doctrine-heading">Dimension findings</h2>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
-            Each dimension in Kit One format: observation, judgment, action.
-          </p>
-          <div className="principle-list">
-            {DIMENSIONS.map((d) => (
-              <div className="principle" key={d.num}>
-                <span className="principle-num">{d.num}</span>
-                <div className="principle-body">
-                  <h3 className="cs-card-title">{d.title}</h3>
-                  <p>
-                    <strong style={{ color: 'var(--muted)' }}>Observation.</strong>{' '}
-                    {d.observation}
-                  </p>
-                  <p style={{ marginTop: '0.5rem' }}>
-                    <strong style={{ color: 'var(--muted)' }}>Judgment.</strong>{' '}
-                    {d.judgment}
-                  </p>
-                  <p
-                    style={{
-                      marginTop: '0.5rem',
-                      color: 'var(--muted-dim)',
-                    }}
-                  >
-                    Action · {d.action}
-                  </p>
-                </div>
+        <section className="wb-section" id="dimensions" aria-labelledby="dimensions-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="dimensions-h">Dimension findings</h2>
+            <p className="wb-note">Each dimension in Kit One format: observation, judgment, action.</p>
+          </div>
+          <div className="wb-grid-2">
+            {DIMENSIONS.map((d, idx) => (
+              <div className={`wb-cell${idx % 2 === 1 ? ' wb-wall' : ''}`} key={d.num}>
+                <h3 className="wb-h3">{`${d.num} · ${d.title}`}</h3>
+                <p className="wb-prose">
+                  <strong>Observation.</strong> {d.observation}
+                </p>
+                <p className="wb-prose">
+                  <strong>Judgment.</strong> {d.judgment}
+                </p>
+                <p className="wb-note">{`Action · ${d.action}`}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="findings">
-          <h2 className="doctrine-heading">Findings</h2>
-          <CheckGrid items={checkItemsFromStrings(FINDINGS)} />
+        <section className="wb-section" id="findings" aria-labelledby="findings-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="findings-h">Findings</h2>
+            <p className="wb-note">Nine findings and open graduation tasks from the review.</p>
+          </div>
+          <div className="wb-grid-2">
+            <div className="wb-cell">
+              <ol className="cs-list">
+                {FINDINGS.slice(0, 5).map((item, i) => (
+                  <li className="cs-list-item" key={item}>
+                    <span className="cs-list-num">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="cs-list-text">{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="wb-cell wb-wall">
+              <ol className="cs-list" start={6}>
+                {FINDINGS.slice(5).map((item, i) => (
+                  <li className="cs-list-item" key={item}>
+                    <span className="cs-list-num">{String(i + 6).padStart(2, '0')}</span>
+                    <span className="cs-list-text">{item}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="sources">
-          <h2 className="doctrine-heading">Sources used</h2>
+        <section className="wb-section" id="sources" aria-labelledby="sources-h">
+          <div className="wb-sec-head">
+            <h2 className="wb-h2" id="sources-h">Sources used</h2>
+            <p className="wb-note">Live artifact, review method, governing contract, and index.</p>
+          </div>
           <SourceList items={SOURCES} />
         </section>
 
-        <div className="status-note">
-          Case study · Tile. Outcome: pass with notes. Shipped tool with
-          617 views on a one-word product demo. Remaining: Designesy
-          graduation, machine export, format re-testing.
-        </div>
+        <section className="wb-section" aria-label="Case study summary and markdown export">
+          <div className="wb-closing">
+            <p className="wb-note">
+              Case study · Tile. Outcome: pass with notes. Shipped tool with
+              617 views on a one-word product demo. Remaining: Designesy
+              graduation, machine export, format re-testing.
+            </p>
+            <AgentActions mdPath="/work/tile.md" label="the tile case study" />
+          </div>
+        </section>
       </main>
 
       <Footer />
