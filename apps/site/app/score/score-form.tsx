@@ -282,11 +282,13 @@ export function ScoreForm({
   prefillUrl = '',
   noteAfter,
   hero = false,
-}: { initialUrl?: string; prefillUrl?: string; noteAfter?: ReactNode; hero?: boolean } = {}) {
+  compactSecondary = false,
+}: { initialUrl?: string; prefillUrl?: string; noteAfter?: ReactNode; hero?: boolean; compactSecondary?: boolean } = {}) {
   const [status, setStatus] = useState<Status>('idle');
   const [url, setUrl] = useState(initialUrl || prefillUrl);
   const [draft, setDraft] = useState<ContractDraft>(EMPTY_CONTRACT_DRAFT);
   const [attachOpen, setAttachOpen] = useState(false);
+  const [secondaryOpen, setSecondaryOpen] = useState(false);
   const [attachError, setAttachError] = useState<string | null>(null);
   const [result, setResult] = useState<ScoreResponse | null>(null);
   const [scoredUrl, setScoredUrl] = useState('');
@@ -894,6 +896,15 @@ export function ScoreForm({
           hideArrow={false}
           starters={STARTERS}
           onSample={runSample}
+          secondaryDisclosure={
+            compactSecondary
+              ? {
+                  label: 'Add your contract or try an example',
+                  open: secondaryOpen || attachOpen || attachedOf(draft).kind !== 'none',
+                  onToggle: setSecondaryOpen,
+                }
+              : undefined
+          }
           extra={
             <ContractAttach
               draft={draft}

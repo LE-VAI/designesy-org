@@ -11,6 +11,7 @@ import { labs } from '../lib/labs';
 import { acousticTokens } from '../lib/acoustic-tokens';
 import { designReviewKit } from '../lib/kits/design-review';
 import { Wordmark } from '../lib/brand-logotype';
+import '../waveb.css';
 import './labs.css';
 
 const LAB_INDEX = [labs.poise, labs.takt, labs.cadence, labs.acoustics];
@@ -101,17 +102,14 @@ type RelatedRow = {
   href: string;
   title: string;
   meta: string;
-  /** The row's datum: a version or count, in the side pane's mono. */
+  /** The row's datum: a version or count. */
   datum?: string;
-  /** Or a field-check verdict, as a state chip. */
+  /** Or a field-check verdict. */
   verdict?: string;
-  /** A route outside this site: the side shows its host and a ↗. */
+  /** A route outside this site: the route column shows its host. */
   external?: boolean;
 };
 
-/* Related surfaces. Each row's datum (a version, a count, or a field
-   check's verdict as a state chip) and its route stand in the side pane
-   behind the 7-line; the face keeps the title and one line. */
 const RELATED: RelatedRow[] = [
   {
     href: '/contracts/design-system',
@@ -176,7 +174,6 @@ const RELATED: RelatedRow[] = [
   },
 ];
 
-/** The route as the side pane prints it: a path here, a host elsewhere. */
 function routeLabel(row: RelatedRow): string {
   return row.external ? new URL(row.href).host : row.href;
 }
@@ -221,7 +218,7 @@ export default function LabsPage() {
       <main id="main-content" data-pagefind-body className="surface-page labs-page">
         <div className="labs-hero">
           <section className="surface-header fade-up">
-            <p className="surface-eyebrow">Experiment lane</p>
+            <div className="surface-eyebrow">Experiment lane</div>
             <h1 className="surface-title">Labs</h1>
             <p className="surface-lede">
               Experiments that compile into contracts.
@@ -235,10 +232,9 @@ export default function LabsPage() {
             </p>
           </section>
 
-          {/* The lab index: the page's standing object, on the far side of the
-              7-line. Every value is read from the labs' own records (the same
-              ones /labs/<lab>.json serves). */}
-          <nav className="labs-rack fade-up fade-up-delay-1" aria-labelledby="labs-rack-title">
+          {/* Static summary index in the hero right column; the four interactive
+              lab cards sit immediately below in Live labs. */}
+          <aside className="labs-rack" aria-labelledby="labs-rack-title">
             <div className="labs-rack-bar">
               <p className="labs-rack-title" id="labs-rack-title">
                 Lab index
@@ -264,12 +260,7 @@ export default function LabsPage() {
             <ol className="labs-rack-list">
               {LAB_INDEX.map((lab, i) => (
                 <li key={lab.id}>
-                  <Link
-                    href={`/labs/${lab.id}`}
-                    className="labs-rack-row"
-                    data-cuelume-hover="tick"
-                    data-cuelume-press="tick"
-                  >
+                  <div className="labs-rack-row">
                     <span className="labs-rack-num">{String(i + 1).padStart(2, '0')}</span>
                     <span className="labs-rack-name">{lab.title}</span>
                     {SHARED_OUTCOME ? (
@@ -290,186 +281,177 @@ export default function LabsPage() {
                       Lab {lab.number} · contract v{lab.adopted_in_contract}
                       {SHARED_OUTCOME ? null : <> · {lab.contract_rules.length} rules</>}
                     </span>
-                  </Link>
+                  </div>
                 </li>
               ))}
             </ol>
-          </nav>
+          </aside>
         </div>
 
-        <section className="doctrine-section fade-up">
+        <section className="doctrine-section">
           <h2 className="doctrine-heading">Live labs</h2>
           <div className="lab-grid">
-          <Link
-            href="/labs/poise"
-            className="lab-card has-plate"
-            data-cuelume-hover="tick" data-cuelume-press="tick"
-          >
-            <div className="lab-plate" aria-hidden="true" data-pagefind-ignore>
-              <Wordmark className="lab-plate-wordmark" />
-              <span className="lab-plate-caption">Wordmark at rest</span>
-            </div>
-            <div className="lab-card-top">
-              <span className="status-badge status-badge--lab">Lab One</span>
-              <span className="lab-card-status">Live</span>
-            </div>
-            <h3 className="lab-card-title">Poise</h3>
-            <p className="lab-card-lede">
-              How Designesy responds when someone touches it.
-            </p>
-            <p className="lab-card-desc">
-              Restrained interaction: wordmark, press, sound preference, and
-              reduced motion, made inspectable against the design system
-              contract.
-            </p>
-            <span className="lab-card-arrow">Open lab →</span>
-          </Link>
-          <Link
-            href="/labs/takt"
-            className="lab-card has-plate"
-            data-cuelume-hover="tick" data-cuelume-press="tick"
-          >
-            <div className="lab-plate" aria-hidden="true" data-pagefind-ignore>
-              <TaktPlate />
-              <span className="lab-plate-caption">Concentric radii · 12 = 6 + 6</span>
-            </div>
-            <div className="lab-card-top">
-              <span className="status-badge status-badge--lab">Lab Two</span>
-              <span className="lab-card-status">Live</span>
-            </div>
-            <h3 className="lab-card-title">Takt</h3>
-            <p className="lab-card-lede">
-              How an interface feels under your hands.
-            </p>
-            <p className="lab-card-desc">
-              Concentric radii, press scale, image outlines, hit areas, and
-              stagger rhythm as portable rules with exact values, compiled from
-              external design intelligence.
-            </p>
-            <span className="lab-card-arrow">Open lab →</span>
-          </Link>
-          <Link
-            href="/labs/cadence"
-            className="lab-card has-plate"
-            data-cuelume-hover="tick" data-cuelume-press="tick"
-          >
-            <div className="lab-plate" aria-hidden="true" data-pagefind-ignore>
-              <CadencePlate />
-              <span className="lab-plate-caption">Tracking by size</span>
-            </div>
-            <div className="lab-card-top">
-              <span className="status-badge status-badge--lab">Lab Three</span>
-              <span className="lab-card-status">Live</span>
-            </div>
-            <h3 className="lab-card-title">Cadence</h3>
-            <p className="lab-card-lede">
-              The rhythm of text on a page.
-            </p>
-            <p className="lab-card-desc">
-              Font smoothing, rem-based scale, line-height by role, tracking by
-              size, measure, text-wrap, tabular numbers, and selection as
-              portable rules with exact values, compiled from external
-              typography intelligence.
-            </p>
-            <span className="lab-card-arrow">Open lab →</span>
-          </Link>
-          <Link
-            href="/labs/acoustics"
-            className="lab-card has-plate"
-            data-cuelume-hover="tick" data-cuelume-press="tick"
-          >
-            <div className="lab-plate" aria-hidden="true" data-pagefind-ignore>
-              <AcousticsPlate />
-              <span className="lab-plate-caption">{acousticTokens.tokens.length} cue tokens</span>
-            </div>
-            <div className="lab-card-top">
-              <span className="status-badge status-badge--lab">Lab Four</span>
-              <span className="lab-card-status">Live</span>
-            </div>
-            <h3 className="lab-card-title">Acoustics</h3>
-            <p className="lab-card-lede">
-              Interaction sound as a token system.
-            </p>
-            <p className="lab-card-desc">
-              Nineteen cues, nineteen interaction roles, one documented engine.
-              The sound parallel to the visual token system: every sound carries a
-              token name and rationale. Cuelume v0.2.2, adopted in contract
-              v0.3.0.
-            </p>
-            <span className="lab-card-arrow">Open lab →</span>
-          </Link>
+            <Link
+              href="/labs/poise"
+              className="lab-card has-plate"
+              data-cuelume-hover="tick" data-cuelume-press="tick"
+            >
+              <div className="lab-plate" aria-hidden="true" data-pagefind-ignore>
+                <Wordmark className="lab-plate-wordmark" />
+                <span className="lab-plate-caption">Wordmark at rest</span>
+              </div>
+              <div className="lab-card-top">
+                <span className="lab-card-num">Lab One</span>
+                <span className="lab-card-state">Live</span>
+              </div>
+              <h3 className="lab-card-title">Poise</h3>
+              <p className="lab-card-lede">
+                How Designesy responds when someone touches it.
+              </p>
+              <p className="lab-card-desc">
+                Restrained interaction: wordmark, press, sound preference, and
+                reduced motion, made inspectable against the design system
+                contract.
+              </p>
+              <span className="lab-card-arrow">Open lab →</span>
+            </Link>
+            <Link
+              href="/labs/takt"
+              className="lab-card has-plate"
+              data-cuelume-hover="tick" data-cuelume-press="tick"
+            >
+              <div className="lab-plate" aria-hidden="true" data-pagefind-ignore>
+                <TaktPlate />
+                <span className="lab-plate-caption">Concentric radii · 12 = 6 + 6</span>
+              </div>
+              <div className="lab-card-top">
+                <span className="lab-card-num">Lab Two</span>
+                <span className="lab-card-state">Live</span>
+              </div>
+              <h3 className="lab-card-title">Takt</h3>
+              <p className="lab-card-lede">
+                How an interface feels under your hands.
+              </p>
+              <p className="lab-card-desc">
+                Concentric radii, press scale, image outlines, hit areas, and
+                stagger rhythm as portable rules with exact values, compiled from
+                external design intelligence.
+              </p>
+              <span className="lab-card-arrow">Open lab →</span>
+            </Link>
+            <Link
+              href="/labs/cadence"
+              className="lab-card has-plate"
+              data-cuelume-hover="tick" data-cuelume-press="tick"
+            >
+              <div className="lab-plate" aria-hidden="true" data-pagefind-ignore>
+                <CadencePlate />
+                <span className="lab-plate-caption">Tracking by size</span>
+              </div>
+              <div className="lab-card-top">
+                <span className="lab-card-num">Lab Three</span>
+                <span className="lab-card-state">Live</span>
+              </div>
+              <h3 className="lab-card-title">Cadence</h3>
+              <p className="lab-card-lede">
+                The rhythm of text on a page.
+              </p>
+              <p className="lab-card-desc">
+                Font smoothing, rem-based scale, line-height by role, tracking by
+                size, measure, text-wrap, tabular numbers, and selection as
+                portable rules with exact values, compiled from external
+                typography intelligence.
+              </p>
+              <span className="lab-card-arrow">Open lab →</span>
+            </Link>
+            <Link
+              href="/labs/acoustics"
+              className="lab-card has-plate"
+              data-cuelume-hover="tick" data-cuelume-press="tick"
+            >
+              <div className="lab-plate" aria-hidden="true" data-pagefind-ignore>
+                <AcousticsPlate />
+                <span className="lab-plate-caption">{acousticTokens.tokens.length} cue tokens</span>
+              </div>
+              <div className="lab-card-top">
+                <span className="lab-card-num">Lab Four</span>
+                <span className="lab-card-state">Live</span>
+              </div>
+              <h3 className="lab-card-title">Acoustics</h3>
+              <p className="lab-card-lede">
+                Interaction sound as a token system.
+              </p>
+              <p className="lab-card-desc">
+                Nineteen cues, nineteen interaction roles, one documented engine.
+                The sound parallel to the visual token system: every sound carries a
+                token name and rationale. Cuelume v0.2.2, adopted in contract
+                v0.3.0.
+              </p>
+              <span className="lab-card-arrow">Open lab →</span>
+            </Link>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
+        <section className="doctrine-section">
           <h2 className="doctrine-heading">Related surfaces</h2>
-          <div className="row-stack" role="list">
-            {RELATED.map((row, i) => {
-              const body = (
-                <>
-                  <span className="row-index">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="row-body">
-                    <span className="row-title">{row.title}</span>
-                    <span className="row-meta">{row.meta}</span>
-                  </span>
-                  <span className="row-side">
-                    <span className="row-side-line">
-                      {row.verdict ? (
-                        <span className="row-side-chip" data-state={verdictState(row.verdict)}>
-                          {row.verdict}
-                        </span>
-                      ) : (
-                        row.datum
-                      )}
-                    </span>
-                    <span className="row-side-line">{routeLabel(row)}</span>
-                    <span className="row-side-arrow" aria-hidden="true">
+          <div className="wb-table-wrap" data-scroll-region="Related surfaces">
+            <table className="wb-table labs-related-table">
+              <thead>
+                <tr>
+                  <th scope="col">Surface</th>
+                  <th scope="col">Notes</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Route</th>
+                </tr>
+              </thead>
+              <tbody>
+                {RELATED.map((row) => (
+                  <tr key={row.href}>
+                    <td>
                       {row.external ? (
-                        <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" /></svg>
-                      ) : null}
-                    </span>
-                  </span>
-                </>
-              );
-              return (
-                <div role="listitem" key={row.href}>
-                  {row.external ? (
-                    <a
-                      href={row.href}
-                      className="row"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-cuelume-hover="bloom"
-                      data-cuelume-press
-                    >
-                      {body}
-                    </a>
-                  ) : (
-                    <Link
-                      href={row.href}
-                      className="row"
-                      data-cuelume-hover="bloom"
-                      data-cuelume-press
-                    >
-                      {body}
-                    </Link>
-                  )}
-                </div>
-              );
-            })}
+                        <a
+                          href={row.href}
+                          className="wb-link"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-cuelume-hover="bloom"
+                          data-cuelume-press
+                        >
+                          {row.title}
+                        </a>
+                      ) : (
+                        <Link
+                          href={row.href}
+                          className="wb-link"
+                          data-cuelume-hover="bloom"
+                          data-cuelume-press
+                        >
+                          {row.title}
+                        </Link>
+                      )}
+                    </td>
+                    <td>{row.meta}</td>
+                    <td className="labs-related-state">{row.verdict ?? row.datum}</td>
+                    <td className="labs-related-route">
+                      <code>{routeLabel(row)}</code>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
+        <section className="doctrine-section">
           <h2 className="doctrine-heading">Lab anatomy</h2>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
+          <p className="surface-note labs-section-note">
             Package map for a mature Lab. Each cell makes the experiment
             inspectable, reviewable, and promotable into durable rules.
           </p>
           <CheckGrid dense items={checkItemsFromStrings(LAB_ANATOMY)} />
         </section>
 
-        <section className="doctrine-section fade-up">
+        <section className="doctrine-section">
           <h2 className="doctrine-heading">Promotion rule</h2>
           <div className="definition">
             <p className="definition-label">Core rule</p>
@@ -478,7 +460,7 @@ export default function LabsPage() {
               behavior is named.
             </p>
           </div>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
+          <p className="surface-note labs-section-note">
             Before promotion, a Lab records:
           </p>
           <CheckGrid
@@ -493,11 +475,9 @@ export default function LabsPage() {
           />
         </section>
 
-        <section className="doctrine-section fade-up">
+        <section className="doctrine-section">
           <h2 className="doctrine-heading">Lab boundaries</h2>
-          <CheckGrid
-            items={checkItemsFromStrings(LAB_BOUNDARIES)}
-          />
+          <CheckGrid items={checkItemsFromStrings(LAB_BOUNDARIES)} />
         </section>
 
         <div className="status-note">

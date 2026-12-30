@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
+import '../waveb.css';
 import './contracts.css';
 import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
@@ -27,19 +28,6 @@ const ds = designSystemContract;
 
 // The version copywriting arrived in: history, not the live version.
 const COPYWRITING_SINCE = 'v' + ds.copywriting.adopted_in;
-
-// A group label inside a section: the section heading's family (--sans) one
-// step down, never the global Fraunces h3 at 14.4px, which set it smaller
-// than the body under it and in another family from its h2.
-const SUBHEAD: CSSProperties = {
-  fontFamily: 'var(--sans)',
-  fontSize: '1rem',
-  fontWeight: 600,
-  lineHeight: 1.3,
-  letterSpacing: '-0.005em',
-  color: 'var(--ink)',
-  marginBottom: '0.75rem',
-};
 
 export const metadata: Metadata = pageMeta({
   title: 'Contracts',
@@ -488,25 +476,31 @@ const COPYWRITING_TOOLING = [
 
 function TokenTable({
   rows,
+  codeToken = true,
 }: {
   rows: { token: string; value: string; role: string }[];
+  codeToken?: boolean;
 }) {
   return (
-    <div className="token-table" role="table" aria-label="Design tokens">
-      <div className="token-table-head" role="row">
-        <span role="columnheader">Token</span>
-        <span role="columnheader">Value</span>
-        <span role="columnheader">Role</span>
-      </div>
-      {rows.map((row) => (
-        <div className="token-table-row" role="row" key={row.token}>
-          <code role="cell">{row.token}</code>
-          <code role="cell" className="token-value">
-            {row.value}
-          </code>
-          <span role="cell">{row.role}</span>
-        </div>
-      ))}
+    <div className="wb-table-wrap" data-scroll-region="Design tokens">
+      <table className="wb-table contracts-token-table" aria-label="Design tokens">
+        <thead>
+          <tr>
+            <th scope="col">Token</th>
+            <th scope="col">Value</th>
+            <th scope="col">Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.token}>
+              <td>{codeToken ? <code>{row.token}</code> : row.token}</td>
+              <td className="contracts-token-val">{row.value}</td>
+              <td>{row.role}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -532,7 +526,7 @@ export default function ContractsPage() {
               evidence in place of slogans or vibes.
             </p>
           </div>
-          <div className="hero-actions" style={{ marginTop: '1.75rem' }}>
+          <div className="hero-actions contracts-hero-actions">
             <Link
               className="button primary"
               href="/contracts/design-system"
@@ -550,34 +544,39 @@ export default function ContractsPage() {
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
+        <section className="doctrine-section">
           <h2 className="doctrine-heading">Published now</h2>
-          <div className="row-stack" role="list">
-            {PUBLISHED.map((row, i) => (
-              <div role="listitem" key={row.href}>
-                <Link
-                  href={row.href}
-                  className="row"
-                  data-cuelume-hover="whisper"
-                  data-cuelume-press
-                >
-                  <span className="row-index">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="row-body">
-                    <span className="row-title">{row.title}</span>
-                    <span className="row-meta">{row.meta}</span>
-                  </span>
-                  <span className="row-side">
-                    <span className="row-side-line">{row.datum}</span>
-                    <span className="row-side-line">{row.href}</span>
-                    <span className="row-side-arrow" aria-hidden="true" />
-                  </span>
-                </Link>
-              </div>
-            ))}
+          <div className="wb-table-wrap" data-scroll-region="Published contracts">
+            <table className="wb-table contracts-pub-table">
+              <thead>
+                <tr>
+                  <th scope="col">Contract</th>
+                  <th scope="col">Scope</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Route</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PUBLISHED.map((row) => (
+                  <tr key={row.href}>
+                    <td>
+                      <Link href={row.href} className="wb-link" data-cuelume-hover="whisper" data-cuelume-press>
+                        {row.title}
+                      </Link>
+                    </td>
+                    <td>{row.meta}</td>
+                    <td className="contracts-pub-datum">{row.datum}</td>
+                    <td className="contracts-pub-route">
+                      <code>{row.href}</code>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
 
-        <section className="doctrine-section fade-up">
+        <section className="doctrine-section">
           <h2 className="doctrine-heading">Why contracts matter</h2>
           <div className="definition">
             <p className="definition-label">The question a contract answers</p>
@@ -596,9 +595,9 @@ export default function ContractsPage() {
           </div>
         </section>
 
-        <section className="doctrine-section fade-up" id="contract-contents">
+        <section className="doctrine-section" id="contract-contents">
           <h2 className="doctrine-heading">Contract contents</h2>
-          <div className="text-cell" style={{ marginBottom: '1.5rem' }}>
+          <div className="text-cell contracts-mb-24">
             <p className="surface-note">
               A Designesy Contract should include all of the following:
               structured values for machines, rationale for humans, and
@@ -612,9 +611,9 @@ export default function ContractsPage() {
           />
         </section>
 
-        <section className="doctrine-section fade-up">
+        <section className="doctrine-section">
           <h2 className="doctrine-heading">Contract discipline</h2>
-          <div className="text-cell" style={{ marginBottom: '1.5rem' }}>
+          <div className="text-cell contracts-mb-24">
             <p className="surface-note">
               Keep upstream-compatible schema names visible when compatibility
               matters: <code style={{ color: 'var(--ink)' }}>colors</code>,{' '}
@@ -626,12 +625,12 @@ export default function ContractsPage() {
               and verification, and keep the standard contract visible to tools.
             </p>
           </div>
-          <h3 style={SUBHEAD}>Anti-patterns</h3>
+          <h3 className="contracts-subhead">Anti-patterns</h3>
           <CheckGrid items={checkItemsFromStrings(CONTRACT_ANTI, { avoid: true })} />
         </section>
 
         {/* ========== Published contract ========== */}
-        <section className="doctrine-section fade-up" id="design-system-contract">
+        <section className="doctrine-section" id="design-system-contract">
           <h2 className="doctrine-heading">Published contract</h2>
           <div className="definition">
             <p className="definition-label">Designesy design system · {CONTRACT_VERSION}</p>
@@ -642,7 +641,7 @@ export default function ContractsPage() {
               meant to be verified against the running site and revised as the site changes.
             </p>
           </div>
-          <p className="surface-note" style={{ marginTop: '1rem' }}>
+          <p className="surface-note contracts-mt-16">
             Contract home ·{' '}
             <Link href="/contracts/design-system">
               /contracts/design-system
@@ -658,7 +657,7 @@ export default function ContractsPage() {
           </p>
         </section>
 
-        <section className="doctrine-section fade-up" id={sectionId('source-and-provenance')}>
+        <section className="doctrine-section" id={sectionId('source-and-provenance')}>
           <SectionHeading>01 · Source and provenance</SectionHeading>
           <CheckGrid items={[
               {
@@ -688,22 +687,22 @@ export default function ContractsPage() {
             ]} />
         </section>
 
-        <section className="doctrine-section fade-up" id={sectionId('primitive-tokens')}>
+        <section className="doctrine-section" id={sectionId('primitive-tokens')}>
           <SectionHeading>02 · Primitive tokens</SectionHeading>
           {/* Group labels are headings, in the section's one subhead style. */}
-          <h3 style={SUBHEAD}>Colors (exact values)</h3>
+          <h3 className="contracts-subhead">Colors (exact values)</h3>
           <TokenTable rows={PRIMITIVE_COLORS} />
-          <h3 style={{ ...SUBHEAD, marginTop: '1.5rem' }}>Surfaces and lines</h3>
+          <h3 className="contracts-subhead is-spaced">Surfaces and lines</h3>
           <TokenTable rows={PRIMITIVE_SURFACES} />
-          <h3 style={{ ...SUBHEAD, marginTop: '1.5rem' }}>Shape, shell, motion primitives</h3>
+          <h3 className="contracts-subhead is-spaced">Shape, shell, motion primitives</h3>
           <TokenTable rows={PRIMITIVE_SHAPE_MOTION} />
-          <h3 style={{ ...SUBHEAD, marginTop: '1.5rem', marginBottom: '0.25rem' }}>Material and depth</h3>
-          <p className="surface-note" style={{ marginBottom: '0.75rem' }}>
+          <h3 className="contracts-subhead is-spaced is-tight">Material and depth</h3>
+          <p className="surface-note contracts-mb-12">
             Depth comes from surface lightness first, then one top-lit rim and
             one light straight down.
           </p>
           <TokenTable rows={DEPTH_TOKENS} />
-          <p className="surface-note" style={{ marginTop: '1rem' }}>
+          <p className="surface-note contracts-mt-16">
             <code style={{ color: 'var(--ink)' }}>--shadow-sm</code>,{' '}
             <code style={{ color: 'var(--ink)' }}>--shadow-md</code> and{' '}
             <code style={{ color: 'var(--ink)' }}>--shadow-lg</code> keep their
@@ -718,31 +717,31 @@ export default function ContractsPage() {
             >
               <div className="demo-swatch-grid">
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: '#f5f5f7' }} />
+                  <div className="demo-swatch-box" style={{ background: '#f5f5f7' }} />
                   <span className="demo-swatch-name">--ink</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: '#a0a0a0' }} />
+                  <div className="demo-swatch-box" style={{ background: '#a0a0a0' }} />
                   <span className="demo-swatch-name">--muted</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: '#7d7d7d' }} />
+                  <div className="demo-swatch-box" style={{ background: '#7d7d7d' }} />
                   <span className="demo-swatch-name">--muted-dim</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: '#0A94FF' }} />
+                  <div className="demo-swatch-box" style={{ background: '#0A94FF' }} />
                   <span className="demo-swatch-name">--signal</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: '#36A7FF' }} />
+                  <div className="demo-swatch-box" style={{ background: '#36A7FF' }} />
                   <span className="demo-swatch-name">--signal-light</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: '#0A94FF' }} />
+                  <div className="demo-swatch-box" style={{ background: '#0A94FF' }} />
                   <span className="demo-swatch-name">--signal-access</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: '#F56B00' }} />
+                  <div className="demo-swatch-box" style={{ background: '#F56B00' }} />
                   <span className="demo-swatch-name">--activation</span>
                 </div>
               </div>
@@ -754,31 +753,31 @@ export default function ContractsPage() {
             >
               <div className="demo-swatch-grid">
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: '#010102', borderColor: 'var(--line)' }} />
+                  <div className="demo-swatch-box" style={{ background: '#010102', borderColor: 'var(--line)' }} />
                   <span className="demo-swatch-name">--paper</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: '#0a0a0c' }} />
+                  <div className="demo-swatch-box" style={{ background: '#0a0a0c' }} />
                   <span className="demo-swatch-name">--surface</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: '#121216' }} />
+                  <div className="demo-swatch-box" style={{ background: '#121216' }} />
                   <span className="demo-swatch-name">--raised</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: '#16161b' }} />
+                  <div className="demo-swatch-box" style={{ background: '#16161b' }} />
                   <span className="demo-swatch-name">--lifted</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: 'rgba(255,255,255,0.03)' }} />
+                  <div className="demo-swatch-box" style={{ background: 'rgba(255,255,255,0.03)' }} />
                   <span className="demo-swatch-name">--soft</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: 'rgba(255,255,255,0.06)' }} />
+                  <div className="demo-swatch-box" style={{ background: 'rgba(255,255,255,0.06)' }} />
                   <span className="demo-swatch-name">--hover</span>
                 </div>
                 <div className="demo-swatch">
-                  <div className="demo-swatch-chip" style={{ background: 'rgba(10,148,255,0.14)' }} />
+                  <div className="demo-swatch-box" style={{ background: 'rgba(10,148,255,0.14)' }} />
                   <span className="demo-swatch-name">--signal-dim</span>
                 </div>
               </div>
@@ -797,7 +796,7 @@ export default function ContractsPage() {
                       className="demo-radius-box"
                       style={{ width: '3rem', height: '3rem', borderRadius: `var(${step.token})` }}
                     />
-                    <span className="demo-radius-tag">{step.value}</span>
+                    <span className="demo-radius-cap">{step.value}</span>
                   </div>
                 ))}
               </div>
@@ -805,7 +804,7 @@ export default function ContractsPage() {
           </DemoGrid>
         </section>
 
-        <section className="doctrine-section fade-up" id={sectionId('semantic-tokens')}>
+        <section className="doctrine-section" id={sectionId('semantic-tokens')}>
           <SectionHeading>03 · Semantic tokens</SectionHeading>
           <div className="doctrine-cols">
             <div className="definition">
@@ -840,7 +839,7 @@ export default function ContractsPage() {
           </div>
         </section>
 
-        <section className="doctrine-section fade-up" id={sectionId('typography-rules')}>
+        <section className="doctrine-section" id={sectionId('typography-rules')}>
           <SectionHeading>04 · Typography rules</SectionHeading>
           <ul className="principle-list">
             {TYPOGRAPHY_RULES.map((rule, i) => (
@@ -856,16 +855,17 @@ export default function ContractsPage() {
           </ul>
         </section>
 
-        <section className="doctrine-section fade-up" id={sectionId('spacing-and-layout')}>
+        <section className="doctrine-section" id={sectionId('spacing-and-layout')}>
           <SectionHeading>05 · Spacing and layout rules</SectionHeading>
           <TokenTable
+            codeToken={false}
             rows={SPACING_RULES.map((r) => ({
               token: r.name,
               value: r.value,
               role: r.note,
             }))}
           />
-          <p className="surface-note" style={{ marginTop: '1.5rem' }}>
+          <p className="surface-note contracts-mt-24">
             Layout doctrine: one shell, one 16px gutter, and the 7|5 seam that
             notes, definitions and row lists hang on. Grids switch on their own
             width before type becomes unreadable; fewer columns beat cramped
@@ -873,12 +873,12 @@ export default function ContractsPage() {
           </p>
         </section>
 
-        <section className="doctrine-section fade-up" id={sectionId('shape-and-surface')}>
+        <section className="doctrine-section" id={sectionId('shape-and-surface')}>
           <SectionHeading>06 · Shape and surface rules</SectionHeading>
           <CheckGrid items={checkItemsFromStrings(SHAPE_RULES)} />
         </section>
 
-        <section className="doctrine-section fade-up" id={sectionId('component-states')}>
+        <section className="doctrine-section" id={sectionId('component-states')}>
           <SectionHeading>07 · Component states</SectionHeading>
           <div className="principle-list">
             {COMPONENT_STATES.map((item, i) => (
@@ -901,19 +901,19 @@ export default function ContractsPage() {
             >
               <div className="demo-state-grid">
                 <div className="demo-state-row">
-                  <span className="demo-state-tag">Default</span>
+                  <span className="demo-state-cap">Default</span>
                   <span className="demo-state-btn s-default">Primary</span>
                 </div>
                 <div className="demo-state-row">
-                  <span className="demo-state-tag">Hover</span>
+                  <span className="demo-state-cap">Hover</span>
                   <span className="demo-state-btn s-hover">Primary</span>
                 </div>
                 <div className="demo-state-row">
-                  <span className="demo-state-tag">Active</span>
+                  <span className="demo-state-cap">Active</span>
                   <span className="demo-state-btn s-active">Primary</span>
                 </div>
                 <div className="demo-state-row">
-                  <span className="demo-state-tag">Focus</span>
+                  <span className="demo-state-cap">Focus</span>
                   <span className="demo-state-btn s-focus">Primary</span>
                 </div>
               </div>
@@ -925,11 +925,11 @@ export default function ContractsPage() {
             >
               <div className="demo-state-grid">
                 <div className="demo-state-row">
-                  <span className="demo-state-tag">Default</span>
+                  <span className="demo-state-cap">Default</span>
                   <span className="demo-state-btn s-ghost">Ghost</span>
                 </div>
                 <div className="demo-state-row">
-                  <span className="demo-state-tag">Active</span>
+                  <span className="demo-state-cap">Active</span>
                   <span className="demo-state-btn s-ghost" style={{ transform: 'scale(0.97)', background: 'var(--surface-hover)' }}>Ghost</span>
                 </div>
               </div>
@@ -944,36 +944,36 @@ export default function ContractsPage() {
           </DemoGrid>
         </section>
 
-        <section className="doctrine-section fade-up" id={sectionId('accessibility-requirements')}>
+        <section className="doctrine-section" id={sectionId('accessibility-requirements')}>
           <SectionHeading>08 · Accessibility requirements</SectionHeading>
           <CheckGrid items={checkItemsFromStrings(A11Y_REQUIREMENTS)} />
         </section>
 
-        <section className="doctrine-section fade-up" id={sectionId('motion-and-reduced-motion')}>
+        <section className="doctrine-section" id={sectionId('motion-and-reduced-motion')}>
           <SectionHeading>09 · Motion and reduced-motion</SectionHeading>
           <CheckGrid items={checkItemsFromStrings(MOTION_RULES)} />
         </section>
 
-        <section className="doctrine-section fade-up">
+        <section className="doctrine-section">
           <SectionHeading>09a · Ten non-negotiable motion standards</SectionHeading>
-          <p className="surface-note" style={{ marginBottom: '1.5rem' }}>
+          <p className="surface-note contracts-mb-24">
             The positive form of the motion anti-patterns below. Every
             motion-bearing artifact must pass all ten.
           </p>
           <CheckGrid items={checkItemsFromStrings(TEN_MOTION_STANDARDS)} />
         </section>
 
-        <section className="doctrine-section fade-up">
+        <section className="doctrine-section">
           <SectionHeading>09b · Motion anti-patterns</SectionHeading>
-          <h3 style={SUBHEAD}>Block on sight</h3>
+          <h3 className="contracts-subhead">Block on sight</h3>
           <CheckGrid items={checkItemsFromStrings(MOTION_BLOCK_ON_SIGHT, { avoid: true })} />
-          <h3 style={{ ...SUBHEAD, marginTop: '1.5rem' }}>Caution</h3>
+          <h3 className="contracts-subhead is-spaced">Caution</h3>
           <CheckGrid items={checkItemsFromStrings(MOTION_CAUTION, { avoid: true })} />
         </section>
 
-        <section className="doctrine-section fade-up">
+        <section className="doctrine-section">
           <SectionHeading>09c · Spring physics</SectionHeading>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
+          <p className="surface-note contracts-mb-16">
             Custom <code style={{ color: 'var(--ink)' }}>$type: spring</code> via{' '}
             <code style={{ color: 'var(--ink)' }}>$extensions.designesy</code>.
             Net-new relative to W3C DTCG 2025.10.
@@ -982,9 +982,9 @@ export default function ContractsPage() {
         </section>
 
         {/* Linked from the design system contract's Contents (Acoustics). */}
-        <section className="doctrine-section fade-up" id="acoustic-tokens">
+        <section className="doctrine-section" id="acoustic-tokens">
           <SectionHeading>09d · Acoustic tokens</SectionHeading>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
+          <p className="surface-note contracts-mb-16">
             Custom <code style={{ color: 'var(--ink)' }}>$type: sound</code> via{' '}
             <code style={{ color: 'var(--ink)' }}>$extensions.designesy</code>.
             Net-new relative to W3C DTCG 2025.10. Full cue table at{' '}
@@ -993,9 +993,9 @@ export default function ContractsPage() {
           <CheckGrid items={checkItemsFromStrings(ACOUSTIC_TOKENS_REF)} />
         </section>
 
-        <section className="doctrine-section fade-up" id={sectionId('09e-copywriting')}>
+        <section className="doctrine-section" id={sectionId('09e-copywriting')}>
           <SectionHeading>10 · Copywriting ({COPYWRITING_SINCE})</SectionHeading>
-          <p className="surface-note" style={{ marginBottom: '1rem' }}>
+          <p className="surface-note contracts-mb-16">
             UX copy principles adopted in {COPYWRITING_SINCE} from NN/g, Polaris, IBM
             Carbon, Microsoft Fluent, Apple HIG, and Atlassian. Gap source:{' '}
             <a
@@ -1009,32 +1009,32 @@ export default function ContractsPage() {
             Copywriting discipline. 4 principles are codified as verification
             checks (v38 to v41); 12 are governance.
           </p>
-          <h3 style={SUBHEAD}>Principles</h3>
+          <h3 className="contracts-subhead">Principles</h3>
           <CheckGrid items={checkItemsFromStrings(COPYWRITING_PRINCIPLES)} />
-          <h3 style={{ ...SUBHEAD, marginTop: '1.5rem' }}>Verification checks (automated)</h3>
+          <h3 className="contracts-subhead is-spaced">Verification checks (automated)</h3>
           <CheckGrid items={checkItemsFromStrings(COPYWRITING_VERIFICATION)} />
-          <h3 style={{ ...SUBHEAD, marginTop: '1.5rem' }}>Governance (human review)</h3>
+          <h3 className="contracts-subhead is-spaced">Governance (human review)</h3>
           <CheckGrid items={checkItemsFromStrings(COPYWRITING_GOVERNANCE)} />
-          <h3 style={{ ...SUBHEAD, marginTop: '1.5rem' }}>Tooling</h3>
+          <h3 className="contracts-subhead is-spaced">Tooling</h3>
           <CheckGrid items={checkItemsFromStrings(COPYWRITING_TOOLING)} />
         </section>
 
-        <section className="doctrine-section fade-up" id={sectionId('anti-patterns')}>
+        <section className="doctrine-section" id={sectionId('anti-patterns')}>
           <SectionHeading>11 · Anti-patterns</SectionHeading>
           <CheckGrid items={checkItemsFromStrings(ANTI_PATTERNS, { avoid: true })} />
         </section>
 
-        <section className="doctrine-section fade-up" id={sectionId('implementation-notes')}>
+        <section className="doctrine-section" id={sectionId('implementation-notes')}>
           <SectionHeading>12 · Implementation notes</SectionHeading>
           <CheckGrid items={checkItemsFromStrings(IMPLEMENTATION_NOTES)} />
         </section>
 
-        <section className="doctrine-section fade-up" id={sectionId('verification-criteria')}>
+        <section className="doctrine-section" id={sectionId('verification-criteria')}>
           <SectionHeading>13 · Verification criteria</SectionHeading>
           <CheckGrid items={checkItemsFromStrings(VERIFICATION)} />
         </section>
 
-        <section className="doctrine-section fade-up" id={sectionId('open-tensions')}>
+        <section className="doctrine-section" id={sectionId('open-tensions')}>
           <SectionHeading>14 · Open tensions</SectionHeading>
           <CheckGrid items={checkItemsFromStrings(OPEN_TENSIONS, { avoid: true })} />
         </section>

@@ -114,6 +114,7 @@ const COVERED = [
   'app/readiness/readiness.css',
   'app/report/report.css',
   'app/score/contract/contract.css',
+  'app/score/score.css',
   'app/spring-validator/spring-validator.css',
   'app/work/work-hub.css',
   'app/work/work.css',
