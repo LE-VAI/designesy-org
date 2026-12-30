@@ -5,12 +5,18 @@
 // Verification, Components — mirroring how AA organizes by modality. Each
 // contract version bump gets a changelog entry under the relevant dimension."
 //
-// Dimensions are filterable tabs. Each entry shows version, date, what changed,
-// which checks were added/modified, and the rationale.
+// The log reads newest first, with a live filter for each design dimension
+// (changelog-filters.tsx). Each entry shows version, date, what changed,
+// which checks were added/modified, and the rationale. The page sits on the
+// Wave B surface system (waveb.css): unboxed rows, one hairline colour,
+// radii 0 / 8px / 16px.
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
+import '../waveb.css';
 import './changelog.css';
+import { ChangelogFilters, type FilterTab } from './changelog-filters';
 import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
 import { pageMeta } from '../lib/site-meta';
@@ -21,11 +27,11 @@ import { AgentActions } from '../lib/agent-actions';
 export const revalidate = 3600;
 
 export const metadata: Metadata = pageMeta({
-  title: 'Contract Changelog',
+  title: 'Contract changelog',
   description:
-    'Every contract change, organized by design dimension. Track what was added, modified, and removed across versions: Tokens, Motion, Cadence, Accessibility, Takt, Poise, Acoustics, Copywriting, Identity, Security.',
+    'Every contract change, newest first, with a filter for each design dimension. Track what was added, modified, and removed across versions: Tokens, Motion, Cadence, Accessibility, Takt, Poise, Acoustics, Copywriting, Identity, Security, Semantic, Verification.',
   path: '/changelog',
-  ogTitle: 'Contract Changelog · Designesy',
+  ogTitle: 'Contract changelog · Designesy',
   ogDescription:
     'Design contract changes by dimension. Every version bump, every new check, every rule adoption, filterable by design dimension.',
   twitterDescription: 'Contract changelog · designesy.org/changelog',
@@ -97,6 +103,20 @@ interface ChangelogEntry {
 }
 
 const CHANGELOG: ChangelogEntry[] = [
+  // ── v0.4.12: Obsidian dark default and the 4-rail facelift ──
+  {
+    version: 'v0.4.12',
+    date: '2026-12-27',
+    dimension: 'tokens',
+    change: 'modified',
+    title: 'Obsidian dark default and the 4-rail facelift',
+    description:
+      'The dark canvas lifts to #050608, with #010102 as the recessed --well, #0B0D11, #12151B and #191D25 as the surface steps, and rgba(255, 255, 255, 0.07) hairlines. Studio Mineral light pairs a #F7F7F5 canvas with #FFFFFF surfaces, an #EFEFED well and rgba(15, 18, 24, 0.08) hairlines. The shell moves to 1200px on four shared-wall rails, the topbar goes solid at 64px, the footer moves to four static columns, and the home hero and section clamps keep the mobile H1 (38px) above the H2 (28px).',
+    rationale:
+      'One canvas, one well and a short tonal ladder give every page the same planes to sit on, and four shared rails give every page the same edges. The check count stays 45.',
+    source: 'Designesy design system contract v0.4.12 (D195 to D197)',
+  },
+
   // ── v0.1.0 — Initial contract ──
   {
     version: 'v0.1.0',
@@ -1012,11 +1032,33 @@ const FIRST_OF_DIMENSION = new Set(
   SORTED_CHANGELOG.map((e, i) => SORTED_CHANGELOG.findIndex((f) => f.dimension === e.dimension) === i ? i : -1).filter((i) => i >= 0),
 );
 
-// ── Change badges ───────────────────────────────────────────────────────────
+// ── Filter tabs, derived from the dimension labels ──────────────────────────
+// One tab per dimension that has an entry, in DIMENSION_LABELS order, after
+// "All". The list used to be typed by hand and left Semantic out. An entry
+// whose dimension is "all" applies to the contract as a whole: it shows under
+// the All filter.
 
-// The version summary: one row per contract version, laid out as the log
-// above it is (a title and its one-line description in the face; version,
-// date and check count in the side pane's key).
+const DIMENSION_COUNTS = CHANGELOG.reduce<Record<string, number>>((acc, e) => {
+  acc[e.dimension] = (acc[e.dimension] ?? 0) + 1;
+  return acc;
+}, {});
+
+const FILTER_TABS: FilterTab[] = [
+  { dim: 'all', label: 'All', count: CHANGELOG.length },
+  ...(Object.keys(DIMENSION_LABELS) as Dimension[])
+    .filter((d) => d !== 'all' && (DIMENSION_COUNTS[d] ?? 0) > 0)
+    .map((d) => ({ dim: d, label: DIMENSION_LABELS[d], count: DIMENSION_COUNTS[d] })),
+];
+
+const CHANGE_LABELS: Record<ChangelogEntry['change'], string> = {
+  added: 'Added',
+  modified: 'Modified',
+  removed: 'Removed',
+  adopted: 'Adopted',
+  deprecated: 'Deprecated',
+};
+
+// The version summary: one row per contract or engine release.
 const VERSIONS: { version: string; date: string; checks: number; title: string; summary: string }[] = [
   { version: 'v0.1.0', date: '2026-06-15', checks: 22, title: 'Initial contract', summary: 'Tokens, motion, accessibility, identity, security. Deterministic engine.' },
   { version: 'v0.1.1', date: '2026-06-28', checks: 24, title: 'Poise adopted', summary: 'Interaction rules adopted from Lab One.' },
@@ -1034,6 +1076,7 @@ const VERSIONS: { version: string; date: string; checks: number; title: string; 
   { version: 'v0.4.4', date: '2026-10-11', checks: 44, title: 'Identity v1 colour system', summary: 'Azure replaces the old blue as --signal, with Deep Azure for light-theme text and new action tokens. Token values only: no check, weight or verdict changed.' },
   { version: 'v0.4.5', date: '2026-10-12', checks: 44, title: 'Mono face and type scale', summary: 'Atkinson Hyperlegible Mono replaces Geist Mono, and the six --text-* steps of the Major Third join the contract. No check, weight or verdict changed.' },
   { version: 'v0.4.5 · engine 1.3.1', date: '2026-10-12', checks: 44, title: 'Four checks read what renders', summary: 'v26 skips fallback faces, v27 reads var() font sizes, v38 reads kbd keycaps as hints and knows Get, Set and Try, v43 counts --destructive. The contract is unchanged.' },
+  { version: 'v0.4.6 · engine 1.4.0', date: '2026-10-13', checks: 45, title: 'Type sizes come from the scale', summary: 'v46 judges every static font size against the type scale a page declares in its own :root tokens: off the scale more than 2.5% from every step, or under the floor below the smallest token. Fluid type passes as written.' },
   { version: 'v0.4.6 · engine 1.4.1', date: '2026-10-13', checks: 45, title: 'v27 reads its own rule', summary: 'v27 stops carrying "select" from user-select into the next rule; v37 is named for the DESIGN.md format. The contract is unchanged.' },
   { version: 'v0.4.6 · engine 1.5.0', date: '2026-10-14', checks: 45, title: 'Your own contract', summary: 'POST /api/score takes your own DESIGN.md or DTCG file and answers with contract fidelity and a baseline, never blended. Requests without a contract are unchanged. The contract is unchanged.' },
   { version: 'v0.4.6 · engine 1.5.1', date: '2026-10-15', checks: 45, title: 'Linear-time matching', summary: 'Every pattern that read a page now reads each run once and returns what it returned, so scoring time grows in step with the page. The rule parser and the hosted reads are bounded. The contract is unchanged.' },
@@ -1045,103 +1088,109 @@ const VERSIONS: { version: string; date: string; checks: number; title: string; 
   { version: 'v0.4.10 · engine 1.5.5', date: '2026-12-19', checks: 45, title: 'Remediation copy and linter 0.5.0', summary: 'v36, v37 and v40 remediation prose and own-contract receipts align with @google/design.md 0.5.0 and live routes. No check, weight or verdict changed.' },
   { version: 'v0.4.10 · engine 2.0.0', date: '2026-12-23', checks: 45, title: 'Graded against a contract only', summary: 'A site other than designesy.org that sends no contract gets the 18 baseline checks as findings with no grade, and scope universal retires on 2027-01-22. No check, weight or ceiling changed.' },
   { version: 'v0.4.11', date: '2026-12-24', checks: 45, title: 'Floor and mask token pass', summary: 'Four tokens join :root and the contract for the floor wash bases and the topbar fade mask stops, and the gradients and mask read them. Rendered output is unchanged. No check, weight or verdict changed.' },
+  { version: 'v0.4.12', date: '2026-12-27', checks: 45, title: 'Obsidian dark default and the 4-rail facelift', summary: 'The dark canvas lifts to #050608 with a #010102 well and #0B0D11 to #191D25 surface steps; Studio Mineral light pairs a #F7F7F5 canvas with #FFFFFF surfaces. The shell moves to 1200px on four shared rails, with a solid 64px topbar and a four-column footer. The check count stays 45.' },
 ];
 
-const CHANGE_COLORS: Record<string, string> = {
-  added: 'var(--ok-ink)',
-  modified: 'var(--signal-text)',
-  removed: 'var(--error-ink)',
-  adopted: 'var(--signal-text)',
-  deprecated: 'var(--warn-ink)',
-};
+// Oldest first, by date. Array.prototype.sort is stable, so releases that
+// share a date keep the order written above (v0.4.3 on 2026-10-09 used to
+// sit before engine 1.1.0 on 2026-10-08).
+const VERSIONS_BY_DATE = [...VERSIONS].sort((a, b) => a.date.localeCompare(b.date));
+
+// The current contract's newest entry, for the "Latest contract" band.
+const LATEST = SORTED_CHANGELOG.find((e) => e.version === CONTRACT_VERSION) ?? SORTED_CHANGELOG[0];
+
+function SecHead({ id, title, children }: { id: string; title: string; children?: ReactNode }) {
+  return (
+    <div className="wb-sec-head">
+      <h2 className="wb-h2" id={id}>
+        {title}
+      </h2>
+      {children ?? <div />}
+    </div>
+  );
+}
 
 // ── Component ───────────────────────────────────────────────────────────────
 
 export default function ChangelogPage() {
-  // Group entries by dimension for the dimension tabs
-  const dimensions: Dimension[] = ['all', 'tokens', 'motion', 'cadence', 'accessibility', 'takt', 'poise', 'acoustics', 'copywriting', 'identity', 'security', 'verification'];
-
-  // Count entries per dimension
-  const dimensionCounts: Record<string, number> = {};
-  CHANGELOG.forEach((e) => {
-    dimensionCounts[e.dimension] = (dimensionCounts[e.dimension] || 0) + 1;
-  });
-  dimensionCounts.all = CHANGELOG.length;
-
   return (
     <>
       <Topbar scrolled />
-      <main id="main-content" data-pagefind-body className="surface-page" data-pagefind-meta="priority:high">
-        <section className="surface-header fade-up">
-          <p className="surface-eyebrow" data-scramble>Contract history</p>
-          <h1 className="surface-title" data-scramble>Contract Changelog</h1>
-          <p className="surface-lede">
-            Every contract change, organized by design dimension. Track what
-            was added, modified, adopted, and deprecated across versions, from
-            the initial v0.1.0 contract through the current{' '}
-            {CONTRACT_VERSION} contract and its {ENGINE_CHECK_COUNT}-check engine.
+      <main id="main-content" data-pagefind-body className="wb-page cl-page" data-pagefind-meta="priority:high">
+        <section className="wb-hero">
+          <h1 className="wb-h1">Contract changelog</h1>
+          <p className="wb-note">
+            {`Every contract change, newest first, with a filter for each design dimension. Track what was added, modified, adopted and deprecated across versions, from the initial v0.1.0 contract through the current ${CONTRACT_VERSION} contract and its ${ENGINE_CHECK_COUNT}-check engine.`}
           </p>
-          <p className="surface-note">
-            Pattern from Artificial Analysis: changelog organized by modality
-            (dimension) instead of by version. Each entry shows the version,
-            date,
-            what changed, which checks were affected, and the rationale.
+          <p className="wb-note">
+            Pattern from Artificial Analysis: a changelog organized by modality, here the design dimension. Each entry
+            shows the version, date, what changed, which checks were affected, and the rationale.
           </p>
-          <AgentActions mdPath="/changelog.md" label="the changelog" />
         </section>
 
-        {/* Dimension tabs and the log, newest entry first. #changelog-log
-            rises without fading (globals.css, "Page header first-paint"):
-            the newest entry can be the largest text on the page, and an
-            entrance from opacity 0 would hold LCP back by the fade. */}
-        <section id="changelog-log" className="doctrine-section fade-up fade-up-delay-1">
-          {/* Dimension jump links (changelog.css): they wrap into balanced
-              rows, never one orphan tab, and each count is its own quiet
-              badge. */}
-          <div id="changelog-tabs" className="changelog-tabs">
-            {dimensions.map((dim) => {
-              const count = dimensionCounts[dim] || 0;
-              if (count === 0 && dim !== 'all') return null;
-              return (
-                <a key={dim} href={`#dim-${dim}`} className="changelog-tab" data-dimension={dim}>
-                  {`${DIMENSION_LABELS[dim]} `}
-                  <span className="changelog-tab-count">{count}</span>
-                </a>
-              );
-            })}
-          </div>
+        <section className="wb-section" id="latest" aria-labelledby="cl-latest-h">
+          <SecHead id="cl-latest-h" title="Latest contract">
+            <p className="wb-note">
+              {`The newest entry is ${LATEST.title.toLowerCase()}, adopted ${LATEST.date}.`}
+            </p>
+          </SecHead>
+          <dl className="cl-facts wb-grid-4">
+            <div className="wb-cell">
+              <dt className="wb-label">Contract</dt>
+              <dd className="wb-figure">{CONTRACT_VERSION}</dd>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dt className="wb-label">Engine checks</dt>
+              <dd className="wb-figure">{ENGINE_CHECK_COUNT}</dd>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dt className="wb-label">Log entries</dt>
+              <dd className="wb-figure">{CHANGELOG.length}</dd>
+            </div>
+            <div className="wb-cell wb-wall">
+              <dt className="wb-label">Releases</dt>
+              <dd className="wb-figure">{VERSIONS.length}</dd>
+            </div>
+          </dl>
+          <p className="wb-note">{LATEST.rationale}</p>
+        </section>
 
-          {/* Entries: each row is a log entry with a face (what changed and
-              why) and, from a 64rem list, a side pane behind the 7-line
-              holding the metadata a reader scans by: version, date,
-              dimension, the kind of change and the checks it touched. */}
-          <div className="row-stack" role="list">
+        {/* The log, newest entry first. #changelog-log rises without fading
+            (check-lcp-entrance): the newest entry can be the largest text on
+            the page, and an entrance from opacity 0 would hold LCP back. */}
+        <section id="changelog-log" className="wb-section" aria-labelledby="cl-log-h">
+          <SecHead id="cl-log-h" title="Log">
+            <p className="wb-note">
+              Each entry names its version, date, dimension, the kind of change and the checks it touched.
+            </p>
+          </SecHead>
+
+          <ChangelogFilters tabs={FILTER_TABS} />
+
+          {/* Every entry stays in the server HTML (and the search index);
+              a filter only sets the hidden attribute on the rows. */}
+          <ol className="cl-log">
             {SORTED_CHANGELOG.map((entry, i) => (
-              <div
+              <li
                 key={`${entry.version}-${entry.dimension}-${i}`}
-                className="row changelog-entry"
-                role="listitem"
-                // The dimension links above jump to a dimension's first entry;
-                // an id on every entry repeated it (ids must be unique).
+                className="cl-entry wb-grid-2"
+                data-dimension={entry.dimension}
+                // The dimension filters link to a dimension's newest entry;
+                // ids must be unique, so only that entry carries one.
                 id={FIRST_OF_DIMENSION.has(i) ? `dim-${entry.dimension}` : undefined}
               >
-                <span className="row-index">{String(i + 1).padStart(2, '0')}</span>
-                <div className="row-body">
-                  <span className="row-title">{entry.title}</span>
-                  <p className="changelog-entry-desc">{entry.description}</p>
-                  <p className="changelog-entry-why">{entry.rationale}</p>
-                  {entry.source && (
-                    <p className="changelog-entry-source">Source: {entry.source}</p>
-                  )}
+                <div className="cl-entry-body">
+                  <h3 className="wb-h3">{entry.title}</h3>
+                  <p className="cl-desc">{entry.description}</p>
+                  <p className="cl-why">{entry.rationale}</p>
+                  {entry.source && <p className="cl-source">{`Source: ${entry.source}`}</p>}
                 </div>
 
-                {/* The shared row grid puts anything after the body in the
-                    side pane on the 7-line. */}
-                <div className="changelog-entry-side">
-                  <dl className="changelog-entry-meta">
+                <div className="cl-entry-side wb-wall">
+                  <dl className="cl-meta">
                     <div>
                       <dt>Version</dt>
-                      <dd className="changelog-version">{entry.version}</dd>
+                      <dd className="cl-version">{entry.version}</dd>
                     </div>
                     <div>
                       <dt>Date</dt>
@@ -1151,25 +1200,17 @@ export default function ChangelogPage() {
                     </div>
                     <div>
                       <dt>Dimension</dt>
-                      <dd className="changelog-dimension">
-                        {DIMENSION_LABELS[entry.dimension]}
-                      </dd>
+                      <dd>{DIMENSION_LABELS[entry.dimension]}</dd>
                     </div>
                     <div>
                       <dt>Change</dt>
-                      <dd>
-                        <span className="changelog-change" style={{ color: CHANGE_COLORS[entry.change] || 'var(--muted)' }}>
-                          {entry.change}
-                        </span>
-                      </dd>
+                      <dd>{CHANGE_LABELS[entry.change]}</dd>
                     </div>
                   </dl>
 
-                  {/* Checks. 44px target in BOTH dimensions: min-height alone
-                      left these 31-35px wide ("v42" is three characters), and
-                      WCAG 2.5.8 is about the target's area. */}
                   {entry.checks && entry.checks.length > 0 && (
                     <div className="changelog-entry-checks">
+                      <span className="cl-checks-label">Checks</span>
                       {entry.checks.map((check) => (
                         <Link key={check} href={`/methodology#check-${check}`} className="changelog-check">
                           {check}
@@ -1178,45 +1219,55 @@ export default function ChangelogPage() {
                     </div>
                   )}
                 </div>
-              </div>
+              </li>
             ))}
+          </ol>
+        </section>
+
+        <section className="wb-section" id="versions" aria-labelledby="cl-versions-h">
+          <SecHead id="cl-versions-h" title="Version summary">
+            <p className="wb-note">{`${VERSIONS.length} releases, oldest first, with the engine check count each shipped with.`}</p>
+          </SecHead>
+          <div className="wb-table-wrap" data-scroll-region="Version summary">
+            <table className="wb-table cl-versions">
+              <caption className="sr-only">Each contract and engine release: its version, date, check count and what changed.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Version</th>
+                  <th scope="col" className="is-num">
+                    Date
+                  </th>
+                  <th scope="col" className="is-num">
+                    Checks
+                  </th>
+                  <th scope="col">What changed</th>
+                </tr>
+              </thead>
+              <tbody>
+                {VERSIONS_BY_DATE.map((v) => (
+                  <tr key={v.version}>
+                    <th scope="row">{v.version}</th>
+                    <td className="is-num">
+                      <time dateTime={v.date}>{v.date}</time>
+                    </td>
+                    <td className="is-num">{v.checks}</td>
+                    <td>
+                      <span className="cl-v-title">{v.title}</span>
+                      {` ${v.summary}`}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
 
-        {/* Version summary */}
-        <section className="doctrine-section fade-up">
-          <h2 className="doctrine-heading">Version summary</h2>
-          {/* The same row as the log: the shared grid and gap (no inline
-              override, so the body starts on the log's x) and the same key
-              in the side pane, here version, date and checks. */}
-          <div className="row-stack" role="list">
-            {VERSIONS.map((v, i) => (
-              <div key={v.version} className="row changelog-entry" role="listitem">
-                <span className="row-index">{String(i + 1).padStart(2, '0')}</span>
-                <div className="row-body">
-                  <span className="row-title">{v.title}</span>
-                  <p className="changelog-entry-desc">{v.summary}</p>
-                </div>
-                <div className="changelog-entry-side">
-                  <dl className="changelog-entry-meta">
-                    <div>
-                      <dt>Version</dt>
-                      <dd className="changelog-version">{v.version}</dd>
-                    </div>
-                    <div>
-                      <dt>Date</dt>
-                      <dd>
-                        <time dateTime={v.date}>{v.date}</time>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Checks</dt>
-                      <dd className="changelog-check-count">{v.checks}</dd>
-                    </div>
-                  </dl>
-                </div>
-              </div>
-            ))}
+        <section className="wb-section" aria-label="Use the changelog">
+          <div className="wb-closing">
+            <p className="wb-note">
+              The changelog is also published as Markdown for agents and readers who want the whole log in one file.
+            </p>
+            <AgentActions mdPath="/changelog.md" label="the changelog" />
           </div>
         </section>
       </main>
