@@ -1,0 +1,312 @@
+/* /kits/design-review on Wave B (waveb.css wb-* utilities). Every rule is
+   scoped to main.kr-page or a kr-* class (Next.js may ship this sheet with
+   other routes' CSS). The shared parts this page keeps (CheckGrid,
+   CopyPrompt, the copyable share and permission lines) are re-skinned here
+   onto flat Wave B surfaces: no rim layer (its rim is a gradient mask), no
+   contact glow (a radial gradient), no elevation, one border colour
+   (--line), radii 0 for rows and 8px for the two copy controls and the
+   prompt block. Type reuses the page's wb-* tuples. */
+
+/* --- Hero facts: four key/value cells on the 4-rail grid --------------- */
+.kr-facts {
+  margin-top: var(--space-12);
+}
+
+.kr-facts dd,
+.kr-dl dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.kr-facts > .wb-cell {
+  gap: var(--space-4);
+}
+
+.kr-ink {
+  color: var(--ink);
+}
+
+/* --- Key/value rows (permission facts), split by the one hairline ------ */
+.kr-dl {
+  margin: 0;
+  gap: 0;
+}
+
+.kr-dl > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-block: var(--space-16);
+  border-top: 1px solid var(--line);
+}
+
+.kr-dl > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* --- Copyable lines (lib/definition-copy-enhancer): a flat 8px control -- */
+main.kr-page .kr-copy {
+  margin: 0;
+  padding: var(--space-20) var(--space-24);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+main.kr-page .kr-copy::before {
+  display: none;
+}
+
+main.kr-page .kr-copy.is-copyable:focus-visible {
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+main.kr-page .kr-copy .definition-label,
+main.kr-page .kr-copy .definition-copy-badge {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+main.kr-page .kr-copy .definition-label {
+  margin-block: 0;
+}
+
+main.kr-page .kr-copy > p:not(.definition-label) {
+  margin: var(--space-8) 0 0;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  color: var(--ink);
+}
+
+/* --- CheckGrid as an unboxed two-column list on the 720 seam: one
+   hairline opens the list, rows part on spacing alone. --------------- */
+main.kr-page .check-grid,
+main.kr-page .check-grid:not(.is-stack):not([data-cols="1"]) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+main.kr-page .check-grid::before {
+  display: none;
+}
+
+main.kr-page .check-grid > [role="listitem"] {
+  grid-column: auto;
+  min-width: 0;
+}
+
+main.kr-page .check-grid > [role="listitem"]:nth-child(odd) {
+  padding-right: var(--wb-gutter);
+}
+
+main.kr-page .check-grid > [role="listitem"]:nth-child(even) {
+  padding-left: var(--wb-gutter);
+}
+
+/* The cell's box reaches 8px past its text on both sides, so the inset
+   focus ring (globals .check-cell:focus-visible) clears the glyphs while
+   the text stays on the column's rail. */
+main.kr-page .check-cell {
+  grid-template-columns: var(--space-32) minmax(0, 1fr) auto;
+  gap: var(--space-12);
+  width: calc(100% + 2 * var(--space-8));
+  min-height: 44px;
+  margin-inline: calc(-1 * var(--space-8));
+  padding: var(--space-16) var(--space-8);
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+main.kr-page .check-cell::before {
+  display: none;
+}
+
+main.kr-page .check-cell.is-avoid {
+  background: transparent;
+}
+
+main.kr-page .check-cell-index {
+  padding-top: var(--space-4);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+main.kr-page .check-cell-body {
+  gap: var(--space-4);
+  padding-top: 0;
+}
+
+main.kr-page .check-cell-title,
+main.kr-page .check-cell.is-avoid .check-cell-title {
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+}
+
+main.kr-page .check-cell-meta {
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  color: var(--muted);
+}
+
+main.kr-page :is(.check-cell-title, .check-cell-meta) code {
+  font-weight: 400;
+  line-height: var(--leading-prose);
+}
+
+main.kr-page .check-cell-tail {
+  padding-top: var(--space-4);
+}
+
+main.kr-page .check-cell-arrow {
+  font-weight: 600;
+  line-height: var(--leading-prose);
+}
+
+/* --- Eight dimensions: 2 rows of 4 on the rails ------------------------- */
+.kr-dims > .wb-cell {
+  gap: var(--space-8);
+}
+
+/* --- Agent prompt: heading and note hold while the prompt scrolls by ---- */
+.kr-sticky {
+  position: sticky;
+  top: calc(var(--space-64) + var(--space-32));
+  align-self: start;
+}
+
+main.kr-page .kit-prompt {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+main.kr-page .kit-prompt::before {
+  display: none;
+}
+
+main.kr-page .copy-prompt-bar {
+  border-bottom-color: var(--line);
+}
+
+main.kr-page .copy-prompt-title,
+main.kr-page .copy-prompt-btn {
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+main.kr-page .copy-prompt-btn {
+  border-radius: var(--radius-md);
+}
+
+main.kr-page .copy-prompt-pre {
+  line-height: var(--leading-prose);
+}
+
+/* --- Tables: cells on the note tuple, every header at 600. Scoped past
+   waveb.css's own .wb-table rules, which can load after this sheet. ---- */
+main.kr-page .kr-table {
+  line-height: var(--leading-body);
+}
+
+main.kr-page .kr-table th,
+main.kr-page .kr-table th:first-child {
+  font-weight: 600;
+}
+
+main.kr-page .kr-table td:first-child {
+  font-weight: 400;
+}
+
+.kr-num {
+  width: 3rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.kr-code {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* The agent actions take the label tuple's leading. */
+main.kr-page .agent-action {
+  line-height: var(--leading-prose);
+}
+
+@media (max-width: 720px) {
+  /* Single column: second cells drop their desktop gutter so every block
+     starts on the one left rail. */
+  main.kr-page .wb-sec-head > :last-child,
+  main.kr-page .wb-grid-2 > :nth-child(even),
+  main.kr-page .wb-closing > :last-child {
+    padding-left: 0;
+  }
+  main.kr-page .wb-sec-head > :first-child,
+  main.kr-page .wb-grid-2 > :nth-child(odd),
+  main.kr-page .wb-closing > :first-child {
+    padding-right: 0;
+  }
+  main.kr-page .check-grid,
+  main.kr-page .check-grid:not(.is-stack):not([data-cols="1"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main.kr-page .check-grid > [role="listitem"]:nth-child(n) {
+    padding-inline: 0;
+  }
+  .kr-sticky {
+    position: static;
+  }
+  /* Hero facts two-up on a phone, the long permission line across both:
+     four short values do not each need a ruled row of their own. */
+  main.kr-page .kr-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-24);
+    row-gap: var(--space-20);
+  }
+  main.kr-page .kr-facts > .wb-wall {
+    padding-top: 0;
+    border-top: 0;
+  }
+  main.kr-page .kr-facts > :last-child {
+    grid-column: 1 / -1;
+  }
+  .kr-table {
+    min-width: 36rem;
+  }
+}
+
+@media (forced-colors: active) {
+  main.kr-page .kr-copy,
+  main.kr-page .kit-prompt {
+    border-color: CanvasText;
+  }
+}
