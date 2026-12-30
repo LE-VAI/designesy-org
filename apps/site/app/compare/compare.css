@@ -1,0 +1,565 @@
+/* /compare: Wave B architectural surface system (waveb.css).
+   Flat Obsidian/Mineral surfaces, shared-wall 4-rail layout, unboxed rows and
+   tables, radii 0 / 8px only, 4px spacing ramp, single border colour (--line),
+   zero gradients, zero backdrop blur, zero pills, sentence-case labels,
+   no text under --text-label (12.8px). Listed in check-type-scale.js COVERED. */
+
+/* --- Normalized Wave B typography tuples (<= 12 page-wide) --------------- */
+.cmp-page .wb-btn,
+.cmp-page .wb-table th,
+.cmp-page .wb-table th:first-child,
+.cmp-page strong,
+.cmp-page b {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.cmp-page .wb-note,
+.cmp-page .wb-prose,
+.cmp-page .wb-input,
+.cmp-page .wb-table td,
+.cmp-page .wb-table td:first-child,
+.cmp-page li {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.cmp-page .wb-h3,
+.cmp-page .wb-lede {
+  line-height: var(--leading-body);
+}
+
+.cmp-page .wb-label,
+.cmp-page .wb-tab,
+.cmp-page .eg-attach-toggle,
+.cmp-page .eg-attach-link,
+.cmp-page .eg-attach-map summary,
+.cmp-page .eg-seg-label,
+.cmp-page .eg-seg-opt {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cmp-page .wb-mono,
+.cmp-page code,
+.cmp-page .eg-attach-text {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+.cmp-page code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.cmp-path {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cmp-anchor {
+  scroll-margin-top: var(--space-80, 5rem);
+}
+
+/* --- X-rail alignment lock (t04) ----------------------------------------- */
+@media (min-width: 721px) {
+  .cmp-page .wb-sec-head > :last-child,
+  .cmp-page .wb-closing > :last-child {
+    padding-left: 0;
+    margin-left: var(--wb-gutter);
+  }
+}
+
+/* --- Flatten eg-bar / eg-bar-field / eg-inst inside Wave B scope --------- */
+.cmp-bench {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+}
+
+.cmp-page .cmp-form.eg-bar {
+  container: none;
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  isolation: auto;
+}
+
+.cmp-page .cmp-form.eg-bar::before,
+.cmp-page .cmp-form.eg-bar::after,
+.cmp-page .cmp-form.eg-bar > :first-child::before {
+  content: none;
+  display: none;
+}
+
+.cmp-page .cmp-input-well.eg-bar-field,
+.cmp-page .cmp-input-well.eg-bar-field:hover,
+.cmp-page .cmp-input-well.eg-bar-field:focus-within,
+.cmp-page .cmp-input-well.eg-bar-field[data-invalid],
+.cmp-page .cmp-input-well.eg-bar-field[data-invalid]:focus-within {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  color: var(--ink);
+  cursor: text;
+}
+
+.cmp-page .wb-input.cmp-input.eg-bar-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+  caret-color: var(--signal-access);
+}
+
+.cmp-page .wb-input.cmp-input.eg-bar-input::placeholder {
+  color: var(--muted-dim);
+  opacity: 1;
+}
+
+.cmp-page .cmp-input-well.eg-bar-field[data-invalid] .wb-input.cmp-input.eg-bar-input {
+  border-color: var(--error);
+}
+
+.cmp-page .wb-input.cmp-input.eg-bar-input:focus-visible,
+.cmp-page .cmp-input-well.eg-bar-field[data-invalid] .wb-input.cmp-input.eg-bar-input:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+  box-shadow: none;
+  border-radius: var(--radius-md);
+}
+
+.cmp-inst {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+  width: 100%;
+  max-width: none;
+}
+
+.cmp-error-text {
+  color: var(--error-ink);
+}
+
+/* --- Flatten ContractAttach inside Wave B scope -------------------------- */
+.cmp-page .eg-attach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  padding: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  color: var(--muted);
+}
+
+.cmp-page .eg-attach.is-open {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-12);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--line);
+  background: transparent;
+}
+
+.cmp-page .eg-attach-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.cmp-page .eg-attach-toggle,
+.cmp-page .eg-attach-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--signal-text);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.cmp-page .eg-attach-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.cmp-page .eg-attach-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--signal);
+  flex: none;
+}
+
+.cmp-page .eg-attach-hint {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.cmp-page .eg-attach-text {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.cmp-page .eg-attach-error {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  color: var(--error-ink);
+}
+
+.cmp-page .eg-attach-map summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.cmp-page .eg-seg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.cmp-page .eg-seg-label {
+  color: var(--muted);
+}
+
+.cmp-page .eg-seg-track {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.cmp-page .eg-seg-thumb {
+  display: none;
+}
+
+.cmp-page .eg-seg-opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.cmp-page .eg-seg-opt[aria-checked="true"] {
+  background: var(--surface-lifted);
+  color: var(--ink);
+}
+
+.cmp-page .eg-attach-toggle:focus-visible,
+.cmp-page .eg-attach-link:focus-visible,
+.cmp-page .eg-attach-text:focus-visible,
+.cmp-page .eg-attach-map summary:focus-visible,
+.cmp-page .eg-seg-opt:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
+/* --- Readout, diff figures & subbands ------------------------------------ */
+.cmp-subband,
+.cmp-readout {
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--line);
+}
+
+.cmp-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.cmp-grade-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-16);
+}
+
+.cmp-grade-letter {
+  font-family: var(--display);
+  font-size: var(--text-h1);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+}
+
+.cmp-figs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16) var(--space-24);
+  margin: 0;
+}
+
+.cmp-fig-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cmp-fig-item dt {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+}
+
+.cmp-fig-item dd {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: var(--text-h1);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.cmp-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-20);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cmp-tally li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--muted);
+}
+
+.cmp-tally strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.cmp-ref-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin: 0;
+}
+
+.cmp-ref-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cmp-ref-item dt {
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+}
+
+.cmp-ref-item dd {
+  margin: 0;
+}
+
+/* --- Unboxed check & diff table cells ------------------------------------ */
+.cmp-check-cell,
+.cmp-detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cmp-val {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.cmp-swatch {
+  display: inline-block;
+  width: var(--space-12);
+  height: var(--space-12);
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  flex: none;
+}
+
+.cmp-delta-up {
+  color: var(--ok-ink);
+}
+
+.cmp-delta-down {
+  color: var(--error-ink);
+}
+
+.cmp-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.cmp-outcome[data-outcome="PASS"] {
+  color: var(--ok-ink);
+}
+
+.cmp-outcome[data-outcome="WARN"] {
+  color: var(--warn-ink);
+}
+
+.cmp-outcome[data-outcome="FAIL"] {
+  color: var(--error-ink);
+}
+
+.cmp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--surface-lifted);
+  flex: none;
+}
+
+.cmp-dot[data-outcome="PASS"] {
+  background: var(--ok);
+}
+
+.cmp-dot[data-outcome="WARN"] {
+  background: var(--warn);
+}
+
+.cmp-dot[data-outcome="FAIL"] {
+  background: var(--error);
+}
+
+.cmp-dot[data-outcome="SKIP"] {
+  background: var(--muted-dim);
+}
+
+.cmp-step-num {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.cmp-formula-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 720px) {
+  .cmp-page .cmp-actions .wb-btn[type="submit"] {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmp-page .eg-seg-opt,
+  .cmp-page .wb-btn,
+  .cmp-page .wb-tab {
+    transition: none;
+  }
+}
+
+html[data-motion="paused"] .cmp-page .eg-seg-opt,
+html[data-motion="paused"] .cmp-page .wb-btn,
+html[data-motion="paused"] .cmp-page .wb-tab {
+  transition: none;
+}
+
+@media (forced-colors: active) {
+  .cmp-page .eg-attach-text,
+  .cmp-page .eg-seg-opt,
+  .cmp-page .wb-input.cmp-input.eg-bar-input {
+    border: 1px solid CanvasText;
+  }
+}
