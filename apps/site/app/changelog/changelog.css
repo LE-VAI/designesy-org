@@ -221,6 +221,10 @@
   line-height: var(--leading-body);
 }
 
+.cl-page .wb-table.cl-versions tbody tr {
+  border-bottom: 0;
+}
+
 .cl-page .wb-table.cl-versions th {
   font-weight: 600;
 }

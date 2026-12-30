@@ -20,11 +20,15 @@
 }
 
 @media (min-width: 721px) {
-  .ct-page .wb-sec-head > :last-child,
-  .ct-page .wb-closing > :last-child {
+  .ct-page .wb-sec-head > :last-child:not(:first-child),
+  .ct-page .wb-closing > :last-child:not(:first-child) {
     padding-left: 0;
     margin-left: var(--wb-gutter);
   }
+}
+
+.ct-page .wb-table tbody tr {
+  border-bottom: 0;
 }
 
 .ct-page .wb-table {
@@ -107,8 +111,17 @@
   position: absolute;
   left: -10000px;
   top: auto;
+}
+
+.waitlist-hp,
+.waitlist-hp label,
+.waitlist-hp input {
   width: 1px;
   height: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   overflow: hidden;
 }
 
