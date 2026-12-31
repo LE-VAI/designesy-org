@@ -119,3 +119,13 @@
     max-width: none;
   }
 }
+
+.cs-page .wb-h1 {
+  letter-spacing: -0.0235em;
+}
+
+@media (min-width: 721px) {
+  .cs-page .wb-hero {
+    padding-block: var(--space-72) var(--space-88);
+  }
+}

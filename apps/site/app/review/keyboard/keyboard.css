@@ -1,0 +1,25 @@
+/* /review/keyboard route-only polish (Lookdev Contract v0.5). */
+
+.rv-keyboard .surface-title {
+  letter-spacing: -0.0235em;
+}
+
+.rv-keyboard .doctrine-section > :not(.doctrine-heading) {
+  margin-left: var(--wb-gutter);
+  padding-left: 0;
+}
+
+.rv-keyboard .wb-table tbody tr {
+  border-bottom: 0;
+}
+
+.rv-keyboard button.row .row-check {
+  width: var(--space-24);
+  height: var(--space-24);
+}
+
+@media (max-width: 720px) {
+  .rv-keyboard .doctrine-section > :not(.doctrine-heading) {
+    margin-left: 0;
+  }
+}

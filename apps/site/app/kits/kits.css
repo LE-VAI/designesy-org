@@ -207,3 +207,24 @@
     row-gap: var(--space-4);
   }
 }
+
+.kits-page .wb-h1 {
+  letter-spacing: -0.0235em;
+}
+
+@media (min-width: 721px) {
+  .kits-page .wb-hero {
+    justify-content: center;
+    min-height: 50rem;
+    padding-block: var(--space-56) var(--space-72);
+  }
+}
+
+.kits-page .check-cell.is-checked,
+.kits-page .check-cell.is-checked:hover {
+  opacity: 1;
+}
+
+.kits-page .check-cell.is-checked .check-cell-index {
+  color: var(--muted);
+}

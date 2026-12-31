@@ -8,6 +8,18 @@
    prompt block. Type reuses the page's wb-* tuples. */
 
 /* --- Hero facts: four key/value cells on the 4-rail grid --------------- */
+main.kr-page .wb-h1 {
+  letter-spacing: -0.0235em;
+}
+
+@media (min-width: 721px) {
+  main.kr-page .wb-hero {
+    justify-content: center;
+    min-height: 50rem;
+    padding-block: var(--space-56) var(--space-72);
+  }
+}
+
 .kr-facts {
   margin-top: var(--space-12);
 }
@@ -239,7 +251,21 @@ main.kr-page .copy-prompt-btn {
 }
 
 main.kr-page .copy-prompt-btn {
+  border: 0;
   border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+main.kr-page .copy-prompt-btn::after {
+  display: none;
+}
+
+@media (hover: hover) {
+  main.kr-page .copy-prompt-btn:hover {
+    background: var(--surface-lifted);
+    color: var(--ink);
+  }
 }
 
 main.kr-page .copy-prompt-pre,
@@ -338,7 +364,11 @@ main.kr-page .agent-action {
 
 @media (forced-colors: active) {
   main.kr-page .kr-copy,
-  main.kr-page .kit-prompt {
+  main.kr-page .kit-prompt,
+  main.kr-page .copy-prompt-btn {
     border-color: CanvasText;
+  }
+  main.kr-page .copy-prompt-btn {
+    border: 1px solid CanvasText;
   }
 }

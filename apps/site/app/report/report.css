@@ -362,3 +362,18 @@ html[data-motion="paused"] .rpt-page .wb-btn,
 html[data-motion="paused"] .rpt-page .wb-tab {
   transition: none;
 }
+
+.rpt-page .wb-h1 {
+  letter-spacing: -0.0235em;
+}
+
+.rpt-page .rpt-readout {
+  padding-top: var(--space-16);
+  border-top: 0;
+}
+
+@media (min-width: 721px) {
+  .rpt-page .wb-hero {
+    padding-block: var(--space-72) var(--space-88);
+  }
+}
