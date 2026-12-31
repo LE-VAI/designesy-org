@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import '../../waveb.css';
 import '../work.css';
+import './compile-case.css';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { pageMeta } from '../../lib/site-meta';
@@ -196,11 +197,10 @@ export default function CompileCaseStudyPage() {
     <>
       <Topbar />
 
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page compile-case-page">
         <section className="wb-hero">
           <div className="wb-label">
-            <Link href="/work" className="wb-link">Work</Link>
-            {' · Case study · Reviewed 2026-07-13'}
+            {'Work · Case study · Reviewed 2026-07-13'}
           </div>
           <h1 className="wb-h1">Compile</h1>
           <p className="wb-lede">
