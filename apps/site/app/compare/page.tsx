@@ -72,9 +72,9 @@ export default async function ComparePage({ searchParams }: { searchParams?: Pro
         className="wb-page cmp-page"
       >
         <section className="wb-hero">
-          <p className="wb-label">
+          <div className="wb-label">
             {`/compare · two URLs · ${reg.count} dimensions · compiled CSS`}
-          </p>
+          </div>
           <h1 className="wb-h1">Compare</h1>
           <p className="wb-lede">
             Diff two live design systems token by token: what one has and the other lacks, what was renamed or changed, how far each scale moved, and which colors lost contrast.

@@ -663,6 +663,8 @@ export function OrbLab() {
           </button>
         </div>
 
+        <p className="wb-note orb-readout">{`Active state: color shift ${state.colorShift.toFixed(2)} · flow ${state.flow.toFixed(2)} · turbulence ${state.turbulence.toFixed(2)} · light ${state.light.toFixed(2)} · grain ${state.grain.toFixed(2)}`}</p>
+
         <details className="wb-details orb-details">
           <summary className="wb-summary">{`Adjust the ${ORB_PARAM_COUNT} parameters`}</summary>
           <div className="wb-details-body orb-controls">
@@ -695,8 +697,6 @@ export function OrbLab() {
             ))}
           </div>
         </details>
-
-        <p className="wb-note orb-readout">{`Active state: color shift ${state.colorShift.toFixed(2)} · flow ${state.flow.toFixed(2)} · turbulence ${state.turbulence.toFixed(2)} · light ${state.light.toFixed(2)} · grain ${state.grain.toFixed(2)}`}</p>
       </div>
     </div>
   );
