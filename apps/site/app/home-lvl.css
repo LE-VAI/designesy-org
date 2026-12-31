@@ -63,14 +63,24 @@
 }
 
 .home-cmd {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-8);
   padding: var(--space-8);
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-xl);
-  background: var(--surface-raised);
+  background: transparent;
   box-shadow: none;
+}
+
+.home-cmd::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+  pointer-events: none;
 }
 
 .home-cmd-input {
@@ -486,7 +496,7 @@
 
 @media (forced-colors: active) {
   .home .vc,
-  .home-cmd {
+  .home-cmd::before {
     border: 1px solid CanvasText;
   }
   .vc-bar-track,

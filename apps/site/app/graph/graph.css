@@ -63,12 +63,14 @@
   outline-offset: 2px;
 }
 
-.graph-node-num {
+.graph-node-num,
+.graph-page .graph-panel-step {
   flex: none;
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: var(--text-label);
-  font-weight: 400;
+  font-weight: 600;
   line-height: var(--leading-prose);
+  letter-spacing: 0;
   color: var(--muted);
   font-variant-numeric: tabular-nums lining-nums;
 }
@@ -287,9 +289,18 @@ html[data-motion="paused"] .graph-edge-fill {
   letter-spacing: 0;
 }
 
-.graph-node-num,
 .graph-route {
   letter-spacing: 0;
+}
+
+.graph-page .wb-h1 {
+  letter-spacing: -0.0235em;
+}
+
+.graph-page .wb-wall::before {
+  width: 1px;
+  border-left: 0;
+  background: var(--line);
 }
 
 @media (min-width: 721px) {
@@ -321,6 +332,9 @@ html[data-motion="paused"] .graph-edge-fill {
 }
 
 @media (forced-colors: active) {
+  .graph-page .wb-wall::before {
+    background: CanvasText;
+  }
   .graph-marker,
   .graph-edge,
   .graph-edge-fill {

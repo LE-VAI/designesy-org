@@ -82,6 +82,48 @@
   border-bottom: 0;
 }
 
+.bdg-page .wb-h1 {
+  letter-spacing: -0.0235em;
+}
+
+.bdg-page .wb-wall::before {
+  width: 1px;
+  border-left: 0;
+  background: var(--line);
+}
+
+.bdg-page .wb-tab:not([aria-pressed="true"]):not([aria-selected="true"]) {
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .bdg-page .wb-tab:not([aria-pressed="true"]):not([aria-selected="true"]):hover {
+    background: var(--surface-raised);
+    color: var(--ink);
+  }
+}
+
+.bdg-page .agent-action {
+  border: 0;
+  background: transparent;
+  padding-inline: var(--space-8);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--signal-text);
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  .bdg-page .agent-action:hover {
+    color: var(--signal-text);
+  }
+}
+
+.bdg-page .agent-action:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+}
+
 /* --- X-rail alignment lock (t04) ----------------------------------------- */
 @media (min-width: 721px) {
   .bdg-page .wb-sec-head > :last-child,
@@ -198,12 +240,25 @@
   min-height: var(--space-48);
   min-width: 5rem;
   flex: none;
-  border-color: var(--line);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--signal-text);
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  .bdg-page .badge-snippet-copy:hover {
+    background: transparent;
+    color: var(--signal-text);
+  }
 }
 
 .bdg-page .badge-snippet-copy.is-copied {
   color: var(--signal-text);
-  border-color: var(--line);
+  border: 0;
 }
 
 .bdg-page .badge-snippet-copy:focus-visible {
@@ -219,7 +274,7 @@
   min-height: 5rem;
   width: 100%;
   padding: var(--space-16) var(--space-24);
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-md);
 }
 
@@ -304,8 +359,12 @@
 }
 
 @media (forced-colors: active) {
+  .bdg-page .wb-wall::before {
+    background: CanvasText;
+  }
   .bdg-specimen,
-  .bdg-page .badge-snippet-copy {
-    border: 1px solid CanvasText;
+  .bdg-page .badge-snippet-copy,
+  .bdg-page .agent-action {
+    outline: 1px solid CanvasText;
   }
 }

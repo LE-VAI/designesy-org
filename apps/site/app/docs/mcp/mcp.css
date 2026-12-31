@@ -3,9 +3,24 @@
    and inactive tab fills, trims mono share to machine code only, and keeps
    all type tuples on the Major Third scale tokens (<= 12 tuples). */
 
-main.mcp-page .wb-sec-head > :last-child {
+main.mcp-page .wb-sec-head > :last-child,
+main.mcp-page .wb-closing > :last-child:not(:first-child) {
   margin-left: var(--wb-gutter);
   padding-left: 0;
+}
+
+main.mcp-page .wb-h1 {
+  letter-spacing: -0.0235em;
+}
+
+main.mcp-page .wb-wall::before {
+  width: 1px;
+  border-left: 0;
+  background: var(--line);
+}
+
+main.mcp-page .wb-details:not([open]) > .wb-details-body {
+  display: none;
 }
 
 main.mcp-page .mcp-tools-grid {
@@ -88,7 +103,14 @@ main.mcp-page .wb-pre {
 }
 
 @media (max-width: 720px) {
-  main.mcp-page .wb-sec-head > :last-child {
+  main.mcp-page .wb-sec-head > :last-child,
+  main.mcp-page .wb-closing > :last-child:not(:first-child) {
     margin-left: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  main.mcp-page .wb-wall::before {
+    background: CanvasText;
   }
 }
