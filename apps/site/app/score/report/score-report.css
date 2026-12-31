@@ -1,0 +1,166 @@
+/* /score/report route-local styles (Wave B surface normalization).
+   Flattens the idle-state EngineBar onto flat Obsidian/Mineral tokens with
+   zero gradients, zero grain pseudo-layers, zero backdrop blur, single border
+   colour (--line), 0/8px radii, and <= 12 type tuples. Uses only clamp() and
+   Major Third var(--text-*) tokens (no fluid --text-title/--text-thesis). */
+
+.score-report .eg-bar::before,
+.score-report .eg-bar::after,
+.score-report .eg-bar > :first-child::before {
+  content: none !important;
+  display: none !important;
+}
+
+.score-report .eg-bar {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  gap: var(--space-12);
+}
+
+.score-report .eg-bar-foot {
+  padding: var(--space-4) 0 0;
+}
+
+.score-report .eg-bar-field {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .score-report .eg-bar-field:hover {
+    background: var(--surface-raised);
+    border-color: var(--line);
+    box-shadow: none;
+    color: var(--ink);
+  }
+}
+
+.score-report .eg-bar-field:focus-within {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+  box-shadow: none;
+  color: var(--ink);
+}
+
+.score-report .eg-bar-field[data-invalid] {
+  border-color: var(--warn);
+  box-shadow: none;
+  color: var(--warn-ink);
+}
+
+.score-report .eg-bar-field[data-invalid]:focus-within {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.score-report .eg-bar-go,
+[data-theme="light"] .score-report .eg-bar-go {
+  background: var(--cta-bg);
+  background-image: none;
+  color: var(--cta-ink);
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  filter: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .score-report .eg-bar-go:hover:not([aria-busy="true"]),
+  [data-theme="light"] .score-report .eg-bar-go:hover:not([aria-busy="true"]) {
+    background: var(--cta-bg-hover);
+    box-shadow: none;
+    filter: none;
+  }
+}
+
+.score-report .eg-bar-go:focus-visible,
+[data-theme="light"] .score-report .eg-bar-go:focus-visible {
+  outline: 2px solid var(--signal-access);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+
+.score-report .eg-bar-go:not([aria-busy="true"]) .eg-go-spin {
+  border: 0;
+}
+
+/* --- Typography consolidation onto shared Wave B tuples (<= 12) -------- */
+.score-report .eg-title {
+  font-family: var(--display);
+  font-size: clamp(2.375rem, 1.2rem + 3.6vw, 4.25rem);
+  font-weight: 700;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.025em;
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-synthesis: none;
+}
+
+.score-report .eg-thesis {
+  max-width: 58ch;
+  font-family: var(--sans);
+  font-size: var(--text-lead);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.score-report .report-start h2,
+.score-report .eg-bar-go,
+.score-report .eg-go-l {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.score-report .report-start p,
+.score-report .eg-bar-input {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.score-report .eg-path,
+.score-report .eg-path span,
+.score-report .eg-path a,
+.score-report .eg-path b,
+.score-report .eg-bar-status,
+.score-report .eg-bar-note,
+.score-report .eg-bar-live,
+.score-report .eg-bar-status b {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.score-report .eg-path {
+  color: var(--muted);
+}
+
+.score-report .eg-path b {
+  color: var(--ink);
+}
+
+@media (forced-colors: active) {
+  .score-report .eg-bar-field,
+  .score-report .eg-bar-go {
+    border: 1px solid CanvasText;
+  }
+}
