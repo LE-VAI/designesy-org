@@ -15,6 +15,7 @@ import {
 } from '../wb-contract-parts';
 import '../../waveb.css';
 import '../wb-contracts.css';
+import './a11y-contract.css';
 
 export const metadata: Metadata = pageMeta({
   title: 'Accessibility contract',
@@ -32,7 +33,7 @@ export default function A11yContractPage() {
   return (
     <>
       <Topbar scrolled />
-      <main id="main-content" data-pagefind-body className="wb-page" data-pagefind-meta="priority:high">
+      <main id="main-content" data-pagefind-body className="wb-page a11y-contract-page" data-pagefind-meta="priority:high">
         <ContractHero
           title="Accessibility contract"
           purpose={c.purpose}
