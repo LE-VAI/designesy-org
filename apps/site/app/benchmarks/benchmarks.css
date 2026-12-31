@@ -1,0 +1,59 @@
+/* /benchmarks route-local overrides on the Wave B surface system.
+   Trims tbody row hairlines, locks section-head notes to the 744px rail,
+   and consolidates type tuples onto the Major Third scale tokens (<= 12). */
+
+main.benchmarks-page .wb-table tbody tr {
+  border-bottom: 0;
+}
+
+main.benchmarks-page .wb-h3,
+main.benchmarks-page .wb-btn,
+main.benchmarks-page .wb-table th,
+main.benchmarks-page .wb-table th:first-child {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+main.benchmarks-page .wb-table,
+main.benchmarks-page .wb-table td,
+main.benchmarks-page .wb-table td:first-child {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+main.benchmarks-page .wb-table th.wb-mono {
+  font-family: var(--mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+main.benchmarks-page .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+@media (min-width: 721px) {
+  main.benchmarks-page .wb-sec-head > :last-child:not(:first-child),
+  main.benchmarks-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  main.benchmarks-page .wb-sec-head > :last-child:not(:first-child),
+  main.benchmarks-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: 0;
+  }
+}

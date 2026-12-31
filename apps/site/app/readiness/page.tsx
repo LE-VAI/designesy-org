@@ -60,9 +60,9 @@ export default async function ReadinessPage({ searchParams }: { searchParams?: P
         className="wb-page rdn-page"
       >
         <section className="wb-hero">
-          <p className="wb-label">
+          <div className="wb-label">
             {`/readiness · ${reg.count} checks · ${locationCount} locations · HTTP probes`}
-          </p>
+          </div>
           <h1 className="wb-h1">AI readiness</h1>
           <p className="wb-lede">
             What an AI agent can read about your design system before it builds anything: token files, plain-text briefs, discovery documents and a tool endpoint, probed at the site&apos;s origin.

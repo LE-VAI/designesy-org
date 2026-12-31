@@ -49,6 +49,12 @@
   color: var(--muted);
 }
 
+main.open-page .wb-table tbody tr,
+main.open-page .open-toggle-list > [role="listitem"],
+main.open-page .check-grid > [role="listitem"] {
+  border-bottom: 0;
+}
+
 .open-num {
   width: 3rem;
   font-variant-numeric: tabular-nums lining-nums;

@@ -148,7 +148,7 @@ export default function OpenPage() {
       />
       <Topbar />
 
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page open-page">
         <section className="wb-hero">
           <div className="wb-label">{`Open catalog · v${o.version} · updated ${o.updated}`}</div>
           <h1 className="wb-h1">{o.name}</h1>

@@ -26,6 +26,40 @@
   white-space: nowrap;
 }
 
+/* Hairline trim (t01) and tuple consolidation onto shared <= 12 Wave B set. */
+.review-page .wb-table tbody tr {
+  border-bottom: 0;
+}
+
+.review-page .wb-btn,
+.review-page .wb-table th,
+.review-page .wb-table th:first-child {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.review-page .wb-table,
+.review-page .wb-table td,
+.review-page .wb-table td:first-child {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.review-page .review-table td.review-num-col,
+.review-page .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
 /* How a Review runs: four numbered steps in the Terms left rail.
    Counter numeral matches .wb-label type tuple (zero extra type tuples,
    zero uppercase tracking, zero mono inflation). */

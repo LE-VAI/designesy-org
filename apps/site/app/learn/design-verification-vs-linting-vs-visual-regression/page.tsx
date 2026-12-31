@@ -82,7 +82,7 @@ export default function ComparisonPage() {
     <>
       <Topbar />
 
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page learn-compare">
         <section className="wb-hero">
           <h1 className="wb-h1">Verification vs linting vs regression</h1>
           <p className="wb-lede">

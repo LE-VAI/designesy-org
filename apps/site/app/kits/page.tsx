@@ -93,11 +93,11 @@ export default function KitsPage() {
     <>
       <Topbar />
 
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page kits-page">
         <section className="wb-hero">
-          <p className="wb-label">
+          <div className="wb-label">
             {`Use Kits · Kit ${kit.number} v${kit.version} live · contract ${CONTRACT_VERSION}`}
-          </p>
+          </div>
           <h1 className="wb-h1">Kits</h1>
           <p className="wb-lede">
             Portable instruction packages for people and agents.

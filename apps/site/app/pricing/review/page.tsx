@@ -54,7 +54,7 @@ export default function ReviewOfferPage() {
   return (
     <>
       <Topbar />
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page review-page">
         <section className="wb-hero">
           <span className="wb-label">Designesy Review</span>
           <h1 className="wb-h1">Find the barriers your shoppers hit.</h1>

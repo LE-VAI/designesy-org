@@ -58,6 +58,11 @@
   color: var(--muted);
 }
 
+/* /work/score-vs-taste hairline trim (t01): spacing replaces row rules. */
+.svt-page .wb-table tbody tr {
+  border-bottom: 0;
+}
+
 .wb-page code,
 .wb-page .wb-pre,
 .wb-page .wb-pre > code {

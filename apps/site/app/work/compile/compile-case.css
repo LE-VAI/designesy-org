@@ -1,0 +1,8 @@
+/* /work/compile route-local overrides on the Wave B surface system.
+   Trims inputs-table tbody row rules and source-ledger row dividers (t01)
+   while preserving thead rules, spacing cadence, and 4-rail alignment. */
+
+.compile-case-page .wb-table tbody tr,
+.compile-case-page .cs-source-item {
+  border-bottom: 0;
+}

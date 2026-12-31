@@ -20,6 +20,7 @@
   font-size: var(--text-body);
   font-weight: 600;
   line-height: var(--leading-body);
+  letter-spacing: 0;
   color: var(--ink);
 }
 
@@ -51,8 +52,53 @@
 .cs-code {
   font-family: var(--mono);
   font-size: var(--text-label);
+  font-weight: 400;
   line-height: var(--leading-prose);
+  letter-spacing: 0;
   color: var(--ink);
+}
+
+/* --- Hairline trim (t01), tuple consolidation (<= 12) & X-rail lock ----- */
+.cs-page .wb-table tbody tr {
+  border-bottom: 0;
+}
+
+.cs-page .wb-btn,
+.cs-page .wb-summary,
+.cs-page .wb-table th,
+.cs-page .wb-table th:first-child {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.cs-page .wb-table,
+.cs-page .wb-table td,
+.cs-page .wb-table td:first-child,
+.cs-page .wb-input {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.cs-page .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+@media (min-width: 721px) {
+  .cs-page .wb-sec-head > :last-child:not(:first-child),
+  .cs-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
 }
 
 /* Single-column phone collapse: match the two-class specificity of
@@ -63,7 +109,10 @@
   .wb-page .wb-sec-head > :first-child,
   .wb-page .wb-sec-head > :last-child,
   .wb-page .wb-closing > :first-child,
-  .wb-page .wb-closing > :last-child {
+  .wb-page .wb-closing > :last-child,
+  .cs-page .wb-sec-head > :last-child:not(:first-child),
+  .cs-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: 0;
     padding-inline: 0;
   }
   .cs-field {
