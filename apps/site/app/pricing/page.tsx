@@ -52,7 +52,7 @@ export default function PricingPage() {
   return (
     <>
       <Topbar />
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page pricing-page">
         <section className="wb-hero">
           <h1 className="wb-h1">Open core stays free.</h1>
           <p className="wb-lede">
