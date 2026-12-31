@@ -137,7 +137,7 @@ export function WbSection({
 }) {
   return (
     <section className="wb-section" id={sectionId} aria-labelledby={id}>
-      <div className="wb-sec-head">
+      <div className="wb-sec-head wbc-sec-head">
         <h2 className="wb-h2" id={id}>
           {title}
         </h2>
@@ -276,10 +276,10 @@ export function RunIt({
   return (
     <WbSection id={id} title="Run it" note={note}>
       <div className="wb-actions">
-        <Link href={href} className="wb-btn wb-btn--primary" data-cuelume-press="tick">
+        <Link href={href} className="wb-btn wb-btn--primary wbc-btn" data-cuelume-press="tick">
           {label}
         </Link>
-        <a href={api} className="wb-btn wb-btn--secondary" data-cuelume-press="tick">
+        <a href={api} className="wb-btn wb-btn--secondary wbc-btn" data-cuelume-press="tick">
           API endpoint
         </a>
       </div>
@@ -290,7 +290,7 @@ export function RunIt({
 export function ContractClosing({ children, mdPath, label }: { children: ReactNode; mdPath: string; label: string }) {
   return (
     <section className="wb-section" aria-label="Machine export">
-      <div className="wb-closing">
+      <div className="wb-closing wbc-closing">
         <p className="wb-note">{children}</p>
         <AgentActions mdPath={mdPath} label={label} />
       </div>
