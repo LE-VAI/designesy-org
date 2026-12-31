@@ -59,9 +59,9 @@ export default async function DriftPage({ searchParams }: { searchParams?: Promi
         className="wb-page drf-page"
       >
         <section className="wb-hero">
-          <p className="wb-label">
+          <div className="wb-label">
             {`/drift · ${reg.count} checks · compiled CSS · static analysis`}
-          </p>
+          </div>
           <h1 className="wb-h1">Drift radar</h1>
           <p className="wb-lede">
             Catch a UI drifting off its own system: token names that resolve to nothing, and values that stop clustering on a scale. Built for interfaces an AI model wrote in one session and edited in the next.

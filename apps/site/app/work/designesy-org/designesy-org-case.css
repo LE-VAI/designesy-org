@@ -1,0 +1,8 @@
+/* /work/designesy-org route-local overrides on the Wave B surface system.
+   Trims table tbody row rules and source-ledger row dividers (t01) while
+   preserving thead rules, spacing cadence, and shared 4-rail alignment. */
+
+.dorg-case-page .wb-table tbody tr,
+.dorg-case-page .cs-source-item {
+  border-bottom: 0;
+}

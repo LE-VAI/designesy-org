@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import '../waveb.css';
 import './learn.css';
+import './learn-hub.css';
 import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
 import { pageMeta } from '../lib/site-meta';
@@ -58,7 +59,7 @@ export default function LearnPage() {
     <>
       <Topbar />
 
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page learn-hub">
         <section className="wb-hero">
           <h1 className="wb-h1">Design verification</h1>
           <p className="wb-lede">

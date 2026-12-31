@@ -402,7 +402,7 @@ html[data-motion="paused"] .demo-easing[data-playing="true"] .demo-easing-dot {
   font-size: clamp(2.375rem, 1.2rem + 3.6vw, 4.25rem);
   font-weight: 700;
   line-height: var(--leading-heading);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.0235em;
   font-optical-sizing: auto;
   font-variation-settings: "SOFT" 0, "WONK" 0;
   font-synthesis: none;
@@ -764,6 +764,23 @@ html[data-motion="paused"] .demo-easing[data-playing="true"] .demo-easing-dot {
 .contracts-page .agent-action {
   border-radius: var(--radius-md) !important;
   border-color: var(--line) !important;
+}
+
+.contracts-page .demo-state-btn:is(.s-default, .s-hover, .s-active) {
+  border: 0 !important;
+}
+
+.contracts-page .demo-easing-track,
+.contracts-page .demo-easing-play {
+  border: 0 !important;
+  background: var(--surface-raised);
+}
+
+@media (forced-colors: active) {
+  .contracts-page .demo-easing-track,
+  .contracts-page .demo-easing-play {
+    outline: 1px solid CanvasText;
+  }
 }
 
 .contracts-page .demo-easing-axis {

@@ -1,0 +1,61 @@
+/* /contracts/a11y route-local overrides on the Wave B surface system.
+   Trims fold-1 fact dividers, table tbody row hairlines, and gutter list
+   markers, locks section-head and closing right columns to the 744px rail,
+   and consolidates type tuples onto the Major Third scale tokens (<= 12). */
+
+.a11y-contract-page .wbc-fact {
+  border-top: 0;
+}
+
+.a11y-contract-page .wbc-list {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+.a11y-contract-page .wb-table tbody tr {
+  border-bottom: 0;
+}
+
+.a11y-contract-page .wb-btn,
+.a11y-contract-page .wb-table th,
+.a11y-contract-page .wb-table th:first-child,
+.a11y-contract-page .wbc-fact > dt.wb-label {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.a11y-contract-page .wb-table,
+.a11y-contract-page .wb-table td,
+.a11y-contract-page .wb-table td:first-child {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.a11y-contract-page .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+@media (min-width: 721px) {
+  .a11y-contract-page .wb-sec-head > :last-child:not(:first-child),
+  .a11y-contract-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .a11y-contract-page .wb-sec-head > :last-child:not(:first-child),
+  .a11y-contract-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: 0;
+  }
+}

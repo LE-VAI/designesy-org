@@ -165,8 +165,8 @@
   grid-column: 2;
   min-width: 0;
   max-width: none;
-  margin: 0;
-  padding-left: var(--wb-gutter);
+  margin: 0 0 0 var(--wb-gutter);
+  padding-left: 0;
 }
 
 .rv-packet .doctrine-section > * + * {
@@ -198,7 +198,8 @@
   flex-direction: column;
   gap: var(--space-24);
   padding: 0;
-  margin: 0;
+  margin-block: 0;
+  margin-right: 0;
   max-width: none;
 }
 
@@ -290,9 +291,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-  margin: 0;
-  /* Block and end only: the start padding is the section's 24px past the
-     wall, which a bare `padding: 0` here undid and set every list on it. */
+  margin-block: 0;
+  margin-right: 0;
+  /* Block and end only: keep the section's 24px gutter offset past the wall
+     so lists share the x=744 rail with .surface-note instead of x=720. */
   padding-block: 0;
   padding-right: 0;
   max-width: none;
@@ -483,8 +485,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--space-20);
-  height: var(--space-20);
+  width: var(--space-24);
+  height: var(--space-24);
   margin: 0 0 0 var(--space-8);
   vertical-align: middle;
   position: relative;
@@ -571,6 +573,7 @@
     display: none;
   }
   .rv-packet .doctrine-section > * {
+    margin-left: 0;
     padding-left: 0;
   }
   .rv-packet .doctrine-section > * + * {
