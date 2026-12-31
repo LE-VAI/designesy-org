@@ -6,6 +6,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import '../waveb.css';
+import './benchmarks.css';
 import { Topbar } from '../lib/topbar';
 import { Footer } from '../lib/footer';
 import { pageMeta } from '../lib/site-meta';
@@ -118,11 +119,11 @@ export default function BenchmarksPage() {
   return (
     <>
       <Topbar />
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page benchmarks-page">
         <section className="wb-hero">
-          <p className="wb-label">
+          <div className="wb-label">
             3 tools · researched {RESEARCHED} · {SELF ? `self-score ${fmt(SELF.score)} ${SELF.grade}` : 'self-score'}
-          </p>
+          </div>
           <h1 className="wb-h1">Benchmarks</h1>
           <p className="wb-lede">
             Three tools, three questions. hallmark stops slop as a design is
