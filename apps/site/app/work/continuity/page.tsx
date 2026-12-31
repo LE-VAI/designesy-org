@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import '../../waveb.css';
 import '../work.css';
+import './continuity-case.css';
 import { Topbar } from '../../lib/topbar';
 import { Footer } from '../../lib/footer';
 import { pageMeta } from '../../lib/site-meta';
@@ -153,7 +154,7 @@ export default function ContinuityCaseStudyPage() {
     <>
       <Topbar />
 
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page continuity-case-page">
         <section className="wb-hero">
           <div className="wb-label">
             <Link href="/work" className="wb-link">Work</Link>

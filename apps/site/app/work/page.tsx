@@ -114,7 +114,7 @@ export default function WorkPage() {
     <>
       <Topbar />
 
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page work-hub-page">
         <section className="wb-hero">
           <div className="wb-label">
             {`${CASE_STUDIES.length} case studies · ${SCORED_STUDIES.length} before-and-after receipts · latest ${LATEST_DATE}`}

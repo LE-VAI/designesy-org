@@ -29,7 +29,8 @@
   font-family: var(--sans);
   font-size: var(--text-body);
   font-weight: 400;
-  line-height: var(--leading-prose);
+  line-height: var(--leading-body);
+  letter-spacing: 0;
   transition: color var(--duration-fast) var(--ease-out);
 }
 
@@ -37,6 +38,8 @@
   font-family: var(--sans);
   font-size: var(--text-label);
   font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
   color: var(--muted-dim);
   font-variant-numeric: tabular-nums lining-nums;
   min-width: 1.5rem;
@@ -99,6 +102,8 @@
   font-family: var(--sans);
   font-size: var(--text-label);
   font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
   color: var(--muted);
   font-variant-numeric: tabular-nums lining-nums;
 }
@@ -150,7 +155,8 @@
 .docs-voice-list li {
   font-family: var(--sans);
   font-size: var(--text-body);
-  line-height: var(--leading-prose);
+  line-height: var(--leading-body);
+  letter-spacing: 0;
   color: var(--ink);
 }
 
@@ -159,6 +165,8 @@
   font-family: var(--sans);
   font-size: var(--text-body);
   font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
   color: var(--signal-text);
 }
 
@@ -175,4 +183,58 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
+}
+
+/* --- 4-rail X-axis lock (t04), hairline trim, and tuple consolidation (<= 12) --- */
+.docs-page .wb-table.docs-table tbody tr {
+  border-bottom: 0;
+}
+
+.docs-page .wb-btn,
+.docs-page .wb-summary,
+.docs-page .wb-table.docs-table th,
+.docs-page .wb-table.docs-table th:first-child,
+.docs-page .wb-table.docs-table td.docs-layer-name,
+.docs-page .wb-table.docs-table td.docs-standing-public {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.docs-page .wb-table.docs-table,
+.docs-page .wb-table.docs-table td,
+.docs-page .wb-table.docs-table td:first-child,
+.docs-page .wb-table.docs-table td.docs-standing-internal,
+.docs-dir-item .wb-link {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.docs-page .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+@media (min-width: 721px) {
+  .docs-page .wb-sec-head > :last-child:not(:first-child),
+  .docs-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .docs-page .wb-sec-head > :last-child:not(:first-child),
+  .docs-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: 0;
+    padding-inline: 0;
+  }
 }

@@ -32,7 +32,8 @@
 .pricing-tier-list li {
   font-family: var(--sans);
   font-size: var(--text-body);
-  line-height: var(--leading-prose);
+  line-height: var(--leading-body);
+  letter-spacing: 0;
   color: var(--ink);
   text-wrap: pretty;
 }
@@ -65,6 +66,8 @@
   font-family: var(--sans);
   font-size: var(--text-label);
   font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -72,7 +75,8 @@
   margin: 0;
   font-family: var(--sans);
   font-size: var(--text-body);
-  line-height: var(--leading-prose);
+  line-height: var(--leading-body);
+  letter-spacing: 0;
   color: var(--ink);
 }
 
@@ -103,5 +107,57 @@
   .pricing-dl > div {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-4);
+  }
+}
+
+/* --- Hairline trim (t01), 4-rail lock (t04) & tuple normalization (<= 12) */
+.pricing-page .wb-table.pricing-compare tbody tr {
+  border-bottom: 0;
+}
+
+.pricing-page .wb-btn,
+.pricing-page .wb-summary,
+.pricing-page .wb-table.pricing-compare th,
+.pricing-page .wb-table.pricing-compare th:first-child,
+.pricing-page .pricing-compare-check {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.pricing-page .wb-table.pricing-compare,
+.pricing-page .wb-table.pricing-compare td,
+.pricing-page .wb-table.pricing-compare td:first-child,
+.pricing-page .pricing-compare-dash {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.pricing-page .agent-action {
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
+@media (min-width: 721px) {
+  .pricing-page .wb-sec-head > :last-child:not(:first-child),
+  .pricing-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: var(--wb-gutter);
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .pricing-page .wb-sec-head > :last-child:not(:first-child),
+  .pricing-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: 0;
+    padding-inline: 0;
   }
 }

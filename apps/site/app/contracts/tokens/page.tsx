@@ -15,6 +15,7 @@ import {
 } from '../wb-contract-parts';
 import '../../waveb.css';
 import '../wb-contracts.css';
+import './tokens-contract.css';
 
 export const metadata: Metadata = pageMeta({
   title: 'Tokens contract',
@@ -32,7 +33,7 @@ export default function TokensContractPage() {
   return (
     <>
       <Topbar scrolled />
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page tokens-contract-page">
         <ContractHero
           title="Tokens contract"
           purpose={c.purpose}
