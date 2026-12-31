@@ -72,10 +72,26 @@
 
 /* --- X-rail alignment lock (t04) ----------------------------------------- */
 @media (min-width: 721px) {
-  .rpt-page .wb-sec-head > :last-child,
-  .rpt-page .wb-closing > :last-child {
+  .rpt-page .wb-sec-head > :last-child:not(:first-child),
+  .rpt-page .wb-closing > :last-child:not(:first-child) {
     padding-left: 0;
     margin-left: var(--wb-gutter);
+  }
+}
+
+/* --- Hairline trim & unboxed inactive tabs (t01) ------------------------- */
+.rpt-page .wb-table tbody tr {
+  border-bottom: 0;
+}
+
+.rpt-page .wb-tab:not([aria-pressed="true"]):not([aria-selected="true"]) {
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .rpt-page .wb-tab:not([aria-pressed="true"]):not([aria-selected="true"]):hover {
+    background: var(--surface-raised);
+    color: var(--ink);
   }
 }
 
@@ -201,8 +217,8 @@
 
 /* --- Engine weighting bars (flat 4px tracks, zero gradients) ------------- */
 .rpt-weights {
-  padding-top: var(--space-32);
-  border-top: 1px solid var(--line);
+  padding-top: var(--space-16);
+  border-top: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-20);
@@ -235,8 +251,8 @@
 
 /* --- Unboxed check table section & cells --------------------------------- */
 .rpt-checks {
-  padding-top: var(--space-32);
-  border-top: 1px solid var(--line);
+  padding-top: var(--space-16);
+  border-top: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-20);
@@ -345,4 +361,19 @@
 html[data-motion="paused"] .rpt-page .wb-btn,
 html[data-motion="paused"] .rpt-page .wb-tab {
   transition: none;
+}
+
+.rpt-page .wb-h1 {
+  letter-spacing: -0.0235em;
+}
+
+.rpt-page .rpt-readout {
+  padding-top: var(--space-16);
+  border-top: 0;
+}
+
+@media (min-width: 721px) {
+  .rpt-page .wb-hero {
+    padding-block: var(--space-72) var(--space-88);
+  }
 }

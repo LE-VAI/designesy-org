@@ -97,9 +97,9 @@ export default async function ReportPage({ searchParams }: { searchParams?: Prom
         className="wb-page rpt-page"
       >
         <section className="wb-hero">
-          <p className="wb-label">
+          <div className="wb-label">
             {`/report · 3 engines · ${totalEngineChecks} checks · ${reg.count} synthesis checks`}
-          </p>
+          </div>
           <h1 className="wb-h1">Report</h1>
           <p className="wb-lede">
             One URL through three engines: contract conformance, drift, and AI readiness, with a combined grade only when a contract is present.

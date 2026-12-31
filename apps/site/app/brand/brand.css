@@ -31,7 +31,7 @@
   font-size: clamp(2.375rem, 1.2rem + 3.6vw, 4.25rem);
   font-weight: 700;
   line-height: var(--leading-heading);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.0235em;
   font-optical-sizing: auto;
   font-variation-settings: "SOFT" 0, "WONK" 0;
   font-synthesis: none;
@@ -56,8 +56,8 @@
   line-height: var(--leading-prose);
   color: var(--ink);
   background: var(--surface-raised);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border: 0;
+  border-radius: 0;
   padding: 0 var(--space-8);
   margin-inline: var(--space-fine-15);
   vertical-align: 0.12em;
@@ -77,7 +77,7 @@
 .brand-flip-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-xl);
   overflow: hidden;
 }
@@ -130,7 +130,7 @@
   place-items: center;
   min-height: 9.375rem;
   padding: var(--space-20);
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-md);
   box-shadow: none;
   /* A specimen of colour keeps its colours in forced-colours mode. */
@@ -339,10 +339,19 @@
    the art box (396 tall), at the mark's rendered height. */
 .brand-clear {
   --mark-h: 6rem;
+  position: relative;
   display: inline-grid;
   padding: calc(var(--mark-h) * 116 / 396);
-  border: 1px dashed var(--line);
+  border: 0;
   outline: 0;
+}
+
+.brand-clear::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px dashed var(--line);
+  pointer-events: none;
 }
 
 .brand-clear .brand-mark {
@@ -403,10 +412,14 @@
   gap: var(--space-16);
   min-height: 7.5rem;
   padding: var(--space-16);
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-md);
   box-shadow: none;
   forced-color-adjust: none;
+}
+
+.brand-swatch:last-child .brand-chip {
+  border: 1px solid var(--line);
 }
 
 .brand-chip-name {
@@ -418,9 +431,10 @@
 }
 
 .brand-chip-hex {
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: var(--text-label);
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
   line-height: var(--leading-prose);
   letter-spacing: 0;
 }
@@ -887,4 +901,13 @@
   font-weight: 600;
   line-height: var(--leading-body);
   letter-spacing: 0;
+}
+
+@media (forced-colors: active) {
+  .brand-lede kbd,
+  .brand-flip-pair,
+  .brand-stage,
+  .brand-chip {
+    outline: 1px solid CanvasText;
+  }
 }
