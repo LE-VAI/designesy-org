@@ -14,6 +14,18 @@
   letter-spacing: -0.02em;
 }
 
+.orb-page .wb-h1 {
+  letter-spacing: -0.0235em;
+}
+
+@media (min-width: 721px) {
+  .orb-page .wb-sec-head > :last-child,
+  .orb-page .wb-closing > :last-child {
+    padding-left: 0;
+    margin-left: var(--wb-gutter);
+  }
+}
+
 .orb-stage {
   align-items: start;
 }
@@ -52,7 +64,11 @@
 }
 
 .orb-panel {
-  gap: var(--space-20);
+  gap: var(--space-24);
+}
+
+.orb-details {
+  margin-top: var(--space-16);
 }
 
 .orb-readout {
@@ -142,10 +158,23 @@
   outline-offset: 2px;
 }
 
-/* Table and code type tuples matched to waveb.css defaults so the page stays
- * within the compact tuple budget. */
+/* Table, control, and code type tuples matched to waveb.css defaults so the
+ * page stays within the compact tuple budget. */
+.orb-page .wb-summary,
+.orb-page .wb-btn {
+  font-family: var(--sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+}
+
 .orb-page .wb-table {
   line-height: var(--leading-body);
+}
+
+.orb-page .wb-table tbody tr {
+  border-bottom: 0;
 }
 
 .orb-page .wb-table th,
@@ -156,7 +185,11 @@
 
 .orb-page .wb-table td,
 .orb-page .wb-table td:first-child {
+  font-family: var(--sans);
+  font-size: var(--text-body);
   font-weight: 400;
+  line-height: var(--leading-body);
+  letter-spacing: 0;
   color: var(--muted);
 }
 
