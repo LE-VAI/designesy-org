@@ -774,14 +774,6 @@ function SpringPlayer({
             Quarter speed
           </button>
         </div>
-        <label className="sv-check">
-          <input
-            type="checkbox"
-            checked={showReducedMotion}
-            onChange={(e) => onShowReducedMotion(e.target.checked)}
-          />
-          Show reduced-motion fallback
-        </label>
       </div>
       {!curve.ok && <p className="sv-transport-note">{NO_PLAY[curve.reason]}</p>}
       <SpringChart
@@ -834,6 +826,14 @@ function SpringPlayer({
         </label>
         <span className="sv-scrub-value">{formatMs(shown)}</span>
       </div>
+      <label className="sv-check">
+        <input
+          type="checkbox"
+          checked={showReducedMotion}
+          onChange={(e) => onShowReducedMotion(e.target.checked)}
+        />
+        Show reduced-motion fallback
+      </label>
     </>
   );
 }

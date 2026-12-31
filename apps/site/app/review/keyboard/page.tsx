@@ -10,6 +10,7 @@ import { AgentActions } from '../../lib/agent-actions';
 import { FIELD_CHECKS, sinceReview } from '../../lib/field-checks';
 import '../../waveb.css';
 import '../packet.css';
+import './keyboard.css';
 import { withUrl } from '../url-break';
 import { FOCUS_RING, HEADER_STOPS, TOPBAR_CTA } from '../../lib/site-chrome';
 
@@ -231,7 +232,7 @@ export default function SiteKeyboardPage() {
     <>
       <Topbar scrolled />
 
-      <main id="main-content" data-pagefind-body className="wb-page rv-packet">
+      <main id="main-content" data-pagefind-body className="wb-page rv-packet rv-keyboard">
         <section className="surface-header fade-up">
           <p className="surface-eyebrow">
             <Link href="/review" className="lab-crumb">
