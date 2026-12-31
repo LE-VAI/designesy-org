@@ -1822,6 +1822,7 @@ html[data-motion="paused"] .cf-skeleton li {
 .eg--contract .eg-inst-verdict,
 .eg--contract .eg-bar::before,
 .eg--contract .eg-bar::after,
+.eg--contract .eg-bar > :first-child::before,
 .eg--contract .eg-inst::before,
 .eg--contract .eg-inst::after,
 .eg--contract .eg-steps-box::before,
@@ -1833,7 +1834,12 @@ html[data-motion="paused"] .cf-skeleton li {
 .eg--contract .eg-next-list::after,
 .eg--contract .cf-panel::before,
 .eg--contract .cf-panel::after {
+  content: none !important;
   display: none !important;
+}
+
+.eg--contract .eg-bar-go:not([aria-busy="true"]) .eg-go-spin {
+  border: 0 !important;
 }
 
 .eg--contract .eg-lamp,
@@ -1894,7 +1900,9 @@ html[data-motion="paused"] .cf-skeleton li {
 }
 
 .eg--contract .eg-title {
-  font-size: clamp(2.375rem, 1.2rem + 3.6vw, 4rem);
+  font-size: clamp(2.441rem, 1.2rem + 3vw, 3.25rem);
+  line-height: var(--leading-heading);
+  letter-spacing: -0.0235em;
 }
 
 .eg--contract .eg-h2 {
@@ -1908,7 +1916,7 @@ html[data-motion="paused"] .cf-skeleton li {
   font-family: var(--sans);
   font-size: var(--text-lead);
   font-weight: 400;
-  line-height: var(--leading-prose);
+  line-height: var(--leading-body);
   letter-spacing: 0;
 }
 
@@ -1976,6 +1984,7 @@ html[data-motion="paused"] .cf-skeleton li {
   color: var(--ink);
   font-optical-sizing: auto;
   font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-synthesis: none;
   font-variant-numeric: tabular-nums lining-nums;
 }
 
@@ -1993,8 +2002,15 @@ html[data-motion="paused"] .cf-skeleton li {
 
 .eg--contract .eg-bar,
 .eg--contract .cf-bar {
-  background: var(--surface) !important;
+  background: transparent !important;
   background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+.eg--contract .cf-run {
+  background: var(--surface) !important;
   border: 1px solid var(--line) !important;
   border-radius: var(--radius-xl) !important;
   padding: var(--space-24) !important;
@@ -2002,7 +2018,7 @@ html[data-motion="paused"] .cf-skeleton li {
 
 .eg--contract .eg-bar-field,
 .eg--contract .cf-drop {
-  background: var(--paper) !important;
+  background: var(--surface) !important;
   background-image: none !important;
   border: 1px solid var(--line) !important;
   border-radius: var(--radius-md) !important;
@@ -2025,15 +2041,31 @@ html[data-motion="paused"] .cf-skeleton li {
 }
 
 .eg--contract .eg-seg-track {
-  background: var(--paper) !important;
+  background: transparent !important;
   border: 0 !important;
-  border-radius: var(--radius-md) !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  gap: var(--space-4);
 }
 
 .eg--contract .eg-seg-thumb {
-  background: var(--surface-raised) !important;
-  border: 0 !important;
+  display: none !important;
+}
+
+.eg--contract .eg-seg-opt {
+  background: transparent !important;
+  border: 1px solid transparent !important;
   border-radius: var(--radius-md) !important;
+}
+
+.eg--contract .eg-seg-opt[aria-checked="true"] {
+  background: var(--surface-raised) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+}
+
+.eg--contract .cf-aside {
+  padding-inline: 0;
 }
 
 .eg--contract .eg-bar-go {
@@ -2064,7 +2096,7 @@ html[data-motion="paused"] .cf-skeleton li {
   background-image: none !important;
   border: 0 !important;
   border-top: 1px solid var(--line) !important;
-  border-bottom: 1px solid var(--line) !important;
+  border-bottom: 0 !important;
   border-radius: 0 !important;
   overflow: visible;
 }
@@ -2074,6 +2106,10 @@ html[data-motion="paused"] .cf-skeleton li {
   border-bottom: 1px solid var(--line) !important;
 }
 
+.eg--contract .eg-bench > .eg-inst .eg-inst-app {
+  padding-inline-start: 0 !important;
+}
+
 .eg--contract .eg-inst-target {
   background: var(--surface) !important;
   border: 0 !important;
@@ -2081,7 +2117,8 @@ html[data-motion="paused"] .cf-skeleton li {
 }
 
 .eg--contract .eg-inst-state {
-  border-left-color: var(--line) !important;
+  border-left: 0 !important;
+  padding-inline-end: 0 !important;
 }
 
 @container bench (width >= 64rem) {
@@ -2091,7 +2128,8 @@ html[data-motion="paused"] .cf-skeleton li {
   }
 }
 
-.eg--contract .eg-face {
+.eg--contract .eg-face,
+.eg--contract .eg-faces {
   padding: var(--space-24) var(--space-24) var(--space-24) 0 !important;
   border: 0 !important;
 }
@@ -2103,8 +2141,9 @@ html[data-motion="paused"] .cf-skeleton li {
 }
 
 @container bench (width < 52rem) {
-  .eg--contract .eg-face {
-    padding-inline: var(--space-20) !important;
+  .eg--contract .eg-face,
+  .eg--contract .eg-faces {
+    padding-inline: 0 !important;
   }
   .eg--contract .eg-side {
     padding-inline: var(--space-20) !important;
@@ -2114,15 +2153,55 @@ html[data-motion="paused"] .cf-skeleton li {
 }
 
 /* Stack each register so every left-column description aligns to x = 120 */
-.eg--contract .eg-reg {
-  grid-template-columns: minmax(0, 1fr) !important;
-  gap: var(--space-12) !important;
+.eg--contract .eg-reg,
+.eg--contract .eg-engine {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  gap: var(--space-4) var(--space-12) !important;
+}
+
+.eg--contract .eg-engine-name {
+  display: flex !important;
+  align-items: baseline !important;
+  gap: var(--space-8) !important;
+}
+
+.eg--contract .eg-engine > .eg-engine-score {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+}
+
+.eg--contract .eg-engine > .eg-minicells,
+.eg--contract .eg-engine-ask {
+  grid-column: 1 / -1 !important;
+}
+
+.eg--contract .eg-engine > .eg-minicells {
+  grid-row: 2 !important;
+}
+
+.eg--contract .eg-engine-ask {
+  grid-row: 3 !important;
+}
+
+/* Collapse empty resting figure slot below the 28px X-rail height threshold
+   so the second readout's inset line does not form a spurious 5th rail. */
+.eg--contract .cf-figure.is-rest {
+  min-height: var(--space-24);
+}
+
+.eg--contract .cf-figure.is-rest > .cf-num {
+  font-size: var(--text-label);
+  line-height: 1;
 }
 
 .eg--contract .eg-ref,
 .eg--contract .cf-what,
 .eg--contract .eg-legend {
   border-top-color: var(--line) !important;
+}
+
+.eg--contract .eg-legend {
+  padding-inline: 0 !important;
 }
 
 .eg--contract .eg-scale-track {
@@ -2232,17 +2311,18 @@ html[data-motion="paused"] .cf-skeleton li {
   color: var(--ink);
 }
 
-/* Next list: full-width 1-column shared-wall ledger aligned on x = 120 */
+/* Next list: 2-column shared-rail ledger aligned to x = 120 and x = 744 */
 .eg--contract .eg-next-list {
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  gap: 0 !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  column-gap: 0 !important;
+  row-gap: var(--space-24) !important;
   background: transparent !important;
   background-image: none !important;
   border: 0 !important;
-  border-top: 1px solid var(--line) !important;
   border-radius: 0 !important;
-  padding: 0 !important;
+  padding: var(--space-16) 0 0 !important;
+  overflow: visible !important;
 }
 
 .eg--contract .eg-next-list > li {
@@ -2251,12 +2331,13 @@ html[data-motion="paused"] .cf-skeleton li {
   min-width: 0;
   border: 0 !important;
   border-radius: 0 !important;
-  padding: 0 !important;
+  padding: 0 var(--space-24) 0 0 !important;
   background: transparent !important;
 }
 
-.eg--contract .eg-next-list > li + li {
-  border-top: 1px solid var(--line) !important;
+.eg--contract .eg-next-list > li:nth-child(even) {
+  margin-left: var(--space-24) !important;
+  padding: 0 !important;
 }
 
 .eg--contract .eg-next-list > li + li::before {
@@ -2264,7 +2345,21 @@ html[data-motion="paused"] .cf-skeleton li {
 }
 
 .eg--contract .eg-next-list .eg-go {
-  padding: var(--space-20) 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: var(--space-8) !important;
+  padding: var(--space-12) 0 !important;
+}
+
+.eg--contract .eg-next-list .eg-go:focus-visible {
+  outline: 2px solid var(--signal-access) !important;
+  outline-offset: 2px !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.eg--contract .eg-next-list .eg-go-arrow {
+  display: none !important;
 }
 
 /* Unify border color tokens across remaining internal dividers */
@@ -2275,7 +2370,7 @@ html[data-motion="paused"] .cf-skeleton li {
   border-color: var(--line) !important;
 }
 
-/* --- Typography normalization (<= 16 distinct type tuples) --------------- */
+/* --- Typography normalization (<= 12 distinct type tuples) --------------- */
 
 /* 12.8px sans weight 600 */
 .eg--contract .eg-path b,
@@ -2287,6 +2382,7 @@ html[data-motion="paused"] .cf-skeleton li {
 .eg--contract .cf-what-rows dt,
 .eg--contract .cf-step,
 .eg--contract .eg-step::before,
+.eg--contract .eg-engine-name,
 .eg--contract .eg-reg-name,
 .eg--contract .eg-ref dt {
   font-family: var(--sans) !important;
@@ -2299,6 +2395,7 @@ html[data-motion="paused"] .cf-skeleton li {
 
 /* 12.8px sans weight 400 */
 .eg--contract .eg-path,
+.eg--contract .eg-path span,
 .eg--contract .cf-src-hint,
 .eg--contract .cf-readas,
 .eg--contract .cf-map-hint,
@@ -2306,19 +2403,29 @@ html[data-motion="paused"] .cf-skeleton li {
 .eg--contract .cf-aside a,
 .eg--contract .eg-bar-foot,
 .eg--contract .eg-bar-foot small,
+.eg--contract .eg-bar-status,
+.eg--contract .eg-bar-note,
+.eg--contract .eg-bar-live,
+.eg--contract .eg-bar-status b,
 .eg--contract .cf-bar .eg-more summary,
 .eg--contract .cf-bar .eg-more summary small,
 .eg--contract .eg-inst-bar,
 .eg--contract .eg-inst-app,
 .eg--contract .eg-inst-target,
 .eg--contract .eg-inst-state,
+.eg--contract .eg-count,
+.eg--contract .eg-group-hint,
+.eg--contract .eg-engine-name small,
 .eg--contract .eg-reg-count,
 .eg--contract .cf-what-rows dd,
 .eg--contract .cf-what-rows dd small,
 .eg--contract .eg-ref dd,
+.eg--contract .eg-ref-rows dd,
 .eg--contract .eg-ref-note,
 .eg--contract .eg-legend,
+.eg--contract .eg-legend li,
 .eg--contract .eg-legend span,
+.eg--contract .eg-side-note,
 .eg--contract .cf-readout-line,
 .eg--contract .cf-count,
 .eg--contract .cf-of,
@@ -2334,7 +2441,8 @@ html[data-motion="paused"] .cf-skeleton li {
 /* 12.8px mono weight 400 (excludes .cf-readout-label intentionally) */
 .eg--contract .cf-what-rows code,
 .eg--contract .cf-mono,
-.eg--contract .eg-minicell {
+.eg--contract .eg-minicell,
+.eg--contract .eg-engine-score {
   font-family: var(--mono) !important;
   font-size: var(--text-label) !important;
   font-weight: 400 !important;
@@ -2345,10 +2453,11 @@ html[data-motion="paused"] .cf-skeleton li {
 /* 16px sans weight 400 */
 .eg--contract .eg-contract-note,
 .eg--contract .eg-engine-ask,
-.eg--contract .eg-side-note,
 .eg--contract .eg-step p,
 .eg--contract .eg-formula,
+.eg--contract .eg-formula span,
 .eg--contract .eg-grades,
+.eg--contract .eg-op,
 .eg--contract .eg-next-desc,
 .eg--contract .eg-go-desc,
 .eg--contract .eg-bar-input:not(.m3-textarea) {
@@ -2361,23 +2470,17 @@ html[data-motion="paused"] .cf-skeleton li {
 
 /* 16px sans weight 600 */
 .eg--contract .eg-bar-go,
+.eg--contract .eg-go-l,
 .eg--contract .eg-formula b,
-.eg--contract .eg-grades b {
+.eg--contract .eg-grades b,
+.eg--contract .eg-step-title,
+.eg--contract .eg-next-title,
+.eg--contract .eg-next-list .eg-go-title,
+.eg--contract .eg-go-title {
   font-family: var(--sans) !important;
   font-size: var(--text-body) !important;
   font-weight: 600 !important;
   line-height: var(--leading-body) !important;
-  letter-spacing: 0 !important;
-}
-
-/* 20px sans weight 600 */
-.eg--contract .eg-step-title,
-.eg--contract .eg-next-title,
-.eg--contract .eg-next-list .eg-go-title {
-  font-family: var(--sans) !important;
-  font-size: var(--text-lead) !important;
-  font-weight: 600 !important;
-  line-height: var(--leading-prose) !important;
   letter-spacing: 0 !important;
 }
 
@@ -2403,6 +2506,17 @@ html[data-motion="paused"] .cf-skeleton li {
   .eg--contract .eg-contract-rail4 > :nth-child(odd)::before,
   .eg--contract .eg-step:nth-child(odd)::after {
     display: none;
+  }
+  .eg--contract .eg-next-list {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .eg--contract .eg-next-list > li,
+  .eg--contract .eg-next-list > li:nth-child(even) {
+    margin-left: 0 !important;
+    padding-inline: 0 !important;
+  }
+  .eg--contract .eg-next-list > li + li {
+    border-top: 1px solid var(--line) !important;
   }
 }
 
@@ -2432,6 +2546,9 @@ html[data-motion="paused"] .cf-skeleton li {
   }
   .eg--contract .eg-bar,
   .eg--contract .cf-bar {
+    padding: 0 !important;
+  }
+  .eg--contract .cf-run {
     padding: var(--space-16) !important;
   }
 }

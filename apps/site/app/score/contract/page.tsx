@@ -90,8 +90,7 @@ export default async function ContractPage({ searchParams }: { searchParams?: Pr
           route="/score/contract"
           name="Your contract, verified"
           thesis="Score a live page against your own DESIGN.md or design tokens. You get two numbers: how closely the page follows your contract, and how it does on web standards every site is held to."
-          facts={[`${total} checks`, 'DESIGN.md or DTCG', 'free on every plan', 'nothing stored']}
-          contract={{ href: '/contracts/design-system', label: `baseline rules ${CONTRACT_VERSION}` }}
+          facts={[`${total} checks`, 'DESIGN.md or DTCG', 'free on every plan', 'nothing stored', `baseline rules ${CONTRACT_VERSION}`]}
         />
 
         <section className="eg-contract-overview" aria-label="Contract verification overview">
