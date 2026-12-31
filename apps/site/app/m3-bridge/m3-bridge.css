@@ -77,10 +77,26 @@
 
 /* --- X-rail alignment lock (t04) ----------------------------------------- */
 @media (min-width: 721px) {
-  .m3b-page .wb-sec-head > :last-child,
-  .m3b-page .wb-closing > :last-child {
+  .m3b-page .wb-sec-head > :last-child:not(:first-child),
+  .m3b-page .wb-closing > :last-child:not(:first-child) {
     padding-left: 0;
     margin-left: var(--wb-gutter);
+  }
+}
+
+/* --- Hairline trim & unboxed inactive tabs (t01) ------------------------- */
+.m3b-page .wb-table tbody tr {
+  border-bottom: 0;
+}
+
+.m3b-page .wb-tab:not([aria-pressed="true"]):not([aria-selected="true"]) {
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .m3b-page .wb-tab:not([aria-pressed="true"]):not([aria-selected="true"]):hover {
+    background: var(--surface-raised);
+    color: var(--ink);
   }
 }
 
@@ -127,8 +143,8 @@
 /* --- Pipeline stats and readout bands ------------------------------------ */
 .m3b-stats,
 .m3b-readout {
-  padding-top: var(--space-32);
-  border-top: 1px solid var(--line);
+  padding-top: var(--space-16);
+  border-top: 0;
 }
 
 .m3b-warning-list {
@@ -240,6 +256,10 @@
 }
 
 @media (max-width: 720px) {
+  .m3b-page .wb-sec-head > :last-child:not(:first-child),
+  .m3b-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: 0;
+  }
   .m3b-cmd {
     white-space: normal;
     overflow-wrap: anywhere;

@@ -86,10 +86,26 @@
 
 /* --- X-rail alignment lock (t04) ----------------------------------------- */
 @media (min-width: 721px) {
-  .grd-page .wb-sec-head > :last-child,
-  .grd-page .wb-closing > :last-child {
+  .grd-page .wb-sec-head > :last-child:not(:first-child),
+  .grd-page .wb-closing > :last-child:not(:first-child) {
     padding-left: 0;
     margin-left: var(--wb-gutter);
+  }
+}
+
+/* --- Hairline trim & unboxed inactive tabs (t01) ------------------------- */
+.grd-page .wb-table tbody tr {
+  border-bottom: 0;
+}
+
+.grd-page .wb-tab:not([aria-pressed="true"]):not([aria-selected="true"]) {
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .grd-page .wb-tab:not([aria-pressed="true"]):not([aria-selected="true"]):hover {
+    background: var(--surface-raised);
+    color: var(--ink);
   }
 }
 
@@ -285,8 +301,8 @@
 
 /* --- Readout band (unboxed 2-col with shared vertical wall) -------------- */
 .grd-readout {
-  padding-top: var(--space-32);
-  border-top: 1px solid var(--line);
+  padding-top: var(--space-16);
+  border-top: 0;
 }
 
 .grd-grade-row {
@@ -447,6 +463,10 @@
 }
 
 @media (max-width: 720px) {
+  .grd-page .wb-sec-head > :last-child:not(:first-child),
+  .grd-page .wb-closing > :last-child:not(:first-child) {
+    margin-left: 0;
+  }
   .grd-input {
     flex: 1 1 100%;
     width: 100%;

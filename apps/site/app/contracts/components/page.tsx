@@ -55,7 +55,7 @@ export default function ComponentsContractPage() {
   return (
     <>
       <Topbar />
-      <main id="main-content" data-pagefind-body className="wb-page">
+      <main id="main-content" data-pagefind-body className="wb-page cs-page">
         <section className="wb-hero">
           <h1 className="wb-h1">Components contract</h1>
           <p className="wb-lede">

@@ -96,7 +96,7 @@ export default function M3BridgePage() {
         className="wb-page m3b-page"
       >
         <section className="wb-hero">
-          <p className="wb-label">/m3-bridge · 5 checks · DTCG 2025.10 · converted in your browser</p>
+          <div className="wb-label">/m3-bridge · 5 checks · DTCG 2025.10 · converted in your browser</div>
           <h1 className="wb-h1">M3 to DTCG bridge</h1>
           <p className="wb-lede">
             Paste Material 3 tokens, as CSS or JSON, and get W3C DTCG 2025.10 back: typed, structured and checked.
