@@ -74,8 +74,9 @@
   top: 0;
   bottom: 0;
   left: 0;
-  width: 0;
-  border-left: 1px solid var(--line);
+  width: 1px;
+  border: 0;
+  background: var(--line);
   pointer-events: none;
 }
 
@@ -112,7 +113,7 @@
 .home .hero-display {
   font-size: var(--text-home-hero);
   line-height: var(--leading-display);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.0235em;
   margin: 0;
   max-width: none;
   text-align: left;
@@ -696,5 +697,11 @@
   }
   .home .home-health {
     margin-top: var(--space-32);
+  }
+}
+
+@media (forced-colors: active) {
+  .home-wall::before {
+    background: CanvasText;
   }
 }
