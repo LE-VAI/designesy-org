@@ -2222,8 +2222,8 @@ html[data-motion="paused"] .cf-skeleton li {
 
 .eg--contract .eg-minicell {
   border-radius: 0 !important;
-  min-width: 1.5rem;
-  min-height: 1.5rem;
+  min-width: 1.75rem !important;
+  min-height: 1.75rem !important;
 }
 
 .eg--contract .cf-panel,
