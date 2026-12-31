@@ -7,6 +7,7 @@
 /* --- Normalized Wave B typography tuples (<= 12 page-wide) --------------- */
 .bdg-page .wb-btn,
 .bdg-page .badge-snippet-copy,
+.bdg-page .wb-summary,
 .bdg-page .wb-table th,
 .bdg-page .wb-table th:first-child,
 .bdg-grade-letter {
@@ -39,8 +40,7 @@
 }
 
 .bdg-page .wb-pre,
-.bdg-code,
-.bdg-path {
+.bdg-code {
   font-family: var(--mono);
   font-size: var(--text-label);
   font-weight: 400;
@@ -57,7 +57,29 @@
 
 .bdg-path {
   margin: 0;
+  font-family: var(--sans);
+  font-size: var(--text-label);
+  font-weight: 400;
+  line-height: var(--leading-prose);
+  letter-spacing: 0;
+  color: var(--muted);
   overflow-wrap: anywhere;
+}
+
+.bdg-page .bdg-details {
+  border-top: 0;
+}
+
+.bdg-page .bdg-details:not([open]) > .wb-pre {
+  display: none;
+}
+
+.bdg-page .bdg-details > .wb-summary {
+  padding-block: var(--space-8);
+}
+
+.bdg-page .wb-table tbody tr {
+  border-bottom: 0;
 }
 
 /* --- X-rail alignment lock (t04) ----------------------------------------- */

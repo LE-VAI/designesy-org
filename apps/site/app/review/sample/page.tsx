@@ -190,7 +190,7 @@ function FixTable({ fixes, label }: { fixes: readonly Fix[]; label: string }) {
           {fixes.map((f) => (
             <tr key={f.target}>
               <td>{f.priority}</td>
-              <td><code className="rs-code">{f.target}</code></td>
+              <td className="rs-target">{f.target}</td>
               <td>{f.criterion}</td>
               <td>{f.fix}</td>
             </tr>
@@ -270,7 +270,7 @@ export default function SampleReviewPage() {
               <tbody>
                 {SNAPSHOT_ROWS.map((row) => (
                   <tr key={row.site}>
-                    <th scope="row"><code className="rs-code">{row.site}</code></th>
+                    <th scope="row">{row.site}</th>
                     <td>{row.role}</td>
                     <td>{row.staticScore}</td>
                     <td>{row.axeSummary}</td>
@@ -288,7 +288,7 @@ export default function SampleReviewPage() {
             <h2 className="wb-h2" id="rs-specimen-a-h">Specimen A · Public-entity readiness (marionschools.net)</h2>
             <p className="wb-note">
               Homepage captured December 20, 2026 at 18:10 UTC (1440x900 and 320x568). Receipt digest:{' '}
-              <code className="rs-code">178e70927175b817cf7a5706b2f308373b4af2b9ae3393f8922c86bda9e1d331</code>.
+              <span className="rs-digest">178e70927175b817cf7a5706b2f308373b4af2b9ae3393f8922c86bda9e1d331</span>.
               Public entities serving 50,000 or more residents face the DOJ ADA Title II WCAG 2.1 AA
               date of April 26, 2027 (smaller entities and special districts: April 26, 2028).
             </p>
@@ -347,7 +347,7 @@ export default function SampleReviewPage() {
             <h2 className="wb-h2" id="rs-specimen-b-h">Specimen B · Consumer storefront hardening (allbirds.com)</h2>
             <p className="wb-note">
               Homepage captured December 20, 2026 at 18:11 UTC. Receipt digest:{' '}
-              <code className="rs-code">686dc395aebd7aad4fb87f70141db35befd9b6dff7d96ff67591aea6c6043ee2</code>.
+              <span className="rs-digest">686dc395aebd7aad4fb87f70141db35befd9b6dff7d96ff67591aea6c6043ee2</span>.
               A modern storefront scoring 87.4 B statically still shipped critical unlabeled controls,
               30 undersized targets, 6 px horizontal overflow at 320 px, and white hero copy over a pale shoe.
             </p>
