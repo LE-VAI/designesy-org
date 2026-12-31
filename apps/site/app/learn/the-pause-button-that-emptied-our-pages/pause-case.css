@@ -1,0 +1,38 @@
+/* /learn/the-pause-button-that-emptied-our-pages route-local overrides on Wave B.
+   Trims bottom-fold article-ledger hairlines so fold density stays well below 7 (t01),
+   aligns the hero lede onto the body scale step in full ink (t11), calibrates
+   display H1 tracking to -0.0235em (t12), and locks the closing right column to x=744. */
+
+.learn-pause .wb-h1 {
+  letter-spacing: -0.0235em;
+}
+
+.learn-pause .wb-lede {
+  font-size: var(--text-body);
+  color: var(--ink);
+}
+
+.learn-pause .learn-index-list {
+  border-top: 0;
+}
+
+.learn-pause .learn-index-item {
+  border-bottom: 0;
+}
+
+.learn-pause .learn-index-title {
+  letter-spacing: 0;
+}
+
+@media (min-width: 721px) {
+  .learn-pause .wb-closing > :last-child:not(:first-child) {
+    padding-left: 0;
+    margin-left: var(--wb-gutter);
+  }
+}
+
+@media (max-width: 720px) {
+  .learn-pause .wb-closing > :last-child:not(:first-child) {
+    margin-left: 0;
+  }
+}
